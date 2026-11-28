@@ -67,7 +67,7 @@ follows the one `nixpkgs`. No overlays unless nixpkgs forces one, no `inputs.sel
 no mixed package sets. `with` only for capability imports. Some pins keep the nixpkgs their upstream
 locked: `hermes-agent` ([guests: hermes](../guests/hermes.md)); and, because an upstream cache
 holds a package only as built against its own nixpkgs, `llm-agents` (Claude Code, pi,
-cursor-agent, rtk from numtide's cache), noctalia-dev's pins (Noctalia's cache) and `tack`.
+cursor-agent, rtk and Paseo from numtide's cache), noctalia-dev's pins (Noctalia's cache) and `tack`.
 
 **Merging** — let the module system merge; `//` is shallow and skips priorities, so it appears
 nowhere in Nix here: config shared between classes or hosts is a module both import, and a value
@@ -78,11 +78,11 @@ Extend an upstream default list at its priority: `mkDefault (mkAfter …)`.
 **Inputs** — an input is a tack pin; a new one lists the transitive inputs it never uses in
 `omit_inputs`. Since the flake itself declares no inputs, flake-parts' `inputs'` and `self.inputs`
 are empty: read `inputs`. A package whose upstream flake is ahead of nixpkgs comes from a pin
-following its release tags. Where upstream publishes a binary cache, the pin keeps upstream's
+following its release tags, unless nixpkgs is close enough that its cached build beats compiling the pin (nh, just-lsp). Where upstream publishes a binary cache, the pin keeps upstream's
 nixpkgs, and tracks the branch upstream's CI caches when that is not a tag, so the cache serves it;
 otherwise it is built against our nixpkgs, unless that build is too large to repeat (Zed, Ghostty)
-or upstream says its flake is not for consumers (Tailscale). Paseo builds from
-its pin anyway, without a cache, because its daemon, clients and module must come from one commit.
+or upstream says its flake is not for consumers (Tailscale). Paseo's daemon and
+desktop app come from llm-agents, which numtide caches, and only its NixOS module from the `paseo` pin, held to the same release by an assertion in agents.nix.
 Substituters go in `nix.settings`, never flake `nixConfig`. Every host trusts, after bastion's
 cache and cache.nixos.org, the caches the pins' upstreams publish
 ([base.nix](../../../modules/base.nix)): numtide's for llm-agents, nix-community's, microvm's,
@@ -97,7 +97,7 @@ logic beyond picking the platform's switch.
 one that needs only tools stays in `perSystem`. A check made for every NixOS host that runs a
 service goes through [_host-checks.nix](../../../modules/_host-checks.nix) (name, enabled predicate, derivation). Prefer `runCommand` assertions on generated config
 over `nixosTest`; the VM tests, `storage` in [storage.nix](../../../modules/storage.nix) (`storage-perlless` for the
-edge), need KVM, which the linux CI job enables. The `apps` check builds
+edge) and `deploy-sudo` in [deploy.nix](../../../modules/deploy.nix), need KVM, which the linux CI job enables. The `apps` check builds
 every flake app, which is what runs shellcheck on them, and `format` fails on unformatted Nix, OpenTofu, Luau, shell, TOML, JSON, YAML or
 `justfile` ([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`. `links` fails on a relative Markdown link whose target is missing.
 What CI builds when is in [README.md](../../../README.md#ci) and [check.yml](../../../.github/workflows/check.yml), which builds every check when the base does not evaluate. A check whose derivation matches the base's is

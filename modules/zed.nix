@@ -1,5 +1,4 @@
-{ inputs, ... }:
-{
+_: {
   flake.modules.homeManager.base =
     { lib, pkgs, ... }:
     let
@@ -82,7 +81,7 @@
             terraform-ls = server pkgs.terraform-ls [ "serve" ];
             lua-language-server = server pkgs.lua-language-server [ ];
             marksman = server pkgs.marksman [ "server" ];
-            just-lsp = server inputs.just-lsp.packages.${pkgs.stdenv.hostPlatform.system}.default [ ];
+            just-lsp = server pkgs.just-lsp [ ];
           };
           languages.Nix.language_servers = [
             "nixd"

@@ -6,6 +6,8 @@
 }:
 let
   inherit (config.fleet) hosts;
+  # shortcut: inspiron waits for its reinstall onto the btrfs layout, and a deploy onto its ext4 install would not boot; drop once it is reinstalled
+  deployable = removeAttrs hosts [ "inspiron" ];
   systems = lib.unique (lib.mapAttrsToList (_: host: host.system) hosts);
   clean = "/run/current-system/sw/bin/clean-generations";
   nodes = config.flake.deploy.nodes;
@@ -20,6 +22,30 @@ let
         };
       })
     ]).deploy-rs.lib;
+  sudo = {
+    security.sudo-rs = {
+      enable = true;
+      extraRules = [
+        {
+          users = [ "deploy" ];
+          runAs = "root";
+          commands =
+            map
+              (command: {
+                inherit command;
+                options = [ "NOPASSWD" ];
+              })
+              [
+                "/nix/store/*/activate-rs *"
+                "/run/current-system/sw/bin/rm *"
+                "/run/current-system/sw/bin/systemctl reboot"
+                "/run/current-system/sw/bin/systemctl poweroff"
+                ''${clean} ""''
+              ];
+        }
+      ];
+    };
+  };
 in
 {
   flake = {
@@ -32,20 +58,71 @@ in
         user = "root";
         path = (deployLib host.system).activate.nixos config.flake.nixosConfigurations.${name};
       };
-    }) hosts;
+    }) deployable;
 
-    checks = lib.genAttrs systems (
-      system:
-      (deployLib system).deployChecks {
-        nodes = lib.filterAttrs (
-          name: _: config.fleet.hosts.${name}.system == system
-        ) config.flake.deploy.nodes;
+    checks = lib.mkMerge [
+      (lib.genAttrs systems (
+        system:
+        (deployLib system).deployChecks {
+          nodes = lib.filterAttrs (
+            name: _: config.fleet.hosts.${name}.system == system
+          ) config.flake.deploy.nodes;
+        }
+      ))
+      {
+        ${config.fleet.hosts.bastion.system}.deploy-sudo =
+          let
+            pkgs = inputs.nixpkgs.legacyPackages.${config.fleet.hosts.bastion.system};
+            activate = pkgs.runCommand "probe" { } ''
+              mkdir $out
+              ln -s ${pkgs.writeShellScript "activate" "id -u"} $out/activate-rs
+            '';
+          in
+          pkgs.testers.runNixOSTest {
+            name = "deploy-sudo";
+            nodes.machine = {
+              imports = [ sudo ];
+              users = {
+                users.deploy = {
+                  isSystemUser = true;
+                  group = "deploy";
+                  extraGroups = [ "wheel" ];
+                };
+                groups.deploy = { };
+              };
+              system.extraDependencies = [ activate ];
+              environment.systemPackages = [ (pkgs.writeShellScriptBin "clean-generations" "echo cleaned") ];
+              security.sudo-rs.execWheelOnly = true;
+            };
+            testScript = ''
+              def deploy(command):
+                  return f"runuser -u deploy -- sudo -n -u root {command}"
+
+              def allowed(command):
+                  return f"runuser -u deploy -- sudo -n -l -u root {command}"
+
+              machine.wait_for_unit("multi-user.target")
+              canary = "/tmp/deploy-rs-canary-" + "a1" * 16
+              machine.succeed(f"touch {canary}")
+              machine.succeed(deploy(f"rm {canary}"))
+              machine.fail(f"test -e {canary}")
+              assert machine.succeed(deploy("${activate}/activate-rs activate x")).strip() == "0"
+              machine.fail(deploy("/run/current-system/sw/bin/systemctl status"))
+              assert machine.succeed(deploy("${clean}")).strip() == "cleaned"
+              machine.fail(deploy("${clean} now"))
+              machine.succeed(allowed("/run/current-system/sw/bin/systemctl reboot"))
+              machine.succeed(allowed("/run/current-system/sw/bin/systemctl poweroff"))
+              machine.fail(allowed("/run/current-system/sw/bin/systemctl reboot now"))
+              machine.fail(deploy("id"))
+            '';
+          };
       }
-    );
+    ];
 
     modules.nixos.base =
       { config, pkgs, ... }:
       {
+        imports = [ sudo ];
         environment.systemPackages = [
           (pkgs.writeShellApplication {
             name = "clean-generations";
@@ -80,34 +157,6 @@ in
         };
         services.openssh.settings.AllowUsers = [ "deploy" ];
         nix.settings.trusted-users = [ "deploy" ];
-        security.sudo.extraRules = [
-          {
-            users = [ "deploy" ];
-            runAs = "root";
-            commands = [
-              {
-                command = "/nix/store/*/activate-rs *";
-                options = [ "NOPASSWD" ];
-              }
-              {
-                command = "/run/current-system/sw/bin/rm ^/tmp/deploy-rs-canary-[a-z0-9]{32}$";
-                options = [ "NOPASSWD" ];
-              }
-              {
-                command = "/run/current-system/sw/bin/systemctl reboot";
-                options = [ "NOPASSWD" ];
-              }
-              {
-                command = "/run/current-system/sw/bin/systemctl poweroff";
-                options = [ "NOPASSWD" ];
-              }
-              {
-                command = ''${clean} ""'';
-                options = [ "NOPASSWD" ];
-              }
-            ];
-          }
-        ];
       };
   };
 
@@ -120,12 +169,12 @@ in
     let
       hostCases = lib.concatMapStrings (name: "  ${name}) ;;\n") (lib.attrNames hosts);
       deployCases = lib.concatMapStrings (name: "  ${name}) exec \"$deploy\" \".#${name}\" \"$@\" ;;\n") (
-        lib.attrNames hosts
+        lib.attrNames deployable
       );
       members = lib.concatStringsSep "\n" (
         lib.mapAttrsToList (
           name: host: "${name} ${host.tailnetAddress} ${toString nodes.${name}.groups}"
-        ) hosts
+        ) deployable
       );
       systemctl = name: verb: description: {
         meta = { inherit description; };
@@ -148,7 +197,7 @@ in
           name = "deploy";
           runtimeInputs = [
             pkgs.git
-            pkgs.jq
+            pkgs.jaq
           ];
           text = ''
             target=''${1-}
@@ -165,7 +214,7 @@ in
             ${deployCases}  servers | workstations | all) ;;
               *) echo "deploy: name a host or a group (servers, workstations, all), not '$target'" >&2; exit 1 ;;
             esac
-            online=$(tailscale status --json | jq -r '[.Self] + [.Peer[]?] | .[] | select(.Online) | .TailscaleIPs[]?')
+            online=$(tailscale status --json | jaq -r '[.Self] + [.Peer[]?] | .[] | select(.Online) | .TailscaleIPs[]?')
             targets=()
             while read -r host address groups; do
               [ "$target" = all ] || [[ " $groups " == *" $target "* ]] || continue

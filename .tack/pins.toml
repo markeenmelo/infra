@@ -49,11 +49,6 @@ follows = { nixpkgs = "nixpkgs" }
 url = "github:denful/import-tree"
 tag = "v{version}"
 
-[inputs.just-lsp]
-url = "github:terror/just-lsp"
-tag = "{version}"
-follows = { nixpkgs = "nixpkgs" }
-
 [inputs.llm-agents]
 url = "github:numtide/llm-agents.nix"
 
@@ -69,11 +64,6 @@ follows = { nixpkgs = "nixpkgs", flake-parts = "flake-parts" }
 url = "github:microvm-nix/microvm.nix"
 follows = { nixpkgs = "nixpkgs" }
 omit_inputs = ["spectrum"]
-
-[inputs.nh]
-url = "github:nix-community/nh"
-tag = "v{version}"
-follows = { nixpkgs = "nixpkgs" }
 
 [inputs.nix-minecraft]
 url = "github:Infinidoge/nix-minecraft"
@@ -102,8 +92,8 @@ url = "github:noctalia-dev/noctalia"
 tag = "v{version}"
 
 [inputs.paseo]
-# shortcut: release tags ship the previous release's nix/npm-deps.hash (upstream #3308, #4407), so no tag builds; add tag = "v{version}" once a tag builds
 url = "github:getpaseo/paseo"
+tag = "v{version}"
 follows = { nixpkgs = "nixpkgs" }
 
 [inputs.ponytail]

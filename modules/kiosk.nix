@@ -166,6 +166,16 @@ in
           "gamemode"
         ];
       };
+      preservation.preserveAt."/persist".directories = [
+        {
+          directory = "/home/ian";
+          user = "ian";
+          group = "users";
+          mode = "0700";
+        }
+        "/var/lib/bluetooth"
+        "/var/lib/NetworkManager"
+      ];
       systemd.services.minecraft-instance = {
         description = "Lay the declared Minecraft instance into Ian's Prism Launcher";
         wantedBy = [
