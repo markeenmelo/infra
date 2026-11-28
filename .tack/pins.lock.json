@@ -15,6 +15,7 @@
     "luciole": "github:noctalia-dev/luciole/cachix",
     "mcp-nixos": "github:utensils/mcp-nixos",
     "microvm": "github:microvm-nix/microvm.nix",
+    "ncro": "github:manic-systems/ncro",
     "nix-minecraft": "github:Infinidoge/nix-minecraft",
     "nix-update": "github:Mic92/nix-update",
     "nixflix": "github:kiriwalawren/nixflix",
@@ -197,6 +198,17 @@
     "narHash": "sha256-mruPu1cqOVBxPiRwrh6r1tnX1OAzMggy+rDk6YuqhK8=",
     "lastModified": 1795298370,
     "public": true
+  },
+  "ncro": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "ncro",
+    "rev": "b79d4d48ed92d05fc0708f5f9057dd369b44904e",
+    "narHash": "sha256-xuMwlDKryFsd+wYA1sQSJZWoU4f+c3/tqs2rb8sSfXg=",
+    "lastModified": 1791376630,
+    "public": true,
+    "tag": "v2.4.0",
+    "version": "2.4.0"
   },
   "nix-minecraft": {
     "type": "github",
