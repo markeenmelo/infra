@@ -9,7 +9,7 @@ Stack, decided: flake-parts + import-tree with tack pins, disko, btrfs root roll
 `/persist` (Preservation; a host that keeps nothing worth rolling back runs `plain-storage`, ext4), sops-nix, deploy-rs with magic rollback over Tailscale, nixos-anywhere for
 installs, Caddy (Porkbun DNS-01) with CrowdSec's firewall bouncer, nginx only as the edge's TLS passthrough, Authelia, OpenTofu HCL for
 Tailscale, Porkbun, UniFi and Oracle Cloud, Stylix, OpenCloud, microvm.nix for the guests on bastion, Circus for CI and distributed builds with its binary cache in Garage on
-bastion, ncro in front of the substituters. No Hydra, Attic, Cachix, containers where a NixOS
+bastion, replacing the builders' Harmonia caches once it holds every build, ncro in front of the substituters. No Hydra, Attic, Cachix, containers where a NixOS
 module exists, or dashboards beyond Grafana. Do not reopen these.
 
 **A rule lives in one place:** the code that enforces it, the check that fails on it, or one skill.
