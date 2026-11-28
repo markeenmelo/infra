@@ -3,6 +3,7 @@ let
   port = config.fleet.garagePort;
   bucket = "nix-cache";
   key = "circus";
+  quota = "250GB";
 in
 {
   options.fleet.garagePort = lib.mkOption {
@@ -119,6 +120,7 @@ in
             fi
             ${garage} bucket info ${bucket} > /dev/null 2>&1 || ${garage} bucket create ${bucket}
             ${garage} bucket allow --read --write --owner ${bucket} --key ${key}
+            ${garage} bucket set-quotas --max-size ${quota} ${bucket}
           '';
         };
       };
