@@ -103,7 +103,7 @@ every flake app, which is what runs shellcheck on them, and `format` fails on un
 `justfile` ([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`. `links` fails on a relative Markdown link whose target is missing.
 What CI builds when is in [README.md](../../../README.md#ci) and [check.yml](../../../.github/workflows/check.yml), which builds every check when the base does not evaluate. A check whose derivation matches the base's is
 not rebuilt: a pull request into `main` builds what differs from `main`, and a push to `main` builds everything.
-A pull request into any other branch only evaluates and builds the cheap `format`, `secrets` and `links` checks. Assertions guard
+A pull request into any other branch only evaluates and builds the cheap `format`, `secrets` and `links` checks. A package that filters a source into the store while it is evaluated (Hermes' Python workspace, ncro's vendored Cargo source) cannot be evaluated read-only, so [check.yml](../../../.github/workflows/check.yml) and `just check` evaluate every host's system once before `nix flake check --no-build`. Assertions guard
 independently contributed policy, never a value against the expression that produced it.
 
 **Language** — `let`, never `rec`; `inherit` over repetition; conditional config through
