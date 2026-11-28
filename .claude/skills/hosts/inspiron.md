@@ -49,6 +49,23 @@ sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel
 
 A firmware update changes PCR 7; reseal with the last command plus `--wipe-slot=tpm2`.
 
+### Reinstall
+
+`install` carries only the `fleet.carry` paths (the SSH host key, Tailscale and the Secure Boot
+keys), and no backup holds Ian's home, so it and the Bluetooth pairings are copied off the old
+disk first and put back after the first boot, with the kiosk session stopped since greetd logs
+`ian` straight in. Boot the installer image with the old disk mounted read-only; ROOT is
+`/mnt/old` while the old disk holds the ext4 install and `/mnt/old/persist` once it runs this
+layout:
+
+```sh
+ssh root@ADDRESS tar -C ROOT -cf - home/ian var/lib/bluetooth > inspiron-keep.tar
+just install inspiron root@ADDRESS ROOT
+scp inspiron-keep.tar marcos@inspiron:
+ssh -t marcos@inspiron 'sudo systemctl stop greetd bluetooth && sudo tar -C /persist -xpf inspiron-keep.tar && sudo chown -R ian:users /persist/home/ian && rm inspiron-keep.tar && sudo systemctl start bluetooth greetd'
+ssh -t marcos@inspiron sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-os-state
+```
+
 ## Network
 
 It joins MN-Kids on the Kids VLAN with its permanent MAC, which the UniFi project fixes to
