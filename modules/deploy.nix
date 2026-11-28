@@ -110,7 +110,7 @@ in
               assert machine.succeed(deploy("${clean}")).strip() == "cleaned"
               machine.fail(deploy("${clean} now"))
               machine.fail(deploy("/run/current-system/sw/bin/systemctl reboot now"))
-              machine.fail(deploy("/run/current-system/sw/bin/systemctl poweroff now"))
+              machine.fail(deploy("/run/current-system/sw/bin/systemctl poweroff --no-wall"))
               machine.fail(deploy("id"))
               machine.execute(deploy("/run/current-system/sw/bin/systemctl poweroff"), check_return=False, check_output=False)
               machine.wait_for_shutdown(timeout=timedelta(minutes=2))
