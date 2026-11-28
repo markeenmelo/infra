@@ -27,7 +27,7 @@ let
       };
     };
   nh =
-    { lib, pkgs, ... }:
+    { lib, ... }:
     {
       programs.nh = {
         enable = true;
