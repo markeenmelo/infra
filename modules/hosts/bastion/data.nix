@@ -13,8 +13,8 @@
         "/var/lib/frigate" = "scratch/frigate";
         "/var/cache/lancache" = "tank/lancache";
         "/var/lib/microvms" = "apps/agents";
-        "/var/lib/garage/data" = "tank/garage";
-        "/var/lib/garage/meta" = "apps/garage-meta";
+        "/var/cache/garage/data" = "tank/garage";
+        "/var/cache/garage/meta" = "apps/garage-meta";
       };
       pools = lib.unique (
         map (dataset: lib.head (lib.splitString "/" dataset)) (lib.attrValues datasets)

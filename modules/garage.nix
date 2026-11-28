@@ -51,8 +51,8 @@ in
         settings = {
           replication_factor = 1;
           db_engine = "lmdb";
-          data_dir = "/var/lib/garage/data";
-          metadata_dir = "/var/lib/garage/meta";
+          data_dir = "/var/cache/garage/data";
+          metadata_dir = "/var/cache/garage/meta";
           rpc_bind_addr = "127.0.0.1:3901";
           rpc_public_addr = "127.0.0.1:3901";
           s3_api = {
@@ -94,23 +94,38 @@ in
           };
           enableStrictShellChecks = true;
           script = ''
-            for _ in $(seq 30); do ${garage} status > /dev/null 2>&1 && break; sleep 1; done
-            node=$(${garage} node id -q | cut -d @ -f 1)
-            if ! ${garage} layout show | grep -q "$node"; then
-              ${garage} layout assign -z ${config.networking.hostName} -c 1T "$node"
-              ${garage} layout apply --version 1
+            api() {
+              ${lib.getExe pkgs.curl} -fsS -H @<(printf 'Authorization: Bearer %s\n' "$(< "$CREDENTIALS_DIRECTORY/admin-token")") "$@"
+            }
+            for _ in $(seq 30); do api http://127.0.0.1:3903/v2/GetClusterHealth > /dev/null 2>&1 && break; sleep 1; done
+            layout=$(api http://127.0.0.1:3903/v2/GetClusterLayout)
+            if ${lib.getExe pkgs.jaq} -e '.roles | length == 0' <<< "$layout" > /dev/null; then
+              ${garage} layout assign -z ${config.networking.hostName} -c 1T "$(${garage} node id -q | cut -d @ -f 1)"
+              ${garage} layout apply --version "$(($(${lib.getExe pkgs.jaq} .version <<< "$layout") + 1))"
             fi
             if ! ${garage} key info ${key} > /dev/null 2>&1; then
               key_id=$(< "$CREDENTIALS_DIRECTORY/circus-key-id") key_secret=$(< "$CREDENTIALS_DIRECTORY/circus-key-secret") \
                 ${lib.getExe pkgs.jaq} -n '{ accessKeyId: env.key_id, secretAccessKey: env.key_secret, name: "${key}" }' |
-                ${lib.getExe pkgs.curl} -fsS -o /dev/null -H @<(printf 'Authorization: Bearer %s\n' "$(< "$CREDENTIALS_DIRECTORY/admin-token")") \
-                  -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:3903/v2/ImportKey
+                api -o /dev/null -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:3903/v2/ImportKey
             fi
             ${garage} bucket info ${bucket} > /dev/null 2>&1 || ${garage} bucket create ${bucket}
             ${garage} bucket allow --read --write --owner ${bucket} --key ${key}
           '';
         };
       };
+      systemd.tmpfiles.settings.garage =
+        lib.genAttrs
+          [
+            cfg.settings.data_dir
+            cfg.settings.metadata_dir
+          ]
+          (_: {
+            d = {
+              user = "garage";
+              group = "garage";
+              mode = "0700";
+            };
+          });
       networking.firewall.extraInputRules = ''
         iifname "${config.services.tailscale.interfaceName}" tcp dport ${toString port} accept
       '';
