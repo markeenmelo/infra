@@ -23,7 +23,8 @@ hand, and the tokens Prism keeps in `accounts.json` stay out of Nix.
 `storage`: a btrfs root on LUKS rolled back at every boot; Ian's home (his worlds, Prism's accounts, Steam,
 Plasma's settings) and the paired Bluetooth devices persist under `/persist` ([kiosk.nix](../../../modules/kiosk.nix)).
 Activation runs no Perl: `/etc` is an overlay and userborn writes the accounts, their files under
-`/var/lib/nixos` ([host.nix](../../../modules/hosts/inspiron/host.nix)), as on the edge ([edge](edge.md)). Limine is
+`/var/lib/nixos` ([host.nix](../../../modules/hosts/inspiron/host.nix)), as on the edge ([edge](edge.md)). Until inspiron is reinstalled onto this layout no deploy reaches it, the `shortcut:` in
+[deploy.nix](../../../modules/deploy.nix); the reinstall needs none, since it carries the Secure Boot keys. Limine is
 signed with inspiron's own keys (the `secure-boot` module), and LUKS opens with a TPM2 token sealed
 to PCR 7 without a PIN, the passphrase kept as fallback, on the same terms as beast's: Microsoft's
 CA stays enrolled so the firmware's own signed drivers still load, which also lets a stolen laptop
