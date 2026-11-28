@@ -6,6 +6,8 @@
 }:
 let
   inherit (config.fleet) hosts;
+  # shortcut: inspiron waits for its reinstall onto the btrfs layout, and a deploy onto its ext4 install would not boot; drop once it is reinstalled
+  deployable = removeAttrs hosts [ "inspiron" ];
   systems = lib.unique (lib.mapAttrsToList (_: host: host.system) hosts);
   clean = "/run/current-system/sw/bin/clean-generations";
   nodes = config.flake.deploy.nodes;
@@ -56,7 +58,7 @@ in
         user = "root";
         path = (deployLib host.system).activate.nixos config.flake.nixosConfigurations.${name};
       };
-    }) hosts;
+    }) deployable;
 
     checks = lib.mkMerge [
       (lib.genAttrs systems (
@@ -167,12 +169,12 @@ in
     let
       hostCases = lib.concatMapStrings (name: "  ${name}) ;;\n") (lib.attrNames hosts);
       deployCases = lib.concatMapStrings (name: "  ${name}) exec \"$deploy\" \".#${name}\" \"$@\" ;;\n") (
-        lib.attrNames hosts
+        lib.attrNames deployable
       );
       members = lib.concatStringsSep "\n" (
         lib.mapAttrsToList (
           name: host: "${name} ${host.tailnetAddress} ${toString nodes.${name}.groups}"
-        ) hosts
+        ) deployable
       );
       systemctl = name: verb: description: {
         meta = { inherit description; };
