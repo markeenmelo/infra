@@ -110,11 +110,14 @@ in
               ${garage} layout assign -z ${config.networking.hostName} -c 1T "$(${garage} node id -q | cut -d @ -f 1)"
               ${garage} layout apply --version "$(($(${lib.getExe pkgs.jaq} .version <<< "$layout") + 1))"
             fi
-            want=$(< "$CREDENTIALS_DIRECTORY/circus-key-id")
-            have=$(api "http://127.0.0.1:3903/v2/GetKeyInfo?search=${key}" 2> /dev/null | ${lib.getExe pkgs.jaq} -r .accessKeyId) || have=
-            if [ "$have" != "$want" ]; then
-              [ -z "$have" ] || api -o /dev/null -X POST "http://127.0.0.1:3903/v2/DeleteKey?id=$have"
-              key_id=$want key_secret=$(< "$CREDENTIALS_DIRECTORY/circus-key-secret") \
+            want_id=$(< "$CREDENTIALS_DIRECTORY/circus-key-id")
+            want_secret=$(< "$CREDENTIALS_DIRECTORY/circus-key-secret")
+            stored=$(api "http://127.0.0.1:3903/v2/GetKeyInfo?search=${key}&showSecretKey=true" 2> /dev/null) || stored={}
+            have_id=$(${lib.getExe pkgs.jaq} -r '.accessKeyId // ""' <<< "$stored")
+            have_secret=$(${lib.getExe pkgs.jaq} -r '.secretAccessKey // ""' <<< "$stored")
+            if [ "$have_id" != "$want_id" ] || [ "$have_secret" != "$want_secret" ]; then
+              [ -z "$have_id" ] || api -o /dev/null -X POST "http://127.0.0.1:3903/v2/DeleteKey?id=$have_id"
+              key_id=$want_id key_secret=$want_secret \
                 ${lib.getExe pkgs.jaq} -n '{ accessKeyId: env.key_id, secretAccessKey: env.key_secret, name: "${key}" }' |
                 api -o /dev/null -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:3903/v2/ImportKey
             fi

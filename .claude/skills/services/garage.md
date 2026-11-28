@@ -20,4 +20,4 @@ on a command line; each run after that finds them in place. The datasets mount u
 systemd chowns through the whole cache at every start, since the rolled-back root recreates it
 owned by root; the unit instead chowns the two mount roots as root before it starts, once its
 required mounts are up. Rotating `garage/circus-key-*` reruns `garage-bucket`, which replaces the key
-when its id differs from the secret's; the RPC secret and the admin token restart Garage.
+when its id or secret differs from the sops values; the RPC secret and the admin token restart Garage.
