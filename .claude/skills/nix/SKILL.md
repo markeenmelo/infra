@@ -96,7 +96,7 @@ logic beyond picking the platform's switch.
 **Checks** — a check that needs a host's `pkgs` sits under `flake.checks.${fleet.hosts.HOST.system}`;
 one that needs only tools stays in `perSystem`. A check made for every NixOS host that runs a
 service goes through [_host-checks.nix](../../../modules/_host-checks.nix) (name, enabled predicate, derivation). Prefer `runCommand` assertions on generated config
-over `nixosTest`; the VM tests, `storage` in [storage.nix](../../../modules/storage.nix) (`storage-perlless` for the
+over `nixosTest`; A package that filters a source into the store while it is evaluated (Hermes' Python workspace, ncro's vendored Cargo source) cannot be evaluated read-only, so [check.yml](../../../.github/workflows/check.yml) and `just check` evaluate every host's system once before `nix flake check --no-build`. the VM tests, `storage` in [storage.nix](../../../modules/storage.nix) (`storage-perlless` for the
 edge) and `deploy-sudo` in [deploy.nix](../../../modules/deploy.nix), need KVM, which the linux CI job enables. The `apps` check builds
 every flake app, which is what runs shellcheck on them, and `format` fails on unformatted Nix, OpenTofu, Luau, shell, TOML, JSON, YAML or
 `justfile` ([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`. `links` fails on a relative Markdown link whose target is missing.
