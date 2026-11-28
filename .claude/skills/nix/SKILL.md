@@ -67,7 +67,7 @@ follows the one `nixpkgs`. No overlays unless nixpkgs forces one, no `inputs.sel
 no mixed package sets. `with` only for capability imports. Some pins keep the nixpkgs their upstream
 locked: `hermes-agent` ([guests: hermes](../guests/hermes.md)); and, because an upstream cache
 holds a package only as built against its own nixpkgs, `llm-agents` (Claude Code, pi,
-cursor-agent, rtk from numtide's cache), noctalia-dev's pins (Noctalia's cache) and `tack`.
+cursor-agent, rtk and Paseo from numtide's cache), noctalia-dev's pins (Noctalia's cache) and `tack`.
 
 **Merging** — let the module system merge; `//` is shallow and skips priorities, so it appears
 nowhere in Nix here: config shared between classes or hosts is a module both import, and a value
@@ -81,8 +81,8 @@ are empty: read `inputs`. A package whose upstream flake is ahead of nixpkgs com
 following its release tags. Where upstream publishes a binary cache, the pin keeps upstream's
 nixpkgs, and tracks the branch upstream's CI caches when that is not a tag, so the cache serves it;
 otherwise it is built against our nixpkgs, unless that build is too large to repeat (Zed, Ghostty)
-or upstream says its flake is not for consumers (Tailscale). Paseo builds from
-its pin anyway, without a cache, because its daemon, clients and module must come from one commit.
+or upstream says its flake is not for consumers (Tailscale). Paseo's daemon and
+desktop app come from llm-agents, which numtide caches, and only its NixOS module from the `paseo` pin, at the same release tag.
 Substituters go in `nix.settings`, never flake `nixConfig`. Every host trusts, after bastion's
 cache and cache.nixos.org, the caches the pins' upstreams publish
 ([base.nix](../../../modules/base.nix)): numtide's for llm-agents, nix-community's, microvm's,
