@@ -78,7 +78,7 @@ Extend an upstream default list at its priority: `mkDefault (mkAfter …)`.
 **Inputs** — an input is a tack pin; a new one lists the transitive inputs it never uses in
 `omit_inputs`. Since the flake itself declares no inputs, flake-parts' `inputs'` and `self.inputs`
 are empty: read `inputs`. A package whose upstream flake is ahead of nixpkgs comes from a pin
-following its release tags, unless nixpkgs is close enough that its cached build beats compiling the pin (nh). Where upstream publishes a binary cache, the pin keeps upstream's
+following its release tags, unless nixpkgs is close enough that its cached build beats compiling the pin (nh, just-lsp). Where upstream publishes a binary cache, the pin keeps upstream's
 nixpkgs, and tracks the branch upstream's CI caches when that is not a tag, so the cache serves it;
 otherwise it is built against our nixpkgs, unless that build is too large to repeat (Zed, Ghostty)
 or upstream says its flake is not for consumers (Tailscale). Paseo builds from
