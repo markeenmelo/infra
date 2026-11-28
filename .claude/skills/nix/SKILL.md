@@ -87,6 +87,7 @@ Substituters go in `nix.settings`, never flake `nixConfig`. Every host trusts, a
 cache and cache.nixos.org, the caches the pins' upstreams publish
 ([base.nix](../../../modules/base.nix)): numtide's for llm-agents, nix-community's, microvm's,
 tack's and Noctalia's. A cache serves a pin only where it keeps its own nixpkgs; a pin that follows ours rarely hits it.
+A host importing `ncro` ([ncro.nix](../../../modules/ncro.nix)) also runs ncro on loopback with every one of those substituters as an upstream, racing narinfo lookups and dropping an upstream its probes find down (beast asleep); Nix does not route through it yet, so it can be measured beside the substituters it would replace.
 
 **Apps** — every operator task is a flake app built with `writeShellApplication`; switch to
 `writers.writePython3Bin` past ~100 lines or when it parses data. Only workflow YAML, `.envrc` and
