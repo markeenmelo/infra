@@ -23,3 +23,4 @@ Work the operator wants done. An item leaves this file in the pull request that 
 - **Circus and Garage:** the Circus server, evaluator and queue-runner and Garage on bastion, agents on every host but the edge, then GitHub commit status in place of the `linux` job, then retiring the builders' Harmonia caches and keeping only each host's running system in its store.
 - **ncro:** route every host's substitution through it, the thinkpad first.
 - **evix and cade:** evaluate each.
+- **Stable servers:** once NixOS 26.11 is released (the channel is still beta) and Home Manager has a `release-26.11` branch, bastion and edge follow a `nixpkgs-stable` pin on `nixos-26.11`, their guests and Home Manager with them, while the workstations and inspiron stay on unstable; the nix skill's one-nixpkgs rule changes with it.
