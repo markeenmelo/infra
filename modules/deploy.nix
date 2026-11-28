@@ -95,6 +95,8 @@ in
               security.sudo-rs.execWheelOnly = true;
             };
             testScript = ''
+              from datetime import timedelta
+
               def deploy(command):
                   return f"runuser -u deploy -- sudo -n -u root {command}"
 
@@ -111,7 +113,7 @@ in
               machine.fail(deploy("/run/current-system/sw/bin/systemctl poweroff now"))
               machine.fail(deploy("id"))
               machine.execute(deploy("/run/current-system/sw/bin/systemctl poweroff"), check_return=False, check_output=False)
-              machine.wait_for_shutdown()
+              machine.wait_for_shutdown(timeout=timedelta(minutes=2))
             '';
           };
       }
