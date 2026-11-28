@@ -53,19 +53,20 @@ A firmware update changes PCR 7; reseal with the last command plus `--wipe-slot=
 
 `install` carries only the `fleet.carry` paths (the SSH host key, Tailscale and the Secure Boot
 keys), and no backup holds Ian's home, so it and the Bluetooth pairings are copied off the old
-disk first, and the install runs only if the copy reads back; they are put back after the first
+disk first, into an archive only the operator reads and outside the checkout, since it holds Ian's sign-ins, and the install runs only if the copy reads back; they are put back after the first
 boot with greetd stopped and Ian's session ended, since greetd logs `ian` straight in, and `minecraft-instance`
 runs again so the restored instance takes the installed pack. Boot the installer image with the old disk mounted read-only; ROOT is
 `/mnt/old` while the old disk holds the ext4 install and `/mnt/old/persist` once it runs this
 layout:
 
 ```sh
-ssh root@ADDRESS tar -C ROOT -cf - home/ian var/lib/bluetooth > inspiron-keep.tar &&
-  tar -tf inspiron-keep.tar home/ian var/lib/bluetooth > /dev/null &&
+(umask 077 && ssh root@ADDRESS tar -C ROOT -cf - home/ian var/lib/bluetooth > ~/inspiron-keep.tar) &&
+  tar -tf ~/inspiron-keep.tar home/ian var/lib/bluetooth > /dev/null &&
   just install inspiron root@ADDRESS ROOT
-scp inspiron-keep.tar marcos@inspiron:
+scp ~/inspiron-keep.tar marcos@inspiron:
 ssh -t marcos@inspiron 'sudo systemctl stop greetd bluetooth && { sudo loginctl terminate-user ian || true; } && sleep 3 && sudo tar -C /persist -xpf inspiron-keep.tar && sudo chown -R ian:users /persist/home/ian && sudo systemctl restart minecraft-instance && rm inspiron-keep.tar && sudo systemctl start bluetooth greetd'
 ssh -t marcos@inspiron sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-os-state
+rm ~/inspiron-keep.tar
 ```
 
 ## Network
