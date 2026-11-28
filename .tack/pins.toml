@@ -70,11 +70,6 @@ url = "github:microvm-nix/microvm.nix"
 follows = { nixpkgs = "nixpkgs" }
 omit_inputs = ["spectrum"]
 
-[inputs.nh]
-url = "github:nix-community/nh"
-tag = "v{version}"
-follows = { nixpkgs = "nixpkgs" }
-
 [inputs.nix-minecraft]
 url = "github:Infinidoge/nix-minecraft"
 type = "fetch"
