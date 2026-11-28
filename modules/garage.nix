@@ -42,9 +42,14 @@ in
         };
         groups.garage.gid = 361;
       };
-      sops.secrets = lib.genAttrs (map (name: "garage/${name}") secrets) (_: {
-        restartUnits = [ "garage.service" ];
-      });
+      sops.secrets = lib.listToAttrs (
+        map (name: {
+          name = "garage/${name}";
+          value.restartUnits = [
+            (if lib.hasPrefix "circus-key" name then "garage-bucket.service" else "garage.service")
+          ];
+        }) secrets
+      );
       services.garage = {
         enable = true;
         package = pkgs.garage_2;
@@ -76,6 +81,7 @@ in
               "rpc-secret"
               "admin-token"
             ];
+            ExecStartPre = "+${lib.getExe' pkgs.coreutils "chown"} garage:garage ${cfg.settings.data_dir} ${cfg.settings.metadata_dir}";
             Environment = environment;
           };
         };
@@ -103,8 +109,11 @@ in
               ${garage} layout assign -z ${config.networking.hostName} -c 1T "$(${garage} node id -q | cut -d @ -f 1)"
               ${garage} layout apply --version "$(($(${lib.getExe pkgs.jaq} .version <<< "$layout") + 1))"
             fi
-            if ! ${garage} key info ${key} > /dev/null 2>&1; then
-              key_id=$(< "$CREDENTIALS_DIRECTORY/circus-key-id") key_secret=$(< "$CREDENTIALS_DIRECTORY/circus-key-secret") \
+            want=$(< "$CREDENTIALS_DIRECTORY/circus-key-id")
+            have=$(api "http://127.0.0.1:3903/v2/GetKeyInfo?search=${key}" 2> /dev/null | ${lib.getExe pkgs.jaq} -r .accessKeyId) || have=
+            if [ "$have" != "$want" ]; then
+              [ -z "$have" ] || api -o /dev/null -X POST "http://127.0.0.1:3903/v2/DeleteKey?id=$have"
+              key_id=$want key_secret=$(< "$CREDENTIALS_DIRECTORY/circus-key-secret") \
                 ${lib.getExe pkgs.jaq} -n '{ accessKeyId: env.key_id, secretAccessKey: env.key_secret, name: "${key}" }' |
                 api -o /dev/null -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:3903/v2/ImportKey
             fi
@@ -113,19 +122,6 @@ in
           '';
         };
       };
-      systemd.tmpfiles.settings.garage =
-        lib.genAttrs
-          [
-            cfg.settings.data_dir
-            cfg.settings.metadata_dir
-          ]
-          (_: {
-            d = {
-              user = "garage";
-              group = "garage";
-              mode = "0700";
-            };
-          });
       networking.firewall.extraInputRules = ''
         iifname "${config.services.tailscale.interfaceName}" tcp dport ${toString port} accept
       '';

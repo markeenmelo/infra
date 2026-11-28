@@ -16,4 +16,6 @@ then creates the bucket and imports Circus's key through the admin API, so the k
 on a command line; each run after that finds them in place. The datasets mount under
 `/var/cache/garage`, not `/var/lib/garage`, where nixpkgs' module would make it a state directory that
 systemd chowns through the whole cache at every start, since the rolled-back root recreates it
-owned by root; tmpfiles gives the two mount roots to `garage` instead.
+owned by root; the unit instead chowns the two mount roots as root before it starts, once its
+required mounts are up. Rotating `garage/circus-key-*` reruns `garage-bucket`, which replaces the key
+when its id differs from the secret's; the RPC secret and the admin token restart Garage.
