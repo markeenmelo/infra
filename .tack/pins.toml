@@ -49,11 +49,6 @@ follows = { nixpkgs = "nixpkgs" }
 url = "github:denful/import-tree"
 tag = "v{version}"
 
-[inputs.just-lsp]
-url = "github:terror/just-lsp"
-tag = "{version}"
-follows = { nixpkgs = "nixpkgs" }
-
 [inputs.llm-agents]
 url = "github:numtide/llm-agents.nix"
 
