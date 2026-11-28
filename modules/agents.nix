@@ -182,6 +182,17 @@ let
         pkgs.ripgrep
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.cursor-agent
       ];
+      assertions =
+        let
+          llm = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+          module = inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.default.version;
+        in
+        [
+          {
+            assertion = llm.paseo.version == module && llm.paseo-desktop.version == module;
+            message = "llm-agents has Paseo ${llm.paseo.version} and its desktop app ${llm.paseo-desktop.version}, but the paseo pin, whose NixOS module runs them, is at ${module}; move both to one release";
+          }
+        ];
       services.paseo = {
         enable = true;
         package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo;

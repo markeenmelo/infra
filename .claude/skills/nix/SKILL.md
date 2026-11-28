@@ -82,7 +82,7 @@ following its release tags, unless nixpkgs is close enough that its cached build
 nixpkgs, and tracks the branch upstream's CI caches when that is not a tag, so the cache serves it;
 otherwise it is built against our nixpkgs, unless that build is too large to repeat (Zed, Ghostty)
 or upstream says its flake is not for consumers (Tailscale). Paseo's daemon and
-desktop app come from llm-agents, which numtide caches, and only its NixOS module from the `paseo` pin, at the same release tag.
+desktop app come from llm-agents, which numtide caches, and only its NixOS module from the `paseo` pin, held to the same release by an assertion in agents.nix.
 Substituters go in `nix.settings`, never flake `nixConfig`. Every host trusts, after bastion's
 cache and cache.nixos.org, the caches the pins' upstreams publish
 ([base.nix](../../../modules/base.nix)): numtide's for llm-agents, nix-community's, microvm's,
