@@ -55,7 +55,7 @@ A firmware update changes PCR 7; reseal with the last command plus `--wipe-slot=
 keys), and no backup holds Ian's home, so it and the Bluetooth pairings are copied off the old
 disk first, into an archive only the operator reads and outside the checkout, since it holds Ian's sign-ins, and the install runs only if the copy reads back; they are unpacked once on the new disk as `marcos`, then copied into place by reflink, which
 shares the data on btrfs instead of doubling it, with greetd stopped and Ian's session ended, since greetd logs `ian` straight in, and `minecraft-instance`
-runs again so the restored instance takes the installed pack. The local archive goes only once
+runs again so the restored instance takes the installed pack; greetd and bluetooth start again even if a step failed. The local archive goes only once
 all of that succeeded. Boot the installer image with the old disk mounted read-only; ROOT is
 `/mnt/old` while the old disk holds the ext4 install and `/mnt/old/persist` once it runs this
 layout:
@@ -65,11 +65,11 @@ layout:
   tar -tf ~/inspiron-keep.tar home/ian var/lib/bluetooth > /dev/null &&
   just install inspiron root@ADDRESS ROOT
 ssh marcos@inspiron 'mkdir -m 700 /persist/home/marcos/restore && tar -C /persist/home/marcos/restore -xf -' < ~/inspiron-keep.tar &&
-  ssh -t marcos@inspiron 'sudo systemctl stop greetd bluetooth && { sudo loginctl terminate-user ian || true; } && sleep 3 &&
+  ssh -t marcos@inspiron '(sudo systemctl stop greetd bluetooth && { sudo loginctl terminate-user ian || true; } && sleep 3 &&
     sudo cp -a --reflink=auto /persist/home/marcos/restore/home/ian/. /persist/home/ian/ &&
     sudo cp -a --reflink=auto /persist/home/marcos/restore/var/lib/bluetooth/. /persist/var/lib/bluetooth/ &&
     sudo chown -R ian:users /persist/home/ian && sudo chown -R root:root /persist/var/lib/bluetooth &&
-    rm -rf /persist/home/marcos/restore && sudo systemctl restart minecraft-instance && sudo systemctl start bluetooth greetd' &&
+    sudo rm -rf /persist/home/marcos/restore && sudo systemctl restart minecraft-instance); s=$?; sudo systemctl start bluetooth greetd; exit $s' &&
   rm ~/inspiron-keep.tar
 ssh -t marcos@inspiron sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-os-state
 ```
