@@ -49,11 +49,6 @@ follows = { nixpkgs = "nixpkgs" }
 url = "github:denful/import-tree"
 tag = "v{version}"
 
-[inputs.just-lsp]
-url = "github:terror/just-lsp"
-tag = "{version}"
-follows = { nixpkgs = "nixpkgs" }
-
 [inputs.llm-agents]
 url = "github:numtide/llm-agents.nix"
 
@@ -69,11 +64,6 @@ follows = { nixpkgs = "nixpkgs", flake-parts = "flake-parts" }
 url = "github:microvm-nix/microvm.nix"
 follows = { nixpkgs = "nixpkgs" }
 omit_inputs = ["spectrum"]
-
-[inputs.nh]
-url = "github:nix-community/nh"
-tag = "v{version}"
-follows = { nixpkgs = "nixpkgs" }
 
 [inputs.nix-minecraft]
 url = "github:Infinidoge/nix-minecraft"

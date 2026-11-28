@@ -1,4 +1,4 @@
-{ inputs, ... }:
+_:
 let
   common =
     { lib, ... }:
@@ -27,11 +27,10 @@ let
       };
     };
   nh =
-    { lib, pkgs, ... }:
+    { lib, ... }:
     {
       programs.nh = {
         enable = true;
-        package = inputs.nh.packages.${pkgs.stdenv.hostPlatform.system}.nh;
         clean = {
           enable = true;
           extraArgs = lib.mkDefault "--keep 10 --keep-since 14d";

@@ -11,12 +11,10 @@
     "hermes-agent": "github:NousResearch/hermes-agent",
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
-    "just-lsp": "github:terror/just-lsp",
     "llm-agents": "github:numtide/llm-agents.nix",
     "luciole": "github:noctalia-dev/luciole/cachix",
     "mcp-nixos": "github:utensils/mcp-nixos",
     "microvm": "github:microvm-nix/microvm.nix",
-    "nh": "github:nix-community/nh",
     "nix-minecraft": "github:Infinidoge/nix-minecraft",
     "nix-update": "github:Mic92/nix-update",
     "nixflix": "github:kiriwalawren/nixflix",
@@ -162,17 +160,6 @@
     "tag": "v0.3.0",
     "version": "0.3.0"
   },
-  "just-lsp": {
-    "type": "github",
-    "owner": "terror",
-    "repo": "just-lsp",
-    "rev": "4eb6c075fa31957257570f419681632c1fc4c48b",
-    "narHash": "sha256-0nYjiIrp30p4Rdo9f/Y/ZCOwgd8UsmhiqOZzzQDkHtM=",
-    "lastModified": 1795493505,
-    "public": true,
-    "tag": "0.12.0",
-    "version": "0.12.0"
-  },
   "llm-agents": {
     "type": "github",
     "owner": "numtide",
@@ -210,17 +197,6 @@
     "narHash": "sha256-mruPu1cqOVBxPiRwrh6r1tnX1OAzMggy+rDk6YuqhK8=",
     "lastModified": 1795298370,
     "public": true
-  },
-  "nh": {
-    "type": "github",
-    "owner": "nix-community",
-    "repo": "nh",
-    "rev": "82d083f4cb110a3420eb550d370a0c222e2c55cc",
-    "narHash": "sha256-OMbnPuFzKXbkzn4mHXH+ILLHcmerzMC0dKeG4cxbtlE=",
-    "lastModified": 1795797340,
-    "public": true,
-    "tag": "v4.5.1",
-    "version": "4.5.1"
   },
   "nix-minecraft": {
     "type": "github",
