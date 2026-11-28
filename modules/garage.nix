@@ -1,0 +1,118 @@
+{ config, lib, ... }:
+let
+  port = config.fleet.garagePort;
+  bucket = "nix-cache";
+  key = "circus";
+in
+{
+  options.fleet.garagePort = lib.mkOption {
+    type = lib.types.port;
+    description = "Port on bastion's tailnet address where Garage serves its S3 API: the binary cache Circus will upload build outputs to and every host download them from.";
+  };
+  config.fleet.garagePort = 3900;
+
+  config.flake.modules.nixos.garage =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      cfg = config.services.garage;
+      secrets = [
+        "rpc-secret"
+        "admin-token"
+        "circus-key-id"
+        "circus-key-secret"
+      ];
+      credentials = names: map (name: "${name}:${config.sops.secrets."garage/${name}".path}") names;
+      environment = [
+        "GARAGE_RPC_SECRET_FILE=%d/rpc-secret"
+        "GARAGE_ADMIN_TOKEN_FILE=%d/admin-token"
+      ];
+      garage = "${lib.getExe cfg.package} -c /etc/garage.toml";
+    in
+    {
+      users = {
+        users.garage = {
+          isSystemUser = true;
+          group = "garage";
+          uid = 361;
+        };
+        groups.garage.gid = 361;
+      };
+      sops.secrets = lib.genAttrs (map (name: "garage/${name}") secrets) (_: {
+        restartUnits = [ "garage.service" ];
+      });
+      services.garage = {
+        enable = true;
+        package = pkgs.garage_2;
+        settings = {
+          replication_factor = 1;
+          db_engine = "lmdb";
+          data_dir = "/var/lib/garage/data";
+          metadata_dir = "/var/lib/garage/meta";
+          rpc_bind_addr = "127.0.0.1:3901";
+          rpc_public_addr = "127.0.0.1:3901";
+          s3_api = {
+            s3_region = "garage";
+            api_bind_addr = "[::]:${toString port}";
+          };
+          admin.api_bind_addr = "127.0.0.1:3903";
+        };
+      };
+      systemd.services = {
+        garage = {
+          unitConfig.RequiresMountsFor = [
+            cfg.settings.data_dir
+            cfg.settings.metadata_dir
+          ];
+          serviceConfig = {
+            DynamicUser = lib.mkForce false;
+            User = "garage";
+            Group = "garage";
+            LoadCredential = credentials [
+              "rpc-secret"
+              "admin-token"
+            ];
+            Environment = environment;
+          };
+        };
+        garage-bucket = {
+          description = "Lay out Garage's one node and create the Nix cache bucket and Circus's key";
+          after = [ "garage.service" ];
+          requires = [ "garage.service" ];
+          wantedBy = [ "garage.service" ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            User = "garage";
+            Group = "garage";
+            LoadCredential = credentials secrets;
+            Environment = environment;
+          };
+          enableStrictShellChecks = true;
+          script = ''
+            for _ in $(seq 30); do ${garage} status > /dev/null 2>&1 && break; sleep 1; done
+            node=$(${garage} node id -q | cut -d @ -f 1)
+            if ! ${garage} layout show | grep -q "$node"; then
+              ${garage} layout assign -z ${config.networking.hostName} -c 1T "$node"
+              ${garage} layout apply --version 1
+            fi
+            if ! ${garage} key info ${key} > /dev/null 2>&1; then
+              key_id=$(< "$CREDENTIALS_DIRECTORY/circus-key-id") key_secret=$(< "$CREDENTIALS_DIRECTORY/circus-key-secret") \
+                ${lib.getExe pkgs.jaq} -n '{ accessKeyId: env.key_id, secretAccessKey: env.key_secret, name: "${key}" }' |
+                ${lib.getExe pkgs.curl} -fsS -o /dev/null -H @<(printf 'Authorization: Bearer %s\n' "$(< "$CREDENTIALS_DIRECTORY/admin-token")") \
+                  -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:3903/v2/ImportKey
+            fi
+            ${garage} bucket info ${bucket} > /dev/null 2>&1 || ${garage} bucket create ${bucket}
+            ${garage} bucket allow --read --write --owner ${bucket} --key ${key}
+          '';
+        };
+      };
+      networking.firewall.extraInputRules = ''
+        iifname "${config.services.tailscale.interfaceName}" tcp dport ${toString port} accept
+      '';
+    };
+}

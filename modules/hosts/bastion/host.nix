@@ -29,6 +29,7 @@
       arr
       backups
       builder
+      garage
       opentofu-state
       vpn-exit
       monitoring
