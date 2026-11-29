@@ -32,7 +32,7 @@ _: {
       packages.tack = pkgs.tack;
       checks.tack-resolver = pkgs.runCommand "tack-resolver" { } ''
         cmp ${pkgs.tack.src}/.tack/default.nix ${../.tack/default.nix} || {
-          echo ".tack/default.nix differs from the resolver of the tack pin: run tack init --resolver" >&2
+          echo ".tack/default.nix differs from the resolver of nixpkgs' tack: run tack init --resolver" >&2
           exit 1
         }
         touch $out
