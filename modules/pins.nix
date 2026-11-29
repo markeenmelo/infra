@@ -9,8 +9,6 @@ _: {
     let
       pins = {
         caddy = [ "--version=skip" ];
-        jellyfin-sso = [ ];
-        noctalia-plugins = [ "--version=branch" ];
       };
       inherit (pkgs) nix-update;
       nixUpdate =

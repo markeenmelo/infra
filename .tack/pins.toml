@@ -113,3 +113,14 @@ url = "github:noctalia-dev/umbriel/cachix"
 [inputs.zen-browser]
 url = "github:0xc000022070/zen-browser-flake"
 follows = { home-manager = "home-manager", nixpkgs = "nixpkgs" }
+
+[inputs.noctalia-plugins]
+url = "github:noctalia-dev/community-plugins"
+type = "fetch"
+
+[inputs.jellyfin-sso]
+url = "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip"
+type = "fixed"
+unpack = "file"
+tag = "v{version}"
+tags_from = "github:K0lin/jellyfin-plugin-sso"

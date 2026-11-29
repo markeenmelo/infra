@@ -14,8 +14,8 @@ trusts `X-Forwarded-For` only from loopback, where both proxies run.
 
 ## Sign-in
 
-People sign in through Authelia with the K0lin SSO plugin, pinned in
-[jellyfin-sso.pkg.nix](../../../modules/jellyfin-sso.pkg.nix) because nixflix's plugin manifest
+People sign in through Authelia with the K0lin SSO plugin, the `jellyfin-sso` tack pin (a release
+file, following its `v{version}` tags) because nixflix's plugin manifest
 has no Jellyfin 12 build of it. The client is confidential (`client_secret_post`); its secret
 reaches the plugin from sops and Authelia holds the digest ([identity](identity.md)).
 Membership of `jellyfin` lets a person in and `jellyfin-admins` makes them an admin; the plugin

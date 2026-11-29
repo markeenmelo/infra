@@ -14,7 +14,7 @@ and the decisions taken against.
 | [opencloud.md](opencloud.md) | OpenCloud file sync | `opencloud.nix` |
 | [calendar.md](calendar.md) | Radicale CalDAV and CardDAV behind OpenCloud | `radicale.nix` |
 | [immich.md](immich.md) | Immich photos | `immich.nix` |
-| [jellyfin.md](jellyfin.md) | Jellyfin through nixflix | `jellyfin.nix`, `nixflix.nix`, `jellyfin-sso.pkg.nix` |
+| [jellyfin.md](jellyfin.md) | Jellyfin through nixflix | `jellyfin.nix`, `nixflix.nix` |
 | [arr.md](arr.md) | Sonarr, Radarr, Prowlarr, SABnzbd, Seerr, Recyclarr | `arr.nix`, `vpn-watch.nix`, `easynews-indexer.pkg.nix` |
 | [frigate.md](frigate.md) | Frigate NVR | `frigate.nix` |
 | [dorian.md](dorian.md) | Dorian Discord dice bot | `dorian.nix`, `dorian.pkg.nix` |

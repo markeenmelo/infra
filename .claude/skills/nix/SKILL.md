@@ -137,8 +137,9 @@ a provider move needs a `tofu plan` with no changes. Updates take the newest rel
 at once, with no release-age cool-down: that read is the only gate. A source tree the fleet
 fetches from a Git forge is a `type = "fetch"` pin, left at the default `fetch_mode`, whose eval
 fetch gives the same store path as `fetchFromGitHub`; a package built from it is a `NAME.pkg.nix`
-that takes `src` from `inputs`. Only what a pin cannot lock stays in `pins` for nix-update: a
-build with its own dependency hash, a sparse checkout, a release asset. Never hand-edit
+that takes `src` from `inputs`. A release file is a `type = "fixed"` pin with a `tag` template, read
+as `inputs.NAME`, its version from `pins.lock.json`. Only what a pin cannot lock stays in `pins` for
+nix-update: a build with its own dependency hash (Caddy with its plugins). Never hand-edit
 `pins.lock.json`: the resolver fetches a locked input by `narHash`, so a revision bump without its
 hash keeps the old tree where cached and fails elsewhere; `nix run .#tack -- update PIN` instead. Each pin keeps its
 own version literal so only that line is rewritten.

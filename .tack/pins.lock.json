@@ -11,6 +11,7 @@
     "hermes-agent": "github:NousResearch/hermes-agent",
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
+    "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
     "llm-agents": "github:numtide/llm-agents.nix",
     "luciole": "github:noctalia-dev/luciole/cachix",
     "mcp-nixos": "github:utensils/mcp-nixos",
@@ -19,6 +20,7 @@
     "nix-minecraft": "github:Infinidoge/nix-minecraft",
     "nixflix": "github:kiriwalawren/nixflix",
     "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "noctalia-plugins": "github:noctalia-dev/community-plugins",
     "paseo": "github:getpaseo/paseo",
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
@@ -151,6 +153,14 @@
     "tag": "v0.3.0",
     "version": "0.3.0"
   },
+  "jellyfin-sso": {
+    "type": "fixed",
+    "url": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v5.1.1/sso-authentication_5.1.1.zip",
+    "sha256": "sha256-2xJrR2O9o6N1T6IQMjL8A+8b+SnP7aNfLprznIdSM7E=",
+    "unpack": "file",
+    "tag": "v5.1.1",
+    "version": "5.1.1"
+  },
   "llm-agents": {
     "type": "github",
     "owner": "numtide",
@@ -229,6 +239,19 @@
     "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
     "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
     "lastModified": 1795761588,
+    "public": true
+  },
+  "noctalia-plugins": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "community-plugins",
+    "rev": "506ee45438a4169e7c8881fa61f93d7b7dcdd89d",
+    "narHash": "sha256-AdqXFtFOD2MfSAtqzj8soaqeVyb7lvvpKJw1s/mVJSI=",
+    "lastModified": 1795925881,
+    "archive": {
+      "hash": "sha256-jqdxCl4Akv53f8a3mbWai0IN28rBQTCkwKBBNLYITug=",
+      "outHash": "sha256-OpVDag43tFbYpBStK/xVbMHxLdUf+iAy3aIKFk3RKtc="
+    },
     "public": true
   },
   "paseo": {
