@@ -9,8 +9,9 @@ here or signed with the key the hosts will trust. The queue-runner builds
 nothing itself (`local_systems` is empty): it hands each derivation to an agent.
 
 Each host in `fleet.circusAgents` imports `circus-agent` (same file) and joins with its own
-`circus/join-token` from its secrets file, so one host can be shut out by rotating its token and hash without touching the others (removing a
-host from the table breaks evaluation for bastion and beast, whose remote-build capacity it also holds).
+`circus/join-token` from its secrets file, so one host can be shut out by rotating its token and hash without touching the others (removing bastion
+or beast from the table breaks evaluation of the hosts that import `remote-builds`, which take their
+builders' capacity from it).
 The runner keeps only each token's SHA-256 (`joinTokenHash`); the agent trades the token once for its own session and keeps it
 in `/var/lib/circus-agent`, persisted so a reboot does not join again under a new identity; both it and
 the build logs in `/var/lib/circus` stay out of the backups, since a rebuild makes them again. Agents
@@ -22,13 +23,19 @@ toward `cache.gc`, which trims the least recently used objects to 200 GB once th
 
 The server (`fleet.circusPort`) and the queue-runner (`fleet.circusRpcPort`) listen on every interface,
 admitted only on `tailscale0`, and the tailnet policy grants them and Garage's port only to the agents.
-The agent protocol runs in plaintext inside WireGuard. Every agent host but bastion also substitutes
-from `/nix-cache/`, trusting `bastion-circus-1`: bastion keeps trusting no host's signature for its own
-builds, since an output a compromised agent built would get signed all the same (the queue-runner checks
-the upload, not the build). Bastion's agent still substitutes each assigned build's inputs from
-`/nix-cache/`, as upstream's agent does for every build, so outputs other agents built can reach
-bastion's store through Circus jobs, and from there bastion's Harmonia serves them signed with
-`bastion-cache-1` to its cache clients. There is no dashboard login: password login is off and
+The agent protocol runs in plaintext inside WireGuard. Every agent host also substitutes from
+`/nix-cache/`, trusting `bastion-circus-1`.
+
+**Every agent is trusted for every host, bastion included; the operator accepted this.** The
+queue-runner signs whatever an agent uploads once the upload matches what the agent reported; it cannot
+tell an honest build from a tampered one. Bastion's agent also
+substitutes each assigned job's inputs from `/nix-cache/`, as upstream's agent does for every build.
+So outputs beast or the thinkpad built become valid paths in bastion's store, bastion's own system
+builds reuse them, and its Harmonia serves them signed with `bastion-cache-1`. A compromised agent
+host can therefore reach every host's deployed system. Adding an agent means trusting that host this
+far.
+
+There is no dashboard login: password login is off and
 no user exists, so only the public pages and `/nix-cache/` answer. Circus reads the S3
 key's id from `CIRCUS_CACHE_UPLOAD__S3__ACCESS_KEY_ID` in a sops template, since its settings take
 the id only inline; the other secrets reach the units through the upstream module's

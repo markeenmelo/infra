@@ -178,7 +178,7 @@ in
     };
 
   config.flake.modules.nixos.circus-agent =
-    { config, lib, ... }:
+    { config, ... }:
     let
       agent = circusAgents.${config.networking.hostName};
     in
@@ -200,7 +200,7 @@ in
           speed_factor = agent.speedFactor;
         };
       };
-      nix.settings = lib.mkIf (config.networking.hostName != "bastion") {
+      nix.settings = {
         substituters = [ "${cache}?priority=45" ];
         trusted-public-keys = [ signingKey ];
       };
