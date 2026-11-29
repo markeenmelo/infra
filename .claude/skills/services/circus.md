@@ -8,8 +8,15 @@ which holds every host and VM test: the same set the `linux` job builds. Nothing
 here or signed with the key the hosts will trust. The queue-runner builds
 nothing itself (`local_systems` is empty): it hands each derivation to an agent.
 
-An agent (`circus-agent` in the same file) joins with a join token. The runner keeps only the
-token's SHA-256 (`joinTokenHash`); the agent trades the token once for its own session and keeps it
+Each host in `fleet.circusAgents` imports `circus-agent` (same file) and joins with its own
+`circus/join-token` from its secrets file, so one host can be shut out by rotating its token and hash without touching the others: the
+queue-runner ties each session to its join token's name, which carries the first 8 characters of the
+hash, so a new hash renames the token and the runner refuses every session issued under the old one. The
+agent does not join again by itself: after the deploy, delete `/var/lib/circus-agent/session` on the host
+that keeps its place and restart `circus-agent` (removing bastion
+or beast from the table breaks evaluation of the hosts that import `remote-builds`, which take their
+builders' capacity from it).
+The runner keeps only each token's SHA-256 (`joinTokenHash`); the agent trades the token once for its own session and keeps it
 in `/var/lib/circus-agent`, persisted so a reboot does not join again under a new identity; both it and
 the build logs in `/var/lib/circus` stay out of the backups, since a rebuild makes them again. Agents
 upload what they build straight to Garage's `nix-cache` bucket through presigned URLs, and the
@@ -18,8 +25,22 @@ queue-runner checks each upload before it signs it with `circus/signing-key`; th
 toward `cache.gc`, which trims the least recently used objects to 200 GB once they pass 230 GB, under
 [Garage's](garage.md) 250 GB bucket quota.
 
-The server and the agents' port listen on loopback only, with no dashboard login: password login is
-off and no user exists, so only the public pages and `/nix-cache/` answer. Circus reads the S3
+The server (`fleet.circusPort`) and the queue-runner (`fleet.circusRpcPort`) listen on every interface,
+admitted only on `tailscale0`, and the tailnet policy grants them and Garage's port only to the agents.
+The agent protocol runs in plaintext inside WireGuard. Every agent host also substitutes from
+`/nix-cache/`, trusting `bastion-circus-1`.
+
+**Every agent is trusted for every host, bastion included; the operator accepted this.** The
+queue-runner signs whatever an agent uploads once the upload matches what the agent reported; it cannot
+tell an honest build from a tampered one. Bastion's agent also
+substitutes each assigned job's inputs from `/nix-cache/`, as upstream's agent does for every build.
+So outputs beast or the thinkpad built become valid paths in bastion's store, bastion's own system
+builds reuse them, and its Harmonia serves them signed with `bastion-cache-1`. A compromised agent
+host can therefore reach every host's deployed system. Adding an agent means trusting that host this
+far.
+
+There is no dashboard login: password login is off and
+no user exists, so only the public pages and `/nix-cache/` answer. Circus reads the S3
 key's id from `CIRCUS_CACHE_UPLOAD__S3__ACCESS_KEY_ID` in a sops template, since its settings take
 the id only inline; the other secrets reach the units through the upstream module's
 `LoadCredential`.
