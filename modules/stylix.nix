@@ -4,6 +4,8 @@ let
     { pkgs, ... }:
     {
       stylix = {
+        # shortcut: Stylix master trails nixpkgs unstable after a branch-off and warns on every evaluation; drop once their versions match again
+        enableReleaseChecks = false;
         enable = true;
         base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/everforest.yaml";
         polarity = "dark";
