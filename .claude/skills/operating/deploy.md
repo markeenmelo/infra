@@ -42,9 +42,11 @@ tailnet as an ephemeral `tag:ci` node, whose only grant is port 5005, fetches wh
 and leaves before it builds, so tailnet minutes stay short and nothing built by CI reaches
 bastion. Pull requests never join ([opentofu skill](../opentofu/SKILL.md)).
 The tailnet policy decides who reaches 5005; each builder's firewall admits it from any tailnet peer.
-What bastion built for another host stays until its store runs low on space: bastion collects
-garbage only then, not weekly ([builder.nix](../../../modules/builder.nix)). beast keeps the desktop's weekly `nh clean`, so a
-cleaned beast no longer serves what it built and the deploying machine copies those paths instead.
+Every host keeps its two newest system generations and collects the rest weekly
+([base.nix](../../../modules/base.nix)): the desktops through `nh clean`, the others through `nix-gc`, which first
+deletes the older generations. A builder's store therefore stops serving what it built within a week; the
+binary cache ([services: niks3](../services/niks3.md)) keeps it, since builds are uploaded as they
+finish.
 
 ```sh
 nix run .#deploy -- HOST            # after checks pass on the committed revision
