@@ -59,7 +59,6 @@
           "/var/lib/prometheus2"
           "/var/lib/loki"
           "/var/lib/alloy"
-          "/var/lib/circus*"
           "/zfs"
           "/home/*/.ssh"
           "/home/*/.config/sops"

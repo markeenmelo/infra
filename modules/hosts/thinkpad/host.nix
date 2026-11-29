@@ -9,7 +9,6 @@
   fleet.hosts.thinkpad.module = {
     imports = with config.flake.modules.nixos; [
       storage
-      circus-agent
       desktop
       wifi
       remote-builds
@@ -18,7 +17,6 @@
       telemetry
       fwupd
       secure-boot
-      ncro
     ];
     system.stateVersion = "26.11";
   };

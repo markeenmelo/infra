@@ -8,10 +8,10 @@ to be read; nothing here is meant to be reused as is.
 
 | Host | System | Role | Builds on |
 |---|---|---|---|
-| `bastion` | x86_64-linux | Home server: LAN and public proxy, identity, apps, storage, monitoring, backups, remote builder, Harmonia cache, Circus CI with its binary cache in Garage and a Circus agent, MicroVMs (agents, hermes) | itself |
+| `bastion` | x86_64-linux | Home server: LAN and public proxy, identity, apps, storage, monitoring, backups, remote builder, Harmonia cache, the fleet's binary cache (niks3 on Garage), MicroVMs (agents, hermes) | itself |
 | `edge` | aarch64-linux | Public HTTPS edge (Oracle Cloud instance): passes TLS through to bastion unread; encrypted, unlocked over SSH | itself |
-| `thinkpad` | x86_64-linux | Operator laptop, Circus agent | itself (2 jobs), beast and bastion |
-| `beast` | x86_64-linux | Operator gaming desktop, remote builder, Harmonia cache, Circus agent | itself |
+| `thinkpad` | x86_64-linux | Operator laptop | beast and bastion, itself (2 jobs) when neither has room |
+| `beast` | x86_64-linux | Operator gaming desktop, remote builder, Harmonia cache | itself |
 | `inspiron` | x86_64-linux | Ian's Minecraft kiosk on the Kids VLAN | the deploying machine |
 
 ## Quick start

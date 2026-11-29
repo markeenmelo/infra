@@ -137,7 +137,6 @@ in
             "jellyfin"
             "jellyfin-admins"
             "grafana-admins"
-            "circus-admins"
           ];
         };
         nara = {

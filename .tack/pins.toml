@@ -7,11 +7,6 @@ type = "fetch"
 url = "github:anthropics/claude-plugins-official"
 type = "fetch"
 
-[inputs.circus]
-# shortcut: v0.14.0 lacks join tokens and OIDC dashboard login, add tag = "v{version}" once a later release carries them
-url = "github:manic-systems/circus"
-follows = { nixpkgs = "nixpkgs" }
-
 [inputs.deploy-rs]
 url = "github:serokell/deploy-rs"
 tag = "v{version}"
@@ -64,10 +59,6 @@ follows = { nixpkgs = "nixpkgs", flake-parts = "flake-parts" }
 url = "github:microvm-nix/microvm.nix"
 follows = { nixpkgs = "nixpkgs" }
 omit_inputs = ["spectrum"]
-
-[inputs.ncro]
-url = "github:manic-systems/ncro"
-tag = "v{version}"
 
 [inputs.nix-minecraft]
 url = "github:Infinidoge/nix-minecraft"
