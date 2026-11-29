@@ -13,7 +13,9 @@ The S3 API listens on every interface and the firewall admits it only on `tailsc
 the admin API stay on loopback. Every request needs a credential: the RPC secret, the admin token,
 or an S3 key. Their secrets, `garage/rpc-secret`, `garage/admin-token`, `garage/circus-key-id` and
 `garage/circus-key-secret` in `secrets/hosts/bastion.yaml`, reach the units through `LoadCredential`
-and Garage's `GARAGE_*_FILE` variables. `garage-bucket` lays the one node out when the admin API reports no role,
+and Garage's `GARAGE_*_FILE` variables, with `GARAGE_ALLOW_WORLD_READABLE_SECRETS` set because systemd hands
+credentials over as mode 0440 in a directory only the unit can read, which Garage's owner-only check
+refuses (Circus reads the key id from a sops template instead, see [circus.md](circus.md)). `garage-bucket` lays the one node out when the admin API reports no role,
 then creates the bucket and imports Circus's key through the admin API, so the key never appears
 on a command line; each run after that finds them in place. The datasets mount under
 `/var/cache/garage`, not `/var/lib/garage`, where nixpkgs' module would make it a state directory that

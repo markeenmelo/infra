@@ -30,6 +30,8 @@
       backups
       builder
       garage
+      circus
+      circus-agent
       opentofu-state
       vpn-exit
       monitoring

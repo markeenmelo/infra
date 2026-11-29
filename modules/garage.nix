@@ -8,7 +8,7 @@ in
 {
   options.fleet.garagePort = lib.mkOption {
     type = lib.types.port;
-    description = "Port on bastion's tailnet address where Garage serves its S3 API: the binary cache Circus will upload build outputs to and every host download them from.";
+    description = "Port on bastion's tailnet address where Garage serves its S3 API: the binary cache Circus agents upload build outputs to and every host downloads them from.";
   };
   config.fleet.garagePort = 3900;
 
@@ -31,6 +31,7 @@ in
       environment = [
         "GARAGE_RPC_SECRET_FILE=%d/rpc-secret"
         "GARAGE_ADMIN_TOKEN_FILE=%d/admin-token"
+        "GARAGE_ALLOW_WORLD_READABLE_SECRETS=true"
       ];
       garage = "${lib.getExe cfg.package} -c /etc/garage.toml";
     in
