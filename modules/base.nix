@@ -32,7 +32,7 @@ let
         enable = true;
         clean = {
           enable = true;
-          extraArgs = lib.mkDefault "--keep 10 --keep-since 14d";
+          extraArgs = "--keep 2";
         };
       };
     };
@@ -50,6 +50,19 @@ in
           allowed-users = [ "@wheel" ];
           auto-optimise-store = true;
         };
+        gc = lib.mkIf (!config.programs.nh.enable) {
+          automatic = true;
+          dates = "weekly";
+        };
+      };
+      systemd.services.generations-clean = lib.mkIf (!config.programs.nh.enable) {
+        description = "Delete all but the newest two system generations";
+        startAt = "weekly";
+        before = [ "nix-gc.service" ];
+        enableStrictShellChecks = true;
+        path = [ config.nix.package ];
+        serviceConfig.Type = "oneshot";
+        script = "nix-env --profile /nix/var/nix/profiles/system --delete-generations +2";
       };
       documentation.enable = false;
       time.timeZone = "America/Toronto";
