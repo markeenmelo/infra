@@ -6,7 +6,10 @@ its server, its evaluator and its queue-runner, with their state in the shared P
 branch of this repository, the only one the operator approves, and evaluates `checks.x86_64-linux`,
 which holds every host and VM test: the same set the `linux` job builds. It evaluates
 unrestricted (the `shortcut:` on `restrict_eval` in circus.nix), so a jobset for any other branch
-needs restricted evaluation back first: the evaluator holds `circus/github-token`. Nothing from `dev` is built
+needs restricted evaluation back first: the evaluator holds `circus/github-token`. Its parallel workers each
+add sources to the store and look up the ones their siblings added, so bastion's Nix keeps no
+negative path-info cache (`narinfo-cache-negative-ttl = 0`); the evaluator, not a trusted user, cannot
+set that per evaluation, and with Nix's hour-long default a worker reports a fresh source as "not valid". Nothing from `dev` is built
 here or signed with the key the hosts will trust. The queue-runner builds
 nothing itself (`local_systems` is empty): it hands each derivation to an agent.
 

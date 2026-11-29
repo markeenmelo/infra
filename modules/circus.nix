@@ -196,6 +196,7 @@ in
         after = [ "garage-bucket.service" ];
         serviceConfig.EnvironmentFile = config.sops.templates."circus.env".path;
       });
+      nix.settings.narinfo-cache-negative-ttl = 0;
       fleet = {
         web.apps.ci = {
           port = circusPort;

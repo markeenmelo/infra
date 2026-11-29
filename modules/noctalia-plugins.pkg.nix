@@ -6,11 +6,11 @@ let
 in
 stdenvNoCC.mkDerivation {
   pname = "noctalia-plugins";
-  version = "0-unstable-2026-11-27";
+  version = "0-unstable-2026-11-29";
   src = fetchgit {
     url = "https://github.com/noctalia-dev/community-plugins";
-    rev = "e9d05419fda0bcc6a83a7f41a3b4b05f8d997e71";
-    hash = "sha256-TCGXqkWWy2BtjtYX4aAnCuSTj3FNFB0sThe/7as0nVw=";
+    rev = "506ee45438a4169e7c8881fa61f93d7b7dcdd89d";
+    hash = "sha256-AS5S68HDgLqO+9WNW0tKlBiq43hzcYYxeAlZBqIkq1U=";
     sparseCheckout = map (plugin: "/${plugin}") plugins;
   };
   postPatch = ''
