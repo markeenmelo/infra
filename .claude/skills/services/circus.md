@@ -1,0 +1,26 @@
+# Circus
+
+[circus.nix](../../../modules/circus.nix) runs Circus, the fleet's CI and build farm, on bastion:
+its server, its evaluator and its queue-runner, with their state in the shared PostgreSQL
+(the `circus` database, dumped by the backups like the others). The evaluator polls the `dev` and
+`main` branches of this repository and evaluates `checks.x86_64-linux`, which holds every host and
+VM test, so a branch's builds are the same set the `linux` job builds. The queue-runner builds
+nothing itself (`local_systems` is empty): it hands each derivation to an agent.
+
+An agent (`circus-agent` in the same file) joins with a join token. The runner keeps only the
+token's SHA-256 (`joinTokenHash`); the agent trades the token once for its own session and keeps it
+in `/var/lib/circus-agent`, persisted so a reboot does not join again under a new identity. Agents
+upload what they build straight to Garage's `nix-cache` bucket through presigned URLs, and the
+queue-runner checks each upload before it signs it with `circus/signing-key`; the server serves
+`/nix-cache/` and redirects each NAR download to a short-lived Garage URL. Only these uploads count
+toward `cache.gc`, which trims the least recently used objects to 200 GB once they pass 230 GB, under
+[Garage's](garage.md) 250 GB bucket quota.
+
+The server and the agents' port listen on loopback only, with no dashboard login: password login is
+off and no user exists, so only the public pages and `/nix-cache/` answer. Circus reads the S3
+key's id from `CIRCUS_CACHE_UPLOAD__S3__ACCESS_KEY_ID` in a sops template, since its settings take
+the id only inline; the other secrets reach the units through the upstream module's
+`LoadCredential`.
+
+Circus follows upstream's `main` (the pin's `shortcut:` says why) and no public cache holds it, so
+every update builds it from source.
