@@ -3,10 +3,8 @@
 [modules/hosts/thinkpad/](../../../modules/hosts/thinkpad/) is an Intel ThinkPad on Thunderbolt.
 It runs the `desktop` role ([desktop skill](../desktop/SKILL.md)), `remote-builds` (each build goes over the tailnet to beast or bastion first, spread by load against their speed factors, about 2:1 to beast while it is awake, with
 `nix-build-ssh-key`, whose public half is `builderKeys.thinkpad` in
-[builder.nix](../../../modules/builder.nix); `max-jobs` follows its Circus agent's `maxJobs` in
-`fleet.circusAgents`, since the agent builds through the local daemon with remote builders off; the same
-slots take the laptop's own builds when no builder has room or answers, so away from home it builds
-everything itself).
+[builder.nix](../../../modules/builder.nix); `max-jobs = 2` lets the laptop build when no builder has room or answers,
+so away from home it builds everything itself).
 
 ## Disk, unlock and boot
 
