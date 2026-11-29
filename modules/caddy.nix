@@ -50,6 +50,11 @@ in
                 default = [ ];
                 description = "Caddy matcher bodies the public proxy answers with 404, for admin paths that only the LAN and the tailnet reach.";
               };
+              lanDenied = lib.mkOption {
+                type = lib.types.listOf lib.types.str;
+                default = [ ];
+                description = "Caddy matcher bodies the LAN proxy answers with 404, for paths an app serves on its own port to a narrower set of hosts than everyone who reaches the proxy.";
+              };
             };
           }
         );

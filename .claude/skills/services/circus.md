@@ -41,8 +41,10 @@ builds reuse them, and its Harmonia serves them signed with `bastion-cache-1`. A
 host can therefore reach every host's deployed system. Adding an agent means trusting that host this
 far.
 
-Circus's dashboard is `ci` on the LAN proxy (LAN and tailnet only), signed in through Authelia's
-public OIDC client `circus` with PKCE. Password login is off; the `circus-admins` group may sign in
+Circus's dashboard is `ci` on the LAN proxy, which everyone reaching bastion's 443 can load (the LAN,
+family members, the agents guest), signed in through Authelia's public OIDC client `circus` with PKCE.
+Its `lanDenied` answers `/nix-cache/` and `/prometheus` with 404 there, so those stay on the server's
+own port, which the tailnet grants to the agents alone. Password login is off; the `circus-admins` group may sign in
 and is mapped to Circus's admin role on every login, so dropping someone from the group takes effect at
 their next sign-in or when the session expires (seven days). Without signing in, only the public pages,
 `/nix-cache/` and `/prometheus` answer.

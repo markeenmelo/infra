@@ -193,7 +193,10 @@ in
         serviceConfig.EnvironmentFile = config.sops.templates."circus.env".path;
       });
       fleet = {
-        web.apps.ci.port = circusPort;
+        web.apps.ci = {
+          port = circusPort;
+          lanDenied = [ "path /nix-cache /nix-cache/* /prometheus" ];
+        };
         oidc.clients.circus = {
           public = true;
           client_name = "Circus";
