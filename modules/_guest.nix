@@ -5,7 +5,6 @@ inputs:
   hostAddress,
   guestAddress,
   mac,
-  cid,
 }:
 {
   guest = {
@@ -13,7 +12,6 @@ inputs:
 
     microvm = {
       hypervisor = "cloud-hypervisor";
-      vsock = { inherit cid; };
       balloon = true;
       interfaces = [
         {

@@ -18,7 +18,6 @@ let
       guestAddress
       mac
       ;
-    cid = 3;
   };
   tap = "vm-agents";
   hostAddress = "10.201.0.1";
