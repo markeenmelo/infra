@@ -77,8 +77,13 @@ jobs:
             > "$RUNNER_TEMP/checks"
           echo "$(wc -l < "$RUNNER_TEMP/checks") of $(jq length "$RUNNER_TEMP/head.json") checks to build:"
           cat "$RUNNER_TEMP/checks"
-      - name: Fetch what cache.nixos.org holds
-        run: xargs -r -a "$RUNNER_TEMP/checks" nix build --no-link --keep-going --max-jobs 0 || true
+      - name: Fetch what the public caches hold
+        run: |
+          settings=$(nix eval --json .#nixosConfigurations.thinkpad.config.nix.settings \
+            --apply 's: { substituters = builtins.filter (url: builtins.substring 0 8 url == "https://") s.substituters; inherit (s) trusted-public-keys; }')
+          xargs -r -a "$RUNNER_TEMP/checks" nix build --no-link --keep-going --max-jobs 0 \
+            --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")" \
+            --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")" || true
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         id: tailnet
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
