@@ -8,7 +8,8 @@ let
           "nix-command"
           "flakes"
         ];
-        connect-timeout = 5;
+        connect-timeout = 2;
+        download-attempts = 2;
         fallback = true;
         substituters = lib.mkAfter [
           "https://cache.numtide.com?priority=50"
