@@ -18,6 +18,7 @@ let
       guestAddress
       mac
       ;
+    cid = 3;
   };
   tap = "vm-agents";
   hostAddress = "10.201.0.1";
@@ -157,6 +158,8 @@ let
         openssh.authorizedKeys.keys = [ (import ./_operator-key.nix) ];
       };
       home-manager = {
+        # shortcut: Home Manager master trails nixpkgs unstable after a branch-off and warns on every evaluation; drop once their versions match again
+        sharedModules = [ { home.enableNixpkgsReleaseCheck = false; } ];
         useGlobalPkgs = true;
         useUserPackages = true;
         users.marcos = {
