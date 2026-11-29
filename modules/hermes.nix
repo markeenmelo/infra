@@ -17,11 +17,19 @@ let
     }:
     let
       cfg = config.services.hermes-agent;
+      hermes = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.hermes-agent;
+      module = (lib.importJSON ../.tack/pins.lock.json).hermes-agent.version;
     in
     {
       imports = [
         box.guest
         inputs.hermes-agent.nixosModules.default
+      ];
+      assertions = [
+        {
+          assertion = lib.versions.majorMinor hermes.version == lib.versions.majorMinor module;
+          message = "llm-agents has Hermes ${hermes.version}, but the hermes-agent pin, whose NixOS module runs it, is at ${module}; move both to one minor release";
+        }
       ];
 
       microvm = {
@@ -59,7 +67,12 @@ let
 
       services.hermes-agent = {
         enable = true;
-        package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.messaging;
+        # shortcut: upstream's module renders its config with the package's hermesVenv, which only upstream's own package has; this points it at llm-agents' cached build, drop once llm-agents ships a module or upstream publishes a cache
+        package = lib.extendDerivation true {
+          hermesVenv = pkgs.writeShellScriptBin "python3" ''
+            PYTHONPATH=${hermes.unwrapped}/${hermes.unwrapped.python.sitePackages} exec ${hermes.pythonEnv}/bin/python3 "$@"
+          '';
+        } hermes;
         settings = {
           model = {
             provider = "openai-codex";
