@@ -1,11 +1,9 @@
-{ inputs, ... }:
-{
+_: {
   perSystem =
     {
       config,
       lib,
       pkgs,
-      system,
       ...
     }:
     let
