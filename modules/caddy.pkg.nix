@@ -5,5 +5,5 @@ caddy.withPlugins {
     "github.com/porech/caddy-maxmind-geolocation@v1.0.3"
     "github.com/mholt/caddy-ratelimit@v0.1.0"
   ];
-  hash = "sha256-1QwFhDKCDZQIbsIkUc3hE++jLuFZrFUPtG6BPyf9b9I=";
+  hash = "sha256-DRsINbAueOhn9LO3sxlBgYau7Qrm23nakrtJx/mZyjE=";
 }
