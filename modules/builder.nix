@@ -133,6 +133,8 @@ in
     { lib, pkgs, ... }:
     {
       imports = [ remoteBuilds ];
-      nix.settings.max-jobs = lib.mkIf (pkgs.stdenv.hostPlatform.system == hosts.bastion.system) 2;
+      nix.settings.max-jobs = lib.mkIf (pkgs.stdenv.hostPlatform.system == hosts.bastion.system) (
+        lib.mkDefault 0
+      );
     };
 }

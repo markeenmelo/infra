@@ -18,6 +18,7 @@
       fwupd
       secure-boot
     ];
+    nix.settings.max-jobs = 2;
     system.stateVersion = "26.11";
   };
 }
