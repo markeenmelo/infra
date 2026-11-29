@@ -56,7 +56,6 @@
                 reply=$(get -G --connect-to "$cn::$(jaq -r .ip <<< "$server"):" --cacert ${./pia.crt} \
                   --data-urlencode pt@token --data-urlencode "pubkey=$(wg pubkey < key)" "https://$cn:1337/addKey")
                 jaq -e '.status == "OK"' <<< "$reply" > /dev/null
-                jaq -n --arg cn "$cn" --argjson reply "$reply" '{ $cn, gateway: $reply.server_ip }' > server.json
                 jaq -r --rawfile key key '[
                   "[Interface]",
                   "PrivateKey = \($key | rtrimstr("\n"))",
