@@ -32,6 +32,19 @@ let
       baseUrl = "https://api.althub.co.za";
     }
     {
+      name = "NzbPlanet";
+      baseUrl = "https://api.nzbplanet.net";
+    }
+    {
+      name = "Miatrix";
+      baseUrl = "https://www.miatrix.com";
+    }
+    {
+      name = "DrunkenSlug";
+      baseUrl = "https://drunkenslug.com";
+      priority = 50;
+    }
+    {
       name = "Easynews";
       schemaName = "Generic Newznab";
       baseUrl = "http://127.0.0.1:${toString easynewsPort}";
@@ -180,7 +193,7 @@ let
               indexer
               {
                 enable = true;
-                priority = 10;
+                priority = lib.mkDefault 10;
                 apiKey = secret "${lib.toLower indexer.name}-api-key";
               }
             ]
@@ -319,6 +332,9 @@ let
         "ninjacentral-api-key"
         "nzbgeek-api-key"
         "althub-api-key"
+        "nzbplanet-api-key"
+        "miatrix-api-key"
+        "drunkenslug-api-key"
       ]
       ++ map (name: "${name}-oidc-client-secret") seerrApps;
       awaitProfile =
