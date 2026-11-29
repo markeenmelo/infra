@@ -18,6 +18,8 @@ in
         path = [
           config.nix.package
           pkgs.git
+          pkgs.jq
+          config.services.niks3.package
         ];
         environment.XDG_CACHE_HOME = "%C/prebuild";
         enableStrictShellChecks = true;
@@ -27,21 +29,35 @@ in
           User = "prebuild";
           StateDirectory = "prebuild";
           CacheDirectory = "prebuild";
+          RuntimeDirectory = "prebuild";
+          LoadCredential = "upload-token:${config.services.niks3-auto-upload.authTokenFile}";
           Nice = 10;
           IOSchedulingClass = "idle";
           TimeoutStartSec = "6h";
         };
         script = ''
+          set -o pipefail
           rev=$(git ls-remote https://${repository} refs/heads/main | cut -f1)
           [[ $rev =~ ^[0-9a-f]{40}$ ]]
-          [ "$rev" != "$(cat "$STATE_DIRECTORY/built" 2> /dev/null)" ] || exit 0
-          nix build --no-link --keep-going --print-build-logs ${
+          marker=$STATE_DIRECTORY/published
+          if [[ -f $marker && $(cat "$marker") == "$rev" && -n $(find "$marker" -mtime -7 -print) ]]; then
+            exit 0
+          fi
+          paths=$RUNTIME_DIRECTORY/paths
+          nix build --out-link "$RUNTIME_DIRECTORY/result" --print-out-paths --keep-going --print-build-logs ${
             lib.concatMapStringsSep " " (
               host:
               "\"github:${lib.removePrefix "github.com/" repository}/$rev#nixosConfigurations.${host}.config.system.build.toplevel\""
             ) targets
-          }
-          echo "$rev" > "$STATE_DIRECTORY/built"
+          } > "$paths"
+          niks3 push --server-url ${lib.escapeShellArg config.services.niks3.cacheUrl} \
+            --auth-token-path "$CREDENTIALS_DIRECTORY/upload-token" --stdin < "$paths" > "$RUNTIME_DIRECTORY/receipts"
+          jq -se --rawfile paths "$paths" '
+              ($paths | split("\n") | map(select(length > 0)) | unique) as $want |
+              ($want != []) and (map(.path) | unique == $want) and
+              all(.[]; .status == "ok" and (.skipped == null) and (.other_build == null))
+            ' "$RUNTIME_DIRECTORY/receipts" > /dev/null
+          echo "$rev" > "$marker"
         '';
       };
       preservation.preserveAt."/persist".directories = [

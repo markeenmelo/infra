@@ -31,7 +31,8 @@ module passes that the binary lacks stops the unit at start, and the deploy roll
 
 [prebuild.nix](../../../modules/prebuild.nix) fills the cache ahead of a deploy: every ten minutes
 bastion asks GitHub for `main`'s commit and, when it is new, builds every x86_64 host's system
-from it as the unprivileged `prebuild` account, at low CPU and disk priority. The post-build hook
-uploads what it builds, so `deploy` on any host then downloads. It only reads the public repository
-and needs no credential; `main` holds what the operator approved. A failed build leaves the commit
-unrecorded, so the next run tries again, and the failed unit shows in the unit-failure alert.
+from it as the unprivileged `prebuild` account, at low CPU and disk priority. Temporary GC roots
+keep the systems available while the service publishes their closures, including outputs already
+in the store. It reads the existing upload token through a systemd credential. Only an acknowledged
+push of every target records the commit. The same revision is republished weekly to renew its
+cache retention; a failed build or push retries at the next tick and triggers the unit-failure alert.
