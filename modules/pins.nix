@@ -1,11 +1,9 @@
-{ inputs, ... }:
-{
+_: {
   perSystem =
     {
       config,
       lib,
       pkgs,
-      system,
       ...
     }:
     let
@@ -14,7 +12,7 @@
         jellyfin-sso = [ ];
         noctalia-plugins = [ "--version=branch" ];
       };
-      nix-update = inputs.nix-update.packages.${system}.nix-update;
+      inherit (pkgs) nix-update;
       nixUpdate =
         name: flags:
         "GITHUB_TOKEN=\"$github_token\" "
@@ -31,10 +29,10 @@
     in
     {
       legacyPackages = lib.mapAttrs (name: _: pkgs.callPackage ./${name}.pkg.nix { }) pins;
-      packages.tack = inputs.tack.packages.${system}.tack;
+      packages.tack = pkgs.tack;
       checks.tack-resolver = pkgs.runCommand "tack-resolver" { } ''
-        cmp ${inputs.tack}/.tack/default.nix ${../.tack/default.nix} || {
-          echo ".tack/default.nix differs from the resolver of the tack pin: run tack init --resolver" >&2
+        cmp ${pkgs.tack.src}/.tack/default.nix ${../.tack/default.nix} || {
+          echo ".tack/default.nix differs from the resolver of nixpkgs' tack: run tack init --resolver" >&2
           exit 1
         }
         touch $out
