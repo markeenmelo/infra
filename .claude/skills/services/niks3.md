@@ -11,9 +11,10 @@ The bucket is private, so hosts read the cache through niks3 (`readProxy`): it a
 narinfo itself and redirects each NAR to a Garage URL presigned for 15 minutes, which anyone
 holding it can fetch until it expires. It listens on every interface, admitted only on
 `tailscale0` (`fleet.nixCachePort`). Uploading needs the bearer token `niks3/api-token`, at least
-36 characters; reading needs none. Its S3 credentials are Garage's key for the bucket, read from
-the same sops keys Garage imports (`garage/circus-key-id`, `garage/circus-key-secret`) under
-niks3's own account.
+36 characters; reading needs none. Its S3 credentials are Garage's key for the bucket, the
+same sops keys Garage imports (`garage/circus-key-id`, `garage/circus-key-secret`). All four secrets
+stay root-owned and reach the server and the garbage-collection unit through `LoadCredential`, bound
+at `/run/niks3-credentials`, since the upstream module takes plain file paths.
 
 The module comes from the `niks3` tack pin, a source pin that follows release tags; the binaries
 are nixpkgs' `niks3`, which cache.nixos.org serves, so the two can differ by a release. A flag the

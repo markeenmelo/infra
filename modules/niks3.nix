@@ -16,26 +16,33 @@ in
   config.fleet.nixCachePort = 5751;
 
   config.flake.modules.nixos.niks3 =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      secret = name: config.sops.secrets."niks3/${name}".path;
-      owned = {
-        owner = config.services.niks3.user;
-        restartUnits = [ "niks3.service" ];
+      credentials = "/run/niks3-credentials";
+      secret = name: "${credentials}/${name}";
+      sources = {
+        api-token = "niks3/api-token";
+        sign-key = "niks3/sign-key";
+        s3-key-id = "garage/circus-key-id";
+        s3-key-secret = "garage/circus-key-secret";
+      };
+      loaded = {
+        LoadCredential = lib.mapAttrsToList (
+          name: source: "${name}:${config.sops.secrets.${source}.path}"
+        ) sources;
+        BindReadOnlyPaths = [ "%d:${credentials}" ];
       };
     in
     {
       imports = [ "${inputs.niks3}/nix/nixosModules/niks3.nix" ];
-      sops.secrets = {
-        "niks3/api-token" = owned;
-        "niks3/sign-key" = owned;
-        "niks3/s3-key-id" = owned // {
-          key = "garage/circus-key-id";
-        };
-        "niks3/s3-key-secret" = owned // {
-          key = "garage/circus-key-secret";
-        };
-      };
+      sops.secrets = lib.genAttrs (lib.attrValues sources) (_: {
+        restartUnits = [ "niks3.service" ];
+      });
       services.niks3 = {
         enable = true;
         package = pkgs.niks3;
@@ -58,7 +65,13 @@ in
           redirectTTL = "15m";
         };
       };
-      systemd.services.niks3.after = [ "garage-bucket.service" ];
+      systemd.services = {
+        niks3 = {
+          after = [ "garage-bucket.service" ];
+          serviceConfig = loaded;
+        };
+        niks3-gc.serviceConfig = loaded;
+      };
       networking.firewall.extraInputRules = ''
         iifname "${config.services.tailscale.interfaceName}" tcp dport ${toString nixCachePort} accept
       '';
