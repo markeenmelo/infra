@@ -28,3 +28,11 @@ at `/run/niks3-credentials`, since the upstream module takes plain file paths.
 The module comes from the `niks3` tack pin, a source pin that follows release tags; the binaries
 are nixpkgs' `niks3`, which cache.nixos.org serves, so the two can differ by a release. A flag the
 module passes that the binary lacks stops the unit at start, and the deploy rolls back.
+
+[prebuild.nix](../../../modules/prebuild.nix) fills the cache ahead of a deploy: every ten minutes
+bastion asks GitHub for `main`'s commit and, when it is new, builds every x86_64 host's system
+from it as the unprivileged `prebuild` account, at low CPU and disk priority. Temporary GC roots
+keep the systems available while the service publishes their closures, including outputs already
+in the store. It reads the existing upload token through a systemd credential. Only an acknowledged
+push of every target records the commit. The same revision is republished weekly to renew its
+cache retention; a failed build or push retries at the next tick and triggers the unit-failure alert.
