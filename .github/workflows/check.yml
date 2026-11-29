@@ -27,8 +27,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
-      - name: Copy the Hermes source into the store, which the read-only evaluation below reads and cannot add
-        run: nix eval --raw .#nixosConfigurations.bastion.config.microvm.vms.hermes.config.config.services.hermes-agent.package.drvPath
+      - name: Copy the sources every host evaluates into the store, which the read-only evaluation below reads and cannot add
+        run: |
+          nix eval --json .#nixosConfigurations --apply 'builtins.mapAttrs (_: host: host.config.system.build.toplevel.drvPath)' > /dev/null
       - run: nix flake check --all-systems --no-build --option allow-import-from-derivation false
       - name: Build the cheap checks
         run: nix build --no-link --print-build-logs .#checks.x86_64-linux.format .#checks.x86_64-linux.secrets .#checks.x86_64-linux.links
@@ -76,8 +77,13 @@ jobs:
             > "$RUNNER_TEMP/checks"
           echo "$(wc -l < "$RUNNER_TEMP/checks") of $(jq length "$RUNNER_TEMP/head.json") checks to build:"
           cat "$RUNNER_TEMP/checks"
-      - name: Fetch what cache.nixos.org holds
-        run: xargs -r -a "$RUNNER_TEMP/checks" nix build --no-link --keep-going --max-jobs 0 || true
+      - name: Fetch what the public caches hold
+        run: |
+          settings=$(nix eval --json .#nixosConfigurations.thinkpad.config.nix.settings \
+            --apply 's: { substituters = builtins.filter (url: builtins.substring 0 8 url == "https://") s.substituters; inherit (s) trusted-public-keys; }')
+          xargs -r -a "$RUNNER_TEMP/checks" nix build --no-link --keep-going --max-jobs 0 \
+            --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")" \
+            --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")" || true
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         id: tailnet
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

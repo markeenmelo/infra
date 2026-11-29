@@ -17,6 +17,7 @@
       telemetry
       fwupd
       secure-boot
+      ncro
     ];
     system.stateVersion = "26.11";
   };

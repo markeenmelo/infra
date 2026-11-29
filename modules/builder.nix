@@ -2,6 +2,7 @@
 let
   inherit (config.fleet) hosts;
   port = config.fleet.cachePort;
+  priority = 50;
   builders = {
     bastion = {
       hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICMInx05Ck0g1CMi7PlOOxABh/o8rDFnZAJxNXwPgiih";
@@ -30,7 +31,7 @@ let
     {
       nix.settings = {
         substituters = lib.mapAttrsToList (
-          name: _: "http://${hosts.${name}.tailnetAddress}:${toString port}"
+          name: _: "http://${hosts.${name}.tailnetAddress}:${toString port}?priority=${toString priority}"
         ) others;
         trusted-public-keys = lib.mapAttrsToList (_: builder: builder.cacheKey) others;
       };
@@ -90,7 +91,10 @@ let
       services.harmonia.cache = {
         enable = true;
         signKeyPaths = [ config.sops.secrets.harmonia-sign-key.path ];
-        settings.bind = "${hosts.${config.networking.hostName}.tailnetAddress}:${toString port}";
+        settings = {
+          bind = "${hosts.${config.networking.hostName}.tailnetAddress}:${toString port}";
+          inherit priority;
+        };
       };
       systemd.sockets.harmonia.socketConfig.FreeBind = true;
       networking.firewall.extraInputRules = ''

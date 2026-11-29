@@ -30,6 +30,7 @@ in
           (pkgs.writeTextFile {
             name = "airscan-et-3850";
             destination = "/etc/sane.d/airscan.conf";
+            passthru.saneBackendNames = [ ];
             text = ''
               [devices]
               "EPSON ET-3850" = https://${printer}/eSCL, escl

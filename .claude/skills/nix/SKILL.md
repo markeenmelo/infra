@@ -87,6 +87,7 @@ Substituters go in `nix.settings`, never flake `nixConfig`. Every host trusts, a
 cache and cache.nixos.org, the caches the pins' upstreams publish
 ([base.nix](../../../modules/base.nix)): numtide's for llm-agents, nix-community's, microvm's,
 tack's and Noctalia's. A cache serves a pin only where it keeps its own nixpkgs; a pin that follows ours rarely hits it.
+A host importing `ncro` ([ncro.nix](../../../modules/ncro.nix)) also runs ncro on loopback with every one of those substituters as an upstream, racing narinfo lookups and dropping an upstream its probes find down (beast asleep); Nix does not route through it yet, so it can be measured beside the substituters it would replace.
 
 **Apps** — every operator task is a flake app built with `writeShellApplication`; switch to
 `writers.writePython3Bin` past ~100 lines or when it parses data. Only workflow YAML, `.envrc` and
@@ -102,7 +103,7 @@ every flake app, which is what runs shellcheck on them, and `format` fails on un
 `justfile` ([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`. `links` fails on a relative Markdown link whose target is missing.
 What CI builds when is in [README.md](../../../README.md#ci) and [check.yml](../../../.github/workflows/check.yml), which builds every check when the base does not evaluate. A check whose derivation matches the base's is
 not rebuilt: a pull request into `main` builds what differs from `main`, and a push to `main` builds everything.
-A pull request into any other branch only evaluates and builds the cheap `format`, `secrets` and `links` checks. Assertions guard
+A pull request into any other branch only evaluates and builds the cheap `format`, `secrets` and `links` checks. A package that filters a source into the store while it is evaluated (Hermes' Python workspace, ncro's vendored Cargo source) cannot be evaluated read-only, so [check.yml](../../../.github/workflows/check.yml) and `just check` evaluate every host's system once before `nix flake check --no-build`. Assertions guard
 independently contributed policy, never a value against the expression that produced it.
 
 **Language** — `let`, never `rec`; `inherit` over repetition; conditional config through
