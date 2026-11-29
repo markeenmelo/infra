@@ -4,9 +4,9 @@ let
   serverPort = 3010;
   rpcPort = 3011;
   # public half of circus/signing-key in secrets/hosts/bastion.yaml
-  signingKey = "@SIGNING_PUBLIC_KEY@";
+  signingKey = "bastion-circus-1:J0WoRIcxZBBaTQ8QVcD5+QMpZYQ+qy0c30ouNlglQHY=";
   # SHA-256 of circus/join-token in secrets/hosts/bastion.yaml
-  joinTokenHash = "@JOIN_TOKEN_HASH@";
+  joinTokenHash = "1cecdab614d04103ac0d18646c22175732cd9ac1951f000207c1280c35c0c5a6";
   gigabytes = n: n * 1000 * 1000 * 1000;
 in
 {
