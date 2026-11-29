@@ -3,7 +3,6 @@
     "caveman": "github:JuliusBrussee/caveman",
     "circus": "github:manic-systems/circus",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
-    "decluttarr": "github:ManiMatter/decluttarr",
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
     "dorian": "github:markeenmelo/Cthulu-Dice-Roller",
@@ -69,21 +68,6 @@
       "outHash": "sha256-1pDvAmgGAMrz83FveFJA8oL6g3jH9qMfcBSi2Tb4ApA="
     },
     "public": true
-  },
-  "decluttarr": {
-    "type": "github",
-    "owner": "ManiMatter",
-    "repo": "decluttarr",
-    "rev": "193725099875819b48c9a4f6316253b4051944b2",
-    "narHash": "sha256-36XOEnNE5aJg9QkVK2nI8xK3RiugNH3Xjhswt3dhj+s=",
-    "lastModified": 1790800401,
-    "archive": {
-      "hash": "sha256-UDPcX/qvf56Ald3RvVHk45vyu3aYq3QQukKyjEzCcW4=",
-      "outHash": "sha256-HCI5fqMO9mZTElW6P71gkeoGQbiCF6FOAD1dBcBgoAk="
-    },
-    "public": true,
-    "tag": "v2.2.0",
-    "version": "2.2.0"
   },
   "deploy-rs": {
     "type": "github",

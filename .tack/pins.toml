@@ -12,11 +12,6 @@ type = "fetch"
 url = "github:manic-systems/circus"
 follows = { nixpkgs = "nixpkgs" }
 
-[inputs.decluttarr]
-url = "github:ManiMatter/decluttarr"
-type = "fetch"
-tag = "v{version}"
-
 [inputs.deploy-rs]
 url = "github:serokell/deploy-rs"
 tag = "v{version}"
