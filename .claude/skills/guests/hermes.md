@@ -8,14 +8,12 @@ only, nothing of bastion, the LANs or the tailnet reachable but the home gateway
 and so in `microvm@hermes`'s log. Inside runs
 [Hermes Agent](https://github.com/NousResearch/hermes-agent) through upstream's own NixOS
 module, from the `hermes-agent` tack pin, which follows the `v0.{version}` tag template in `.tack/pins.toml` that `just update`
-moves to the newest matching tag ([nix skill](../nix/SKILL.md)). The input keeps the nixpkgs upstream locked,
-one of the two exceptions to every host following one nixpkgs: upstream patches `patchelf` for that
-revision and the patch does not apply to the fleet's. The package is llm-agents' `hermes-agent`, which numtide's
-cache serves, so nothing is compiled; it can trail upstream's module by a few patch releases. Upstream's
-module renders its config with a `hermesVenv` only upstream's own package has, so a `shortcut:` in
-hermes.nix supplies one from llm-agents' build. Evaluating it reads
-its Python workspace from a filtered copy of the source, which a read-only evaluation
-(`nix flake check --no-build`, `nix eval --read-only`) cannot add to the store; the warm-up in the [nix skill](../nix/SKILL.md) covers it.
+moves to the newest matching tag ([nix skill](../nix/SKILL.md)). Only the module comes
+from that pin, so it follows the fleet's nixpkgs. The package is llm-agents' `hermes-agent`, which
+numtide's cache serves, so nothing is compiled. It can trail the module by patch releases; an
+assertion in hermes.nix holds both to one minor release. Upstream's module renders its config with a
+`hermesVenv` only upstream's own package has, so a `shortcut:` in hermes.nix supplies one from
+llm-agents' build.
 
 The agent runs shell commands and writes files as its own account inside the guest, and upstream
 is plain that only isolation by the operating system holds against a model that turns hostile:
