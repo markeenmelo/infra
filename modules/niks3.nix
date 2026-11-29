@@ -6,6 +6,7 @@
 }:
 let
   inherit (config.fleet) hosts garagePort nixCachePort;
+  inherit (config.flake.modules.nixos) postgresql;
   bastion = hosts.bastion.tailnetAddress;
 in
 {
@@ -39,7 +40,10 @@ in
       };
     in
     {
-      imports = [ "${inputs.niks3}/nix/nixosModules/niks3.nix" ];
+      imports = [
+        postgresql
+        "${inputs.niks3}/nix/nixosModules/niks3.nix"
+      ];
       sops.secrets = lib.genAttrs (lib.attrValues sources) (_: {
         restartUnits = [ "niks3.service" ];
       });
@@ -68,6 +72,7 @@ in
       systemd.services = {
         niks3 = {
           after = [ "garage-bucket.service" ];
+          requires = [ "garage-bucket.service" ];
           serviceConfig = loaded;
         };
         niks3-gc.serviceConfig = loaded;
