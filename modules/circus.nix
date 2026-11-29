@@ -29,7 +29,7 @@ in
       description = "Port on bastion's tailnet address where Circus agents reach the queue-runner; the `tofu` app hands it to `opentofu/tailscale`.";
     };
     circusAgents = lib.mkOption {
-      description = "Hosts that build for Circus, each joining with its own `circus/join-token`; the `tofu` app grants them the queue-runner's port.";
+      description = "Hosts that build for Circus, each joining with its own `circus/join-token`; the `tofu` app grants them the queue-runner's port. `maxJobs` and `speedFactor` also size each builder in `nix.buildMachines` and the thinkpad's local jobs, so Circus and remote builds can each fill a host at once.";
       type = lib.types.attrsOf (
         lib.types.submodule {
           options = {
@@ -178,7 +178,7 @@ in
     };
 
   config.flake.modules.nixos.circus-agent =
-    { config, ... }:
+    { config, lib, ... }:
     let
       agent = circusAgents.${config.networking.hostName};
     in
@@ -200,7 +200,7 @@ in
           speed_factor = agent.speedFactor;
         };
       };
-      nix.settings = {
+      nix.settings = lib.mkIf (config.networking.hostName != "bastion") {
         substituters = [ "${cache}?priority=45" ];
         trusted-public-keys = [ signingKey ];
       };

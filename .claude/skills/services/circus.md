@@ -21,8 +21,12 @@ toward `cache.gc`, which trims the least recently used objects to 200 GB once th
 
 The server (`fleet.circusPort`) and the queue-runner (`fleet.circusRpcPort`) listen on every interface,
 admitted only on `tailscale0`, and the tailnet policy grants them and Garage's port only to the agents.
-The agent protocol runs in plaintext inside WireGuard. Every agent host also substitutes from
-`/nix-cache/`, trusting `bastion-circus-1`. There is no dashboard login: password login is off and
+The agent protocol runs in plaintext inside WireGuard. Every agent host but bastion also substitutes
+from `/nix-cache/`, trusting `bastion-circus-1`: bastion keeps trusting no host's signature for its own
+builds, since an output a compromised agent built would get signed all the same (the queue-runner checks
+the upload, not the build). Bastion's agent still substitutes each assigned build's inputs from
+`/nix-cache/`, as upstream's agent does for every build, so outputs other agents built can reach
+bastion's store through Circus jobs. There is no dashboard login: password login is off and
 no user exists, so only the public pages and `/nix-cache/` answer. Circus reads the S3
 key's id from `CIRCUS_CACHE_UPLOAD__S3__ACCESS_KEY_ID` in a sops template, since its settings take
 the id only inline; the other secrets reach the units through the upstream module's
