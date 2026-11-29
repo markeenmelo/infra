@@ -31,6 +31,7 @@ in
       environment = [
         "GARAGE_RPC_SECRET_FILE=%d/rpc-secret"
         "GARAGE_ADMIN_TOKEN_FILE=%d/admin-token"
+        "GARAGE_ALLOW_WORLD_READABLE_SECRETS=true"
       ];
       garage = "${lib.getExe cfg.package} -c /etc/garage.toml";
     in
