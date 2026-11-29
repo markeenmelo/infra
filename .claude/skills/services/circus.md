@@ -8,8 +8,9 @@ which holds every host and VM test: the same set the `linux` job builds. Nothing
 here or signed with the key the hosts will trust. The queue-runner builds
 nothing itself (`local_systems` is empty): it hands each derivation to an agent.
 
-An agent (`circus-agent` in the same file) joins with a join token. The runner keeps only the
-token's SHA-256 (`joinTokenHash`); the agent trades the token once for its own session and keeps it
+Each host in `fleet.circusAgents` imports `circus-agent` (same file) and joins with its own
+`circus/join-token` from its secrets file, so one host can be shut out without touching the others.
+The runner keeps only each token's SHA-256 (`joinTokenHash`); the agent trades the token once for its own session and keeps it
 in `/var/lib/circus-agent`, persisted so a reboot does not join again under a new identity; both it and
 the build logs in `/var/lib/circus` stay out of the backups, since a rebuild makes them again. Agents
 upload what they build straight to Garage's `nix-cache` bucket through presigned URLs, and the
@@ -18,8 +19,11 @@ queue-runner checks each upload before it signs it with `circus/signing-key`; th
 toward `cache.gc`, which trims the least recently used objects to 200 GB once they pass 230 GB, under
 [Garage's](garage.md) 250 GB bucket quota.
 
-The server and the agents' port listen on loopback only, with no dashboard login: password login is
-off and no user exists, so only the public pages and `/nix-cache/` answer. Circus reads the S3
+The server (`fleet.circusPort`) and the queue-runner (`fleet.circusRpcPort`) listen on every interface,
+admitted only on `tailscale0`, and the tailnet policy grants them and Garage's port only to the agents.
+The agent protocol runs in plaintext inside WireGuard. Every agent host also substitutes from
+`/nix-cache/`, trusting `bastion-circus-1`. There is no dashboard login: password login is off and
+no user exists, so only the public pages and `/nix-cache/` answer. Circus reads the S3
 key's id from `CIRCUS_CACHE_UPLOAD__S3__ACCESS_KEY_ID` in a sops template, since its settings take
 the id only inline; the other secrets reach the units through the upstream module's
 `LoadCredential`.

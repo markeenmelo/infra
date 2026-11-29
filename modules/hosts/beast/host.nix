@@ -9,6 +9,7 @@
   fleet.hosts.beast.module = {
     imports = with config.flake.modules.nixos; [
       storage
+      circus-agent
       desktop
       gaming
       cache-client
