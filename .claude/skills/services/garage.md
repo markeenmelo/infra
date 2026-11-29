@@ -1,0 +1,24 @@
+# Garage
+
+[garage.nix](../../../modules/garage.nix) runs Garage, an S3-compatible object store, on bastion
+as the single home of the fleet's binary cache: build outputs go to its `nix-cache` bucket, so a
+host's own store holds only what it runs. Its data lives on `tank/garage` and its metadata on
+`apps/garage-meta` (declared in [data.nix](../../../modules/hosts/bastion/data.nix)), both
+outside the backups and the snapshots, since every object can be built again. The bucket's quota
+(`quota` in garage.nix) refuses uploads past 250 GB, and a slightly larger ZFS quota on `tank/garage`
+keeps the pool's other datasets (Immich, OpenCloud) safe even then. It runs as the
+`garage` user with a pinned uid, the owner of both datasets.
+
+The S3 API listens on every interface and the firewall admits it only on `tailscale0`; RPC and
+the admin API stay on loopback. Every request needs a credential: the RPC secret, the admin token,
+or an S3 key. Their secrets, `garage/rpc-secret`, `garage/admin-token`, `garage/circus-key-id` and
+`garage/circus-key-secret` in `secrets/hosts/bastion.yaml`, reach the units through `LoadCredential`
+and Garage's `GARAGE_*_FILE` variables. `garage-bucket` lays the one node out when the admin API reports no role,
+then creates the bucket and imports Circus's key through the admin API, so the key never appears
+on a command line; each run after that finds them in place. The datasets mount under
+`/var/cache/garage`, not `/var/lib/garage`, where nixpkgs' module would make it a state directory that
+systemd chowns through the whole cache at every start, since the rolled-back root recreates it
+owned by root; the unit instead chowns the two mount roots as root before it starts, once its
+required mounts are up. Rotating Circus's key means a new `garage/circus-key-id` with its secret, since Garage can change
+neither a key's secret nor reuse a deleted id: the rerun `garage-bucket` imports the new key, grants it
+the bucket, then deletes the old one, and fails on a new secret under the old id; the RPC secret and the admin token restart Garage.
