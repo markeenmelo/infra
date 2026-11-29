@@ -39,8 +39,11 @@ builds reuse them, and its Harmonia serves them signed with `bastion-cache-1`. A
 host can therefore reach every host's deployed system. Adding an agent means trusting that host this
 far.
 
-Circus's own dashboard stays unpublished, since Grafana is the fleet's only dashboard: password login
-is off and no user exists, so only its public pages, `/nix-cache/` and `/prometheus` answer.
+Circus's dashboard is `ci` on the LAN proxy (LAN and tailnet only), signed in through Authelia's
+public OIDC client `circus` with PKCE. Password login is off; the `circus-admins` group may sign in
+and is mapped to Circus's admin role on every login, so dropping someone from the group takes effect at
+their next sign-in or when the session expires (seven days). Without signing in, only the public pages,
+`/nix-cache/` and `/prometheus` answer.
 Prometheus scrapes `/prometheus` as the `circus` job, the journal carries the logs to Loki, and
 every job's result goes to its commit on GitHub as a `circus/JOB` status, through the fine-grained
 token `circus/github-token` (commit statuses, this repository only). Statuses land only on the

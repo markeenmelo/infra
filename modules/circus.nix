@@ -6,6 +6,7 @@
 }:
 let
   inherit (config.fleet)
+    domain
     hosts
     garagePort
     circusPort
@@ -16,6 +17,7 @@ let
   # public half of circus/signing-key in secrets/hosts/bastion.yaml
   signingKey = "bastion-circus-1:J0WoRIcxZBBaTQ8QVcD5+QMpZYQ+qy0c30ouNlglQHY=";
   cache = "http://${bastion}:${toString circusPort}/nix-cache";
+  dashboard = "https://ci.${domain}";
   gigabytes = n: n * 1000 * 1000 * 1000;
 in
 {
@@ -114,6 +116,27 @@ in
             host = "0.0.0.0";
             port = circusPort;
             password_login = false;
+            force_secure_cookies = true;
+          };
+          oauth.oidc.authelia = {
+            display_name = "Authelia";
+            issuer_url = "https://auth.${domain}";
+            client_id = "circus";
+            redirect_uri = "${dashboard}/api/v1/auth/oidc/authelia/callback";
+            scopes = [
+              "openid"
+              "profile"
+              "email"
+              "groups"
+            ];
+            groups_claim = "groups";
+            allowed_groups = [ "circus-admins" ];
+            role_mappings = [
+              {
+                group = "circus-admins";
+                role = "admin";
+              }
+            ];
           };
           evaluator = {
             systems = [ "x86_64-linux" ];
@@ -169,6 +192,20 @@ in
         after = [ "garage-bucket.service" ];
         serviceConfig.EnvironmentFile = config.sops.templates."circus.env".path;
       });
+      fleet = {
+        web.apps.ci.port = circusPort;
+        oidc.clients.circus = {
+          public = true;
+          client_name = "Circus";
+          redirect_uris = [ "${dashboard}/api/v1/auth/oidc/authelia/callback" ];
+          scopes = [
+            "openid"
+            "profile"
+            "email"
+            "groups"
+          ];
+        };
+      };
       services.prometheus.scrapeConfigs = [
         {
           job_name = "circus";
