@@ -16,12 +16,14 @@ let
           "https://nix-community.cachix.org?priority=50"
           "https://microvm.cachix.org?priority=50"
           "https://noctalia.cachix.org?priority=50"
+          "https://cache.nixos-cuda.org?priority=60"
         ];
         trusted-public-keys = lib.mkAfter [
           "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
           "microvm.cachix.org-1:oXnBc6hRE3eX5rSYdRyMYXnfzcCxC7yKPTbZXALsqys="
           "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+          "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
         ];
       };
     };
@@ -32,7 +34,7 @@ let
         enable = true;
         clean = {
           enable = true;
-          extraArgs = lib.mkDefault "--keep 10 --keep-since 14d";
+          extraArgs = "--keep 2";
         };
       };
     };
@@ -50,7 +52,14 @@ in
           allowed-users = [ "@wheel" ];
           auto-optimise-store = true;
         };
+        gc = lib.mkIf (!config.programs.nh.enable) {
+          automatic = true;
+          dates = "weekly";
+        };
       };
+      systemd.services.nix-gc.serviceConfig.ExecStartPre =
+        lib.mkIf (!config.programs.nh.enable)
+          "${lib.getExe' config.nix.package "nix-env"} --profile /nix/var/nix/profiles/system --delete-generations +2";
       documentation.enable = false;
       time.timeZone = "America/Toronto";
       boot = {

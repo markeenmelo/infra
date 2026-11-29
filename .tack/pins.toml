@@ -34,7 +34,7 @@ follows = { nixpkgs-lib = "nixpkgs" }
 # shortcut: upstream's older v2026.* date tags outrank v0.x under v{version}, widen the template once it releases past 0.x
 url = "github:NousResearch/hermes-agent"
 tag = "v0.{version}"
-follows = { flake-parts = "flake-parts", home-manager = "home-manager" }
+follows = { flake-parts = "flake-parts", home-manager = "home-manager", nixpkgs = "nixpkgs" }
 
 [inputs.home-manager]
 url = "github:nix-community/home-manager"
@@ -49,11 +49,6 @@ url = "github:numtide/llm-agents.nix"
 
 [inputs.luciole]
 url = "github:noctalia-dev/luciole/cachix"
-
-[inputs.mcp-nixos]
-url = "github:utensils/mcp-nixos"
-tag = "v{version}"
-follows = { nixpkgs = "nixpkgs", flake-parts = "flake-parts" }
 
 [inputs.microvm]
 url = "github:microvm-nix/microvm.nix"

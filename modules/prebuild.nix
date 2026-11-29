@@ -44,5 +44,12 @@ in
           echo "$rev" > "$STATE_DIRECTORY/built"
         '';
       };
+      preservation.preserveAt."/persist".directories = [
+        {
+          directory = "/var/lib/private/prebuild";
+          configureParent = true;
+          parent.mode = "0700";
+        }
+      ];
     };
 }
