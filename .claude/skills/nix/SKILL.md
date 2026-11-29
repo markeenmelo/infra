@@ -86,9 +86,9 @@ otherwise it is built against our nixpkgs, unless that build is too large to rep
 or upstream says its flake is not for consumers (Tailscale). Paseo's daemon and
 desktop app come from llm-agents, which numtide caches, and only its NixOS module from the `paseo` pin, held to the same release by an assertion in agents.nix.
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
-asleep, so every host gives up on an unreachable one after 2 attempts of 2 seconds
-(`connect-timeout`, `download-attempts` in [base.nix](../../../modules/base.nix)), not Nix's 5 attempts,
-and `fallback` then builds or tries the next cache; the same 2 attempts apply to every download. Every host trusts, after bastion's
+asleep, so every host gives up on an unreachable one sooner than Nix's defaults
+(`connect-timeout`, `download-attempts` in [base.nix](../../../modules/base.nix)), and `fallback` then
+builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Every host trusts, after bastion's
 cache and cache.nixos.org, the caches the pins' upstreams publish
 ([base.nix](../../../modules/base.nix)): numtide's for llm-agents, nix-community's, microvm's,
 and Noctalia's. A cache serves a pin only where it keeps its own nixpkgs; a pin that follows ours rarely hits it.
