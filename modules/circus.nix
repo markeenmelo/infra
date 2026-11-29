@@ -60,12 +60,12 @@ in
         speedFactor = 1;
       };
       beast = {
-        joinTokenHash = "@BEAST_JOIN_TOKEN_HASH@";
+        joinTokenHash = "b994542c0901c5e60dd2e953c94e3bcbe2ec50f198ebb10613898232db30f738";
         maxJobs = 4;
         speedFactor = 2;
       };
       thinkpad = {
-        joinTokenHash = "@THINKPAD_JOIN_TOKEN_HASH@";
+        joinTokenHash = "eee00ba437f918766942ac032da53ed3a3cf92b5cd0495088257d561dc64937c";
         maxJobs = 2;
         speedFactor = 1;
       };
