@@ -10,8 +10,10 @@ and so in `microvm@hermes`'s log. Inside runs
 module, from the `hermes-agent` tack pin, which follows the `v0.{version}` tag template in `.tack/pins.toml` that `just update`
 moves to the newest matching tag ([nix skill](../nix/SKILL.md)). The input keeps the nixpkgs upstream locked,
 one of the two exceptions to every host following one nixpkgs: upstream patches `patchelf` for that
-revision and the patch does not apply to the fleet's. The package is upstream's `messaging`
-variant, the chat gateways without the terminal UI, web and desktop parts. Evaluating it reads
+revision and the patch does not apply to the fleet's. The package is llm-agents' `hermes-agent`, which numtide's
+cache serves, so nothing is compiled; it can trail upstream's module by a few patch releases. Upstream's
+module renders its config with a `hermesVenv` only upstream's own package has, so a `shortcut:` in
+hermes.nix supplies one from llm-agents' build. Evaluating it reads
 its Python workspace from a filtered copy of the source, which a read-only evaluation
 (`nix flake check --no-build`, `nix eval --read-only`) cannot add to the store; the warm-up in the [nix skill](../nix/SKILL.md) covers it.
 

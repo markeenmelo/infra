@@ -59,7 +59,17 @@ let
 
       services.hermes-agent = {
         enable = true;
-        package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.messaging;
+        package =
+          let
+            hermes = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.hermes-agent;
+          in
+          # shortcut: upstream's module renders its config with the package's hermesVenv, which only upstream's own package has; this points it at llm-agents' cached build, drop once llm-agents ships a module or upstream publishes a cache
+          hermes
+          // {
+            hermesVenv = pkgs.writeShellScriptBin "python3" ''
+              PYTHONPATH=${hermes.unwrapped}/${hermes.unwrapped.python.sitePackages} exec ${hermes.pythonEnv}/bin/python3 "$@"
+            '';
+          };
         settings = {
           model = {
             provider = "openai-codex";
