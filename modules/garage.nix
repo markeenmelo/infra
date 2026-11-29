@@ -112,18 +112,24 @@ in
             fi
             want_id=$(< "$CREDENTIALS_DIRECTORY/circus-key-id")
             want_secret=$(< "$CREDENTIALS_DIRECTORY/circus-key-secret")
-            stored=$(api "http://127.0.0.1:3903/v2/GetKeyInfo?search=${key}&showSecretKey=true" 2> /dev/null) || stored={}
-            have_id=$(${lib.getExe pkgs.jaq} -r '.accessKeyId // ""' <<< "$stored")
-            have_secret=$(${lib.getExe pkgs.jaq} -r '.secretAccessKey // ""' <<< "$stored")
-            if [ "$have_id" != "$want_id" ] || [ "$have_secret" != "$want_secret" ]; then
-              [ -z "$have_id" ] || api -o /dev/null -X POST "http://127.0.0.1:3903/v2/DeleteKey?id=$have_id"
+            keys=$(api http://127.0.0.1:3903/v2/ListKeys)
+            if want=$want_id ${lib.getExe pkgs.jaq} -e 'any(.[]; .id == env.want)' <<< "$keys" > /dev/null; then
+              stored=$(api "http://127.0.0.1:3903/v2/GetKeyInfo?id=$want_id&showSecretKey=true")
+              if [ "$(${lib.getExe pkgs.jaq} -r .secretAccessKey <<< "$stored")" != "$want_secret" ]; then
+                echo "garage-bucket: Garage cannot change a key's secret; rotate circus-key-id together with circus-key-secret" >&2
+                exit 1
+              fi
+            else
               key_id=$want_id key_secret=$want_secret \
                 ${lib.getExe pkgs.jaq} -n '{ accessKeyId: env.key_id, secretAccessKey: env.key_secret, name: "${key}" }' |
                 api -o /dev/null -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:3903/v2/ImportKey
             fi
             ${garage} bucket info ${bucket} > /dev/null 2>&1 || ${garage} bucket create ${bucket}
-            ${garage} bucket allow --read --write --owner ${bucket} --key ${key}
+            ${garage} bucket allow --read --write --owner ${bucket} --key "$want_id"
             ${garage} bucket set-quotas --max-size ${quota} ${bucket}
+            for old in $(want=$want_id ${lib.getExe pkgs.jaq} -r '.[] | select(.name == "${key}" and .id != env.want) | .id' <<< "$keys"); do
+              api -o /dev/null -X POST "http://127.0.0.1:3903/v2/DeleteKey?id=$old"
+            done
           '';
         };
       };

@@ -19,5 +19,6 @@ on a command line; each run after that finds them in place. The datasets mount u
 `/var/cache/garage`, not `/var/lib/garage`, where nixpkgs' module would make it a state directory that
 systemd chowns through the whole cache at every start, since the rolled-back root recreates it
 owned by root; the unit instead chowns the two mount roots as root before it starts, once its
-required mounts are up. Rotating `garage/circus-key-*` reruns `garage-bucket`, which replaces the key
-when its id or secret differs from the sops values; the RPC secret and the admin token restart Garage.
+required mounts are up. Rotating Circus's key means a new `garage/circus-key-id` with its secret, since Garage can change
+neither a key's secret nor reuse a deleted id: the rerun `garage-bucket` imports the new key, grants it
+the bucket, then deletes the old one, and fails on a new secret under the old id; the RPC secret and the admin token restart Garage.
