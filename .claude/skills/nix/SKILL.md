@@ -91,7 +91,7 @@ asleep, so every host gives up on an unreachable one sooner than Nix's defaults
 builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Every host trusts, after bastion's
 cache and cache.nixos.org, the caches the pins' upstreams publish
 ([base.nix](../../../modules/base.nix)): numtide's for llm-agents, nix-community's, microvm's,
-and Noctalia's. A cache serves a pin only where it keeps its own nixpkgs; a pin that follows ours rarely hits it.
+and Noctalia's, and last the NixOS CUDA team's, which holds nixpkgs built with `cudaSupport` and serves nothing until a host turns that on. A cache serves a pin only where it keeps its own nixpkgs; a pin that follows ours rarely hits it.
 
 **Apps** — every operator task is a flake app built with `writeShellApplication`; switch to
 `writers.writePython3Bin` past ~100 lines or when it parses data. Only workflow YAML, `.envrc` and
