@@ -18,6 +18,13 @@ let
   signingKey = "bastion-circus-1:J0WoRIcxZBBaTQ8QVcD5+QMpZYQ+qy0c30ouNlglQHY=";
   cache = "http://${bastion}:${toString circusPort}/nix-cache";
   dashboard = "https://ci.${domain}";
+  callback = "${dashboard}/api/v1/auth/oidc/authelia/callback";
+  scopes = [
+    "openid"
+    "profile"
+    "email"
+    "groups"
+  ];
   gigabytes = n: n * 1000 * 1000 * 1000;
 in
 {
@@ -122,13 +129,8 @@ in
             display_name = "Authelia";
             issuer_url = "https://auth.${domain}";
             client_id = "circus";
-            redirect_uri = "${dashboard}/api/v1/auth/oidc/authelia/callback";
-            scopes = [
-              "openid"
-              "profile"
-              "email"
-              "groups"
-            ];
+            redirect_uri = callback;
+            inherit scopes;
             groups_claim = "groups";
             allowed_groups = [ "circus-admins" ];
             role_mappings = [
@@ -200,13 +202,8 @@ in
         oidc.clients.circus = {
           public = true;
           client_name = "Circus";
-          redirect_uris = [ "${dashboard}/api/v1/auth/oidc/authelia/callback" ];
-          scopes = [
-            "openid"
-            "profile"
-            "email"
-            "groups"
-          ];
+          redirect_uris = [ callback ];
+          inherit scopes;
         };
       };
       services.prometheus.scrapeConfigs = [
