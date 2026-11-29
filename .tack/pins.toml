@@ -7,6 +7,11 @@ type = "fetch"
 url = "github:anthropics/claude-plugins-official"
 type = "fetch"
 
+[inputs.circus]
+# shortcut: v0.14.0 lacks join tokens and OIDC dashboard login, add tag = "v{version}" once a later release carries them
+url = "github:manic-systems/circus"
+follows = { nixpkgs = "nixpkgs" }
+
 [inputs.decluttarr]
 url = "github:ManiMatter/decluttarr"
 type = "fetch"
