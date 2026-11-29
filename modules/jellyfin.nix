@@ -24,7 +24,6 @@ in
       gpu = "${utils.escapeSystemdPath config.fleet.renderDevice}.device";
       media = dirOf config.nixflix.mediaDir;
       secret = name: { _secret = config.sops.secrets."jellyfin-${name}".path; };
-      sso = pkgs.callPackage ./jellyfin-sso.pkg.nix { };
       autheliaUsers = map lib.toLower (lib.attrNames config.fleet.people);
     in
     {
@@ -152,7 +151,9 @@ in
             enable = true;
             apiName = "SSO-Auth";
             package = inputs.nixflix.lib.buildJellyfinPlugin { inherit pkgs; } {
-              inherit (sso) pname version src;
+              pname = "jellyfin-plugin-sso";
+              inherit ((lib.importJSON ../.tack/pins.lock.json).jellyfin-sso) version;
+              src = inputs.jellyfin-sso;
               passthru.pluginDirName = "SSO Authentication";
             };
             config.OidConfigs.authelia = {

@@ -1,4 +1,5 @@
-_: {
+{ inputs, ... }:
+{
   flake.modules.nixos.desktop =
     {
       config,
@@ -186,7 +187,7 @@ _: {
               {
                 name = "pinned";
                 kind = "path";
-                location = "${pkgs.callPackage ./noctalia-plugins.pkg.nix { }}";
+                location = "${pkgs.callPackage ./noctalia-plugins.pkg.nix { src = inputs.noctalia-plugins; }}";
                 enabled = true;
               }
             ];
