@@ -143,6 +143,8 @@ in
           evaluator = {
             systems = [ "x86_64-linux" ];
             max_concurrent_evals = 1;
+            # shortcut: Circus allows a GitHub pin only as github:OWNER/REPO, but tack fetches public pins from https://github.com/OWNER/REPO/archive/ and pins' inputs reach channel tarballs, so restricted evaluation is off; turn it back on once Circus derives those prefixes from the tack lock
+            restrict_eval = false;
           };
           queue_runner = {
             local_systems = [ ];
