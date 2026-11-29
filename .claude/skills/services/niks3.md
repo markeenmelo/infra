@@ -1,0 +1,20 @@
+# niks3
+
+[niks3.nix](../../../modules/niks3.nix) runs niks3 on bastion, the write path and the reader of
+the fleet's binary cache in [Garage](garage.md)'s `nix-cache` bucket. A builder asks it for an
+upload, gets presigned URLs and puts the NARs straight into Garage; niks3 signs each narinfo with
+`niks3/sign-key`, records the closure in its PostgreSQL database (`niks3`, dumped by the backups
+like the others) and, once a day, deletes from the bucket what no upload of the last 30 days
+still references (`services.niks3.gc`). Garage's bucket quota stays the hard cap.
+
+The bucket is private, so hosts read the cache through niks3 (`readProxy`): it answers the
+narinfo itself and redirects each NAR to a Garage URL presigned for 15 minutes, which anyone
+holding it can fetch until it expires. It listens on every interface, admitted only on
+`tailscale0` (`fleet.nixCachePort`). Uploading needs the bearer token `niks3/api-token`, at least
+36 characters; reading needs none. Its S3 credentials are Garage's key for the bucket, read from
+the same sops keys Garage imports (`garage/circus-key-id`, `garage/circus-key-secret`) under
+niks3's own account.
+
+The module comes from the `niks3` tack pin, a source pin that follows release tags; the binaries
+are nixpkgs' `niks3`, which cache.nixos.org serves, so the two can differ by a release. A flag the
+module passes that the binary lacks stops the unit at start, and the deploy rolls back.
