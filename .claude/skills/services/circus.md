@@ -2,9 +2,10 @@
 
 [circus.nix](../../../modules/circus.nix) runs Circus, the fleet's CI and build farm, on bastion:
 its server, its evaluator and its queue-runner, with their state in the shared PostgreSQL
-(the `circus` database, dumped by the backups like the others). The evaluator polls the `dev` and
-`main` branches of this repository and evaluates `checks.x86_64-linux`, which holds every host and
-VM test, so a branch's builds are the same set the `linux` job builds. The queue-runner builds
+(the `circus` database, dumped by the backups like the others). The evaluator polls the `main`
+branch of this repository, the only one the operator approves, and evaluates `checks.x86_64-linux`,
+which holds every host and VM test: the same set the `linux` job builds. Nothing from `dev` is built
+here or signed with the key the hosts will trust. The queue-runner builds
 nothing itself (`local_systems` is empty): it hands each derivation to an agent.
 
 An agent (`circus-agent` in the same file) joins with a join token. The runner keeps only the

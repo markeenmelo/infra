@@ -93,10 +93,7 @@ in
             {
               name = "infra";
               repository_url = "https://github.com/markeenmelo/infra";
-              jobsets = map jobset [
-                "dev"
-                "main"
-              ];
+              jobsets = [ (jobset "main") ];
             }
           ];
         };
