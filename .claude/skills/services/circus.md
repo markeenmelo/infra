@@ -9,7 +9,8 @@ nothing itself (`local_systems` is empty): it hands each derivation to an agent.
 
 An agent (`circus-agent` in the same file) joins with a join token. The runner keeps only the
 token's SHA-256 (`joinTokenHash`); the agent trades the token once for its own session and keeps it
-in `/var/lib/circus-agent`, persisted so a reboot does not join again under a new identity. Agents
+in `/var/lib/circus-agent`, persisted so a reboot does not join again under a new identity; both it and
+the build logs in `/var/lib/circus` stay out of the backups, since a rebuild makes them again. Agents
 upload what they build straight to Garage's `nix-cache` bucket through presigned URLs, and the
 queue-runner checks each upload before it signs it with `circus/signing-key`; the server serves
 `/nix-cache/` and redirects each NAR download to a short-lived Garage URL. Only these uploads count
