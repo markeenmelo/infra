@@ -23,8 +23,9 @@ included, as nh does on the workstations. The `deploy` binary and the activator 
 nixpkgs' package, taken from the binary cache; the input supplies only its library.
 
 A host builds itself unless its `nix.settings.max-jobs` is 0 (bastion, which runs the builder
-in [builder.nix](../../../modules/builder.nix), the edge and beast); a host that imports
-`remote-builds` (the thinkpad) or refuses local builds (inspiron) is built on the deploying machine, which from the thinkpad spreads the build over beast (while awake) and bastion by load and speed factor. The deploying
+in [builder.nix](../../../modules/builder.nix), the edge, beast and the thinkpad, whose `remote-builds` sends each build to beast (while awake) or
+bastion by load and speed factor first, and builds locally only when neither has a free slot or answers,
+up to its Circus agent's `maxJobs`); a host that refuses local builds (inspiron) is built on the deploying machine. The deploying
 machine receives the whole closure back from the builder; deploy-rs then pushes it with
 `--substitute-on-destination`, so the target fetches from the Harmonia cache of whichever builder (bastion or beast) built each path.
 The builders (bastion and beast, `build-host`) trust the admin clients' build keys alone: the edge builds itself, and the tailnet

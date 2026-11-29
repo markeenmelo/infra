@@ -26,12 +26,23 @@ in
             import headers
           '')
           (lib.concatStrings (
-            lib.mapAttrsToList (name: app: ''
-              @${name} host ${name}.${domain}
-              handle @${name} {
-                reverse_proxy ${app.address}:${toString app.port}
-              }
-            '') config.fleet.web.apps
+            lib.mapAttrsToList (
+              name: app:
+              ''
+                @${name} host ${name}.${domain}
+                handle @${name} {
+              ''
+              + lib.concatImapStrings (i: matcher: ''
+                @${name}-denied-${toString i} {
+                  ${matcher}
+                }
+                respond @${name}-denied-${toString i} 404
+              '') app.lanDenied
+              + ''
+                  reverse_proxy ${app.address}:${toString app.port}
+                }
+              ''
+            ) config.fleet.web.apps
           ))
           (lib.mkAfter ''
             handle {

@@ -101,6 +101,16 @@ in
             }
             export TF_VAR_fleet_edge_address=${lib.escapeShellArg edge}
             export TF_VAR_fleet_cache_port=${toString config.fleet.cachePort}
+            export TF_VAR_fleet_circus=${
+              lib.escapeShellArg (
+                builtins.toJSON {
+                  port = config.fleet.circusPort;
+                  rpc_port = config.fleet.circusRpcPort;
+                  garage_port = config.fleet.garagePort;
+                  agents = lib.attrNames (removeAttrs config.fleet.circusAgents [ "bastion" ]);
+                }
+              )
+            }
             export TF_VAR_fleet_public_port=${toString config.fleet.publicPort}
             export TF_VAR_fleet_bans_port=${toString config.fleet.bansPort}
             export TF_VAR_fleet_paseo_port=${toString config.fleet.paseoPort}

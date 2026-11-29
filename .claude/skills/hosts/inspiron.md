@@ -85,5 +85,5 @@ the Kids VLAN's content filter.
 ## Builds
 
 It never builds: `max-jobs` is 0, so `deploy` builds it on the deploying machine (from the thinkpad,
-on bastion) and copies the closure over, and inspiron holds no builder key, which would let a
+on beast or bastion, or on the laptop itself when neither has room) and copies the closure over, and inspiron holds no builder key, which would let a
 compromised game write into bastion's trusted store.
