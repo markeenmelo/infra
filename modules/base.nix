@@ -55,15 +55,9 @@ in
           dates = "weekly";
         };
       };
-      systemd.services.generations-clean = lib.mkIf (!config.programs.nh.enable) {
-        description = "Delete all but the newest two system generations";
-        startAt = "weekly";
-        before = [ "nix-gc.service" ];
-        enableStrictShellChecks = true;
-        path = [ config.nix.package ];
-        serviceConfig.Type = "oneshot";
-        script = "nix-env --profile /nix/var/nix/profiles/system --delete-generations +2";
-      };
+      systemd.services.nix-gc.serviceConfig.ExecStartPre =
+        lib.mkIf (!config.programs.nh.enable)
+          "${lib.getExe' config.nix.package "nix-env"} --profile /nix/var/nix/profiles/system --delete-generations +2";
       documentation.enable = false;
       time.timeZone = "America/Toronto";
       boot = {
