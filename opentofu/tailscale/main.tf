@@ -184,7 +184,7 @@ locals {
       { src = "tag:ci", proto = "tcp", accept = ["bastion:${var.fleet_cache_port}", "beast:${var.fleet_cache_port}"], deny = ["tag:server:22", "tag:agent:22", "tag:agent:${var.fleet_paseo_port}", "bastion:443", "tag:admin-client:22", "bastion:${var.fleet_state_port}", "tag:kid:22"] },
       { src = "tag:agent", proto = "tcp", accept = ["bastion:443"], deny = ["tag:server:22", "tag:admin-client:22", "tag:kid:22", "bastion:${var.fleet_public_port}", "bastion:${var.fleet_bans_port}", "bastion:53", "bastion:${var.fleet_cache_port}", "beast:${var.fleet_cache_port}", "bastion:${var.fleet_state_port}"] },
       { src = "edge", proto = "tcp", accept = ["bastion:${var.fleet_public_port}", "bastion:${var.fleet_bans_port}"], deny = ["bastion:443", "bastion:${var.fleet_cache_port}", "beast:${var.fleet_cache_port}", "bastion:${var.fleet_state_port}"] },
-      { src = "beast", proto = "tcp", accept = local.circus_ports },
+      { src = "beast", proto = "tcp", accept = concat(local.circus_ports, local.nix_cache) },
       { src = "tag:kid", proto = "tcp", accept = local.nix_cache, deny = ["bastion:${local.circus.port}", "bastion:${local.circus.rpc_port}"] },
       { src = "tag:agent", proto = "tcp", deny = local.nix_cache },
       { src = "edge", proto = "tcp", deny = local.nix_cache },
