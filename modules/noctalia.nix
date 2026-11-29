@@ -4,7 +4,6 @@
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     let
@@ -20,7 +19,6 @@
     {
       services = {
         displayManager.noctalia-greeter = {
-          package = inputs.noctalia-greeter.packages.${pkgs.stdenv.hostPlatform.system}.default;
           enable = true;
           settings = {
             session.default = "Umbriel";
@@ -87,7 +85,6 @@
     in
     {
       programs.noctalia = {
-        package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
         enable = true;
         systemd.enable = true;
         settings = {
@@ -190,7 +187,7 @@
               {
                 name = "pinned";
                 kind = "path";
-                location = "${pkgs.callPackage ./noctalia-plugins.pkg.nix { }}";
+                location = "${pkgs.callPackage ./noctalia-plugins.pkg.nix { src = inputs.noctalia-plugins; }}";
                 enabled = true;
               }
             ];

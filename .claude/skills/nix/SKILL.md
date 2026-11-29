@@ -9,7 +9,7 @@ description: "How this flake is organized (dendritic flake-parts + import-tree):
 [tack](https://docs.manic.systems/tack) pins in [pins.toml](../../../.tack/pins.toml) and locks in
 `.tack/pins.lock.json`. Every file under `modules/` is a flake-parts module for one concern, and
 nothing Nix lives elsewhere but tack's generated resolver, `.tack/default.nix`, which the
-`tack-resolver` check in [pins.nix](../../../modules/pins.nix) holds to the tack pin's own.
+`tack-resolver` check in [pins.nix](../../../modules/pins.nix) holds to the one in nixpkgs' `tack` source.
 [flake-parts.nix](../../../modules/flake-parts.nix) lists the systems and loads the flake module
 that makes `flake.modules.*` exist. [base.nix](../../../modules/base.nix) is what a host gets
 before any role.
@@ -67,7 +67,9 @@ follows the one `nixpkgs`. No overlays unless nixpkgs forces one, no `inputs.sel
 no mixed package sets. `with` only for capability imports. Some pins keep the nixpkgs their upstream
 locked: `hermes-agent` ([guests: hermes](../guests/hermes.md)); and, because an upstream cache
 holds a package only as built against its own nixpkgs, `llm-agents` (Claude Code, pi,
-cursor-agent, rtk and Paseo from numtide's cache), noctalia-dev's pins (Noctalia's cache) and `tack`.
+cursor-agent, rtk and Paseo from numtide's cache) and noctalia-dev's pins (Umbriel and Luciole from
+Noctalia's cache). A package nixpkgs ships at the same release comes from nixpkgs, not a pin: `tack`,
+`nix-update`, Noctalia and its greeter.
 
 **Merging** — let the module system merge; `//` is shallow and skips priorities, so it appears
 nowhere in Nix here: config shared between classes or hosts is a module both import, and a value
@@ -83,11 +85,13 @@ nixpkgs, and tracks the branch upstream's CI caches when that is not a tag, so t
 otherwise it is built against our nixpkgs, unless that build is too large to repeat (Zed, Ghostty)
 or upstream says its flake is not for consumers (Tailscale). Paseo's daemon and
 desktop app come from llm-agents, which numtide caches, and only its NixOS module from the `paseo` pin, held to the same release by an assertion in agents.nix.
-Substituters go in `nix.settings`, never flake `nixConfig`. Every host trusts, after bastion's
+Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
+asleep, so every host gives up on an unreachable one sooner than Nix's defaults
+(`connect-timeout`, `download-attempts` in [base.nix](../../../modules/base.nix)), and `fallback` then
+builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Every host trusts, after bastion's
 cache and cache.nixos.org, the caches the pins' upstreams publish
 ([base.nix](../../../modules/base.nix)): numtide's for llm-agents, nix-community's, microvm's,
-tack's and Noctalia's. A cache serves a pin only where it keeps its own nixpkgs; a pin that follows ours rarely hits it.
-A host importing `ncro` ([ncro.nix](../../../modules/ncro.nix)) also runs ncro on loopback with every one of those substituters as an upstream, racing narinfo lookups and dropping an upstream its probes find down (beast asleep); Nix does not route through it yet, so it can be measured beside the substituters it would replace.
+and Noctalia's. A cache serves a pin only where it keeps its own nixpkgs; a pin that follows ours rarely hits it.
 
 **Apps** — every operator task is a flake app built with `writeShellApplication`; switch to
 `writers.writePython3Bin` past ~100 lines or when it parses data. Only workflow YAML, `.envrc` and
@@ -103,7 +107,7 @@ every flake app, which is what runs shellcheck on them, and `format` fails on un
 `justfile` ([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`. `links` fails on a relative Markdown link whose target is missing.
 What CI builds when is in [README.md](../../../README.md#ci) and [check.yml](../../../.github/workflows/check.yml), which builds every check when the base does not evaluate. A check whose derivation matches the base's is
 not rebuilt: a pull request into `main` builds what differs from `main`, and a push to `main` builds everything.
-A pull request into any other branch only evaluates and builds the cheap `format`, `secrets` and `links` checks. A package that filters a source into the store while it is evaluated (Hermes' Python workspace, ncro's vendored Cargo source) cannot be evaluated read-only, so [check.yml](../../../.github/workflows/check.yml) and `just check` evaluate every host's system once before `nix flake check --no-build`. Assertions guard
+A pull request into any other branch only evaluates and builds the cheap `format`, `secrets` and `links` checks. A package that filters a source into the store while it is evaluated (Hermes' Python workspace) cannot be evaluated read-only, so [check.yml](../../../.github/workflows/check.yml) and `just check` evaluate every host's system once before `nix flake check --no-build`. Assertions guard
 independently contributed policy, never a value against the expression that produced it.
 
 **Language** — `let`, never `rec`; `inherit` over repetition; conditional config through
@@ -135,8 +139,9 @@ a provider move needs a `tofu plan` with no changes. Updates take the newest rel
 at once, with no release-age cool-down: that read is the only gate. A source tree the fleet
 fetches from a Git forge is a `type = "fetch"` pin, left at the default `fetch_mode`, whose eval
 fetch gives the same store path as `fetchFromGitHub`; a package built from it is a `NAME.pkg.nix`
-that takes `src` from `inputs`. Only what a pin cannot lock stays in `pins` for nix-update: a
-build with its own dependency hash, a sparse checkout, a release asset. Never hand-edit
+that takes `src` from `inputs`. A release file is a `type = "fixed"` pin with a `tag` template, read
+as `inputs.NAME`, its version from `pins.lock.json`. Only what a pin cannot lock stays in `pins` for
+nix-update: a build with its own dependency hash (Caddy with its plugins). Never hand-edit
 `pins.lock.json`: the resolver fetches a locked input by `narHash`, so a revision bump without its
 hash keeps the old tree where cached and fails elsewhere; `nix run .#tack -- update PIN` instead. Each pin keeps its
 own version literal so only that line is rewritten.

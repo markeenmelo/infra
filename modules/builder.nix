@@ -1,6 +1,7 @@
 { config, lib, ... }:
 let
-  inherit (config.fleet) hosts circusAgents;
+  inherit (config.fleet) hosts;
+  inherit (config.flake.modules.nixos) niks3-cache niks3-upload;
   port = config.fleet.cachePort;
   priority = 50;
   builders = {
@@ -8,11 +9,15 @@ let
       hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICMInx05Ck0g1CMi7PlOOxABh/o8rDFnZAJxNXwPgiih";
       # public half of harmonia-sign-key in secrets/hosts/bastion.yaml
       cacheKey = "bastion-cache-1:KdPVnZyY7c8KxpwJ4V5xNwuQmfdiu8CN3XJ9g3+ecZQ=";
+      maxJobs = 2;
+      speedFactor = 1;
     };
     beast = {
       hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPXndlFVNQh7GH5OHUsoavMfPSxq5Z65/3zKkqcEPsSR";
       # public half of harmonia-sign-key in secrets/hosts/beast.yaml
       cacheKey = "beast-cache-1:NaFlssuO9j/YvQ7aEBMcUkKzQOQFiD4TcgpKsBzRZ40=";
+      maxJobs = 4;
+      speedFactor = 2;
     };
   };
   # the key each admin client's nix daemon presents to the builders; private half is nix-build-ssh-key
@@ -25,6 +30,7 @@ let
       others = lib.filterAttrs (name: _: name != config.networking.hostName) builders;
     in
     {
+      imports = [ niks3-cache ];
       nix.settings = {
         substituters = lib.mapAttrsToList (
           name: _: "http://${hosts.${name}.tailnetAddress}:${toString port}?priority=${toString priority}"
@@ -61,7 +67,7 @@ let
             hosts.${name}.system
             "i686-linux"
           ];
-          inherit (circusAgents.${name}) maxJobs speedFactor;
+          inherit (builder) maxJobs speedFactor;
           supportedFeatures = [
             "big-parallel"
             "kvm"
@@ -73,6 +79,10 @@ let
   buildHost =
     { config, ... }:
     {
+      imports = [
+        niks3-cache
+        niks3-upload
+      ];
       nix.sshServe = {
         enable = true;
         protocol = "ssh-ng";
@@ -120,16 +130,11 @@ in
   config.flake.modules.nixos.cache-client = cacheClient;
 
   config.flake.modules.nixos.remote-builds =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
+    { lib, pkgs, ... }:
     {
       imports = [ remoteBuilds ];
       nix.settings.max-jobs = lib.mkIf (pkgs.stdenv.hostPlatform.system == hosts.bastion.system) (
-        circusAgents.${config.networking.hostName}.maxJobs or 0
+        lib.mkDefault 0
       );
     };
 }

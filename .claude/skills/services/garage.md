@@ -15,12 +15,12 @@ or an S3 key. Their secrets, `garage/rpc-secret`, `garage/admin-token`, `garage/
 `garage/circus-key-secret` in `secrets/hosts/bastion.yaml`, reach the units through `LoadCredential`
 and Garage's `GARAGE_*_FILE` variables, with `GARAGE_ALLOW_WORLD_READABLE_SECRETS` set because systemd hands
 credentials over as mode 0440 in a directory only the unit can read, which Garage's owner-only check
-refuses (Circus reads the key id from a sops template instead, see [circus.md](circus.md)). `garage-bucket` lays the one node out when the admin API reports no role,
-then creates the bucket and imports Circus's key through the admin API, so the key never appears
+refuses ([niks3](niks3.md) loads the same two keys as credentials). `garage-bucket` lays the one node out when the admin API reports no role,
+then creates the bucket and imports the bucket's key through the admin API, so the key never appears
 on a command line; each run after that finds them in place. The datasets mount under
 `/var/cache/garage`, not `/var/lib/garage`, where nixpkgs' module would make it a state directory that
 systemd chowns through the whole cache at every start, since the rolled-back root recreates it
 owned by root; the unit instead chowns the two mount roots as root before it starts, once its
-required mounts are up. Rotating Circus's key means a new `garage/circus-key-id` with its secret, since Garage can change
+required mounts are up. Rotating the bucket's key (the sops names still say `circus`, after its first user) means a new `garage/circus-key-id` with its secret, since Garage can change
 neither a key's secret nor reuse a deleted id: the rerun `garage-bucket` imports the new key, grants it
 the bucket, then deletes the old one, and fails on a new secret under the old id; the RPC secret and the admin token restart Garage.

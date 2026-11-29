@@ -17,10 +17,6 @@ let
     "radarr"
     "prowlarr"
   ];
-  indexers = [
-    "Knaben"
-    "YTS"
-  ];
   easynewsPort = 8084;
   usenetIndexers = [
     {
@@ -34,6 +30,19 @@ let
     {
       name = "altHUB";
       baseUrl = "https://api.althub.co.za";
+    }
+    {
+      name = "NzbPlanet";
+      baseUrl = "https://api.nzbplanet.net";
+    }
+    {
+      name = "Miatrix";
+      baseUrl = "https://www.miatrix.com";
+    }
+    {
+      name = "DrunkenSlug";
+      baseUrl = "https://drunkenslug.com";
+      priority = 50;
     }
     {
       name = "Easynews";
@@ -81,9 +90,6 @@ let
         ::1 localhost
         ${bridgeAddress} auth.${domain}
       '';
-      qbittorrent = config.nixflix.torrentClients.qbittorrent;
-      inherit (config.services.qbittorrent) webuiPort;
-      sabnzbd = config.nixflix.usenetClients.sabnzbd;
       secret = name: { _secret = "${secretDir}/${name}"; };
       appPort = name: config.nixflix.${name}.config.hostConfig.port;
       confined = {
@@ -107,62 +113,6 @@ let
             [ ''echo "Response body omitted: it may echo API keys."'' ] ++ lib.attrValues rewrites
           ) script
         );
-      decluttarrApps = seerrApps;
-      decluttarrEnv = map (name: "${lib.toUpper name}_API_KEY") (decluttarrApps ++ [ "sabnzbd" ]) ++ [
-        "QBITTORRENT_PASSWORD"
-      ];
-      envTag = name: "@ENV:${name}@";
-      decluttarrConfig = pkgs.writeText "decluttarr.yaml" (
-        lib.replaceStrings (map (name: ''"${envTag name}"'') decluttarrEnv)
-          (map (name: "!ENV ${name}") decluttarrEnv)
-          (
-            builtins.toJSON {
-              general = {
-                test_run = false;
-              };
-              job_defaults.max_strikes = 5;
-              jobs = {
-                remove_bad_files = true;
-                remove_failed_imports.message_patterns = [
-                  "*Found potentially dangerous file with extension*"
-                  "Invalid video file*"
-                  "No files found are eligible for import*"
-                ];
-                remove_failed_downloads = true;
-                remove_metadata_missing = true;
-                remove_stalled = true;
-                remove_slow = true;
-                remove_missing_files = true;
-                remove_orphans = true;
-                remove_done_seeding.target_categories = decluttarrApps;
-                search_missing = true;
-                search_unmet_cutoff = true;
-                detect_deletions = true;
-              };
-              instances = lib.genAttrs decluttarrApps (name: [
-                {
-                  base_url = "http://${namespaceAddress}:${toString (appPort name)}";
-                  api_key = envTag "${lib.toUpper name}_API_KEY";
-                }
-              ]);
-              download_clients = {
-                qbittorrent = [
-                  {
-                    base_url = "http://${namespaceAddress}:${toString webuiPort}";
-                    username = "marcos";
-                    password = envTag "QBITTORRENT_PASSWORD";
-                  }
-                ];
-                sabnzbd = [
-                  {
-                    base_url = "http://${namespaceAddress}:${toString sabnzbd.settings.misc.port}";
-                    api_key = envTag "SABNZBD_API_KEY";
-                  }
-                ];
-              };
-            }
-          )
-      );
       storageEfficient = {
         quality_profiles = lib.mkDefault (
           lib.mkAfter [
@@ -202,32 +152,6 @@ let
             wgConfFile = "/run/pia-${vpn}/wg.conf";
             allowedIngress = [ ];
           };
-          torrentClients.qbittorrent = {
-            enable = true;
-            vpn.enable = true;
-            profileDir = "${config.nixflix.stateDir}/qbittorrent";
-            password = secret "qbittorrent-password";
-            serverConfig = {
-              BitTorrent.Session = {
-                QueueingSystemEnabled = true;
-                IgnoreSlowTorrentsForQueueing = true;
-                SlowTorrentsDownloadRate = 2;
-                SlowTorrentsUploadRate = 2;
-                SlowTorrentsInactivityTimer = 60;
-                MaxActiveDownloads = 10;
-                MaxActiveTorrents = 20;
-                MaxActiveUploads = 10;
-                GlobalMaxRatio = 0.5;
-                GlobalMaxSeedingMinutes = 30;
-                GlobalUPSpeedLimit = 500;
-                ReannounceWhenAddressChanged = true;
-              };
-              Preferences.WebUI = {
-                Username = "marcos";
-                ServerDomains = "qbittorrent.${domain}";
-              };
-            };
-          };
           usenetClients.sabnzbd = {
             enable = true;
             settings = {
@@ -259,27 +183,21 @@ let
           };
           recyclarr = {
             enable = true;
-            config = lib.genAttrs decluttarrApps (name: {
+            config = lib.genAttrs seerrApps (name: {
               ${name} = storageEfficient;
             });
           };
-          prowlarr.config.indexers =
-            map (name: {
-              inherit name;
-              enable = true;
-              "torrentBaseSettings.appMinimumSeeders" = 5;
-            }) indexers
-            ++ map (
-              indexer:
-              lib.mkMerge [
-                indexer
-                {
-                  enable = true;
-                  priority = 10;
-                  apiKey = secret "${lib.toLower indexer.name}-api-key";
-                }
-              ]
-            ) usenetIndexers;
+          prowlarr.config.indexers = map (
+            indexer:
+            lib.mkMerge [
+              indexer
+              {
+                enable = true;
+                priority = lib.mkDefault 10;
+                apiKey = secret "${lib.toLower indexer.name}-api-key";
+              }
+            ]
+          ) usenetIndexers;
         }
         (lib.genAttrs apps (name: {
           enable = true;
@@ -307,20 +225,12 @@ let
           };
         }))
       ];
-      # the uid bastion allocated to qbittorrent, which owns its state; nixflix forces the whole account, so it is restated
-      users.users.qbittorrent = lib.mkOverride 49 {
-        uid = 994;
-        isSystemUser = true;
-        inherit (config.services.qbittorrent) group;
-      };
       systemd.services = lib.mkMerge [
         (lib.genAttrs
           (
             apps
             ++ [
-              "qbittorrent"
               "sabnzbd"
-              "decluttarr"
             ]
           )
           (_: {
@@ -344,43 +254,6 @@ let
           };
           prowlarr-applications.script = withoutResponseBody "applications" { };
           recyclarr.vpnConfinement = confined;
-          decluttarr = {
-            description = "Clean the arr queues and download clients, and search for missing media";
-            after = map (name: "${name}.service") (
-              decluttarrApps
-              ++ [
-                "qbittorrent"
-                "sabnzbd"
-              ]
-            );
-            wantedBy = [ "multi-user.target" ];
-            vpnConfinement = confined;
-            enableStrictShellChecks = true;
-            serviceConfig = {
-              DynamicUser = true;
-              SupplementaryGroups = [ config.nixflix.globals.libraryOwner.group ];
-              Restart = "on-failure";
-              RestartSec = "30s";
-              StateDirectory = "decluttarr";
-              WorkingDirectory = "%S/decluttarr";
-              LoadCredential =
-                map (name: "${name}:${secretDir}/${name}") (
-                  map (name: "${name}-api-key") (decluttarrApps ++ [ "sabnzbd" ])
-                )
-                ++ [ "QBITTORRENT_PASSWORD:${secretDir}/qbittorrent-password" ];
-            };
-            script = ''
-              mkdir -p config
-              ln -sfn ${decluttarrConfig} config/config.yaml
-              ${lib.concatMapStrings (name: ''
-                ${lib.toUpper name}_API_KEY=$(< "$CREDENTIALS_DIRECTORY/${name}-api-key")
-                export ${lib.toUpper name}_API_KEY
-              '') (decluttarrApps ++ [ "sabnzbd" ])}
-              QBITTORRENT_PASSWORD=$(< "$CREDENTIALS_DIRECTORY/QBITTORRENT_PASSWORD")
-              export QBITTORRENT_PASSWORD
-              exec ${lib.getExe (pkgs.callPackage ./decluttarr.pkg.nix { src = inputs.decluttarr; })}
-            '';
-          };
           sabnzbd-categories = {
             wantedBy = [ "sabnzbd.service" ];
             partOf = [ "sabnzbd.service" ];
@@ -411,96 +284,6 @@ let
                 --bind 127.0.0.1:${toString easynewsPort} --threads 4
             '';
           };
-          qbittorrent.serviceConfig = {
-            Restart = "on-failure";
-            RestartSec = "5s";
-            LoadCredential = [
-              "webui-password-hash:${secretDir}/qbittorrent-password-hash"
-            ];
-            ExecStartPre = lib.mkAfter [
-              (lib.getExe (
-                pkgs.writeShellApplication {
-                  name = "qbittorrent-webui-password";
-                  runtimeInputs = [ pkgs.gawk ];
-                  text = ''
-                    umask 077
-                    conf=${qbittorrent.profileDir}/qBittorrent/config/qBittorrent.conf
-                    HASH=$(< "$CREDENTIALS_DIRECTORY/webui-password-hash") awk '
-                      /^WebUI\\Password_PBKDF2=/ { next }
-                      { print }
-                      /^\[Preferences\]$/ { print "WebUI\\Password_PBKDF2=" ENVIRON["HASH"] }
-                    ' "$conf" > "$conf.new"
-                    mv "$conf.new" "$conf"
-                  '';
-                }
-              ))
-            ];
-          };
-          qbittorrent-port-forward = {
-            description = "Keep PIA's forwarded port open for qBittorrent";
-            after = [
-              "${vpn}.service"
-              "qbittorrent.service"
-            ];
-            requires = [ "${vpn}.service" ];
-            bindsTo = [ "qbittorrent.service" ];
-            wantedBy = [ "qbittorrent.service" ];
-            path = [
-              pkgs.curl
-              pkgs.iproute2
-              pkgs.iptables
-              pkgs.jaq
-            ];
-            enableStrictShellChecks = true;
-            serviceConfig = {
-              Restart = "on-failure";
-              RestartSec = "30s";
-              RestartSteps = 6;
-              RestartMaxDelaySec = "30min";
-              NotifyAccess = "all";
-              RuntimeDirectory = "qbittorrent-port-forward";
-              RuntimeDirectoryMode = "0700";
-              UMask = "0077";
-              LoadCredential = [
-                "password:${secretDir}/qbittorrent-password"
-                "pia-username:${config.sops.secrets.pia-username.path}"
-                "pia-password:${config.sops.secrets.pia-password.path}"
-              ];
-            };
-            script = ''
-              api=http://${namespaceAddress}:${toString webuiPort}/api/v2
-              server=${dirOf config.vpnNamespaces.${vpn}.wireguardConfigFile}/server.json
-              cd "$RUNTIME_DIRECTORY"
-              cn=$(jaq -r .cn "$server")
-              tunnel() { ip netns exec ${vpn} curl -fsS --retry 3 --max-time 30 "$@"; }
-              pf() { tunnel -G --connect-to "$cn::$(jaq -r .gateway "$server"):" --cacert ${./pia.crt} "$@"; }
-              fw() { ip netns exec ${vpn} iptables "$@"; }
-              tunnel --form "username=<$CREDENTIALS_DIRECTORY/pia-username" --form "password=<$CREDENTIALS_DIRECTORY/pia-password" \
-                https://www.privateinternetaccess.com/api/client/v2/token | jaq -je .token > token
-              pf --data-urlencode token@token "https://$cn:19999/getSignature" > signature.json
-              jaq -e '.status == "OK"' signature.json > /dev/null
-              jaq -j .payload signature.json > payload
-              jaq -j .signature signature.json > signature
-              port=$(base64 -d payload | jaq -er .port)
-              bind() { pf --data-urlencode payload@payload --data-urlencode signature@signature "https://$cn:19999/bindPort" | jaq -e '.status == "OK"' > /dev/null; }
-              bind
-              fw -N qbittorrent-port 2>/dev/null || true
-              fw -C INPUT -j qbittorrent-port 2>/dev/null || fw -I INPUT -j qbittorrent-port
-              fw -F qbittorrent-port
-              for proto in tcp udp; do
-                fw -A qbittorrent-port -i ${vpn}0 -p "$proto" --dport "$port" -j ACCEPT
-              done
-              curl -fsS --retry 10 --retry-connrefused -c cookies --data-urlencode username=marcos \
-                --data-urlencode "password@$CREDENTIALS_DIRECTORY/password" "$api/auth/login" > /dev/null
-              curl -fsS -b cookies --data "json={\"listen_port\":$port,\"random_port\":false}" "$api/app/setPreferences"
-              curl -fsS -b cookies --data hashes=all "$api/torrents/reannounce"
-              echo "Forwarded port $port"
-              systemd-notify RESTART_RESET=1
-              while sleep 900; do
-                bind
-              done
-            '';
-          };
         }
       ];
     };
@@ -519,10 +302,7 @@ let
       appPort = name: config.nixflix.${name}.config.hostConfig.port;
       secret = name: config.sops.secrets."arr-${name}".path;
       arrUnits = apps ++ [
-        "qbittorrent"
-        "qbittorrent-port-forward"
         "sabnzbd"
-        "decluttarr"
         "easynews-indexer"
       ];
       hostUnits = {
@@ -552,8 +332,9 @@ let
         "ninjacentral-api-key"
         "nzbgeek-api-key"
         "althub-api-key"
-        "qbittorrent-password"
-        "qbittorrent-password-hash"
+        "nzbplanet-api-key"
+        "miatrix-api-key"
+        "drunkenslug-api-key"
       ]
       ++ map (name: "${name}-oidc-client-secret") seerrApps;
       awaitProfile =
@@ -652,10 +433,6 @@ let
           address = namespaceAddress;
         }))
         {
-          qbittorrent = {
-            port = config.services.qbittorrent.webuiPort;
-            address = namespaceAddress;
-          };
           sabnzbd = {
             inherit (config.nixflix.usenetClients.sabnzbd.settings.misc) port;
             address = namespaceAddress;

@@ -1,12 +1,12 @@
 # Arr apps
 
-[arr.nix](../../../modules/arr.nix) runs Sonarr, Radarr, Prowlarr, qBittorrent and SABnzbd from
+[arr.nix](../../../modules/arr.nix) runs Sonarr, Radarr, Prowlarr and SABnzbd from
 nixflix on bastion, on the media datasets shared with Jellyfin ([jellyfin](jellyfin.md)), the arr
 databases in bastion's shared PostgreSQL ([identity](identity.md)). The file has two halves:
 `namespaced`, the apps in the namespace, and `host`, which imports it and adds the secrets, Seerr, the
 exporters, the proxy entries and the firewall; the secrets the apps read are linked under
 `/run/arr-secrets`.
-nixflix wires Prowlarr to Sonarr and Radarr and both to qBittorrent and SABnzbd from the declared
+nixflix wires Prowlarr to Sonarr and Radarr and both to SABnzbd from the declared
 API keys; its setup units apply settings after every start. Their bind address also goes in as an
 environment variable, which wins over `config.xml`: the setup units can only reach an app at the
 namespace address, so an address carried in an old `config.xml` would keep it unreachable. SABnzbd's config is regenerated from
@@ -14,7 +14,7 @@ Nix at each start, so its categories unit reruns with it; its queue and logs liv
 dataset.
 
 All of them run in nixflix's WireGuard namespace on Private Internet Access, region `ca`
-(Montreal; PIA forwards no port in the US), so indexer searches, metadata and downloads leave
+(Montreal), so indexer searches, metadata and downloads leave
 only through the tunnel. PIA has no static WireGuard config: each start of the namespace signs in
 with `pia/{username,password}`, registers a new key with one of the region's servers and writes the
 config under `/run` ([vpn-watch.nix](../../../modules/vpn-watch.nix)), so a restart is a new
@@ -22,7 +22,7 @@ server and a new key. The account must not need a one-time code at that sign-in.
 therefore holds the whole PIA account, not one tunnel key. nixflix confines them together: an app inside cannot reach one outside.
 [vpn-watch.nix](../../../modules/vpn-watch.nix) restarts the tunnel when it fails or its handshake
 goes stale, and starts the confined apps again each time it comes up. Their web UIs are
-`sonarr.`, `radarr.`, `prowlarr.`, `qbittorrent.` and `sabnzbd.DOMAIN` through the LAN proxy, on
+`sonarr.`, `radarr.`, `prowlarr.` and `sabnzbd.DOMAIN` through the LAN proxy, on
 the LAN and the tailnet ([proxy skill](../proxy/SKILL.md)); Sonarr and Radarr sign in through
 Authelia (OIDC, client secrets `arr/{sonarr,radarr}-oidc-client-secret`), letting in only the
 account whose `sub` is `oidcSubject` in the module, since each takes a single user; they reach
@@ -39,8 +39,7 @@ opens towards bastion itself except to Caddy on the bridge address, where the LA
 host but `auth.` from the namespace, so the apps reach no other listener on bastion; replies to bastion's
 own connections pass. One exportarr exporter per app publishes its
 health checks (indexers, download clients, root folders, remote path mappings), which the `Arr
-health issue` alert reports after an hour; a single failed import is a queue item, which
-Decluttarr handles instead.
+health issue` alert reports after an hour.
 
 Seerr takes requests at `seerr.DOMAIN`, on the LAN and the tailnet, and runs outside the namespace because it
 needs Jellyfin; its database stays in bastion's shared PostgreSQL ([identity](identity.md)); it signs in to Jellyfin as the declared native admin to set itself up, and its Sonarr and Radarr
@@ -52,25 +51,12 @@ takes a Jellyfin password and Seerr has no OIDC, so only accounts with a native 
 (the admin) sign in; people who reach Jellyfin through Authelia have none. Requests go to Sonarr and Radarr on
 `1080p Storage Efficient`, the profile Recyclarr syncs daily next to the TRaSH ones it already
 manages. Its size caps are Sonarr's and Radarr's quality definitions, which
-every profile shares, so they cap 1080p in all of them. Recyclarr and Decluttarr talk only to the
-apps, so they run in the namespace. Decluttarr clears stalled, slow, failed and finished downloads
-from the queues, qBittorrent and SABnzbd, and searches for missing media, every 10 minutes at its
-default; a download goes after five strikes.
+every profile shares, so they cap 1080p in all of them. Recyclarr talks only to the
+apps, so it runs in the namespace. Downloads are usenet only: there is no torrent client and no
+torrent indexer, so nothing needs a forwarded port.
 
-Everything reaches qBittorrent from inside the namespace or the bridge, so nothing is exempt from
-its login: Sonarr, Radarr, Decluttarr and the port-forward unit use `arr/qbittorrent-password`, and the
-PBKDF2 hash qBittorrent checks is written into its config at each start from
-`arr/qbittorrent-password-hash`, never into the store.
-
-PIA forwards one random port per server, valid for about two months and dropped unless bound
-again every 15 minutes through the tunnel's gateway. `qbittorrent-port-forward` signs in through
-the tunnel, asks for the port, binds it every 15 minutes, opens it in its own chain of
-the namespace's firewall, which otherwise drops unsolicited inbound traffic, and sets it as
-qBittorrent's listen port. Each qBittorrent start rewrites its config from the store and drops
-that port, so the unit is bound to qBittorrent and starts again with it. The `qbittorrent` uid is the one bastion had allocated, which owns its state.
-
-The usenet indexers take their keys from `arr/INDEXER-api-key` and rank ahead of the torrent
-ones. Easynews has no Newznab API, so `easynews-indexer` serves one on the namespace's loopback
+The usenet indexers take their keys from `arr/INDEXER-api-key` and rank at priority 10; DrunkenSlug
+sits at 50, Prowlarr's lowest, so it answers only what the others miss. Easynews has no Newznab API, so `easynews-indexer` serves one on the namespace's loopback
 for Prowlarr, signing in with the Newshosting username and `arr/easynews-password`; Prowlarr
 reaches it with `arr/easynews-api-key`. SABnzbd downloads from Newshosting, then Tweaknews, both
 on the Newshosting password and with strict certificate checks. Prowlarr's indexer and

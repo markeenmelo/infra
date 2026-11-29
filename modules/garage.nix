@@ -8,7 +8,7 @@ in
 {
   options.fleet.garagePort = lib.mkOption {
     type = lib.types.port;
-    description = "Port on bastion's tailnet address where Garage serves its S3 API: the binary cache Circus agents upload build outputs to and every host downloads them from.";
+    description = "Port on bastion's tailnet address where Garage serves its S3 API: the binary cache the builders upload build outputs to through niks3 and every host downloads them from.";
   };
   config.fleet.garagePort = 3900;
 
@@ -88,7 +88,7 @@ in
           };
         };
         garage-bucket = {
-          description = "Lay out Garage's one node and create the Nix cache bucket and Circus's key";
+          description = "Lay out Garage's one node and create the Nix cache bucket and its key";
           after = [ "garage.service" ];
           requires = [ "garage.service" ];
           wantedBy = [ "garage.service" ];
