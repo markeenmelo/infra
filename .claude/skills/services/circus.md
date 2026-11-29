@@ -9,7 +9,11 @@ here or signed with the key the hosts will trust. The queue-runner builds
 nothing itself (`local_systems` is empty): it hands each derivation to an agent.
 
 Each host in `fleet.circusAgents` imports `circus-agent` (same file) and joins with its own
-`circus/join-token` from its secrets file, so one host can be shut out by rotating its token and hash without touching the others (removing bastion
+`circus/join-token` from its secrets file, so one host can be shut out by rotating its token and hash without touching the others: the
+queue-runner ties each session to its join token's name, which carries the first 8 characters of the
+hash, so a new hash renames the token and the runner refuses every session issued under the old one. The
+agent does not join again by itself: after the deploy, delete `/var/lib/circus-agent/session` on the host
+that keeps its place and restart `circus-agent` (removing bastion
 or beast from the table breaks evaluation of the hosts that import `remote-builds`, which take their
 builders' capacity from it).
 The runner keeps only each token's SHA-256 (`joinTokenHash`); the agent trades the token once for its own session and keeps it

@@ -120,8 +120,8 @@ in
             rpc = {
               bind = "0.0.0.0:${toString circusRpcPort}";
               allow_plaintext = true;
-              join_tokens = lib.mapAttrsToList (name: agent: {
-                inherit name;
+              join_tokens = lib.mapAttrsToList (host: agent: {
+                name = "${host}-${lib.substring 0 8 agent.joinTokenHash}";
                 token_hash = agent.joinTokenHash;
               }) circusAgents;
               cache_substituter = "${cache}/";
