@@ -4,7 +4,11 @@
 its server, its evaluator and its queue-runner, with their state in the shared PostgreSQL
 (the `circus` database, dumped by the backups like the others). The evaluator polls the `main`
 branch of this repository, the only one the operator approves, and evaluates `checks.x86_64-linux`,
-which holds every host and VM test: the same set the `linux` job builds. Nothing from `dev` is built
+which holds every host and VM test: the same set the `linux` job builds. It evaluates
+unrestricted: Circus's restricted mode allows a GitHub pin only as `github:OWNER/REPO`, while tack
+fetches public pins from GitHub's HTTPS archives, and Circus cannot fetch a tack pin carrying `public`
+to read its inputs (the `shortcut:` in circus.nix). Only `main`, which the operator approves, is
+evaluated. Nothing from `dev` is built
 here or signed with the key the hosts will trust. The queue-runner builds
 nothing itself (`local_systems` is empty): it hands each derivation to an agent.
 
