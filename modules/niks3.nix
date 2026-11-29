@@ -98,6 +98,7 @@ in
     {
       imports = [ "${inputs.niks3}/nix/nixosModules/niks3-auto-upload.nix" ];
       sops.secrets."niks3/api-token".restartUnits = [ "niks3-auto-upload.service" ];
+      nix.settings.allowed-users = [ "niks3-auto-upload" ];
       services.niks3-auto-upload = {
         enable = true;
         serverUrl = url;
