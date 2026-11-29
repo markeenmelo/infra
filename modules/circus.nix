@@ -87,6 +87,10 @@ in
       sops = {
         secrets = {
           "circus/signing-key".restartUnits = [ "circus-queue-runner.service" ];
+          "circus/github-token".restartUnits = [
+            "circus-evaluator.service"
+            "circus-queue-runner.service"
+          ];
           "garage/circus-key-secret".restartUnits = [
             "circus-server.service"
             "circus-queue-runner.service"
@@ -151,6 +155,7 @@ in
             };
           };
           logs.compress = true;
+          notifications.github_token_file = config.sops.secrets."circus/github-token".path;
           declarative.projects = [
             {
               name = "infra";
@@ -164,6 +169,21 @@ in
         after = [ "garage-bucket.service" ];
         serviceConfig.EnvironmentFile = config.sops.templates."circus.env".path;
       });
+      services.prometheus.scrapeConfigs = [
+        {
+          job_name = "circus";
+          metrics_path = "/prometheus";
+          static_configs = [
+            {
+              targets = [ "127.0.0.1:${toString circusPort}" ];
+              labels = {
+                instance = config.networking.hostName;
+                host = config.networking.hostName;
+              };
+            }
+          ];
+        }
+      ];
       networking.firewall.extraInputRules = ''
         iifname "${config.services.tailscale.interfaceName}" tcp dport { ${toString circusPort}, ${toString circusRpcPort} } accept
       '';

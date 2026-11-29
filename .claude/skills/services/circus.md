@@ -39,8 +39,12 @@ builds reuse them, and its Harmonia serves them signed with `bastion-cache-1`. A
 host can therefore reach every host's deployed system. Adding an agent means trusting that host this
 far.
 
-There is no dashboard login: password login is off and
-no user exists, so only the public pages and `/nix-cache/` answer. Circus reads the S3
+Circus's own dashboard stays unpublished, since Grafana is the fleet's only dashboard: password login
+is off and no user exists, so only its public pages, `/nix-cache/` and `/prometheus` answer.
+Prometheus scrapes `/prometheus` as the `circus` job, the journal carries the logs to Loki, and
+every job's result goes to its commit on GitHub as a `circus/JOB` status, through the fine-grained
+token `circus/github-token` (commit statuses, this repository only). Statuses land only on the
+commits Circus builds, which are `main`'s. Circus reads the S3
 key's id from `CIRCUS_CACHE_UPLOAD__S3__ACCESS_KEY_ID` in a sops template, since its settings take
 the id only inline; the other secrets reach the units through the upstream module's
 `LoadCredential`.
