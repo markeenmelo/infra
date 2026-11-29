@@ -227,6 +227,14 @@ in
       networking.firewall.extraInputRules = ''
         iifname "${config.services.tailscale.interfaceName}" tcp dport { ${toString circusPort}, ${toString circusRpcPort} } accept
       '';
+      preservation.preserveAt."/persist".directories = [
+        {
+          directory = config.services.circus.settings.logs.log_dir;
+          user = "circus";
+          group = "circus-logs";
+          mode = "2750";
+        }
+      ];
     };
 
   config.flake.modules.nixos.circus-agent =
