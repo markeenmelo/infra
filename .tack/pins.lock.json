@@ -37,16 +37,16 @@
     "type": "github",
     "owner": "JuliusBrussee",
     "repo": "caveman",
-    "rev": "70f4f34e834893ea9af9f4fc6022266bd56d18b1",
-    "narHash": "sha256-hGYcJ7r2O/uEAmAfpox7Owht4LN8Rk2kn1y8BSMWpFk=",
-    "lastModified": 1795329457,
+    "rev": "4df9715b97f1e7bfb2d5ca8a25a3a4526a8f977e",
+    "narHash": "sha256-n3YoY7h1uWCC4dZnUaVMaZZUntRop2i0mAI/0Jw23OY=",
+    "lastModified": 1795951246,
     "archive": {
-      "hash": "sha256-gG8QmOr+vjGPC91tgC5wx0u26GtlNrF/pm2xip0aMbI=",
-      "outHash": "sha256-ZWfW1uoruvyQ9gyPFbZP5UNgSDFjBsLC4diIgofToAA="
+      "hash": "sha256-YRcIiGIB0MJyWwA1t7C6Mrvt6KLnk9yzTvMrV+JQW9E=",
+      "outHash": "sha256-f/3vVs6rIYAqgfWMVMB20Vxu3dX5N9Or2XjHyTyQMqQ="
     },
     "public": true,
-    "tag": "v4.2.0",
-    "version": "4.2.0"
+    "tag": "v5.0.0",
+    "version": "5.0.0"
   },
   "circus": {
     "type": "github",
@@ -175,18 +175,18 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "9d39dcc3927664cc69e005dae58abe4431c11f18",
-    "narHash": "sha256-V3HIgV7KBvIVNFwYGTLZOj11+09Ucy4usKPmQJG5nmU=",
-    "lastModified": 1795910551,
+    "rev": "258e063b4dc28f433c3e3a3ec490905a466513ae",
+    "narHash": "sha256-4b3ruDKTtkiwe87hAB37LqNFZ7850sPsMruqT4h7pFo=",
+    "lastModified": 1795940014,
     "public": true
   },
   "luciole": {
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "luciole",
-    "rev": "454b0596ec3c1b5de885cf2e277a454d91bba876",
-    "narHash": "sha256-dbjkr00ARA1yGUoIilBGs+DQ/tA7XRJqzDkHNjDjk6Y=",
-    "lastModified": 1795914222,
+    "rev": "4a148596c035fac559b1e0e46ca52ed1a1e98dae",
+    "narHash": "sha256-G4dF/ndwsFt8TBpac3dhiLXmvchSLPc/2wUVuexZqmo=",
+    "lastModified": 1795931367,
     "public": true
   },
   "mcp-nixos": {
@@ -224,12 +224,12 @@
     "type": "github",
     "owner": "Infinidoge",
     "repo": "nix-minecraft",
-    "rev": "81a9ffc907258237a5b71759dd71c98c706e0d7c",
-    "narHash": "sha256-LEsgek3hhOrpdSCQQiByMPmFLqBJ63G4NWPs7ciK5q8=",
-    "lastModified": 1795850688,
+    "rev": "84df0ff2595126f95f73c28755b0e02563f60f41",
+    "narHash": "sha256-5RQHflT0zeNzTvDNaNNvfb0lL2dd9JcsbT/dlKNdfyw=",
+    "lastModified": 1795935427,
     "archive": {
-      "hash": "sha256-4wiTmBP3SvG26jqZhA/r5pNhBJLt+xiG3Zoh9F3EZ4k=",
-      "outHash": "sha256-bn0LbPbMXxlicQsT7YSCmHnT67PSKQmgTMT/cblM1Yk="
+      "hash": "sha256-4oaTboCZhzCC+ezWusmPPoytSKnvgxOVBTpGe50UVQ8=",
+      "outHash": "sha256-NPKUBHcDdzZTZE/ttzlmgJJmECnVdyit4FMpUbVevc4="
     },
     "public": true
   },
@@ -365,9 +365,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "umbriel",
-    "rev": "1a7c1e68296979e4ea30f7f1e871e931fc3cb21c",
-    "narHash": "sha256-3ZQR9WUftZkFIicuCTqkS9gaeH+KGlPeup4AyF4i0IE=",
-    "lastModified": 1795908147,
+    "rev": "c19750adf239d4cdf97c9a4b5ecc77d914ca4296",
+    "narHash": "sha256-aUansF0Z3Eq6X/ejUlljICT0rbbGZmw7YNRsz+dFTF4=",
+    "lastModified": 1795957268,
     "public": true
   },
   "zen-browser": {
