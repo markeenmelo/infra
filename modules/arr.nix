@@ -45,12 +45,6 @@ let
       priority = 50;
     }
     {
-      name = "Usenet Crawler";
-      schemaName = "Generic Newznab";
-      baseUrl = "https://www.usenet-crawler.com";
-      priority = 50;
-    }
-    {
       name = "Easynews";
       schemaName = "Generic Newznab";
       baseUrl = "http://127.0.0.1:${toString easynewsPort}";
@@ -200,7 +194,7 @@ let
               {
                 enable = true;
                 priority = lib.mkDefault 10;
-                apiKey = secret "${lib.replaceStrings [ " " ] [ "-" ] (lib.toLower indexer.name)}-api-key";
+                apiKey = secret "${lib.toLower indexer.name}-api-key";
               }
             ]
           ) usenetIndexers;
@@ -341,7 +335,6 @@ let
         "nzbplanet-api-key"
         "miatrix-api-key"
         "drunkenslug-api-key"
-        "usenet-crawler-api-key"
       ]
       ++ map (name: "${name}-oidc-client-secret") seerrApps;
       awaitProfile =
