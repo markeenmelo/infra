@@ -8,11 +8,14 @@ let
   inherit (config.fleet) hosts garagePort nixCachePort;
   inherit (config.flake.modules.nixos) postgresql;
   bastion = hosts.bastion.tailnetAddress;
+  url = "http://${bastion}:${toString nixCachePort}";
+  # public half of niks3/sign-key in secrets/hosts/bastion.yaml
+  signingKey = "bastion-niks3-1:i4x8nkMe5DZqMqUN1zEypxLNLZ2TjYAdH2XOVExSp3s=";
 in
 {
   options.fleet.nixCachePort = lib.mkOption {
     type = lib.types.port;
-    description = "Port on bastion's tailnet address where niks3 serves the fleet's binary cache and takes the builders' uploads.";
+    description = "Port on bastion's tailnet address where niks3 serves the fleet's binary cache and takes the builders' uploads; the `tofu` app hands it to `opentofu/tailscale` as `fleet_nix_cache_port`.";
   };
   config.fleet.nixCachePort = 5751;
 
@@ -52,7 +55,7 @@ in
         package = pkgs.niks3;
         serverPackage = pkgs.niks3;
         httpAddr = "0.0.0.0:${toString nixCachePort}";
-        cacheUrl = "http://${bastion}:${toString nixCachePort}";
+        cacheUrl = url;
         apiTokenFile = secret "api-token";
         signKeyFiles = [ (secret "sign-key") ];
         s3 = {
@@ -80,5 +83,25 @@ in
       networking.firewall.extraInputRules = ''
         iifname "${config.services.tailscale.interfaceName}" tcp dport ${toString nixCachePort} accept
       '';
+    };
+
+  config.flake.modules.nixos.niks3-cache = {
+    key = "fleet-niks3-cache";
+    nix.settings = {
+      substituters = [ "${url}?priority=45" ];
+      trusted-public-keys = [ signingKey ];
+    };
+  };
+
+  config.flake.modules.nixos.niks3-upload =
+    { config, ... }:
+    {
+      imports = [ "${inputs.niks3}/nix/nixosModules/niks3-auto-upload.nix" ];
+      sops.secrets."niks3/api-token".restartUnits = [ "niks3-auto-upload.service" ];
+      services.niks3-auto-upload = {
+        enable = true;
+        serverUrl = url;
+        authTokenFile = config.sops.secrets."niks3/api-token".path;
+      };
     };
 }

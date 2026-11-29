@@ -1,6 +1,7 @@
 { config, lib, ... }:
 let
   inherit (config.fleet) hosts circusAgents;
+  inherit (config.flake.modules.nixos) niks3-cache niks3-upload;
   port = config.fleet.cachePort;
   priority = 50;
   builders = {
@@ -25,6 +26,7 @@ let
       others = lib.filterAttrs (name: _: name != config.networking.hostName) builders;
     in
     {
+      imports = [ niks3-cache ];
       nix.settings = {
         substituters = lib.mapAttrsToList (
           name: _: "http://${hosts.${name}.tailnetAddress}:${toString port}?priority=${toString priority}"
@@ -73,6 +75,10 @@ let
   buildHost =
     { config, ... }:
     {
+      imports = [
+        niks3-cache
+        niks3-upload
+      ];
       nix.sshServe = {
         enable = true;
         protocol = "ssh-ng";
