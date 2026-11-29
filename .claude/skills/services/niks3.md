@@ -8,8 +8,8 @@ like the others) and, once a day, deletes from the bucket what no upload of the 
 still references (`services.niks3.gc`). Garage's bucket quota stays the hard cap.
 
 The builders (`build-host`: bastion and beast) import `niks3-upload`: Nix's post-build hook hands
-each finished build to a small daemon, which queues it on disk and uploads its closure with the
-bearer token, so a build never waits on the upload and a crash loses nothing. That hook is built
+each finished build to a small daemon. It needs ordinary Nix daemon access to register a GC root
+before queueing the path on disk. It then uploads the closure asynchronously with the bearer token. That hook is built
 from the pin's source, since the module overrides an argument only upstream's package takes. Every
 host that imports `cache-client` or `build-host` reads the cache (`niks3-cache`), ahead of the
 Harmonia caches, and trusts `bastion-niks3-1`; the tailnet policy grants the cache and Garage
