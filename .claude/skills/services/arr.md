@@ -55,7 +55,10 @@ every profile shares, so they cap 1080p in all of them. Recyclarr talks only to 
 apps, so it runs in the namespace. Downloads are usenet only: there is no torrent client and no
 torrent indexer, so nothing needs a forwarded port.
 
-The usenet indexers take their keys from `arr/INDEXER-api-key`. Easynews has no Newznab API, so `easynews-indexer` serves one on the namespace's loopback
+The usenet indexers take their keys from `arr/INDEXER-api-key` (the indexer's name in lower case,
+spaces as hyphens) and rank at priority 10; DrunkenSlug and Usenet Crawler sit at 50, Prowlarr's
+lowest, so they answer only what the others miss. Usenet Crawler has no definition in Prowlarr, so it
+is a Generic Newznab indexer at its own address. Easynews has no Newznab API, so `easynews-indexer` serves one on the namespace's loopback
 for Prowlarr, signing in with the Newshosting username and `arr/easynews-password`; Prowlarr
 reaches it with `arr/easynews-api-key`. SABnzbd downloads from Newshosting, then Tweaknews, both
 on the Newshosting password and with strict certificate checks. Prowlarr's indexer and
