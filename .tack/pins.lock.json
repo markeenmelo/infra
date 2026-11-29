@@ -17,6 +17,7 @@
     "mcp-nixos": "github:utensils/mcp-nixos",
     "microvm": "github:microvm-nix/microvm.nix",
     "ncro": "github:manic-systems/ncro",
+    "niks3": "github:Mic92/niks3",
     "nix-minecraft": "github:Infinidoge/nix-minecraft",
     "nixflix": "github:kiriwalawren/nixflix",
     "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
@@ -209,6 +210,21 @@
     "public": true,
     "tag": "v2.4.0",
     "version": "2.4.0"
+  },
+  "niks3": {
+    "type": "github",
+    "owner": "Mic92",
+    "repo": "niks3",
+    "rev": "3a0b84e4f909726de179b9f210e1ed1e56767b2e",
+    "narHash": "sha256-shQ1apGK+oPUvQhTaMXkTlSKyFWSy34iyisqTqQPvaQ=",
+    "lastModified": 1795171452,
+    "archive": {
+      "hash": "sha256-1Qs2yOl8hs1I46f2hJztu+thMPExLky1PgiS400LbP4=",
+      "outHash": "sha256-hUVpXnb2EWQor3ccZe7i1rsedc9UzfKMmiKfAjpe5KU="
+    },
+    "public": true,
+    "tag": "v1.19.0",
+    "version": "1.19.0"
   },
   "nix-minecraft": {
     "type": "github",

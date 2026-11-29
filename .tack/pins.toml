@@ -124,3 +124,8 @@ type = "fixed"
 unpack = "file"
 tag = "v{version}"
 tags_from = "github:K0lin/jellyfin-plugin-sso"
+
+[inputs.niks3]
+url = "github:Mic92/niks3"
+type = "fetch"
+tag = "v{version}"

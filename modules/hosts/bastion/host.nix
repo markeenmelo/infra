@@ -30,6 +30,7 @@
       backups
       builder
       garage
+      niks3
       circus
       circus-agent
       opentofu-state
