@@ -87,7 +87,7 @@ let
   mcpServers = pkgs: {
     nixos = {
       type = "stdio";
-      command = lib.getExe (inputs.mcp-nixos.lib.mkMcpNixos { inherit pkgs; });
+      command = lib.getExe pkgs.mcp-nixos;
     };
     grafana = {
       type = "stdio";

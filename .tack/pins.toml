@@ -50,11 +50,6 @@ url = "github:numtide/llm-agents.nix"
 [inputs.luciole]
 url = "github:noctalia-dev/luciole/cachix"
 
-[inputs.mcp-nixos]
-url = "github:utensils/mcp-nixos"
-tag = "v{version}"
-follows = { nixpkgs = "nixpkgs", flake-parts = "flake-parts" }
-
 [inputs.microvm]
 url = "github:microvm-nix/microvm.nix"
 follows = { nixpkgs = "nixpkgs" }
