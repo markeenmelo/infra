@@ -1,6 +1,6 @@
 { config, lib, ... }:
 let
-  inherit (config.fleet) hosts;
+  inherit (config.fleet) hosts circusAgents;
   port = config.fleet.cachePort;
   priority = 50;
   builders = {
@@ -124,9 +124,16 @@ in
   config.flake.modules.nixos.cache-client = cacheClient;
 
   config.flake.modules.nixos.remote-builds =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [ remoteBuilds ];
-      nix.settings.max-jobs = lib.mkIf (pkgs.stdenv.hostPlatform.system == hosts.bastion.system) 2;
+      nix.settings.max-jobs = lib.mkIf (pkgs.stdenv.hostPlatform.system == hosts.bastion.system) (
+        circusAgents.${config.networking.hostName}.maxJobs or 0
+      );
     };
 }
