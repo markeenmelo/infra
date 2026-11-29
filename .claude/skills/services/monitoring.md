@@ -3,7 +3,10 @@
 [monitoring.nix](../../../modules/monitoring.nix) runs the stack on bastion, every port on loopback except the ones Alloy takes other hosts' telemetry and the gateway's syslog on.
 Each exporter sits beside what it measures (SMART here, the UPS in the bastion host's `ups.nix`,
 the arr apps' health in `arr.nix`)
-and adds its port to `fleet.scrapeTargets`, which becomes a Prometheus job. Prometheus, Loki and
+and adds its port to `fleet.scrapeTargets`, which becomes a Prometheus job. Circus is the one
+exception: [circus.nix](../../../modules/circus.nix) declares its `circus` job itself, since its
+metrics live at `/prometheus` rather than `/metrics` and its port serves agents and `/nix-cache/`, which
+the guard below would refuse. Prometheus, Loki and
 every scrape target answer without authentication, so an nftables guard admits only root and the
 stack's own users (pinned uids) to Loki's ports, every `fleet.scrapeTargets` port and the ports Alloy receives other hosts' telemetry
 on, and refuses the gateway's syslog port to every local sender; otherwise

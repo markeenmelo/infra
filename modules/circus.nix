@@ -6,6 +6,7 @@
 }:
 let
   inherit (config.fleet)
+    domain
     hosts
     garagePort
     circusPort
@@ -16,6 +17,14 @@ let
   # public half of circus/signing-key in secrets/hosts/bastion.yaml
   signingKey = "bastion-circus-1:J0WoRIcxZBBaTQ8QVcD5+QMpZYQ+qy0c30ouNlglQHY=";
   cache = "http://${bastion}:${toString circusPort}/nix-cache";
+  dashboard = "https://ci.${domain}";
+  callback = "${dashboard}/api/v1/auth/oidc/authelia/callback";
+  scopes = [
+    "openid"
+    "profile"
+    "email"
+    "groups"
+  ];
   gigabytes = n: n * 1000 * 1000 * 1000;
 in
 {
@@ -87,6 +96,10 @@ in
       sops = {
         secrets = {
           "circus/signing-key".restartUnits = [ "circus-queue-runner.service" ];
+          "circus/github-token".restartUnits = [
+            "circus-evaluator.service"
+            "circus-queue-runner.service"
+          ];
           "garage/circus-key-secret".restartUnits = [
             "circus-server.service"
             "circus-queue-runner.service"
@@ -110,6 +123,22 @@ in
             host = "0.0.0.0";
             port = circusPort;
             password_login = false;
+            force_secure_cookies = true;
+          };
+          oauth.oidc.authelia = {
+            display_name = "Authelia";
+            issuer_url = "https://auth.${domain}";
+            client_id = "circus";
+            redirect_uri = callback;
+            inherit scopes;
+            groups_claim = "groups";
+            allowed_groups = [ "circus-admins" ];
+            role_mappings = [
+              {
+                group = "circus-admins";
+                role = "admin";
+              }
+            ];
           };
           evaluator = {
             systems = [ "x86_64-linux" ];
@@ -151,6 +180,7 @@ in
             };
           };
           logs.compress = true;
+          notifications.github_token_file = config.sops.secrets."circus/github-token".path;
           declarative.projects = [
             {
               name = "infra";
@@ -164,15 +194,42 @@ in
         after = [ "garage-bucket.service" ];
         serviceConfig.EnvironmentFile = config.sops.templates."circus.env".path;
       });
+      fleet = {
+        web.apps.ci = {
+          port = circusPort;
+          lanDenied = [ "path /nix-cache /nix-cache/* /prometheus" ];
+        };
+        oidc.clients.circus = {
+          public = true;
+          client_name = "Circus";
+          redirect_uris = [ callback ];
+          inherit scopes;
+        };
+      };
+      services.prometheus.scrapeConfigs = [
+        {
+          job_name = "circus";
+          metrics_path = "/prometheus";
+          static_configs = [
+            {
+              targets = [ "127.0.0.1:${toString circusPort}" ];
+              labels = {
+                instance = config.networking.hostName;
+                host = config.networking.hostName;
+              };
+            }
+          ];
+        }
+      ];
       networking.firewall.extraInputRules = ''
         iifname "${config.services.tailscale.interfaceName}" tcp dport { ${toString circusPort}, ${toString circusRpcPort} } accept
       '';
       preservation.preserveAt."/persist".directories = [
         {
-          directory = "/var/lib/circus";
+          directory = config.services.circus.settings.logs.log_dir;
           user = "circus";
-          group = "circus";
-          mode = "0711";
+          group = "circus-logs";
+          mode = "2750";
         }
       ];
     };

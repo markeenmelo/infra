@@ -17,8 +17,11 @@ that keeps its place and restart `circus-agent` (removing bastion
 or beast from the table breaks evaluation of the hosts that import `remote-builds`, which take their
 builders' capacity from it).
 The runner keeps only each token's SHA-256 (`joinTokenHash`); the agent trades the token once for its own session and keeps it
-in `/var/lib/circus-agent`, persisted so a reboot does not join again under a new identity; both it and
-the build logs in `/var/lib/circus` stay out of the backups, since a rebuild makes them again. Agents
+in `/var/lib/circus-agent`, persisted (and left out of the backups) so a reboot does not join again under a new identity. The
+build logs persist on their own, `/var/lib/circus/logs` with the owner and mode the upstream module
+gives it, and stay out of the backups. Persisting all of `/var/lib/circus` instead mounted an empty
+directory over that folder when a live switch added the mount, and the queue-runner refuses to start
+without it; nothing else there needs keeping. Agents
 upload what they build straight to Garage's `nix-cache` bucket through presigned URLs, and the
 queue-runner checks each upload before it signs it with `circus/signing-key`; the server serves
 `/nix-cache/` and redirects each NAR download to a short-lived Garage URL. Only these uploads count
@@ -39,8 +42,17 @@ builds reuse them, and its Harmonia serves them signed with `bastion-cache-1`. A
 host can therefore reach every host's deployed system. Adding an agent means trusting that host this
 far.
 
-There is no dashboard login: password login is off and
-no user exists, so only the public pages and `/nix-cache/` answer. Circus reads the S3
+Circus's dashboard is `ci` on the LAN proxy, which everyone reaching bastion's 443 can load (the LAN,
+family members, the agents guest), signed in through Authelia's public OIDC client `circus` with PKCE.
+Its `lanDenied` answers `/nix-cache/` and `/prometheus` with 404 there, so those stay on the server's
+own port, which the tailnet grants to the agents alone. Password login is off; the `circus-admins` group may sign in
+and is mapped to Circus's admin role on every login, so dropping someone from the group takes effect at
+their next sign-in or when the session expires (seven days). Without signing in, only the public pages,
+`/nix-cache/` and `/prometheus` answer.
+Prometheus scrapes `/prometheus` as the `circus` job, the journal carries the logs to Loki, and
+every job's result goes to its commit on GitHub as a `circus/JOB` status, through the fine-grained
+token `circus/github-token` (commit statuses, this repository only). Statuses land only on the
+commits Circus builds, which are `main`'s. Circus reads the S3
 key's id from `CIRCUS_CACHE_UPLOAD__S3__ACCESS_KEY_ID` in a sops template, since its settings take
 the id only inline; the other secrets reach the units through the upstream module's
 `LoadCredential`.
