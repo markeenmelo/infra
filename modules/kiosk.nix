@@ -1,6 +1,7 @@
 { config, inputs, ... }:
 let
   inherit (config.flake.modules.nixos) operator-login steam;
+  steamConfig = config.flake.modules.homeManager.steam-config;
 in
 {
   flake.modules.nixos.kiosk =
@@ -155,6 +156,34 @@ in
         operator-login
         steam
       ];
+      specialisation.game-mode.configuration = {
+        imports = [ inputs.home-manager.nixosModules.home-manager ];
+        services.greetd.enable = lib.mkForce false;
+        jovian.steam = {
+          autoStart = true;
+          user = "ian";
+          desktopSession = "plasma";
+        };
+        home-manager = {
+          useGlobalPkgs = true;
+          useUserPackages = true;
+          users.ian = {
+            imports = [ steamConfig ];
+            home.stateVersion = config.system.stateVersion;
+            programs.steam.config.nonSteamApps.Minecraft = {
+              target = prism;
+              args = [
+                "--launch"
+                "fo"
+              ];
+            };
+          };
+        };
+        systemd.services.display-manager = {
+          requires = [ "minecraft-instance.service" ];
+          after = [ "minecraft-instance.service" ];
+        };
+      };
       users.users.ian = {
         isNormalUser = true;
         uid = 1001;
@@ -226,7 +255,7 @@ in
         Autolock=false
         LockOnResume=false
       '';
-      security.polkit.extraConfig = ''
+      security.polkit.extraConfig = lib.mkBefore ''
         polkit.addRule(function (action, subject) {
           if (subject.user == "ian" && action.id.indexOf("org.freedesktop.NetworkManager.") == 0) {
             return polkit.Result.NO;

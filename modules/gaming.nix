@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config.flake.modules) homeManager;
   inherit (config.flake.modules.nixos) steam;
@@ -7,6 +7,19 @@ in
   flake.modules.nixos.steam =
     { pkgs, ... }:
     {
+      specialisation.game-mode.configuration = {
+        imports = [ "${inputs.jovian}/modules" ];
+        jovian.steam.enable = true;
+        systemd.user.services.gamescope-session = {
+          overrideStrategy = "asDropin";
+          wants = [ "steam-config-patcher.service" ];
+          after = [ "steam-config-patcher.service" ];
+        };
+        nixpkgs.config.allowUnfreePackages = [
+          "steam-jupiter-unwrapped"
+          "steamdeck-hw-theme"
+        ];
+      };
       programs.steam = {
         enable = true;
         extraCompatPackages = [ pkgs.proton-ge-bin ];
@@ -31,6 +44,11 @@ in
     in
     {
       imports = [ steam ];
+      specialisation.game-mode.configuration = {
+        services.orca.enable = false;
+        services.upower.criticalPowerAction = lib.mkForce config.services.upower.criticalPowerAction;
+        home-manager.users.marcos.imports = [ homeManager.steam-config ];
+      };
       programs.gamemode = {
         enable = true;
         settings.custom = {
@@ -40,6 +58,17 @@ in
       };
       home-manager.users.marcos.imports = [ homeManager.gaming ];
       users.users.marcos.extraGroups = [ "gamemode" ];
+    };
+
+  flake.modules.homeManager.steam-config =
+    { lib, ... }:
+    {
+      imports = [ inputs.steam-config-nix.homeModules.default ];
+      programs.steam.config = {
+        enable = true;
+        onSteamRunning = "skip";
+      };
+      systemd.user.services.steam-config-patcher.Service.Type = lib.mkForce "oneshot";
     };
 
   flake.modules.homeManager.gaming = {

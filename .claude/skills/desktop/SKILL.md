@@ -118,6 +118,19 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 - **System accent:** where the OS has one, it is blue, matching
   `base0D`.
 
+## Game Mode
+
+The `game-mode` boot specialisation in [gaming.nix](../../../modules/gaming.nix) adds Jovian's
+`gamescope-wayland` session alongside Umbriel on beast and thinkpad. It keeps the normal greeter,
+login and desktop default. It forces the desktop's `services.upower.criticalPowerAction` rather than
+ignoring critical battery outside Steam. No Steam Deck hardware profile is enabled.
+
+Steam settings belong to the player's Home Manager `steam-config` module, not every local account.
+Game Mode waits for the patcher to finish: its service `Type` is forced to `oneshot` because
+upstream's `exec` only orders process startup, not the shortcut write. A running Steam session is
+left alone; changes wait for a later activation with Steam closed. The module sets no global Proton
+choice or launch options. For Ian's Minecraft entry see [Inspiron](../hosts/inspiron.md).
+
 ## The Linux desktop role
 
 The role is one file per concern, each setting its NixOS and Home Manager halves: the base in
