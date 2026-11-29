@@ -134,7 +134,7 @@ key either program's validator rejects or warns about). Noctalia and its greeter
 served by cache.nixos.org. Umbriel (which brings its portal) and Luciole come from noctalia-dev's own
 flakes as tack pins, built against their own nixpkgs so `noctalia.cachix.org` serves them, each on its
 `cachix` branch, the newest commit CI cached; nixpkgs
-provides the NixOS and Home Manager modules the first four plug into, while Luciole brings its own
+provides the NixOS and Home Manager modules Noctalia, its greeter and Umbriel plug into, while Luciole brings its own
 Home Manager module, so a Luciole bump can change its options too,
 [printing.nix](../../../modules/printing.nix) and
 [odyssey.nix](../../../modules/odyssey.nix) (the desk monitor's mode and DDC brightness). Wi-Fi
