@@ -18,17 +18,13 @@
     "microvm": "github:microvm-nix/microvm.nix",
     "ncro": "github:manic-systems/ncro",
     "nix-minecraft": "github:Infinidoge/nix-minecraft",
-    "nix-update": "github:Mic92/nix-update",
     "nixflix": "github:kiriwalawren/nixflix",
     "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
-    "noctalia": "github:noctalia-dev/noctalia",
-    "noctalia-greeter": "github:noctalia-dev/noctalia-greeter",
     "paseo": "github:getpaseo/paseo",
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
     "sops-nix": "github:Mic92/sops-nix",
     "stylix": "github:nix-community/stylix",
-    "tack": "github:manic-systems/tack",
     "trailofbits-skills": "github:trailofbits/skills",
     "umbriel": "github:noctalia-dev/umbriel/cachix",
     "zen-browser": "github:0xc000022070/zen-browser-flake"
@@ -233,17 +229,6 @@
     },
     "public": true
   },
-  "nix-update": {
-    "type": "github",
-    "owner": "Mic92",
-    "repo": "nix-update",
-    "rev": "cfd5a600f21407748daa7b38cd5e370d868ce10e",
-    "narHash": "sha256-TCOhUWb53V3nrJRD3JuADly1U9fNi0Z79QMcjhbefHg=",
-    "lastModified": 1795354221,
-    "public": true,
-    "tag": "v1.17.0",
-    "version": "1.17.0"
-  },
   "nixflix": {
     "type": "github",
     "owner": "kiriwalawren",
@@ -261,28 +246,6 @@
     "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
     "lastModified": 1795761588,
     "public": true
-  },
-  "noctalia": {
-    "type": "github",
-    "owner": "noctalia-dev",
-    "repo": "noctalia",
-    "rev": "a5444b9a2c2bc7c1aed5c59298a268e45de14055",
-    "narHash": "sha256-3Bt4df3TM7shQGxQbSDBjYk74oemNvRl4KT3DmLZGF4=",
-    "lastModified": 1795184512,
-    "public": true,
-    "tag": "v5.6.0",
-    "version": "5.6.0"
-  },
-  "noctalia-greeter": {
-    "type": "github",
-    "owner": "noctalia-dev",
-    "repo": "noctalia-greeter",
-    "rev": "2726e75375d95d5458d021f76c330ab14f6a5d03",
-    "narHash": "sha256-6ojA9tFyaZO+jczG0KCP42xvCMbKVd5WLaAWvc5QGjA=",
-    "lastModified": 1795183913,
-    "public": true,
-    "tag": "v1.7.1",
-    "version": "1.7.1"
   },
   "paseo": {
     "type": "github",
@@ -336,17 +299,6 @@
     "narHash": "sha256-Mv2wmGmur+kkEF3WdSfqrwrraAbRTnYjMPKVoWHpLd8=",
     "lastModified": 1795894783,
     "public": true
-  },
-  "tack": {
-    "type": "github",
-    "owner": "manic-systems",
-    "repo": "tack",
-    "rev": "393ed432b3321a44a87e8a588552b51d5dad8f6e",
-    "narHash": "sha256-CUECELH3ty3Imlmbt88IC+ZkUxHPyd3FHuN9WWG4P+c=",
-    "lastModified": 1795730888,
-    "public": true,
-    "tag": "v2.0.0",
-    "version": "2.0.0"
   },
   "trailofbits-skills": {
     "type": "github",

@@ -78,11 +78,6 @@ tag = "v{version}"
 url = "github:Infinidoge/nix-minecraft"
 type = "fetch"
 
-[inputs.nix-update]
-url = "github:Mic92/nix-update"
-tag = "v{version}"
-follows = { nixpkgs = "nixpkgs" }
-
 [inputs.nixflix]
 # shortcut: v6.0.0 lacks the arr host config merge fix #302 follows main for, add tag = "v{version}" once a later release carries it
 url = "github:kiriwalawren/nixflix"
@@ -91,14 +86,6 @@ omit_inputs = ["mkdocs-catppuccin", "treefmt-nix"]
 
 [inputs.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-unstable"
-
-[inputs.noctalia-greeter]
-url = "github:noctalia-dev/noctalia-greeter"
-tag = "v{version}"
-
-[inputs.noctalia]
-url = "github:noctalia-dev/noctalia"
-tag = "v{version}"
 
 [inputs.paseo]
 url = "github:getpaseo/paseo"
@@ -120,11 +107,6 @@ follows = { nixpkgs = "nixpkgs" }
 [inputs.stylix]
 url = "github:nix-community/stylix"
 follows = { flake-parts = "flake-parts", nixpkgs = "nixpkgs" }
-
-[inputs.tack]
-url = "github:manic-systems/tack"
-tag = "v{version}"
-omit_inputs = ["fenix"]
 
 [inputs.trailofbits-skills]
 url = "github:trailofbits/skills"

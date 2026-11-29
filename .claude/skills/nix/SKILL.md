@@ -9,7 +9,7 @@ description: "How this flake is organized (dendritic flake-parts + import-tree):
 [tack](https://docs.manic.systems/tack) pins in [pins.toml](../../../.tack/pins.toml) and locks in
 `.tack/pins.lock.json`. Every file under `modules/` is a flake-parts module for one concern, and
 nothing Nix lives elsewhere but tack's generated resolver, `.tack/default.nix`, which the
-`tack-resolver` check in [pins.nix](../../../modules/pins.nix) holds to the tack pin's own.
+`tack-resolver` check in [pins.nix](../../../modules/pins.nix) holds to the one in nixpkgs' `tack` source.
 [flake-parts.nix](../../../modules/flake-parts.nix) lists the systems and loads the flake module
 that makes `flake.modules.*` exist. [base.nix](../../../modules/base.nix) is what a host gets
 before any role.
@@ -67,7 +67,9 @@ follows the one `nixpkgs`. No overlays unless nixpkgs forces one, no `inputs.sel
 no mixed package sets. `with` only for capability imports. Some pins keep the nixpkgs their upstream
 locked: `hermes-agent` ([guests: hermes](../guests/hermes.md)); and, because an upstream cache
 holds a package only as built against its own nixpkgs, `llm-agents` (Claude Code, pi,
-cursor-agent, rtk and Paseo from numtide's cache), noctalia-dev's pins (Noctalia's cache) and `tack`.
+cursor-agent, rtk and Paseo from numtide's cache) and noctalia-dev's pins (Umbriel and Luciole from
+Noctalia's cache). A package nixpkgs ships at the same release comes from nixpkgs, not a pin: `tack`,
+`nix-update`, Noctalia and its greeter.
 
 **Merging** — let the module system merge; `//` is shallow and skips priorities, so it appears
 nowhere in Nix here: config shared between classes or hosts is a module both import, and a value
