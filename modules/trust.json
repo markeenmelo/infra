@@ -1,11 +1,11 @@
 {
   "bastion": {
     "auth": "e91d10d05e6141a3",
-    "etc": "28affca051de6292",
-    "firewall": "be636b2a835f1b4a",
+    "etc": "cd77748d57951e2e",
+    "firewall": "6f64826366ba6189",
     "forwarding": "df6fb8c96952cff2",
     "nat": "56070ccf46517246",
-    "nftables": "70bd574f8a2a9b21",
+    "nftables": "a91dadf5b76c1220",
     "nix": "7692d4fc61cd0cf1",
     "polkit": "d1b721d471643349",
     "secrets": "94b08bb41a1245b0",
@@ -18,7 +18,7 @@
   },
   "bastion/agents": {
     "auth": "fe8aad07b8fa41a5",
-    "etc": "078596cd189cc6a1",
+    "etc": "a11a4ebec3b142cd",
     "firewall": "53ef9466c10fe4ed",
     "nat": "56070ccf46517246",
     "nftables": "ac9309d7d660bc44",
@@ -32,7 +32,7 @@
   },
   "bastion/hermes": {
     "auth": "90bb434d2352c45f",
-    "etc": "4393c53e0a108288",
+    "etc": "82bbe1fb07c6f8dd",
     "firewall": "78c3ecdad6c7ef0d",
     "nat": "56070ccf46517246",
     "nftables": "ac9309d7d660bc44",
@@ -44,7 +44,7 @@
   },
   "beast": {
     "auth": "d11f3cd1f4926ef5",
-    "etc": "0ea9b2e5804c03b7",
+    "etc": "18d536659e3d2c1e",
     "firewall": "3b9ac9c1f714114b",
     "nat": "56070ccf46517246",
     "nftables": "29d6b23542b166f4",
@@ -59,7 +59,7 @@
   },
   "edge": {
     "auth": "89715ae15f33ffef",
-    "etc": "9a91379cf06809ff",
+    "etc": "6ee553561486b3d9",
     "firewall": "72a754bcfac84155",
     "initrd": "8eaa2c6785cc43ba",
     "nat": "56070ccf46517246",
@@ -74,7 +74,7 @@
   },
   "inspiron": {
     "auth": "c446656914edc8c1",
-    "etc": "749ed6c6b807dec7",
+    "etc": "6304a5f80697715d",
     "firewall": "3b9ac9c1f714114b",
     "nat": "56070ccf46517246",
     "nftables": "6bfe6fb1341be634",
@@ -90,7 +90,7 @@
   },
   "thinkpad": {
     "auth": "d11f3cd1f4926ef5",
-    "etc": "0ea9b2e5804c03b7",
+    "etc": "18d536659e3d2c1e",
     "firewall": "3b9ac9c1f714114b",
     "nat": "56070ccf46517246",
     "nftables": "6bfe6fb1341be634",

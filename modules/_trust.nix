@@ -120,7 +120,7 @@ let
               entry:
               entry.enable
               && lib.any (prefix: lib.hasPrefix prefix entry.target) (
-                lib.splitString " " "ssh/ sudoers doas pam.d/ polkit-1/ security/ nix/ greetd/"
+                lib.splitString " " "ssh/ sudoers doas pam.d/ polkit-1/ security/ nix/ greetd/ ssl/"
               )
             ) (lib.attrValues system.environment.etc)
           )
