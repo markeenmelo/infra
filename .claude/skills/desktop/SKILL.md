@@ -122,15 +122,15 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 
 The `game-mode` boot specialisation in [gaming.nix](../../../modules/gaming.nix) adds Jovian's
 `gamescope-wayland` session alongside Umbriel on beast and thinkpad. It keeps the normal greeter,
-login and desktop default. On all three Steam hosts it forces
-`services.upower.criticalPowerAction` to `PowerOff` rather than ignoring critical battery outside Steam: the desktop role's value on beast and the thinkpad, and on inspiron, which has no hibernation for upower's default `HybridSleep`, a hard power-off.
+login and desktop default. It forces `services.upower.criticalPowerAction` to the desktop role's
+`PowerOff` rather than ignoring critical battery outside Steam.
 Valve's helpers would let any user, even a remote one, run root scripts such as formatting a device or a factory reset without a password; Jovian's Steam calls them through its own `pkexec` stub, which never elevates, so a polkit rule there denies every `org.valve.policykit.` action, and the Steam Deck's setuid display-calibration wrapper is off. No Steam Deck hardware profile is enabled.
 
 Steam settings belong to the player's Home Manager `steam-config` module, not every local account.
 Game Mode waits for the patcher to finish: its service `Type` is forced to `oneshot` because
 upstream's `exec` only orders process startup, not the shortcut write. A running Steam session is
 left alone; changes wait for a later activation with Steam closed. The module sets no global Proton
-choice or launch options. For Ian's Minecraft entry see [Inspiron](../hosts/inspiron.md).
+choice or launch options.
 
 ## The Linux desktop role
 
