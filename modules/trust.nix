@@ -7,7 +7,7 @@ in
     { config, pkgs, ... }:
     {
       checks.trust = pkgs.runCommand "trust" { } (
-        lib.throwIf (lib.importJSON ./trust.json != trust)
+        lib.throwIf (lib.importJSON ./trust.json != trust.hashed)
           "modules/trust.json no longer matches what the hosts evaluate to: run `just trust`, read the diff and commit it"
           "touch $out"
       );
@@ -21,7 +21,7 @@ in
           ];
           text = ''
             cd "$(git rev-parse --show-toplevel)"
-            install -m 644 ${pkgs.writeText "trust.json" (builtins.toJSON trust)} modules/trust.json
+            install -m 644 ${pkgs.writeText "trust.json" (builtins.toJSON trust.hashed)} modules/trust.json
             treefmt modules/trust.json
           '';
         };

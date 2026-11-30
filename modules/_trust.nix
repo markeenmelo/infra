@@ -1,140 +1,117 @@
 systems:
 let
   inherit ((builtins.head (builtins.attrValues systems)).pkgs) lib;
-  words = lib.concatMapStringsSep " " toString;
-  lines = text: lib.filter (line: line != "") (map lib.trim (lib.splitString "\n" text));
-  set = lib.filterAttrs (_: value: value != { } && value != [ ] && value != "");
+  empty =
+    value:
+    lib.elem value [
+      { }
+      [ ]
+      ""
+      null
+    ];
   hash =
     value:
-    builtins.substring 0 12 (
-      builtins.hashString "sha256" (builtins.unsafeDiscardStringContext (builtins.toJSON value))
+    builtins.substring 0 16 (
+      builtins.hashString "sha256" (
+        lib.concatStrings (
+          lib.filter lib.isString (
+            builtins.split "/nix/store/[0-9a-z]{32}-[^/\" ]*" (
+              builtins.unsafeDiscardStringContext (builtins.toJSON value)
+            )
+          )
+        )
+      )
     );
-  hashed = text: lib.optionalString (text != "") (hash text);
-  reader =
-    secret:
-    "${if secret.owner != null then secret.owner else toString secret.uid}:${
-      if secret.group != null then secret.group else toString secret.gid
-    } ${secret.mode}";
+  readers =
+    units:
+    lib.filterAttrs (_: reader: reader != "root:root 0400" && reader != "0:0 0400") (
+      lib.mapAttrs (
+        _: unit:
+        "${if unit.owner != null then unit.owner else toString unit.uid}:${
+          if unit.group != null then unit.group else toString unit.gid
+        } ${unit.mode}"
+      ) units
+    );
   surface =
     system:
     let
       inherit (system.networking) firewall nftables;
       inherit (system.services) openssh;
-      shown = lib.splitString " " "trusted-users allowed-users substituters trusted-public-keys";
-      sudo =
-        lib.findFirst (sudo: sudo.enable)
-          {
-            extraRules = [ ];
-            extraConfig = "";
-          }
-          [
-            system.security.sudo-rs
-            system.security.sudo
-          ];
-      groups =
-        name: user:
-        lib.unique (
+      sudo = if system.security.sudo-rs.enable then system.security.sudo-rs else system.security.sudo;
+      ports = lib.getAttrs [
+        "allowedTCPPorts"
+        "allowedUDPPorts"
+        "allowedTCPPortRanges"
+        "allowedUDPPortRanges"
+      ];
+      login = name: user: {
+        groups = lib.unique (
           user.extraGroups
           ++ lib.attrNames (lib.filterAttrs (_: group: lib.elem name group.members) system.users.groups)
         );
-      password =
-        user:
-        lib.any (field: user.${field} != null && !lib.hasPrefix "!" user.${field}) (
+        password = lib.any (field: user.${field} != null && !lib.hasPrefix "!" user.${field}) (
           lib.filter (lib.hasInfix "assword") (lib.attrNames user)
         );
-      login =
-        name: user:
-        lib.concatStringsSep "; " (
-          lib.optional (groups name user != [ ]) "groups ${words (groups name user)}"
-          ++ lib.optional (password user) "password"
-          ++ map (key: "key ${key}") user.openssh.authorizedKeys.keys
-          ++ map (file: "key file ${baseNameOf file}") user.openssh.authorizedKeys.keyFiles
-        );
-    in
-    set {
-      users = lib.mapAttrs login (
-        lib.filterAttrs (
-          name: user:
-          user.openssh.authorizedKeys.keys != [ ]
-          || user.openssh.authorizedKeys.keyFiles != [ ]
-          || password user
-          || lib.elem "wheel" (groups name user)
-        ) system.users.users
-      );
-      sudo = set (
-        lib.listToAttrs (
-          map (
-            rule:
-            lib.nameValuePair "${words (rule.users ++ map (group: "%${group}") rule.groups)} as ${rule.runAs}" (
-              lib.concatMapStringsSep "; " (
-                command: if lib.isString command then command else "${words command.options} ${command.command}"
-              ) rule.commands
-            )
-          ) sudo.extraRules
-          ++ [ (lib.nameValuePair "extra" (hashed sudo.extraConfig)) ]
-        )
-      );
-      polkit = hashed system.security.polkit.extraConfig;
-      nix = lib.listToAttrs (
-        map (name: lib.nameValuePair name (words system.nix.settings.${name})) shown
-        ++ [
-          (lib.nameValuePair "rest" (hash [
-            (removeAttrs system.nix.settings shown)
-            system.nix.extraOptions
-          ]))
-        ]
-      );
-      ssh = lib.optionalString openssh.enable "allow ${
-        if openssh.settings.AllowUsers == null then "*" else words openssh.settings.AllowUsers
-      }; root ${openssh.settings.PermitRootLogin}; password ${lib.boolToString openssh.settings.PasswordAuthentication}; keys ${
-        words (
-          openssh.authorizedKeysFiles
-          ++ lib.optional openssh.authorizedKeysInHomedir "~/.ssh/authorized_keys"
-          ++ lib.optional (openssh.authorizedKeysCommand != "none") openssh.authorizedKeysCommand
-        )
-      }";
-      firewall = set {
-        tcp = words firewall.allowedTCPPorts;
-        udp = words firewall.allowedUDPPorts;
-        interfaces = lib.mapAttrs (
-          _: interface: "tcp ${words interface.allowedTCPPorts} udp ${words interface.allowedUDPPorts}"
-        ) firewall.interfaces;
-        rules = lines firewall.extraInputRules;
-        rest = hash [
-          firewall.enable
-          firewall.trustedInterfaces
-          firewall.allowedTCPPortRanges
-          firewall.allowedUDPPortRanges
-          firewall.extraCommands
-        ];
+        inherit (user.openssh.authorizedKeys) keys;
+        keyFiles = map toString user.openssh.authorizedKeys.keyFiles;
       };
-      nftables = set (
-        lib.listToAttrs (
-          lib.mapAttrsToList (name: table: lib.nameValuePair name (hash table.content)) (
-            lib.filterAttrs (_: table: table.enable) nftables.tables
-          )
-          ++ [ (lib.nameValuePair "ruleset" (hashed "${nftables.ruleset}${toString nftables.rulesetFile}")) ]
-        )
+    in
+    {
+      users = lib.filterAttrs (
+        _: user: user.password || user.keys != [ ] || user.keyFiles != [ ] || lib.elem "wheel" user.groups
+      ) (lib.mapAttrs login system.users.users);
+      sudo = lib.optionalString sudo.enable sudo.configFile;
+      polkit = system.security.polkit.extraConfig;
+      wrappers = lib.mapAttrs (_: wrapper: removeAttrs wrapper [ "enable" ]) (
+        lib.filterAttrs (_: wrapper: wrapper.enable) system.security.wrappers
       );
-      secrets = lib.mapAttrs (_: words) (
-        lib.groupBy' (names: secret: names ++ [ secret.name ]) [ ] reader (
-          lib.filter (
-            secret:
-            !lib.elem (reader secret) [
-              "root:root 0400"
-              "0:0 0400"
-            ]
-          ) (lib.attrValues (system.sops.secrets or { }))
-        )
-      );
-      tailscale = words (
-        system.services.tailscale.extraUpFlags ++ system.services.tailscale.extraSetFlags
-      );
-      shares = map (
-        share:
-        "${share.source} at ${share.mountPoint}${lib.optionalString (share.readOnly or false) " read-only"}"
-      ) (system.microvm.shares or [ ]);
-      guests = lib.mapAttrs (_: guest: surface guest.config.config) (system.microvm.vms or { });
+      nix = { inherit (system.nix) settings extraOptions; };
+      ssh = lib.optionalAttrs openssh.enable {
+        inherit (openssh)
+          settings
+          extraConfig
+          authorizedKeysFiles
+          authorizedKeysInHomedir
+          authorizedKeysCommand
+          ;
+      };
+      firewall = {
+        inherit (firewall)
+          enable
+          trustedInterfaces
+          extraCommands
+          extraInputRules
+          ;
+        ports = ports firewall;
+        interfaces = lib.mapAttrs (_: ports) firewall.interfaces;
+      };
+      nftables = {
+        inherit (nftables) ruleset;
+        rulesetFile = toString nftables.rulesetFile;
+        tables = lib.mapAttrs (_: table: table.content) (
+          lib.filterAttrs (_: table: table.enable) nftables.tables
+        );
+      };
+      secrets = readers (system.sops.secrets or { });
+      templates = readers (system.sops.templates or { });
+      tailscale = system.services.tailscale.extraUpFlags ++ system.services.tailscale.extraSetFlags;
+      shares = system.microvm.shares or [ ];
     };
+  clear = lib.listToAttrs (
+    lib.concatLists (
+      lib.mapAttrsToList (
+        name: host:
+        [ (lib.nameValuePair name (surface host.config)) ]
+        ++ lib.mapAttrsToList (guest: vm: lib.nameValuePair "${name}/${guest}" (surface vm.config.config)) (
+          host.config.microvm.vms or { }
+        )
+      ) systems
+    )
+  );
 in
-lib.mapAttrs (_: host: surface host.config) systems
+{
+  inherit clear;
+  hashed = lib.mapAttrs (
+    _: categories: lib.mapAttrs (_: hash) (lib.filterAttrs (_: value: !empty value) categories)
+  ) clear;
+}

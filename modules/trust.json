@@ -1,219 +1,77 @@
 {
   "bastion": {
-    "firewall": {
-      "interfaces": { "tailscale0": "tcp 22 53 udp 53" },
-      "rest": "677d4ee8cac8",
-      "rules": [
-        "iifname \"tailscale0\" tcp dport 5005 accept",
-        "ip daddr 192.168.2.3 tcp dport { 3180, 3443 } ct original proto-dst { 80, 443 } accept",
-        "iifname \"tailscale0\" ip saddr 100.80.10.86 tcp dport { 9095, 3104 } accept",
-        "iifname \"tailscale0\" ip saddr 100.78.192.61 tcp dport { 9097, 3105 } accept",
-        "iifname \"tailscale0\" ip saddr 100.114.47.76 tcp dport { 9098, 3106 } accept",
-        "iifname \"tailscale0\" ip saddr 100.119.79.113 tcp dport { 9099, 3103 } accept",
-        "ip saddr 192.168.2.1 ip daddr 192.168.2.2 udp dport 5514 accept",
-        "iifname \"tailscale0\" ip saddr { 100.119.79.113, 100.80.10.86 } tcp dport 5432 accept",
-        "iifname \"tailscale0\" tcp dport 5751 accept",
-        "iifname \"tailscale0\" tcp dport 3900 accept",
-        "iifname \"tailscale0\" ip saddr 100.78.192.61 tcp dport 8081 accept",
-        "iifname \"tailscale0\" ip saddr 100.78.192.61 tcp dport 8443 accept"
-      ],
-      "tcp": "80 443",
-      "udp": "443 41641"
-    },
-    "guests": {
-      "agents": {
-        "firewall": {
-          "interfaces": { "tailscale0": "tcp 22 6767 udp " },
-          "rest": "3a538fb36c55",
-          "udp": "41641"
-        },
-        "nix": {
-          "allowed-users": "*",
-          "rest": "fb3bb0289a35",
-          "substituters": "https://cache.nixos.org/",
-          "trusted-public-keys": "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=",
-          "trusted-users": "root"
-        },
-        "shares": ["/run/agents-secrets at /run/host-secrets read-only"],
-        "ssh": "allow marcos; root no; password false; keys /etc/ssh/authorized_keys.d/%u",
-        "sudo": {
-          "%wheel as ALL:ALL": "SETENV ALL",
-          "extra": "6ce271cca322",
-          "root as ALL:ALL": "SETENV ALL"
-        },
-        "tailscale": "--reset --accept-dns=false",
-        "users": {
-          "marcos": "key ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAYdnogT40vOG0eZn4guvWq33q6VANCYXEYsxOSIsVbc"
-        }
-      },
-      "hermes": {
-        "firewall": { "rest": "3a538fb36c55" },
-        "nix": {
-          "allowed-users": "*",
-          "rest": "af0169d51a46",
-          "substituters": "https://cache.nixos.org/",
-          "trusted-public-keys": "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=",
-          "trusted-users": "root"
-        },
-        "shares": ["/run/hermes-secrets at /host-secrets read-only"],
-        "sudo": {
-          "%wheel as ALL:ALL": "SETENV ALL",
-          "extra": "6ce271cca322",
-          "root as ALL:ALL": "SETENV ALL"
-        }
-      }
-    },
-    "nftables": {
-      "agents": "a668353b8e82",
-      "arr": "8a464b7d3adb",
-      "hermes": "8388d89455f6",
-      "lancache": "66fbc3963582",
-      "loopback-guards": "e6839b1fd6cb",
-      "nixos-fw": "0ffa41c4c004",
-      "tailnet-routes": "9b95c22a9f8d",
-      "vpn-exit": "d20978d1b184"
-    },
-    "nix": {
-      "allowed-users": "@wheel prebuild niks3-auto-upload",
-      "rest": "90a454c87106",
-      "substituters": "http://100.105.158.109:5751?priority=45 https://cache.nixos.org/ https://cache.numtide.com?priority=50 https://nix-community.cachix.org?priority=50 https://microvm.cachix.org?priority=50 https://noctalia.cachix.org?priority=50 https://cache.nixos-cuda.org?priority=60",
-      "trusted-public-keys": "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= bastion-niks3-1:i4x8nkMe5DZqMqUN1zEypxLNLZ2TjYAdH2XOVExSp3s= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= microvm.cachix.org-1:oXnBc6hRE3eX5rSYdRyMYXnfzcCxC7yKPTbZXALsqys= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=",
-      "trusted-users": "root nix-ssh deploy"
-    },
-    "polkit": "d1b721d47164",
-    "ssh": "allow deploy marcos nix-ssh; root no; password false; keys /etc/ssh/authorized_keys.d/%u",
-    "sudo": {
-      "%wheel as ALL:ALL": "SETENV ALL",
-      "deploy as root": "NOPASSWD /nix/store/*/activate-rs *; NOPASSWD /run/current-system/sw/bin/rm *; NOPASSWD /run/current-system/sw/bin/systemctl reboot; NOPASSWD /run/current-system/sw/bin/systemctl poweroff; NOPASSWD /run/current-system/sw/bin/clean-generations \"\"",
-      "extra": "5c2d4725045b",
-      "root as ALL:ALL": "SETENV ALL"
-    },
-    "tailscale": "--reset --accept-dns=false --accept-dns=false --advertise-routes=192.168.2.0/24,192.168.4.0/24,192.168.20.0/24",
-    "users": {
-      "deploy": "groups wheel; key restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGT8qIye6ycv8MsJFQuX05FGRhyhouGszp2SW7Qmbz0D",
-      "marcos": "groups wheel; password; key ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAYdnogT40vOG0eZn4guvWq33q6VANCYXEYsxOSIsVbc",
-      "nix-ssh": "key restrict,from=\"100.80.10.86\" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGCsa2+ytntO4vN0twxqwH4jcygfniekz6Ydwbl6JtYb; key restrict,from=\"100.119.79.113\" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEDFHuli2Hq2SXHpI0ssAe+F/No0lEGfGXnh/0F3hEsf"
-    }
+    "firewall": "0fa39d3063d0ebff",
+    "nftables": "b7c26cb30214ec54",
+    "nix": "78c2982e911e3f76",
+    "polkit": "d1b721d471643349",
+    "ssh": "e38077eda5b6cd18",
+    "sudo": "9a25faa934aee498",
+    "tailscale": "83edab27eec17510",
+    "users": "633f08dc6c80e9f2",
+    "wrappers": "3d1ef0ef421cff04"
+  },
+  "bastion/agents": {
+    "firewall": "07a7ff5e7bdbac55",
+    "nftables": "d8992c7da44b7030",
+    "nix": "06c32795af178306",
+    "shares": "7ad7bffd34b68619",
+    "ssh": "ec8656fe58797006",
+    "sudo": "fd792666b58e9914",
+    "tailscale": "63cc118754968309",
+    "users": "84b9509ee6724bfc",
+    "wrappers": "39242e4430261dab"
+  },
+  "bastion/hermes": {
+    "firewall": "7be9d9ec0c3ff367",
+    "nftables": "d8992c7da44b7030",
+    "nix": "f02e4873a12a9ecc",
+    "shares": "114514e190bf35f6",
+    "sudo": "fd792666b58e9914",
+    "wrappers": "39242e4430261dab"
   },
   "beast": {
-    "firewall": {
-      "interfaces": { "tailscale0": "tcp 22 udp " },
-      "rest": "677d4ee8cac8",
-      "udp": "41641"
-    },
-    "nftables": {
-      "loopback-guards": "4f3f5543ceca",
-      "nixos-fw": "684707dac259"
-    },
-    "nix": {
-      "allowed-users": "@wheel",
-      "rest": "476153df9bec",
-      "substituters": "http://100.105.158.109:5005?priority=50 http://100.105.158.109:5751?priority=45 https://cache.nixos.org/ https://cache.numtide.com?priority=50 https://nix-community.cachix.org?priority=50 https://microvm.cachix.org?priority=50 https://noctalia.cachix.org?priority=50 https://cache.nixos-cuda.org?priority=60",
-      "trusted-public-keys": "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= bastion-cache-1:KdPVnZyY7c8KxpwJ4V5xNwuQmfdiu8CN3XJ9g3+ecZQ= bastion-niks3-1:i4x8nkMe5DZqMqUN1zEypxLNLZ2TjYAdH2XOVExSp3s= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= microvm.cachix.org-1:oXnBc6hRE3eX5rSYdRyMYXnfzcCxC7yKPTbZXALsqys= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=",
-      "trusted-users": "root deploy"
-    },
-    "polkit": "4aef35624acd",
-    "secrets": { "marcos:users 0400": "nix-access-tokens" },
-    "ssh": "allow deploy marcos; root no; password false; keys /etc/ssh/authorized_keys.d/%u",
-    "sudo": {
-      "%wheel as ALL:ALL": "SETENV ALL",
-      "deploy as root": "NOPASSWD /nix/store/*/activate-rs *; NOPASSWD /run/current-system/sw/bin/rm *; NOPASSWD /run/current-system/sw/bin/systemctl reboot; NOPASSWD /run/current-system/sw/bin/systemctl poweroff; NOPASSWD /run/current-system/sw/bin/clean-generations \"\"",
-      "extra": "5c2d4725045b",
-      "root as ALL:ALL": "SETENV ALL"
-    },
-    "tailscale": "--reset --operator=marcos --accept-routes --exit-node-allow-lan-access",
-    "users": {
-      "deploy": "key restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGT8qIye6ycv8MsJFQuX05FGRhyhouGszp2SW7Qmbz0D",
-      "marcos": "groups i2c lp scanner gamemode wheel; password; key ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAYdnogT40vOG0eZn4guvWq33q6VANCYXEYsxOSIsVbc"
-    }
+    "firewall": "7c34a4f3932a45c4",
+    "nftables": "3d6700b4e165ca07",
+    "nix": "f41f2ffb1142562b",
+    "polkit": "4a4d512ee8ec65b4",
+    "secrets": "37f82a9d89c93ba3",
+    "ssh": "1f694b5e689928e5",
+    "sudo": "9a25faa934aee498",
+    "tailscale": "785b5f82cef74069",
+    "users": "ad306cc1394706be",
+    "wrappers": "9992711bf53520de"
   },
   "edge": {
-    "firewall": {
-      "interfaces": { "tailscale0": "tcp 22 udp " },
-      "rest": "677d4ee8cac8",
-      "rules": ["iifname \"tailscale0\" icmp type echo-request accept"],
-      "tcp": "80 443",
-      "udp": "41641"
-    },
-    "nftables": {
-      "crowdsec": "68e65c0c1ce6",
-      "crowdsec6": "7301b759ae9d",
-      "nixos-fw": "d3fff5918989"
-    },
-    "nix": {
-      "allowed-users": "@wheel",
-      "rest": "bca09bced2e3",
-      "substituters": "https://cache.nixos.org/ https://cache.numtide.com?priority=50 https://nix-community.cachix.org?priority=50 https://microvm.cachix.org?priority=50 https://noctalia.cachix.org?priority=50 https://cache.nixos-cuda.org?priority=60",
-      "trusted-public-keys": "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= microvm.cachix.org-1:oXnBc6hRE3eX5rSYdRyMYXnfzcCxC7yKPTbZXALsqys= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=",
-      "trusted-users": "root deploy"
-    },
-    "ssh": "allow deploy; root no; password false; keys /etc/ssh/authorized_keys.d/%u",
-    "sudo": {
-      "%wheel as ALL:ALL": "SETENV ALL",
-      "deploy as root": "NOPASSWD /nix/store/*/activate-rs *; NOPASSWD /run/current-system/sw/bin/rm *; NOPASSWD /run/current-system/sw/bin/systemctl reboot; NOPASSWD /run/current-system/sw/bin/systemctl poweroff; NOPASSWD /run/current-system/sw/bin/clean-generations \"\"",
-      "extra": "5c2d4725045b",
-      "root as ALL:ALL": "SETENV ALL"
-    },
-    "tailscale": "--reset --accept-dns=false --accept-dns=false",
-    "users": {
-      "deploy": "groups wheel; key restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGT8qIye6ycv8MsJFQuX05FGRhyhouGszp2SW7Qmbz0D"
-    }
+    "firewall": "1debec813437e382",
+    "nftables": "3d423b62d3c4407e",
+    "nix": "12912db5c5a208e6",
+    "ssh": "b3bc3f87a43972fc",
+    "sudo": "9a25faa934aee498",
+    "tailscale": "5365b05acc8aeb1f",
+    "users": "1e6c52346ea50bd1",
+    "wrappers": "3d1ef0ef421cff04"
   },
   "inspiron": {
-    "firewall": {
-      "interfaces": { "tailscale0": "tcp 22 udp " },
-      "rest": "677d4ee8cac8",
-      "udp": "41641"
-    },
-    "nftables": { "nixos-fw": "684707dac259" },
-    "nix": {
-      "allowed-users": "@wheel ian",
-      "rest": "c8acd9c2e293",
-      "substituters": "http://100.105.158.109:5005?priority=50 http://100.105.158.109:5751?priority=45 https://cache.nixos.org/ https://cache.numtide.com?priority=50 https://nix-community.cachix.org?priority=50 https://microvm.cachix.org?priority=50 https://noctalia.cachix.org?priority=50 https://cache.nixos-cuda.org?priority=60",
-      "trusted-public-keys": "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= bastion-cache-1:KdPVnZyY7c8KxpwJ4V5xNwuQmfdiu8CN3XJ9g3+ecZQ= bastion-niks3-1:i4x8nkMe5DZqMqUN1zEypxLNLZ2TjYAdH2XOVExSp3s= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= microvm.cachix.org-1:oXnBc6hRE3eX5rSYdRyMYXnfzcCxC7yKPTbZXALsqys= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=",
-      "trusted-users": "root deploy"
-    },
-    "polkit": "c3d15eddf350",
-    "ssh": "allow deploy marcos; root no; password false; keys /etc/ssh/authorized_keys.d/%u",
-    "sudo": {
-      "%wheel as ALL:ALL": "SETENV ALL",
-      "deploy as root": "NOPASSWD /nix/store/*/activate-rs *; NOPASSWD /run/current-system/sw/bin/rm *; NOPASSWD /run/current-system/sw/bin/systemctl reboot; NOPASSWD /run/current-system/sw/bin/systemctl poweroff; NOPASSWD /run/current-system/sw/bin/clean-generations \"\"",
-      "extra": "5c2d4725045b",
-      "root as ALL:ALL": "SETENV ALL"
-    },
-    "tailscale": "--reset --accept-dns=false --accept-dns=false",
-    "users": {
-      "deploy": "key restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGT8qIye6ycv8MsJFQuX05FGRhyhouGszp2SW7Qmbz0D",
-      "marcos": "groups wheel; password; key ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAYdnogT40vOG0eZn4guvWq33q6VANCYXEYsxOSIsVbc"
-    }
+    "firewall": "7c34a4f3932a45c4",
+    "nftables": "392b3a61a259b6c9",
+    "nix": "176661d5d7beeea4",
+    "polkit": "c3d15eddf350153a",
+    "ssh": "1f694b5e689928e5",
+    "sudo": "9a25faa934aee498",
+    "tailscale": "5365b05acc8aeb1f",
+    "users": "7890c597a333fa3a",
+    "wrappers": "3d8a2f1d39fddf80"
   },
   "thinkpad": {
-    "firewall": {
-      "interfaces": { "tailscale0": "tcp 22 udp " },
-      "rest": "677d4ee8cac8",
-      "udp": "41641"
-    },
-    "nftables": { "nixos-fw": "684707dac259" },
-    "nix": {
-      "allowed-users": "@wheel",
-      "rest": "476153df9bec",
-      "substituters": "http://100.105.158.109:5005?priority=50 http://100.105.158.109:5751?priority=45 https://cache.nixos.org/ https://cache.numtide.com?priority=50 https://nix-community.cachix.org?priority=50 https://microvm.cachix.org?priority=50 https://noctalia.cachix.org?priority=50 https://cache.nixos-cuda.org?priority=60",
-      "trusted-public-keys": "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= bastion-cache-1:KdPVnZyY7c8KxpwJ4V5xNwuQmfdiu8CN3XJ9g3+ecZQ= bastion-niks3-1:i4x8nkMe5DZqMqUN1zEypxLNLZ2TjYAdH2XOVExSp3s= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= microvm.cachix.org-1:oXnBc6hRE3eX5rSYdRyMYXnfzcCxC7yKPTbZXALsqys= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=",
-      "trusted-users": "root deploy"
-    },
-    "polkit": "4aef35624acd",
-    "secrets": { "marcos:users 0400": "nix-access-tokens" },
-    "ssh": "allow deploy marcos; root no; password false; keys /etc/ssh/authorized_keys.d/%u",
-    "sudo": {
-      "%wheel as ALL:ALL": "SETENV ALL",
-      "deploy as root": "NOPASSWD /nix/store/*/activate-rs *; NOPASSWD /run/current-system/sw/bin/rm *; NOPASSWD /run/current-system/sw/bin/systemctl reboot; NOPASSWD /run/current-system/sw/bin/systemctl poweroff; NOPASSWD /run/current-system/sw/bin/clean-generations \"\"",
-      "extra": "5c2d4725045b",
-      "root as ALL:ALL": "SETENV ALL"
-    },
-    "tailscale": "--reset --operator=marcos --accept-routes --exit-node-allow-lan-access",
-    "users": {
-      "deploy": "key restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGT8qIye6ycv8MsJFQuX05FGRhyhouGszp2SW7Qmbz0D",
-      "marcos": "groups i2c lp scanner gamemode wheel; password; key ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAYdnogT40vOG0eZn4guvWq33q6VANCYXEYsxOSIsVbc"
-    }
+    "firewall": "7c34a4f3932a45c4",
+    "nftables": "392b3a61a259b6c9",
+    "nix": "f41f2ffb1142562b",
+    "polkit": "4a4d512ee8ec65b4",
+    "secrets": "37f82a9d89c93ba3",
+    "ssh": "1f694b5e689928e5",
+    "sudo": "9a25faa934aee498",
+    "tailscale": "785b5f82cef74069",
+    "users": "ad306cc1394706be",
+    "wrappers": "9992711bf53520de"
   }
 }
