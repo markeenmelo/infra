@@ -11,6 +11,14 @@ in
         imports = [ "${inputs.jovian}/modules" ];
         jovian.steam.enable = true;
         services.orca.enable = false;
+        security.wrappers.galileo-mura-extractor.enable = false;
+        security.polkit.extraConfig = ''
+          polkit.addRule(function (action, subject) {
+            if (action.id.indexOf("org.valve.policykit.") == 0) {
+              return polkit.Result.NO;
+            }
+          });
+        '';
         services.upower.criticalPowerAction = lib.mkForce "PowerOff";
         systemd.user.services.gamescope-session = {
           overrideStrategy = "asDropin";
@@ -68,7 +76,10 @@ in
         enable = true;
         onSteamRunning = "skip";
       };
-      systemd.user.services.steam-config-patcher.Service.Type = lib.mkForce "oneshot";
+      systemd.user.services.steam-config-patcher.Service = {
+        Type = lib.mkForce "oneshot";
+        TimeoutStartSec = "1min";
+      };
     };
 
   flake.modules.homeManager.gaming = {
