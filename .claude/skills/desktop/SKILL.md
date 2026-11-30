@@ -24,10 +24,10 @@ the rest.
 Only Neovim does (`everforest`, background `medium`, in [neovim.nix](../../../modules/neovim.nix));
 Zed and bat, which ship no Everforest, take Stylix's.
 
-Terminals and desktop chrome stay on Stylix. [zellij.nix](../../../modules/zellij.nix) takes Stylix's zellij theme with the
-focused pane's border and the selected tab forced to `base0D` (`ribbon_selected.background`,
-`frame_selected.base`), runs the compact layout without pane frames, keeps tmux mode on `C-a` (`v` and
-`-` split, `H` `J` `K` `L` resize, `P`, `t`, `r`, `m` and `s` open the pane, tab, resize, move and session modes) and unbinds the stock Ctrl and Alt keys, so the shell and Neovim keep them, and Ghostty attaches to its session `main`, which zellij resurrects after a reboot. Zed's settings file is
+Terminals and desktop chrome stay on Stylix. Ghostty starts [herdr](../../../modules/herdr.nix), the
+multiplexer, whose `terminal` theme follows Ghostty's Stylix palette; its prefix is `C-a`, with herdr's
+own keys after it (`v` and `-` split, `h` `j` `k` `l` focus, `r` resize mode) plus `H` `J` `K` `L` to resize
+directly, and its update and manifest checks are off, since Nix pins it. Zed's settings file is
 immutable; its extensions, language servers and keymaps are declared in zed.nix.
 
 ## Rules
