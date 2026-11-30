@@ -55,6 +55,7 @@ let
         inherit (system.users) mutableUsers allowNoPasswordLogin;
         inherit (system.services.displayManager) autoLogin;
         getty = system.services.getty.autologinUser;
+        greetd = lib.optionalAttrs system.services.greetd.enable system.services.greetd.settings;
         pam = lib.mapAttrs (_: service: service.text) system.security.pam.services;
       };
       sudo = lib.optionalString sudo.enable sudo.configFile;
