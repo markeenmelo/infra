@@ -14,16 +14,12 @@ let
     builtins.substring 0 16 (
       builtins.hashString "sha256" (builtins.unsafeDiscardStringContext (builtins.toJSON value))
     );
-  readers =
-    units:
-    lib.filterAttrs (_: reader: reader != "root:root 0400" && reader != "0:0 0400") (
-      lib.mapAttrs (
-        _: unit:
-        "${if unit.owner != null then unit.owner else toString unit.uid}:${
-          if unit.group != null then unit.group else toString unit.gid
-        } ${unit.mode}"
-      ) units
-    );
+  readers = lib.mapAttrs (
+    _: unit:
+    "${if unit.owner != null then unit.owner else toString unit.uid}:${
+      if unit.group != null then unit.group else toString unit.gid
+    } ${unit.mode} ${unit.path}"
+  );
   surface =
     system:
     let
@@ -97,14 +93,28 @@ let
           lib.filterAttrs (_: table: table.enable) nftables.tables
         );
       };
-      etc = lib.mapAttrs (_: entry: entry.source) (
-        lib.filterAttrs (
-          name: entry:
-          entry.enable
-          && lib.any (prefix: lib.hasPrefix prefix name) (
-            lib.splitString " " "ssh/ sudoers doas pam.d/ polkit-1/ security/ nix/"
+      etc = lib.listToAttrs (
+        map
+          (
+            entry:
+            lib.nameValuePair entry.target {
+              inherit (entry)
+                source
+                mode
+                user
+                group
+                ;
+            }
           )
-        ) system.environment.etc
+          (
+            lib.filter (
+              entry:
+              entry.enable
+              && lib.any (prefix: lib.hasPrefix prefix entry.target) (
+                lib.splitString " " "ssh/ sudoers doas pam.d/ polkit-1/ security/ nix/ greetd/"
+              )
+            ) (lib.attrValues system.environment.etc)
+          )
       );
       secrets = readers (system.sops.secrets or { });
       templates = readers (system.sops.templates or { });
