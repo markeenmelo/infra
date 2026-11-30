@@ -5,6 +5,15 @@ Ryzen 5000, Barcelo graphics, AX210 Wi-Fi), used for Minecraft and mostly on AC.
 `kiosk` role ([kiosk.nix](../../../modules/kiosk.nix)), which powers it off at 13:00 and 20:00 every day, and on waking from a suspend that spanned either time: greetd logs `ian` straight into a full-screen chooser (Qt Quick in cage) with four large touch buttons: Minecraft (Prism in gamescope), Steam Big Picture (in gamescope, whose "switch to desktop" quits Steam through a `steamos-session-select` stub), KDE Plasma and Power off, which logind allows to the active local session without a password. Leaving any of the first three returns to the chooser. A polkit rule refuses every NetworkManager action to `ian`, so Plasma cannot join another network or change its connection, and NetworkManager manages only Wi-Fi, so a USB Ethernet dongle or a phone's USB tethering never comes up as an uplink around the Kids VLAN. That does not keep Plasma inside the Kids VLAN's content filter: the gateway blocks only plain DNS, so a browser or tool Ian downloads into his home and runs with DNS-over-HTTPS gets past it, a risk the operator accepted; and power-profiles-daemon, which Plasma would turn on, stays off so the governor holds. Plasma never locks the screen, by timer, on resume or by hand, since `ian` has no password to unlock it. Otherwise Plasma gives `ian` what any local desktop user gets: pairing Bluetooth devices, mounting USB drives and a terminal, all as `ian`, without root; `ian` has no sudo, `marcos` and
 `deploy` are the fleet's accounts, the CPU governor stays on `performance`, and Bluetooth is on for a mouse or controller, paired from Plasma or from an SSH session with `sudo bluetoothctl`.
 
+## Game Mode
+
+The `game-mode` boot specialisation replaces the chooser with Jovian's SDDM autologin for Ian.
+Steam starts in gamescope; Switch to Desktop selects Plasma. Minecraft is a non-Steam shortcut
+for the same Prism instance `fo`, not another installation or a copy of his worlds. Sign in to
+Steam once before expecting a per-account shortcut. Leave Steam closed for the next patcher run
+if the account did not exist on first login. The default boot entry still runs the chooser; Ian's Home Manager, with that shortcut, runs in both entries, since his home is persisted and both must agree on what it links. The chooser's Steam tile shows the shortcut too.
+Ian's NetworkManager denial runs before Jovian's active-user allow rule in either session.
+
 ## Minecraft
 
 The Minecraft button launches the Prism instance `fo` straight away: the Fabulously Optimized modpack, fetched from

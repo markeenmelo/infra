@@ -10,9 +10,9 @@ to be read; nothing here is meant to be reused as is.
 |---|---|---|---|
 | `bastion` | x86_64-linux | Home server: LAN and public proxy, identity, apps, storage, monitoring, backups, remote builder, Harmonia cache, the fleet's binary cache (niks3 on Garage), MicroVMs (agents, hermes) | itself |
 | `edge` | aarch64-linux | Public HTTPS edge (Oracle Cloud instance): passes TLS through to bastion unread; encrypted, unlocked over SSH | itself |
-| `thinkpad` | x86_64-linux | Operator laptop | bastion |
-| `beast` | x86_64-linux | Operator gaming desktop | bastion |
-| `inspiron` | x86_64-linux | Ian's Minecraft kiosk on the Kids VLAN | bastion, through the deploying admin host |
+| `thinkpad` | x86_64-linux | Operator laptop, with an optional Steam Game Mode boot entry | bastion |
+| `beast` | x86_64-linux | Operator gaming desktop, with an optional Steam Game Mode boot entry | bastion |
+| `inspiron` | x86_64-linux | Ian's Minecraft kiosk on the Kids VLAN, with an optional Steam Game Mode boot entry | bastion, through the deploying admin host |
 
 ## Quick start
 
