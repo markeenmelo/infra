@@ -48,6 +48,11 @@ let
     in
     {
       groups = lib.mapAttrs (name: user: (login name user).groups) system.users.users;
+      ids = {
+        inherit (system.users) enforceIdUniqueness;
+        users = lib.mapAttrs (_: user: user.uid) system.users.users;
+        groups = lib.mapAttrs (_: group: group.gid) system.users.groups;
+      };
       users = lib.filterAttrs (
         _: user:
         lib.elem "wheel" user.groups
