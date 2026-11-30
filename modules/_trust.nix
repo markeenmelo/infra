@@ -37,7 +37,8 @@ let
       ];
       login = name: user: {
         groups = lib.unique (
-          user.extraGroups
+          [ user.group ]
+          ++ user.extraGroups
           ++ lib.attrNames (lib.filterAttrs (_: group: lib.elem name group.members) system.users.groups)
         );
         password = lib.filterAttrs (field: value: lib.hasInfix "assword" field && value != null) user;
@@ -93,6 +94,8 @@ let
         ports = ports firewall;
         interfaces = lib.mapAttrs (_: ports) firewall.interfaces;
       };
+      inherit (system.networking) nat;
+      forwarding = lib.filterAttrs (name: _: lib.hasInfix "forward" name) system.boot.kernel.sysctl;
       nftables = {
         inherit (nftables) enable ruleset rulesetFile;
         tables = lib.mapAttrs (_: table: table.content) (
