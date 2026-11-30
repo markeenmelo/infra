@@ -31,8 +31,6 @@ in
           CacheDirectory = "prebuild";
           RuntimeDirectory = "prebuild";
           LoadCredential = "upload-token:${config.services.niks3-auto-upload.authTokenFile}";
-          Nice = 10;
-          IOSchedulingClass = "idle";
           TimeoutStartSec = "6h";
         };
         script = ''
@@ -43,6 +41,11 @@ in
           if [[ -f $marker && $(cat "$marker") == "$rev" && -n $(find "$marker" -mtime -7 -print) ]]; then
             exit 0
           fi
+          attempt=$STATE_DIRECTORY/attempted
+          if [[ -f $attempt && $(cat "$attempt") == "$rev" && -n $(find "$attempt" -mtime -1 -print) ]]; then
+            exit 0
+          fi
+          echo "$rev" > "$attempt"
           paths=$RUNTIME_DIRECTORY/paths
           nix build --out-link "$RUNTIME_DIRECTORY/result" --print-out-paths --keep-going --print-build-logs ${
             lib.concatMapStringsSep " " (
