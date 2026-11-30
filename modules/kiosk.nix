@@ -159,12 +159,9 @@ in
         plasma-browser-integration
         spectacle
       ];
-      programs.firefox = {
-        enable = true;
-        policies.DNSOverHTTPS = {
-          Enabled = false;
-          Locked = true;
-        };
+      environment.systemPackages = [ pkgs.brave-origin ];
+      environment.etc."brave/policies/managed/kiosk.json".text = builtins.toJSON {
+        DnsOverHttpsMode = "off";
       };
       services.power-profiles-daemon.enable = false;
       environment.etc."xdg/kdeglobals".text = ''
