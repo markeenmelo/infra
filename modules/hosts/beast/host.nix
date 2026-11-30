@@ -11,8 +11,7 @@
       storage
       desktop
       gaming
-      cache-client
-      build-host
+      remote-builds
       github-token
       telemetry
       fwupd

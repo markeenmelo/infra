@@ -81,7 +81,7 @@
     let
       onBattery = "${lib.getExe' osConfig.systemd.package "systemd-ac-power"} ||";
       umbriel = lib.getExe osConfig.programs.umbriel.package;
-      building = "${lib.getExe' pkgs.procps "pgrep"} -G nixbld >/dev/null ||";
+      building = "${lib.getExe' pkgs.procps "pgrep"} -f 'nix-daemon --[s]tdio' >/dev/null ||";
     in
     {
       programs.noctalia = {
