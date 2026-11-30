@@ -6,8 +6,10 @@
 }:
 let
   paseoPort = config.fleet.paseoPort;
+  grafanaPort = config.fleet.agentsGrafanaPort;
   bastion = config.fleet.hosts.bastion.tailnetAddress;
-  grafana = "grafana.${config.fleet.domain}";
+  inherit (config.fleet) domain;
+  grafana = "grafana.${domain}";
   inherit (config.flake.modules.nixos) claude-agent git;
   inherit (config.flake.modules.homeManager) agent-tools;
   box = import ./_guest.nix inputs {
@@ -334,6 +336,11 @@ in
     description = "Port on the agents guest where the Paseo daemon takes clients: it binds every interface and the guest's firewall admits the port on the tailnet interface alone; the `tofu` app hands it to `opentofu/tailscale` as `fleet_paseo_port`.";
   };
   config.fleet.paseoPort = 6767;
+  options.fleet.agentsGrafanaPort = lib.mkOption {
+    type = lib.types.port;
+    description = "Bastion port where the LAN proxy serves Grafana and nothing else, for the agents guest: the firewall admits it on the tailnet interface alone; the `tofu` app hands it to `opentofu/tailscale` as `fleet_agents_grafana_port`.";
+  };
+  config.fleet.agentsGrafanaPort = 4443;
 
   config.flake.modules.nixos.agents =
     {
@@ -366,6 +373,25 @@ in
       };
       systemd.tmpfiles.settings.agents."/nix/var/nix/gcroots/agents-booted"."L+".argument =
         "${stateDir}/agents/booted";
+
+      services.caddy.virtualHosts."*.${domain}:${toString grafanaPort}" = {
+        logFormat = null;
+        extraConfig = ''
+          import porkbun
+          import identity
+          import headers
+          @grafana host ${grafana}
+          handle @grafana {
+            reverse_proxy ${config.fleet.web.apps.grafana.address}:${toString config.fleet.web.apps.grafana.port}
+          }
+          handle {
+            abort
+          }
+        '';
+      };
+      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
+        grafanaPort
+      ];
 
       sops.secrets = lib.mkMerge [
         {
