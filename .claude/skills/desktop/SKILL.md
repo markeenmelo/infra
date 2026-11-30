@@ -136,7 +136,7 @@ choice or launch options. For Ian's Minecraft entry see [Inspiron](../hosts/insp
 
 The role is one file per concern, each setting its NixOS and Home Manager halves: the base in
 [desktop.nix](../../../modules/desktop.nix) (Home Manager as a NixOS module, NetworkManager,
-Bluetooth, PipeWire, UPower, power-profiles-daemon for the bar's power profiles, the apps, Luciole
+Bluetooth, PipeWire (whose Bluetooth outputs never suspend when idle, since waking one drops the first seconds of sound), UPower, power-profiles-daemon for the bar's power profiles, the apps, Luciole
 as the file manager), [umbriel.nix](../../../modules/umbriel.nix)
 (the compositor session from nixpkgs' module, and `programs.umbriel.settings`, a config layered
 over Umbriel's packaged `config.toml`: tables merge by key and the last file wins, so only changes
