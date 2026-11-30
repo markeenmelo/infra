@@ -120,10 +120,10 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 
 ## Game Mode
 
-The `game-mode` boot specialisation in [gaming.nix](../../../modules/gaming.nix) adds Jovian's
-`gamescope-wayland` session alongside Umbriel on beast and thinkpad. It keeps the normal greeter,
-login and desktop default. It forces `services.upower.criticalPowerAction` to the desktop role's
-`PowerOff` rather than ignoring critical battery outside Steam.
+The `game-mode` module in [gaming.nix](../../../modules/gaming.nix) is Jovian's `gamescope-wayland`
+session. On beast and thinkpad it is a boot specialisation beside Umbriel, keeping the normal greeter,
+login and desktop default; on inspiron it is the only session ([Inspiron](../hosts/inspiron.md)). It
+forces `services.upower.criticalPowerAction` to `PowerOff` rather than ignoring critical battery outside Steam.
 Valve's helpers would let any user, even a remote one, run root scripts such as formatting a device or a factory reset without a password; Jovian's Steam calls them through its own `pkexec` stub, which never elevates, so a polkit rule there denies every `org.valve.policykit.` action, and the Steam Deck's setuid display-calibration wrapper is off. No Steam Deck hardware profile is enabled.
 
 Steam settings belong to the player's Home Manager `steam-config` module, not every local account.
