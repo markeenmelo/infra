@@ -105,6 +105,12 @@ in
           enable = true;
           alsa.enable = true;
           pulse.enable = true;
+          wireplumber.extraConfig.bluez-no-suspend."monitor.bluez.rules" = [
+            {
+              matches = [ { "node.name" = "~bluez_output.*"; } ];
+              actions.update-props."session.suspend-timeout-seconds" = 0;
+            }
+          ];
         };
         upower = {
           enable = true;

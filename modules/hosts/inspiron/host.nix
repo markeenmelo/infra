@@ -9,21 +9,13 @@
     };
     module = {
       imports = with config.flake.modules.nixos; [
-        storage
         kiosk
         cache-client
         secure-boot
         fwupd
         telemetry
       ];
-      system = {
-        stateVersion = "26.11";
-        etc.overlay.enable = true;
-      };
-      services.userborn = {
-        enable = true;
-        passwordFilesLocation = "/var/lib/nixos";
-      };
+      system.stateVersion = "26.11";
     };
   };
 }

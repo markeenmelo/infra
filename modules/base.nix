@@ -43,9 +43,15 @@ in
   flake.modules.nixos.desktop = nh;
 
   flake.modules.nixos.base =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [ common ];
+      environment.systemPackages = [ pkgs.ghostty.terminfo ];
       nix = {
         channel.enable = false;
         settings = {
