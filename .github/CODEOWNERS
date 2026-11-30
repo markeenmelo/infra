@@ -27,3 +27,11 @@
 /modules/unlock.nix @markeenmelo
 /modules/_operator-key.nix @markeenmelo
 /modules/_guest.nix @markeenmelo
+/modules/hermes.nix @markeenmelo
+/modules/_hermes.nix @markeenmelo
+/modules/base.nix @markeenmelo
+/modules/server.nix @markeenmelo
+/modules/prebuild.nix @markeenmelo
+/modules/niks3.nix @markeenmelo
+/modules/github-token.nix @markeenmelo
+/modules/dev-shell.nix @markeenmelo
