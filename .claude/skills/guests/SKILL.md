@@ -20,6 +20,7 @@ build that reads much of the store a guest can still hold close to `mem`; and
 zram swap compresses the guest's own pages before its kernel kills a process. What each guest
 reaches and holds is in its file.
 
-A guest's table also logs, a few lines a minute, each new connection the guest opens to a port
+A guest's table also logs, once a day for each port, a new connection the guest opens to a port
 other than DNS, the web's, NTP's and Tailscale's, as `NAME-egress:` in bastion's kernel log: a
-probe that drops nothing, there to size an allowlist of ports before one is enforced.
+probe that drops nothing, there to size an allowlist of ports before one is enforced. A switch
+empties the sets that remember the ports, so each is logged again.
