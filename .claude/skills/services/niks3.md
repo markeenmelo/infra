@@ -7,11 +7,11 @@ upload, gets presigned URLs and puts the NARs straight into Garage; niks3 signs 
 like the others) and, once a day, deletes from the bucket what no upload of the last 30 days
 still references (`services.niks3.gc`). Garage's bucket quota stays the hard cap.
 
-The builders (`build-host`: bastion and beast) import `niks3-upload`: Nix's post-build hook hands
+Bastion's `builder` imports `niks3-upload`: Nix's post-build hook hands
 each finished build to a small daemon. It needs ordinary Nix daemon access to register a GC root
 before queueing the path on disk. It then uploads the closure asynchronously with the bearer token. That hook is built
 from the pin's source, since the module overrides an argument only upstream's package takes. Every
-host that imports `cache-client` or `build-host` reads the cache (`niks3-cache`), ahead of the
+host that imports `cache-client`, `remote-builds` or `builder` reads the cache (`niks3-cache`), ahead of the
 Harmonia caches, and trusts `bastion-niks3-1`; the tailnet policy grants the cache and Garage
 ports to the admin clients and the kiosk. A builder that uploads is trusted by every host that
 reads, bastion included.
@@ -28,3 +28,11 @@ at `/run/niks3-credentials`, since the upstream module takes plain file paths.
 The module comes from the `niks3` tack pin, a source pin that follows release tags; the binaries
 are nixpkgs' `niks3`, which cache.nixos.org serves, so the two can differ by a release. A flag the
 module passes that the binary lacks stops the unit at start, and the deploy rolls back.
+
+[prebuild.nix](../../../modules/prebuild.nix) fills the cache ahead of a deploy: every ten minutes
+bastion asks GitHub for `main`'s commit and, when it is new, builds every x86_64 host's system
+from it as the unprivileged `prebuild` account, at low CPU and disk priority. Temporary GC roots
+keep the systems available while the service publishes their closures, including outputs already
+in the store. It reads the existing upload token through a systemd credential. Only an acknowledged
+push of every target records the commit. The same revision is republished weekly to renew its
+cache retention; a failed build or push retries at the next tick and triggers the unit-failure alert.
