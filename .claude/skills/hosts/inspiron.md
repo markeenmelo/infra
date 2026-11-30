@@ -2,7 +2,7 @@
 
 [modules/hosts/inspiron/](../../../modules/hosts/inspiron/) is Ian's Dell Inspiron 14 2-in-1 (AMD
 Ryzen 5000, Barcelo graphics, AX210 Wi-Fi), used for Minecraft and mostly on AC. It runs the
-`kiosk` role ([kiosk.nix](../../../modules/kiosk.nix)), which powers it off at 13:00 and 20:00 every day, and on waking from a suspend that spanned either time: greetd logs `ian` straight into a full-screen chooser (Qt Quick in cage) with four large touch buttons: Minecraft (Prism in gamescope), Steam Big Picture (in gamescope, whose "switch to desktop" quits Steam through a `steamos-session-select` stub), KDE Plasma and Power off, which logind allows to the active local session without a password. Leaving any of the first three returns to the chooser. A polkit rule refuses every NetworkManager action to `ian`, so Plasma cannot join another network or change its connection, and NetworkManager manages only Wi-Fi, so a USB Ethernet dongle or a phone's USB tethering never comes up as an uplink around the Kids VLAN. That does not keep Plasma inside the Kids VLAN's content filter: the gateway blocks only plain DNS, so a browser or tool Ian downloads into his home and runs with DNS-over-HTTPS gets past it, a risk the operator accepted; and power-profiles-daemon, which Plasma would turn on, stays off so the governor holds. Plasma never locks the screen, by timer, on resume or by hand, since `ian` has no password to unlock it. Otherwise Plasma gives `ian` what any local desktop user gets: pairing Bluetooth devices, mounting USB drives and a terminal, all as `ian`, without root; `ian` has no sudo, `marcos` and
+`kiosk` role ([kiosk.nix](../../../modules/kiosk.nix)), which powers it off at 13:00 and 20:00 every day, and on waking from a suspend that spanned either time: Jovian logs `ian` straight into Steam Big Picture in gamescope (the `game-mode` module in [gaming.nix](../../../modules/gaming.nix)); Steam's Switch to Desktop opens KDE Plasma, and its power menu powers off, which logind allows to the active local session without a password. Minecraft is a non-Steam shortcut his Home Manager's steam-config adds for the Prism instance `fo`, once he has signed in to Steam and while Steam is closed. A polkit rule refuses every NetworkManager action to `ian`, so Plasma cannot join another network or change its connection, and NetworkManager manages only Wi-Fi, so a USB Ethernet dongle or a phone's USB tethering never comes up as an uplink around the Kids VLAN. That does not keep Plasma inside the Kids VLAN's content filter: the gateway blocks only plain DNS, so a browser or tool Ian downloads into his home and runs with DNS-over-HTTPS gets past it, a risk the operator accepted; and power-profiles-daemon, which Plasma would turn on, stays off so the governor holds. Plasma never locks the screen, by timer, on resume or by hand, since `ian` has no password to unlock it. Otherwise Plasma gives `ian` what any local desktop user gets: pairing Bluetooth devices, mounting USB drives and a terminal, all as `ian`, without root; `ian` has no sudo, `marcos` and
 `deploy` are the fleet's accounts, the CPU governor stays on `performance`, and Bluetooth is on for a mouse or controller, paired from Plasma or from an SSH session with `sudo bluetoothctl`.
 
 ## Minecraft
@@ -54,8 +54,8 @@ A firmware update changes PCR 7; reseal with the last command plus `--wipe-slot=
 `install` carries only the `fleet.carry` paths (the SSH host key, Tailscale and the Secure Boot
 keys), and no backup holds Ian's home, so it and the Bluetooth pairings are copied off the old
 disk first, into an archive only the operator reads and outside the checkout, since it holds Ian's sign-ins, and the install runs only if the copy reads back; they are unpacked once on the new disk as `marcos`, then copied into place by reflink, which
-shares the data on btrfs instead of doubling it, with greetd stopped and Ian's session ended, since greetd logs `ian` straight in, and `minecraft-instance`
-runs again so the restored instance takes the installed pack; greetd and bluetooth start again even if a step failed. The local archive goes only once
+shares the data on btrfs instead of doubling it, with the display manager stopped and Ian's session ended, since Jovian logs `ian` straight in, and `minecraft-instance`
+runs again so the restored instance takes the installed pack; the display manager and bluetooth start again even if a step failed. The local archive goes only once
 all of that succeeded. Boot the installer image with the old disk mounted read-only at `/mnt/old`; ROOT is
 `/mnt/old/persist`:
 
@@ -64,11 +64,11 @@ all of that succeeded. Boot the installer image with the old disk mounted read-o
   tar -tf ~/inspiron-keep.tar home/ian var/lib/bluetooth > /dev/null &&
   just install inspiron root@ADDRESS ROOT
 ssh marcos@inspiron 'mkdir -m 700 /persist/home/marcos/restore && tar -C /persist/home/marcos/restore -xf -' < ~/inspiron-keep.tar &&
-  ssh -t marcos@inspiron '(sudo systemctl stop greetd bluetooth && { sudo loginctl terminate-user ian || true; } && sleep 3 &&
+  ssh -t marcos@inspiron '(sudo systemctl stop display-manager bluetooth && { sudo loginctl terminate-user ian || true; } && sleep 3 &&
     sudo cp -a --reflink=auto /persist/home/marcos/restore/home/ian/. /persist/home/ian/ &&
     sudo cp -a --reflink=auto /persist/home/marcos/restore/var/lib/bluetooth/. /persist/var/lib/bluetooth/ &&
     sudo chown -R ian:users /persist/home/ian && sudo chown -R root:root /persist/var/lib/bluetooth &&
-    sudo rm -rf /persist/home/marcos/restore && sudo systemctl restart minecraft-instance); s=$?; sudo systemctl start bluetooth greetd; exit $s' &&
+    sudo rm -rf /persist/home/marcos/restore && sudo systemctl restart minecraft-instance); s=$?; sudo systemctl start bluetooth display-manager; exit $s' &&
   rm ~/inspiron-keep.tar
 ssh -t marcos@inspiron sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-os-state
 ```

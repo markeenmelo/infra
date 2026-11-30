@@ -12,7 +12,7 @@ to be read; nothing here is meant to be reused as is.
 | `edge` | aarch64-linux | Public HTTPS edge (Oracle Cloud instance): passes TLS through to bastion unread; encrypted, unlocked over SSH | itself |
 | `thinkpad` | x86_64-linux | Operator laptop, with an optional Steam Game Mode boot entry | bastion |
 | `beast` | x86_64-linux | Operator gaming desktop, with an optional Steam Game Mode boot entry | bastion |
-| `inspiron` | x86_64-linux | Ian's Minecraft kiosk on the Kids VLAN | bastion, through the deploying admin host |
+| `inspiron` | x86_64-linux | Ian's kiosk on the Kids VLAN: Steam Big Picture with Minecraft | bastion, through the deploying admin host |
 
 ## Quick start
 

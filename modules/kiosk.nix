@@ -1,6 +1,12 @@
 { config, inputs, ... }:
 let
-  inherit (config.flake.modules.nixos) operator-login steam;
+  inherit (config.flake.modules.nixos)
+    game-mode
+    home-manager
+    operator-login
+    steam
+    ;
+  steamConfig = config.flake.modules.homeManager.steam-config;
 in
 {
   flake.modules.nixos.kiosk =
@@ -63,98 +69,30 @@ in
           ];
         }
       );
-      chooser = pkgs.writeText "chooser.qml" ''
-        import QtQuick
-        import QtQuick.Window
-
-        Window {
-          id: root
-          property real tile: Math.min(320, width / 5)
-          visible: true
-          visibility: Window.FullScreen
-          color: "#1e2326"
-          Row {
-            anchors.centerIn: parent
-            spacing: root.tile / 4
-            Repeater {
-              model: [
-                { label: "Minecraft", icon: "${pkgs.prismlauncher-unwrapped}/share/icons/hicolor/scalable/apps/org.prismlauncher.PrismLauncher.svg", code: 10 },
-                { label: "Steam", icon: "${pkgs.steam-unwrapped}/share/icons/hicolor/256x256/apps/steam.png", code: 11 },
-                { label: "Plasma", icon: "${pkgs.kdePackages.breeze-icons}/share/icons/breeze/places/64/start-here-kde-plasma.svg", code: 12 },
-                { label: "Power off", icon: "${pkgs.kdePackages.breeze-icons}/share/icons/breeze-dark/actions/24/system-shutdown.svg", code: 13 }
-              ]
-              delegate: Column {
-                spacing: 24
-                Rectangle {
-                  width: root.tile
-                  height: root.tile
-                  radius: root.tile * 0.15
-                  color: area.pressed ? "#3d484d" : "#2d353b"
-                  Image {
-                    anchors.centerIn: parent
-                    width: root.tile * 0.7
-                    height: root.tile * 0.7
-                    sourceSize: Qt.size(width, height)
-                    fillMode: Image.PreserveAspectFit
-                    source: "file://" + modelData.icon
-                  }
-                  MouseArea {
-                    id: area
-                    anchors.fill: parent
-                    onClicked: Qt.exit(modelData.code)
-                  }
-                }
-                Text {
-                  anchors.horizontalCenter: parent.horizontalCenter
-                  text: modelData.label
-                  color: "#d3c6aa"
-                  font.pixelSize: 48
-                }
-              }
-            }
-          }
-        }
-      '';
-      pick = pkgs.writeShellScript "kiosk-pick" ''
-        export QML_IMPORT_PATH=${pkgs.qt6.qtdeclarative}/lib/qt-6/qml
-        export QT_PLUGIN_PATH=${pkgs.qt6.qtbase}/lib/qt-6/plugins:${pkgs.qt6.qtwayland}/lib/qt-6/plugins:${pkgs.qt6.qtsvg}/lib/qt-6/plugins
-        ${pkgs.qt6.qtdeclarative}/bin/qml ${chooser}
-        echo $? > "$XDG_RUNTIME_DIR/kiosk-choice"
-      '';
-      kioskSession = pkgs.writeShellApplication {
-        name = "kiosk-session";
-        runtimeInputs = [
-          pkgs.cage
-          config.programs.gamescope.package
-          prism
-          config.programs.steam.package
-          (pkgs.writeShellScriptBin "steamos-session-select" "exec steam -shutdown")
-        ];
-        text = ''
-          choice=$XDG_RUNTIME_DIR/kiosk-choice
-          while true; do
-            rm -f "$choice"
-            cage -- ${pick} || true
-            case $(cat "$choice" 2> /dev/null || true) in
-              10) gamescope --fullscreen -- prismlauncher --launch fo || true ;;
-              11) gamescope --steam --fullscreen -- steam -gamepadui -steamos3 || true ;;
-              12) ${lib.getExe' pkgs.kdePackages.plasma-workspace "startplasma-wayland"} || true ;;
-              13) ${config.systemd.package}/bin/systemctl poweroff || true ;;
-              *) sleep 1 ;;
-            esac
-          done
-        '';
-      };
-      session = {
-        user = "ian";
-        command = lib.getExe kioskSession;
-      };
     in
     {
       imports = [
+        game-mode
+        home-manager
         operator-login
         steam
       ];
+      jovian.steam = {
+        autoStart = true;
+        user = "ian";
+        desktopSession = "plasma";
+      };
+      home-manager.users.ian = {
+        imports = [ steamConfig ];
+        home.stateVersion = config.system.stateVersion;
+        programs.steam.config.nonSteamApps.Minecraft = {
+          target = prism;
+          args = [
+            "--launch"
+            "fo"
+          ];
+        };
+      };
       users.users.ian = {
         isNormalUser = true;
         uid = 1001;
@@ -180,9 +118,9 @@ in
         description = "Lay the declared Minecraft instance into Ian's Prism Launcher";
         wantedBy = [
           "multi-user.target"
-          "greetd.service"
+          "display-manager.service"
         ];
-        before = [ "greetd.service" ];
+        before = [ "display-manager.service" ];
         path = [ pkgs.crudini ];
         serviceConfig = {
           Type = "oneshot";
@@ -205,15 +143,6 @@ in
           ln -sfnT ${pack}/resourcepacks "$game/resourcepacks"
         '';
       };
-      services.greetd = {
-        enable = true;
-        restart = true;
-        settings = {
-          initial_session = session;
-          default_session = session;
-        };
-      };
-      programs.gamescope.enable = true;
       programs.gamemode.enable = true;
       services.desktopManager.plasma6.enable = true;
       services.power-profiles-daemon.enable = false;
