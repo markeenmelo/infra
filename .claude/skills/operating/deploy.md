@@ -22,13 +22,13 @@ package diff between the running and the new system at each activation, `--dry-a
 included, as nh does on the workstations. The `deploy` binary and the activator are
 nixpkgs' package, taken from the binary cache; the input supplies only its library.
 
-Bastion and the edge build themselves. ThinkPad and beast import `remote-builds` from
-[builder.nix](../../../modules/builder.nix), whose only build machine is bastion; `max-jobs = 0` prevents either
-from falling back to a local build when bastion is unreachable. Inspiron also has `max-jobs = 0` but no
-builder key: `deploy` builds it on the deploying admin machine, which sends the build to bastion, then
-copies the closure over. The deploying machine receives the whole closure back from bastion; deploy-rs
-pushes it with `--substitute-on-destination`, so the target can fetch paths from bastion's Harmonia and
-niks3 caches.
+`deploy` builds on the target (`remoteBuild` in [deploy.nix](../../../modules/deploy.nix)) unless the target
+neither builds locally nor sends builds out. Bastion and the edge build themselves. ThinkPad and beast import
+`remote-builds` from [builder.nix](../../../modules/builder.nix), whose only build machine is bastion, so a deploy of
+either has its own daemon send the build to bastion and fetch the result; `max-jobs = 0` prevents a local
+build when bastion is unreachable. Inspiron has `max-jobs = 0` and no builder key: `deploy` builds it on the
+deploying admin machine, which sends the build to bastion, receives the closure and pushes it with
+`--substitute-on-destination`, so inspiron fetches what it can from bastion's Harmonia and niks3 caches.
 Bastion's `builder` trusts the admin clients' build keys (`builderKeys`) alone: the edge builds itself, and the
 tailnet policy keeps it off the cache ([opentofu skill](../opentofu/SKILL.md)), so a compromised edge
 cannot reach bastion's store. A build key is a trusted user on bastion, and whatever it builds is signed

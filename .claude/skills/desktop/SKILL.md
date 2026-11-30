@@ -150,7 +150,7 @@ into `~/.local/share/keyrings/v1` on its first start.
 Idle locks, turns the screen off and suspends on the timers in
 [noctalia.nix](../../../modules/noctalia.nix), unless an app holds an idle inhibitor, as a browser
 does while a video plays; on battery two earlier timers there turn the screen off and suspend
-sooner. The idle suspend is skipped while the Nix daemon holds an `ssh-ng` connection (a build sent to bastion, or a deploy's copy); Noctalia does not
+sooner. The idle suspend is skipped while the Nix daemon holds an `ssh-ng` connection (a build sent to bastion, or a deploy building on the host); Noctalia does not
 retry it, so the host then stays awake until next used. On battery `power-profile-ac` holds
 power-saver (a hold in the unit `power-saver-on-battery`, which outranks a game's performance hold) and caps the panel brightness, and on AC releases the hold and restores the brightness;
 the battery charges to 90% and resumes at

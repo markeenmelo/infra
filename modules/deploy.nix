@@ -52,7 +52,11 @@ in
     deploy.nodes = lib.mapAttrs (name: host: {
       hostname = name;
       sshUser = "deploy";
-      remoteBuild = config.flake.nixosConfigurations.${name}.config.nix.settings.max-jobs != 0;
+      remoteBuild =
+        let
+          inherit (config.flake.nixosConfigurations.${name}.config) nix;
+        in
+        nix.settings.max-jobs != 0 || nix.distributedBuilds;
       groups = [ (if host.alwaysOn then "servers" else "workstations") ];
       profiles.system = {
         user = "root";
