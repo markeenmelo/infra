@@ -6,12 +6,12 @@
     "nftables": "70bd574f8a2a9b21",
     "nix": "7692d4fc61cd0cf1",
     "polkit": "d1b721d471643349",
-    "secrets": "3092597dc5a4b9f6",
+    "secrets": "94b08bb41a1245b0",
     "ssh": "4f0aeb31cef7ff2e",
     "sudo": "9a25faa934aee498",
     "tailscale": "f81e427bf39bc2a3",
-    "templates": "18676b926e73a762",
-    "users": "633f08dc6c80e9f2",
+    "templates": "8c34b23bf305722f",
+    "users": "d3f6496541c41012",
     "wrappers": "0c99a3aa4ef36683"
   },
   "bastion/agents": {
@@ -24,7 +24,7 @@
     "ssh": "199ff262b7a3d4c5",
     "sudo": "fd792666b58e9914",
     "tailscale": "98d2444c7e81294b",
-    "users": "84b9509ee6724bfc",
+    "users": "bb0845da410fd0cb",
     "wrappers": "357f925bcadc801f"
   },
   "bastion/hermes": {
@@ -45,11 +45,11 @@
     "nftables": "29d6b23542b166f4",
     "nix": "f41f2ffb1142562b",
     "polkit": "4aef35624acd4e16",
-    "secrets": "1b8c579772519c9d",
+    "secrets": "8550c3f6f008f376",
     "ssh": "41a1037a45a94f13",
     "sudo": "9a25faa934aee498",
     "tailscale": "dfff3ac572fe2ca0",
-    "users": "ad306cc1394706be",
+    "users": "456ea53c95e0efa7",
     "wrappers": "0adc0a4683bf5b6c"
   },
   "edge": {
@@ -59,11 +59,11 @@
     "initrd": "8eaa2c6785cc43ba",
     "nftables": "59902c488dc5ac2f",
     "nix": "12912db5c5a208e6",
-    "secrets": "7e4288f22220704b",
+    "secrets": "146d545de236bebe",
     "ssh": "7333132e852dc4f6",
     "sudo": "9a25faa934aee498",
     "tailscale": "b358ec95c4551d90",
-    "users": "1e6c52346ea50bd1",
+    "users": "4656fece76d7e477",
     "wrappers": "7cd7884a6cd4b113"
   },
   "inspiron": {
@@ -73,12 +73,12 @@
     "nftables": "6bfe6fb1341be634",
     "nix": "176661d5d7beeea4",
     "polkit": "c3d15eddf350153a",
-    "secrets": "4cdf30808da9a7dc",
+    "secrets": "d3d541f74c246c98",
     "ssh": "41a1037a45a94f13",
     "sudo": "9a25faa934aee498",
     "tailscale": "b358ec95c4551d90",
-    "templates": "352330949a98900f",
-    "users": "7890c597a333fa3a",
+    "templates": "2b05d22bc9f2f9c7",
+    "users": "f08c0c7cc85a9011",
     "wrappers": "04bacc7b2083dbaf"
   },
   "thinkpad": {
@@ -88,12 +88,12 @@
     "nftables": "6bfe6fb1341be634",
     "nix": "f41f2ffb1142562b",
     "polkit": "4aef35624acd4e16",
-    "secrets": "565f9613f40e0533",
+    "secrets": "6ae293c7e7c542b1",
     "ssh": "41a1037a45a94f13",
     "sudo": "9a25faa934aee498",
     "tailscale": "dfff3ac572fe2ca0",
-    "templates": "7158074572dbba3e",
-    "users": "ad306cc1394706be",
+    "templates": "3f5b2b58d2cc8d67",
+    "users": "456ea53c95e0efa7",
     "wrappers": "0adc0a4683bf5b6c"
   }
 }

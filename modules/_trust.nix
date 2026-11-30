@@ -14,12 +14,15 @@ let
     builtins.substring 0 16 (
       builtins.hashString "sha256" (builtins.unsafeDiscardStringContext (builtins.toJSON value))
     );
-  readers = lib.mapAttrs (
-    _: unit:
-    "${if unit.owner != null then unit.owner else toString unit.uid}:${
-      if unit.group != null then unit.group else toString unit.gid
-    } ${unit.mode} ${unit.path}"
-  );
+  inRepo =
+    value:
+    let
+      found = builtins.match "/nix/store/[^/]+/(.*)" (toString value);
+    in
+    if lib.isPath value && found != null then builtins.head found else value;
+  units =
+    fields:
+    lib.mapAttrs (_: unit: lib.mapAttrs (_: inRepo) (lib.getAttrs (lib.splitString " " fields) unit));
   surface =
     system:
     let
@@ -37,15 +40,18 @@ let
           user.extraGroups
           ++ lib.attrNames (lib.filterAttrs (_: group: lib.elem name group.members) system.users.groups)
         );
-        password = lib.any (field: user.${field} != null && !lib.hasPrefix "!" user.${field}) (
-          lib.filter (lib.hasInfix "assword") (lib.attrNames user)
-        );
+        password = lib.filterAttrs (field: value: lib.hasInfix "assword" field && value != null) user;
         inherit (user.openssh.authorizedKeys) keys keyFiles;
+        inherit (user.openssh) authorizedPrincipals;
       };
     in
     {
       users = lib.filterAttrs (
-        _: user: user.password || user.keys != [ ] || user.keyFiles != [ ] || lib.elem "wheel" user.groups
+        _: user:
+        lib.elem "wheel" user.groups
+        || lib.any (field: user.${field} != { } && user.${field} != [ ]) (
+          lib.splitString " " "password keys keyFiles authorizedPrincipals"
+        )
       ) (lib.mapAttrs login system.users.users);
       auth = {
         inherit (system.users) mutableUsers allowNoPasswordLogin;
@@ -116,8 +122,8 @@ let
             ) (lib.attrValues system.environment.etc)
           )
       );
-      secrets = readers (system.sops.secrets or { });
-      templates = readers (system.sops.templates or { });
+      secrets = units "owner uid group gid mode path key format sopsFile" (system.sops.secrets or { });
+      templates = units "owner uid group gid mode path content file" (system.sops.templates or { });
       tailscale = {
         inherit (system.services.tailscale)
           extraUpFlags
