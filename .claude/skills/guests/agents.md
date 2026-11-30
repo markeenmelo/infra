@@ -54,7 +54,10 @@ grant is bastion's port 443, for Grafana: the guest resolves `grafana.DOMAIN` to
 tailnet address through its hosts file. That port is the LAN proxy, which routes by host name,
 so the guest reaches the sign-in page of every app it serves; each app's own login is the gate,
 except ntfy's `alerts` topic, which needs none ([services: monitoring](../services/monitoring.md)),
-and the tailnet policy's tests keep the cache, the state database and bastion's DNS out. Its key is `agents/tailscale-auth-key` in `secrets/hosts/bastion.yaml`,
+and the tailnet policy's tests keep the cache, the state database and bastion's DNS out. The
+guest is to leave that port: the LAN proxy also listens on `fleet.agentsGrafanaPort`, where it
+serves `grafana.DOMAIN` and aborts every other name, the tag is granted that port too, and
+bastion's firewall admits it on the tailnet interface alone. Its key is `agents/tailscale-auth-key` in `secrets/hosts/bastion.yaml`,
 moved from the `enrollment_keys` output like a host's ([operating: tailnet](../operating/tailnet.md)) and
 read once, when `state.img` holds no login, so a refreshed key does not restart the guest.
 
