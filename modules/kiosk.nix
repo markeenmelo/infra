@@ -205,7 +205,10 @@ in
         ];
       };
       nix = {
-        settings.max-jobs = 0;
+        settings = {
+          max-jobs = 0;
+          allowed-users = [ "ian" ];
+        };
         gc = {
           automatic = true;
           dates = "weekly";
