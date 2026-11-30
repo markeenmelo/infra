@@ -12,15 +12,7 @@ let
   hash =
     value:
     builtins.substring 0 16 (
-      builtins.hashString "sha256" (
-        lib.concatStrings (
-          lib.filter lib.isString (
-            builtins.split "/nix/store/[0-9a-z]{32}-[^/\" ]*" (
-              builtins.unsafeDiscardStringContext (builtins.toJSON value)
-            )
-          )
-        )
-      )
+      builtins.hashString "sha256" (builtins.unsafeDiscardStringContext (builtins.toJSON value))
     );
   readers =
     units:
@@ -60,6 +52,12 @@ let
       users = lib.filterAttrs (
         _: user: user.password || user.keys != [ ] || user.keyFiles != [ ] || lib.elem "wheel" user.groups
       ) (lib.mapAttrs login system.users.users);
+      auth = {
+        inherit (system.users) mutableUsers allowNoPasswordLogin;
+        inherit (system.services.displayManager) autoLogin;
+        getty = system.services.getty.autologinUser;
+        pam = lib.mapAttrs (_: service: service.text) system.security.pam.services;
+      };
       sudo = lib.optionalString sudo.enable sudo.configFile;
       polkit = system.security.polkit.extraConfig;
       wrappers = lib.mapAttrs (_: wrapper: removeAttrs wrapper [ "enable" ]) (
@@ -73,6 +71,7 @@ let
           authorizedKeysFiles
           authorizedKeysInHomedir
           authorizedKeysCommand
+          authorizedKeysCommandUser
           ;
       };
       firewall = {
