@@ -22,6 +22,7 @@ _: {
           "basher"
           "just"
           "material-icon-theme"
+          "git-firefly"
         ];
         userKeymaps = [
           {
