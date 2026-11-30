@@ -5,18 +5,13 @@ let
 in
 {
   flake.modules.nixos.steam =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
+    { lib, pkgs, ... }:
     {
       specialisation.game-mode.configuration = {
         imports = [ "${inputs.jovian}/modules" ];
         jovian.steam.enable = true;
         services.orca.enable = false;
-        services.upower.criticalPowerAction = lib.mkForce config.services.upower.criticalPowerAction;
+        services.upower.criticalPowerAction = lib.mkForce "PowerOff";
         systemd.user.services.gamescope-session = {
           overrideStrategy = "asDropin";
           wants = [ "steam-config-patcher.service" ];
