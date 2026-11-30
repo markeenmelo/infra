@@ -35,9 +35,9 @@ bastion's hermes runner here filled that root, so where the whole check cannot r
 [CLAUDE.md](../../../CLAUDE.md#method) says what to run instead.
 
 `home.img` outlives every restart, and everything in it is the agent's to write: Claude Code's
-memory, Paseo's schedules, shell startup files, Git hooks, programs in the Nix profile. A session
-steered by something it read can leave any of those behind for the sessions after it, and nothing
-in the guest tells a planted one from a kept one. The reset is deleting `home.img` with the guest
+memory, Paseo's schedules, shell startup files, Git hooks, programs under `~/.local/bin` or in a
+checkout. A session steered by something it read can leave any of those behind for the sessions
+after it, and nothing in the guest tells a planted one from a kept one. The reset is deleting `home.img` with the guest
 stopped: the next start makes an empty one, as it does for `store.img`. The checkouts, Paseo's
 state, the memory and the Cursor and pi sign-ins go with it; the tailnet login and the SSH host
 key, in `state.img`, stay.
