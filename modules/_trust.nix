@@ -67,6 +67,8 @@ let
         inherit (openssh)
           settings
           extraConfig
+          ports
+          listenAddresses
           authorizedKeysFiles
           authorizedKeysInHomedir
           authorizedKeysCommand
@@ -105,7 +107,18 @@ let
       );
       secrets = readers (system.sops.secrets or { });
       templates = readers (system.sops.templates or { });
-      tailscale = system.services.tailscale.extraUpFlags ++ system.services.tailscale.extraSetFlags;
+      tailscale = {
+        inherit (system.services.tailscale)
+          extraUpFlags
+          extraSetFlags
+          permitCertUid
+          useRoutingFeatures
+          ;
+      };
+      initrd = lib.optionalAttrs system.boot.initrd.network.ssh.enable {
+        ssh = lib.getAttrs (lib.splitString " " "port shell authorizedKeys authorizedKeyFiles hostKeys extraConfig") system.boot.initrd.network.ssh;
+        users = system.boot.initrd.systemd.users;
+      };
       shares = system.microvm.shares or [ ];
     };
   clear = lib.listToAttrs (
