@@ -78,12 +78,10 @@ ssh -t marcos@inspiron sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7
 
 It joins MN-Kids on the Kids VLAN with its permanent MAC, which the UniFi project fixes to
 192.168.20.2 as the client `Dino`, with the passphrase from `kids-wifi-psk`. Its tailnet tag,
-`tag:kid`, admits SSH from the admin clients and reaches only the builders' caches (bastion's and beast's) and its own telemetry ports. It takes neither the
+`tag:kid`, admits SSH from the admin clients and reaches only bastion's caches and its own telemetry ports. It takes neither the
 tailnet's DNS (`--accept-dns=false`) nor an exit node, since the tailnet's resolvers would bypass
 the Kids VLAN's content filter.
 
 ## Builds
 
-It never builds: `max-jobs` is 0, so `deploy` builds it on the deploying machine (from the thinkpad,
-on beast or bastion, or on the laptop itself when neither has room) and copies the closure over, and inspiron holds no builder key, which would let a
-compromised game write into bastion's trusted store.
+It never builds: `max-jobs` is 0, so `deploy` builds it on the deploying admin machine, whose `remote-builds` sends the build to bastion, and copies the closure over. Inspiron holds no builder key, which would let a compromised game write into bastion's trusted store.

@@ -8,7 +8,7 @@ in
 {
   options.fleet.garagePort = lib.mkOption {
     type = lib.types.port;
-    description = "Port on bastion's tailnet address where Garage serves its S3 API: the binary cache the builders upload build outputs to through niks3 and every host downloads them from.";
+    description = "Port on bastion's tailnet address where Garage serves its S3 API: the binary cache the builder uploads build outputs to through niks3 and every host downloads them from.";
   };
   config.fleet.garagePort = 3900;
 

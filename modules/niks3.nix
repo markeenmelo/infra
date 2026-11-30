@@ -15,7 +15,7 @@ in
 {
   options.fleet.nixCachePort = lib.mkOption {
     type = lib.types.port;
-    description = "Port on bastion's tailnet address where niks3 serves the fleet's binary cache and takes the builders' uploads; the `tofu` app hands it to `opentofu/tailscale` as `fleet_nix_cache_port`.";
+    description = "Port on bastion's tailnet address where niks3 serves the fleet's binary cache and takes the builder's uploads; the `tofu` app hands it to `opentofu/tailscale` as `fleet_nix_cache_port`.";
   };
   config.fleet.nixCachePort = 5751;
 
