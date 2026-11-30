@@ -145,6 +145,27 @@ in
       };
       programs.gamemode.enable = true;
       services.desktopManager.plasma6.enable = true;
+      environment.plasma6.excludePackages = with pkgs.kdePackages; [
+        ark
+        discover
+        elisa
+        gwenview
+        kate
+        khelpcenter
+        konsole
+        krdp
+        ktexteditor
+        okular
+        plasma-browser-integration
+        spectacle
+      ];
+      programs.firefox = {
+        enable = true;
+        policies.DNSOverHTTPS = {
+          Enabled = false;
+          Locked = true;
+        };
+      };
       services.power-profiles-daemon.enable = false;
       environment.etc."xdg/kdeglobals".text = ''
         [KDE Action Restrictions][$i]
