@@ -9,7 +9,7 @@
     "secrets": "94b08bb41a1245b0",
     "ssh": "4f0aeb31cef7ff2e",
     "sudo": "9a25faa934aee498",
-    "tailscale": "f81e427bf39bc2a3",
+    "tailscale": "5726fc22859f5d57",
     "templates": "8c34b23bf305722f",
     "users": "d3f6496541c41012",
     "wrappers": "0c99a3aa4ef36683"
@@ -23,7 +23,7 @@
     "shares": "7ad7bffd34b68619",
     "ssh": "199ff262b7a3d4c5",
     "sudo": "fd792666b58e9914",
-    "tailscale": "98d2444c7e81294b",
+    "tailscale": "80fda1e3bccad158",
     "users": "bb0845da410fd0cb",
     "wrappers": "357f925bcadc801f"
   },
@@ -35,7 +35,7 @@
     "nix": "f02e4873a12a9ecc",
     "shares": "114514e190bf35f6",
     "sudo": "fd792666b58e9914",
-    "tailscale": "3c6909b49f97dae2",
+    "tailscale": "db766eba75470f90",
     "wrappers": "357f925bcadc801f"
   },
   "beast": {
@@ -48,7 +48,7 @@
     "secrets": "8550c3f6f008f376",
     "ssh": "41a1037a45a94f13",
     "sudo": "9a25faa934aee498",
-    "tailscale": "dfff3ac572fe2ca0",
+    "tailscale": "c83bc0414242b82b",
     "users": "456ea53c95e0efa7",
     "wrappers": "0adc0a4683bf5b6c"
   },
@@ -62,7 +62,7 @@
     "secrets": "146d545de236bebe",
     "ssh": "7333132e852dc4f6",
     "sudo": "9a25faa934aee498",
-    "tailscale": "b358ec95c4551d90",
+    "tailscale": "8869eec6e02d8efd",
     "users": "4656fece76d7e477",
     "wrappers": "7cd7884a6cd4b113"
   },
@@ -76,7 +76,7 @@
     "secrets": "d3d541f74c246c98",
     "ssh": "41a1037a45a94f13",
     "sudo": "9a25faa934aee498",
-    "tailscale": "b358ec95c4551d90",
+    "tailscale": "8869eec6e02d8efd",
     "templates": "2b05d22bc9f2f9c7",
     "users": "f08c0c7cc85a9011",
     "wrappers": "04bacc7b2083dbaf"
@@ -91,7 +91,7 @@
     "secrets": "6ae293c7e7c542b1",
     "ssh": "41a1037a45a94f13",
     "sudo": "9a25faa934aee498",
-    "tailscale": "dfff3ac572fe2ca0",
+    "tailscale": "c83bc0414242b82b",
     "templates": "3f5b2b58d2cc8d67",
     "users": "456ea53c95e0efa7",
     "wrappers": "0adc0a4683bf5b6c"

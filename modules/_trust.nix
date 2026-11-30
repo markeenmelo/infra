@@ -128,6 +128,8 @@ let
         inherit (system.services.tailscale)
           extraUpFlags
           extraSetFlags
+          extraDaemonFlags
+          authKeyFile
           permitCertUid
           useRoutingFeatures
           ;
