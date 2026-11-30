@@ -16,7 +16,7 @@ let
   # the key each admin client's nix daemon presents to bastion; private half is nix-build-ssh-key
   builderKeys = {
     thinkpad = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEDFHuli2Hq2SXHpI0ssAe+F/No0lEGfGXnh/0F3hEsf";
-    beast = "BEAST_PUBLIC_KEY";
+    beast = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGCsa2+ytntO4vN0twxqwH4jcygfniekz6Ydwbl6JtYb";
   };
   cacheClient =
     { config, lib, ... }:
