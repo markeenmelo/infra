@@ -101,6 +101,15 @@ let
         interfaces = lib.mapAttrs (_: ports) firewall.interfaces;
       };
       inherit (system.networking) nat;
+      web = lib.optionalAttrs system.services.caddy.enable {
+        inherit (system.services.caddy) globalConfig extraConfig;
+        hosts = lib.mapAttrs (
+          _: host: lib.getAttrs (lib.splitString " " "extraConfig listenAddresses serverAliases") host
+        ) system.services.caddy.virtualHosts;
+        access = lib.mapAttrs (_: instance: instance.settings.access_control or { }) (
+          system.services.authelia.instances or { }
+        );
+      };
       forwarding = lib.filterAttrs (name: _: lib.hasInfix "forward" name) system.boot.kernel.sysctl;
       nftables = {
         inherit (nftables) enable ruleset rulesetFile;
