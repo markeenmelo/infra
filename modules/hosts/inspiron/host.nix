@@ -9,7 +9,6 @@
     };
     module = {
       imports = with config.flake.modules.nixos; [
-        storage
         kiosk
         cache-client
         secure-boot

@@ -16,7 +16,7 @@ The host table and where each builds are in [README.md](../../../README.md#hosts
 | [beast.md](beast.md) | Gaming desktop: disks, the games drive, unlock, install | `modules/hosts/beast/` |
 | [inspiron.md](inspiron.md) | Ian's Minecraft laptop: disk, kiosk session, Kids network | `modules/hosts/inspiron/`, `kiosk.nix` |
 
-Every host imports `storage` in `host.nix` ([storage.nix](../../../modules/storage.nix)): a btrfs
+Every host runs `storage` ([storage.nix](../../../modules/storage.nix)), which `base` imports: a btrfs
 root on LUKS, rolled back at every boot, with state preserved under `/persist`.
 
 [fwupd.nix](../../../modules/fwupd.nix) runs fwupd on bastion, thinkpad, beast and inspiron, not edge, whose firmware is

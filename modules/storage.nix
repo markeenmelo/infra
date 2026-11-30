@@ -91,6 +91,7 @@ in
   flake.modules.nixos.base.imports = [
     inputs.disko.nixosModules.disko
     inputs.preservation.nixosModules.preservation
+    config.flake.modules.nixos.storage
   ];
 
   flake.checks.${system} = {
