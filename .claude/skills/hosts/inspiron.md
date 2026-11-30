@@ -7,7 +7,7 @@ Ryzen 5000, Barcelo graphics, AX210 Wi-Fi), used for Minecraft and mostly on AC.
 
 ## Minecraft
 
-The Minecraft button launches the Prism instance `fo` straight away: the Fabulously Optimized modpack, fetched from
+The Minecraft Steam shortcut launches the Prism instance `fo`: the Fabulously Optimized modpack, fetched from
 Modrinth and pinned by `packHash` with nix-minecraft's fetcher, minus e4mc, which would open a LAN
 world to the internet. It runs on GraalVM CE with a 4 to 6 GB heap. At every boot and deploy,
 `minecraft-instance` links the pack's mods and resource packs into the instance read-only, writes
