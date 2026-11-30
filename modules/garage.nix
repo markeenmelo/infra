@@ -2,7 +2,7 @@
 let
   port = config.fleet.garagePort;
   bucket = "nix-cache";
-  key = "circus";
+  key = "niks3";
   quota = "250GB";
 in
 {
@@ -24,8 +24,8 @@ in
       secrets = [
         "rpc-secret"
         "admin-token"
-        "circus-key-id"
-        "circus-key-secret"
+        "niks3-key-id"
+        "niks3-key-secret"
       ];
       credentials = names: map (name: "${name}:${config.sops.secrets."garage/${name}".path}") names;
       environment = [
@@ -48,7 +48,7 @@ in
         map (name: {
           name = "garage/${name}";
           value.restartUnits = [
-            (if lib.hasPrefix "circus-key" name then "garage-bucket.service" else "garage.service")
+            (if lib.hasPrefix "niks3-key" name then "garage-bucket.service" else "garage.service")
           ];
         }) secrets
       );
@@ -111,13 +111,13 @@ in
               ${garage} layout assign -z ${config.networking.hostName} -c 1T "$(${garage} node id -q | cut -d @ -f 1)"
               ${garage} layout apply --version "$(($(${lib.getExe pkgs.jaq} .version <<< "$layout") + 1))"
             fi
-            want_id=$(< "$CREDENTIALS_DIRECTORY/circus-key-id")
-            want_secret=$(< "$CREDENTIALS_DIRECTORY/circus-key-secret")
+            want_id=$(< "$CREDENTIALS_DIRECTORY/niks3-key-id")
+            want_secret=$(< "$CREDENTIALS_DIRECTORY/niks3-key-secret")
             keys=$(api http://127.0.0.1:3903/v2/ListKeys)
             if want=$want_id ${lib.getExe pkgs.jaq} -e 'any(.[]; .id == env.want)' <<< "$keys" > /dev/null; then
               stored=$(api "http://127.0.0.1:3903/v2/GetKeyInfo?id=$want_id&showSecretKey=true")
               if [ "$(${lib.getExe pkgs.jaq} -r .secretAccessKey <<< "$stored")" != "$want_secret" ]; then
-                echo "garage-bucket: Garage cannot change a key's secret; rotate circus-key-id together with circus-key-secret" >&2
+                echo "garage-bucket: Garage cannot change a key's secret; rotate niks3-key-id together with niks3-key-secret" >&2
                 exit 1
               fi
             else
@@ -128,7 +128,7 @@ in
             ${garage} bucket info ${bucket} > /dev/null 2>&1 || ${garage} bucket create ${bucket}
             ${garage} bucket allow --read --write --owner ${bucket} --key "$want_id"
             ${garage} bucket set-quotas --max-size ${quota} ${bucket}
-            for old in $(want=$want_id ${lib.getExe pkgs.jaq} -r '.[] | select(.name == "${key}" and .id != env.want) | .id' <<< "$keys"); do
+            for old in $(want=$want_id ${lib.getExe pkgs.jaq} -r '.[] | select(.id != env.want) | .id' <<< "$keys"); do
               api -o /dev/null -X POST "http://127.0.0.1:3903/v2/DeleteKey?id=$old"
             done
           '';

@@ -59,8 +59,6 @@
           "/var/lib/prometheus2"
           "/var/lib/loki"
           "/var/lib/alloy"
-          # shortcut: Circus is gone but its logs and agent session are still under /persist, drop once the operator has deleted /persist/var/lib/circus*
-          "/var/lib/circus*"
           "/zfs"
           "/home/*/.ssh"
           "/home/*/.config/sops"

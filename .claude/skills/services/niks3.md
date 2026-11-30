@@ -21,7 +21,7 @@ narinfo itself and redirects each NAR to a Garage URL presigned for 15 minutes, 
 holding it can fetch until it expires. It listens on every interface, admitted only on
 `tailscale0` (`fleet.nixCachePort`). Uploading needs the bearer token `niks3/api-token`, at least
 36 characters; reading needs none. Its S3 credentials are Garage's key for the bucket, the
-same sops keys Garage imports (`garage/circus-key-id`, `garage/circus-key-secret`). All four secrets
+same sops keys Garage imports (`garage/niks3-key-id`, `garage/niks3-key-secret`). All four secrets
 stay root-owned and reach the server and the garbage-collection unit through `LoadCredential`, bound
 at `/run/niks3-credentials`, since the upstream module takes plain file paths.
 

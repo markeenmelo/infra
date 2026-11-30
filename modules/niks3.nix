@@ -32,8 +32,8 @@ in
       sources = {
         api-token = "niks3/api-token";
         sign-key = "niks3/sign-key";
-        s3-key-id = "garage/circus-key-id";
-        s3-key-secret = "garage/circus-key-secret";
+        s3-key-id = "garage/niks3-key-id";
+        s3-key-secret = "garage/niks3-key-secret";
       };
       loaded = {
         LoadCredential = lib.mapAttrsToList (
