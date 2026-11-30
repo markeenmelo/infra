@@ -13,7 +13,7 @@
       sops = {
         defaultSopsFile = ../secrets/hosts/${config.networking.hostName}.yaml;
         age.sshKeyPaths = [
-          "${lib.optionalString config.preservation.enable "/persist"}/etc/ssh/ssh_host_ed25519_key"
+          "/persist/etc/ssh/ssh_host_ed25519_key"
         ];
       };
       assertions = lib.concatLists (
