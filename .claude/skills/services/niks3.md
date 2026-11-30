@@ -35,4 +35,4 @@ from it as the unprivileged `prebuild` account, evaluating at low CPU and disk p
 keep the systems available while the service publishes their closures, including outputs already
 in the store. It reads the existing upload token through a systemd credential. Only an acknowledged
 push of every target records the commit. The same revision is republished weekly to renew its
-cache retention. A failed build or push fails the unit, and so does every tick that skips that commit, so the unit-failure alert holds; the commit is retried a day later or as soon as `main` moves, so it is not rebuilt every ten minutes.
+cache retention. A failed build or push, or a run cut off by the six-hour timeout, fails the unit and marks the commit; every tick that skips it fails too (a reboot or a deploy that stops a run marks nothing), so the unit-failure alert holds; the commit is retried a day later or as soon as `main` moves, so it is not rebuilt every ten minutes.

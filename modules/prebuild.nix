@@ -34,6 +34,11 @@ in
           Nice = 10;
           IOSchedulingClass = "idle";
           TimeoutStartSec = "6h";
+          ExecStopPost = pkgs.writeShellScript "prebuild-timed-out" ''
+            if [ "$SERVICE_RESULT" = timeout ] && [ -f "$STATE_DIRECTORY/building" ]; then
+              mv "$STATE_DIRECTORY/building" "$STATE_DIRECTORY/failed"
+            fi
+          '';
         };
         script = ''
           set -o pipefail
@@ -49,6 +54,7 @@ in
             exit 1
           fi
           trap 'echo "$rev" > "$failed"' ERR
+          echo "$rev" > "$STATE_DIRECTORY/building"
           paths=$RUNTIME_DIRECTORY/paths
           nix build --out-link "$RUNTIME_DIRECTORY/result" --print-out-paths --keep-going --print-build-logs ${
             lib.concatMapStringsSep " " (
