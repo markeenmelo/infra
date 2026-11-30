@@ -22,29 +22,31 @@ package diff between the running and the new system at each activation, `--dry-a
 included, as nh does on the workstations. The `deploy` binary and the activator are
 nixpkgs' package, taken from the binary cache; the input supplies only its library.
 
-A host builds itself unless its `nix.settings.max-jobs` is 0 (bastion, which runs the builder
-in [builder.nix](../../../modules/builder.nix), the edge, beast and the thinkpad, whose `remote-builds` sends each build to beast (while awake) or
-bastion by load and speed factor first, and builds locally only when neither has a free slot or answers,
-up to 2 jobs); a host that refuses local builds (inspiron) is built on the deploying machine. The deploying
-machine receives the whole closure back from the builder; deploy-rs then pushes it with
-`--substitute-on-destination`, so the target fetches from the Harmonia cache of whichever builder (bastion or beast) built each path.
-The builders (bastion and beast, `build-host`) trust the admin clients' build keys alone: the edge builds itself, and the tailnet
-policy keeps it off the cache ([opentofu skill](../opentofu/SKILL.md)), so a compromised edge
-cannot reach bastion's store. A build key is a
-trusted user on each builder, and whatever it uploads to bastion is signed and served to every workstation, so a stolen
-build key is root on both builders without the deploy key's Bitwarden prompt. That is accepted: Nix
-refuses remote builds from an untrusted user (`you are not privileged to build input-addressed
-derivations`), and the key is readable only by root on an admin client.
-`cache-client` and `remote-builds` make the builders' caches (`build-host`) each workstation's first substituters, so a cleaned store
-refills from bastion instead of rebuilding.
-CI on `main` reads the cache too: [check.yml](../../../.github/workflows/check.yml) joins the
-tailnet as an ephemeral `tag:ci` node, whose only grant is port 5005, fetches what the builders hold
-and leaves before it builds, so tailnet minutes stay short and nothing built by CI reaches
-bastion. Pull requests never join ([opentofu skill](../opentofu/SKILL.md)).
-The tailnet policy decides who reaches 5005; each builder's firewall admits it from any tailnet peer.
-What bastion built for another host stays until its store runs low on space: bastion collects
-garbage only then, not weekly ([builder.nix](../../../modules/builder.nix)). beast keeps the desktop's weekly `nh clean`, so a
-cleaned beast no longer serves what it built and the deploying machine copies those paths instead.
+`deploy` builds on the target (`remoteBuild` in [deploy.nix](../../../modules/deploy.nix)) unless the target
+neither builds locally nor sends builds out. Bastion and the edge build themselves. ThinkPad and beast import
+`remote-builds` from [builder.nix](../../../modules/builder.nix), whose only build machine is bastion, so a deploy of
+either has its own daemon send the build to bastion and fetch the result; `max-jobs = 0` prevents a local
+build when bastion is unreachable. Inspiron has `max-jobs = 0` and no builder key: `deploy` builds it on the
+deploying admin machine, which sends the build to bastion, receives the closure and pushes it with
+`--substitute-on-destination`, so inspiron fetches what it can from bastion's Harmonia and niks3 caches.
+Bastion's `builder` trusts the admin clients' build keys (`builderKeys`) alone: the edge builds itself, and the
+tailnet policy keeps it off the cache ([opentofu skill](../opentofu/SKILL.md)), so a compromised edge
+cannot reach bastion's store. A build key is a trusted user on bastion, and whatever it builds is signed
+and served to every workstation, so a stolen build key is root on bastion without the deploy key's
+Bitwarden prompt. That is accepted: Nix refuses remote builds from an untrusted user
+(`you are not privileged to build input-addressed derivations`), and the key is readable only by root on
+an admin client. `cache-client` and `remote-builds` add bastion's Harmonia cache beside niks3, so a cleaned
+store refills from bastion instead of rebuilding.
+CI on `main` reads the Harmonia cache too: [check.yml](../../../.github/workflows/check.yml) joins the
+tailnet as an ephemeral `tag:ci` node, whose only grant is port 5005, fetches what bastion holds and leaves
+before it builds, so tailnet minutes stay short and nothing built by CI reaches bastion. Pull requests
+never join ([opentofu skill](../opentofu/SKILL.md)). The tailnet policy decides who reaches 5005; bastion's
+firewall admits it from any tailnet peer.
+Every host keeps its two newest system generations and collects the rest weekly
+([base.nix](../../../modules/base.nix)): the desktops through `nh clean`, the others through `nix-gc`, which first
+deletes the older generations. Bastion's Harmonia store therefore stops serving what it built within a
+week; the binary cache ([services: niks3](../services/niks3.md)) keeps it, since builds are uploaded as
+they finish.
 
 ```sh
 nix run .#deploy -- HOST            # after checks pass on the committed revision

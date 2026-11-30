@@ -1,12 +1,35 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config.flake.modules) homeManager;
   inherit (config.flake.modules.nixos) steam;
 in
 {
   flake.modules.nixos.steam =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
+      specialisation.game-mode.configuration = {
+        imports = [ "${inputs.jovian}/modules" ];
+        jovian.steam.enable = true;
+        services.orca.enable = false;
+        security.wrappers.galileo-mura-extractor.enable = false;
+        security.polkit.extraConfig = lib.mkBefore ''
+          polkit.addRule(function (action, subject) {
+            if (action.id.indexOf("org.valve.policykit.") == 0) {
+              return polkit.Result.NO;
+            }
+          });
+        '';
+        services.upower.criticalPowerAction = lib.mkForce "PowerOff";
+        systemd.user.services.gamescope-session = {
+          overrideStrategy = "asDropin";
+          wants = [ "steam-config-patcher.service" ];
+          after = [ "steam-config-patcher.service" ];
+        };
+        nixpkgs.config.allowUnfreePackages = [
+          "steam-jupiter-unwrapped"
+          "steamdeck-hw-theme"
+        ];
+      };
       programs.steam = {
         enable = true;
         extraCompatPackages = [ pkgs.proton-ge-bin ];
@@ -31,6 +54,9 @@ in
     in
     {
       imports = [ steam ];
+      specialisation.game-mode.configuration = {
+        home-manager.users.marcos.imports = [ homeManager.steam-config ];
+      };
       programs.gamemode = {
         enable = true;
         settings.custom = {
@@ -40,6 +66,20 @@ in
       };
       home-manager.users.marcos.imports = [ homeManager.gaming ];
       users.users.marcos.extraGroups = [ "gamemode" ];
+    };
+
+  flake.modules.homeManager.steam-config =
+    { lib, ... }:
+    {
+      imports = [ inputs.steam-config-nix.homeModules.default ];
+      programs.steam.config = {
+        enable = true;
+        onSteamRunning = "skip";
+      };
+      systemd.user.services.steam-config-patcher.Service = {
+        Type = lib.mkForce "oneshot";
+        TimeoutStartSec = "1min";
+      };
     };
 
   flake.modules.homeManager.gaming = {

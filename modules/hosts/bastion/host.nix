@@ -31,6 +31,7 @@
       builder
       garage
       niks3
+      prebuild
       opentofu-state
       vpn-exit
       monitoring

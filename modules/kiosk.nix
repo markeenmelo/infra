@@ -1,6 +1,7 @@
 { config, inputs, ... }:
 let
-  inherit (config.flake.modules.nixos) operator-login steam;
+  inherit (config.flake.modules.nixos) home-manager operator-login steam;
+  steamConfig = config.flake.modules.homeManager.steam-config;
 in
 {
   flake.modules.nixos.kiosk =
@@ -152,9 +153,29 @@ in
     in
     {
       imports = [
+        home-manager
         operator-login
         steam
       ];
+      specialisation.game-mode.configuration = {
+        services.greetd.enable = lib.mkForce false;
+        jovian.steam = {
+          autoStart = true;
+          user = "ian";
+          desktopSession = "plasma";
+        };
+      };
+      home-manager.users.ian = {
+        imports = [ steamConfig ];
+        home.stateVersion = config.system.stateVersion;
+        programs.steam.config.nonSteamApps.Minecraft = {
+          target = prism;
+          args = [
+            "--launch"
+            "fo"
+          ];
+        };
+      };
       users.users.ian = {
         isNormalUser = true;
         uid = 1001;
@@ -181,8 +202,12 @@ in
         wantedBy = [
           "multi-user.target"
           "greetd.service"
+          "display-manager.service"
         ];
-        before = [ "greetd.service" ];
+        before = [
+          "greetd.service"
+          "display-manager.service"
+        ];
         path = [ pkgs.crudini ];
         serviceConfig = {
           Type = "oneshot";
@@ -226,7 +251,7 @@ in
         Autolock=false
         LockOnResume=false
       '';
-      security.polkit.extraConfig = ''
+      security.polkit.extraConfig = lib.mkBefore ''
         polkit.addRule(function (action, subject) {
           if (subject.user == "ian" && action.id.indexOf("org.freedesktop.NetworkManager.") == 0) {
             return polkit.Result.NO;

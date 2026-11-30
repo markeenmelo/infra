@@ -65,9 +65,9 @@ Answer each before the module is done; a reviewer will ask otherwise.
 **Arguments** — request only what you use; inner modules take their own `lib`/`pkgs`. Every host
 follows the one `nixpkgs`. No overlays unless nixpkgs forces one, no `inputs.self` pass-through,
 no mixed package sets. `with` only for capability imports. Some pins keep the nixpkgs their upstream
-locked: `hermes-agent` ([guests: hermes](../guests/hermes.md)); and, because an upstream cache
-holds a package only as built against its own nixpkgs, `llm-agents` (Claude Code, pi,
-cursor-agent, rtk and Paseo from numtide's cache) and noctalia-dev's pins (Umbriel and Luciole from
+locked, because an upstream cache
+holds a package only as built against its own nixpkgs: `llm-agents` (Claude Code, pi,
+cursor-agent, rtk, Paseo and Hermes from numtide's cache) and noctalia-dev's pins (Umbriel and Luciole from
 Noctalia's cache). A package nixpkgs ships at the same release comes from nixpkgs, not a pin: `tack`,
 `nix-update`, Noctalia and its greeter.
 
@@ -91,7 +91,7 @@ asleep, so every host gives up on an unreachable one sooner than Nix's defaults
 builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Every host trusts, after bastion's
 cache and cache.nixos.org, the caches the pins' upstreams publish
 ([base.nix](../../../modules/base.nix)): numtide's for llm-agents, nix-community's, microvm's,
-and Noctalia's. A cache serves a pin only where it keeps its own nixpkgs; a pin that follows ours rarely hits it.
+and Noctalia's, and last the NixOS CUDA team's, which holds nixpkgs built with `cudaSupport` and serves nothing until a host turns that on. A cache serves a pin only where it keeps its own nixpkgs; a pin that follows ours rarely hits it.
 
 **Apps** — every operator task is a flake app built with `writeShellApplication`; switch to
 `writers.writePython3Bin` past ~100 lines or when it parses data. Only workflow YAML, `.envrc` and
@@ -107,7 +107,7 @@ every flake app, which is what runs shellcheck on them, and `format` fails on un
 `justfile` ([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`. `links` fails on a relative Markdown link whose target is missing.
 What CI builds when is in [README.md](../../../README.md#ci) and [check.yml](../../../.github/workflows/check.yml), which builds every check when the base does not evaluate. A check whose derivation matches the base's is
 not rebuilt: a pull request into `main` builds what differs from `main`, and a push to `main` builds everything.
-A pull request into any other branch only evaluates and builds the cheap `format`, `secrets` and `links` checks. A package that filters a source into the store while it is evaluated (Hermes' Python workspace) cannot be evaluated read-only, so [check.yml](../../../.github/workflows/check.yml) and `just check` evaluate every host's system once before `nix flake check --no-build`. Assertions guard
+A pull request into any other branch only evaluates and builds the cheap `format`, `secrets` and `links` checks. A package that filters a source into the store while it is evaluated (a Python workspace read from a filtered copy of its source) cannot be evaluated read-only, so [check.yml](../../../.github/workflows/check.yml) and `just check` evaluate every host's system once before `nix flake check --no-build`. Assertions guard
 independently contributed policy, never a value against the expression that produced it.
 
 **Language** — `let`, never `rec`; `inherit` over repetition; conditional config through

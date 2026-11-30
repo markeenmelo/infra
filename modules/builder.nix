@@ -12,17 +12,11 @@ let
       maxJobs = 2;
       speedFactor = 1;
     };
-    beast = {
-      hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPXndlFVNQh7GH5OHUsoavMfPSxq5Z65/3zKkqcEPsSR";
-      # public half of harmonia-sign-key in secrets/hosts/beast.yaml
-      cacheKey = "beast-cache-1:NaFlssuO9j/YvQ7aEBMcUkKzQOQFiD4TcgpKsBzRZ40=";
-      maxJobs = 4;
-      speedFactor = 2;
-    };
   };
-  # the key each admin client's nix daemon presents to the builders; private half is nix-build-ssh-key
+  # the key each admin client's nix daemon presents to bastion; private half is nix-build-ssh-key
   builderKeys = {
     thinkpad = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEDFHuli2Hq2SXHpI0ssAe+F/No0lEGfGXnh/0F3hEsf";
+    beast = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGCsa2+ytntO4vN0twxqwH4jcygfniekz6Ydwbl6JtYb";
   };
   cacheClient =
     { config, lib, ... }:
@@ -111,16 +105,12 @@ in
 {
   options.fleet.cachePort = lib.mkOption {
     type = lib.types.port;
-    description = "Port on each builder's tailnet address where Harmonia serves its binary cache; the `tofu` app hands it to `opentofu/tailscale` as `fleet_cache_port`.";
+    description = "Port on bastion's tailnet address where Harmonia serves its binary cache; the `tofu` app hands it to `opentofu/tailscale` as `fleet_cache_port`.";
   };
   config.fleet.cachePort = 5005;
 
-  config.flake.modules.nixos.build-host = buildHost;
-
   config.flake.modules.nixos.builder = {
     imports = [ buildHost ];
-    # shortcut: garbage collection waits for under 20 GiB free, so any unrooted closure can still go then; root each host's deployed closure if CI or deploys start missing it
-    nix.gc.automatic = false;
     nix.settings = {
       min-free = 20 * 1024 * 1024 * 1024;
       max-free = 40 * 1024 * 1024 * 1024;
@@ -129,12 +119,8 @@ in
 
   config.flake.modules.nixos.cache-client = cacheClient;
 
-  config.flake.modules.nixos.remote-builds =
-    { lib, pkgs, ... }:
-    {
-      imports = [ remoteBuilds ];
-      nix.settings.max-jobs = lib.mkIf (pkgs.stdenv.hostPlatform.system == hosts.bastion.system) (
-        lib.mkDefault 0
-      );
-    };
+  config.flake.modules.nixos.remote-builds = {
+    imports = [ remoteBuilds ];
+    nix.settings.max-jobs = 0;
+  };
 }

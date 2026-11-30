@@ -11,9 +11,9 @@
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
+    "jovian": "github:Jovian-Experiments/Jovian-NixOS",
     "llm-agents": "github:numtide/llm-agents.nix",
     "luciole": "github:noctalia-dev/luciole/cachix",
-    "mcp-nixos": "github:utensils/mcp-nixos",
     "microvm": "github:microvm-nix/microvm.nix",
     "niks3": "github:Mic92/niks3",
     "nix-minecraft": "github:Infinidoge/nix-minecraft",
@@ -24,6 +24,7 @@
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
     "sops-nix": "github:Mic92/sops-nix",
+    "steam-config-nix": "github:different-name/steam-config-nix",
     "stylix": "github:nix-community/stylix",
     "trailofbits-skills": "github:trailofbits/skills",
     "umbriel": "github:noctalia-dev/umbriel/cachix",
@@ -151,34 +152,36 @@
     "tag": "v5.1.1",
     "version": "5.1.1"
   },
+  "jovian": {
+    "type": "github",
+    "owner": "Jovian-Experiments",
+    "repo": "Jovian-NixOS",
+    "rev": "0675c52b1fb3b358c5d4c835f8d879f1428f4c71",
+    "narHash": "sha256-3/5wIhAFoezOJL6gWHLlz+N4KEJxc4JlMnhjqwtTXm8=",
+    "lastModified": 1795879356,
+    "archive": {
+      "hash": "sha256-6RNFlcbUjbdLqh51KR792wEtA0drBokTQeZjqD08nPI=",
+      "outHash": "sha256-eEVIjy722urR998De7f9f15WNwUQVkX4zV5RrhK9vxg="
+    },
+    "public": true
+  },
   "llm-agents": {
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "258e063b4dc28f433c3e3a3ec490905a466513ae",
-    "narHash": "sha256-4b3ruDKTtkiwe87hAB37LqNFZ7850sPsMruqT4h7pFo=",
-    "lastModified": 1795940014,
+    "rev": "541bbe7336b8a40a5ed2908887fc18d983015441",
+    "narHash": "sha256-R0E+07hyoXfifkGtHAfhS6ymJ1oE5qXGwwZ8LCE42tw=",
+    "lastModified": 1796000641,
     "public": true
   },
   "luciole": {
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "luciole",
-    "rev": "4a148596c035fac559b1e0e46ca52ed1a1e98dae",
-    "narHash": "sha256-G4dF/ndwsFt8TBpac3dhiLXmvchSLPc/2wUVuexZqmo=",
-    "lastModified": 1795931367,
+    "rev": "27d64dc1a54dba8854e60cbd6b96655d193828f5",
+    "narHash": "sha256-HzjQNEitflB9I1R2IQQBQx9NElItT3J2yCdVuOlVbPg=",
+    "lastModified": 1796001553,
     "public": true
-  },
-  "mcp-nixos": {
-    "type": "github",
-    "owner": "utensils",
-    "repo": "mcp-nixos",
-    "rev": "90922b22366c78f8be0aa6625a567f4eb04b2c1d",
-    "narHash": "sha256-duzHgajA/CXSwykgeKvwbHjms611IdyDcgJui4i8rmM=",
-    "lastModified": 1794853830,
-    "public": true,
-    "tag": "v3.1.1",
-    "version": "3.1.1"
   },
   "microvm": {
     "type": "github",
@@ -230,9 +233,9 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
-    "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
-    "lastModified": 1795761588,
+    "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+    "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+    "lastModified": 1795911899,
     "public": true
   },
   "noctalia-plugins": {
@@ -292,6 +295,15 @@
     "lastModified": 1795471345,
     "public": true
   },
+  "steam-config-nix": {
+    "type": "github",
+    "owner": "different-name",
+    "repo": "steam-config-nix",
+    "rev": "64ed84993738d84cf10dfe6011bc85177414ac2d",
+    "narHash": "sha256-jdOJvBudkFKI0vY5n7xRk38RMNblvHLMyb7g31fKYNg=",
+    "lastModified": 1792525131,
+    "public": true
+  },
   "stylix": {
     "type": "github",
     "owner": "nix-community",
@@ -318,18 +330,18 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "umbriel",
-    "rev": "c19750adf239d4cdf97c9a4b5ecc77d914ca4296",
-    "narHash": "sha256-aUansF0Z3Eq6X/ejUlljICT0rbbGZmw7YNRsz+dFTF4=",
-    "lastModified": 1795957268,
+    "rev": "2ccaa789a1fd62aef38cc3e3785ed842f76418bb",
+    "narHash": "sha256-+ZGUWjnCMqimAJcXezB/dxTxV7MHGOOpRzkpRQVD+VU=",
+    "lastModified": 1796003807,
     "public": true
   },
   "zen-browser": {
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "ed08e41d9a627fa6cf1152533ce68bc396a9b984",
-    "narHash": "sha256-NBAj12UPxwCzkGSbiAuIxVtQHJHPrgtuXhfHZwIU1HM=",
-    "lastModified": 1795908903,
+    "rev": "54a98d626fb68287179643074839db22c169bae7",
+    "narHash": "sha256-FUOzBXkIazfCeEVoaq8HwlJu7R3ZF3KSH/97sRR5WXw=",
+    "lastModified": 1795991466,
     "public": true
   }
 }

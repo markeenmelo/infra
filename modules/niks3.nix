@@ -15,7 +15,7 @@ in
 {
   options.fleet.nixCachePort = lib.mkOption {
     type = lib.types.port;
-    description = "Port on bastion's tailnet address where niks3 serves the fleet's binary cache and takes the builders' uploads; the `tofu` app hands it to `opentofu/tailscale` as `fleet_nix_cache_port`.";
+    description = "Port on bastion's tailnet address where niks3 serves the fleet's binary cache and takes the builder's uploads; the `tofu` app hands it to `opentofu/tailscale` as `fleet_nix_cache_port`.";
   };
   config.fleet.nixCachePort = 5751;
 
@@ -32,8 +32,8 @@ in
       sources = {
         api-token = "niks3/api-token";
         sign-key = "niks3/sign-key";
-        s3-key-id = "garage/circus-key-id";
-        s3-key-secret = "garage/circus-key-secret";
+        s3-key-id = "garage/niks3-key-id";
+        s3-key-secret = "garage/niks3-key-secret";
       };
       loaded = {
         LoadCredential = lib.mapAttrsToList (
@@ -98,6 +98,7 @@ in
     {
       imports = [ "${inputs.niks3}/nix/nixosModules/niks3-auto-upload.nix" ];
       sops.secrets."niks3/api-token".restartUnits = [ "niks3-auto-upload.service" ];
+      nix.settings.allowed-users = [ "niks3-auto-upload" ];
       services.niks3-auto-upload = {
         enable = true;
         serverUrl = url;
