@@ -179,10 +179,6 @@ in
             };
           };
         };
-        systemd.services.display-manager = {
-          requires = [ "minecraft-instance.service" ];
-          after = [ "minecraft-instance.service" ];
-        };
       };
       users.users.ian = {
         isNormalUser = true;
@@ -210,8 +206,12 @@ in
         wantedBy = [
           "multi-user.target"
           "greetd.service"
+          "display-manager.service"
         ];
-        before = [ "greetd.service" ];
+        before = [
+          "greetd.service"
+          "display-manager.service"
+        ];
         path = [ pkgs.crudini ];
         serviceConfig = {
           Type = "oneshot";

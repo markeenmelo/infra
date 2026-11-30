@@ -122,8 +122,8 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 
 The `game-mode` boot specialisation in [gaming.nix](../../../modules/gaming.nix) adds Jovian's
 `gamescope-wayland` session alongside Umbriel on beast and thinkpad. It keeps the normal greeter,
-login and desktop default. It forces the desktop's `services.upower.criticalPowerAction` rather than
-ignoring critical battery outside Steam. No Steam Deck hardware profile is enabled.
+login and desktop default. On all three Steam hosts it forces the desktop's
+`services.upower.criticalPowerAction` rather than ignoring critical battery outside Steam. No Steam Deck hardware profile is enabled.
 
 Steam settings belong to the player's Home Manager `steam-config` module, not every local account.
 Game Mode waits for the patcher to finish: its service `Type` is forced to `oneshot` because
