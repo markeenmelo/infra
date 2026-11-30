@@ -73,6 +73,18 @@ inputs:
       networking.nftables.tables.${name} = {
         family = "inet";
         content = ''
+          set egress_tcp {
+            type inet_service
+            size 4096
+            flags dynamic
+            timeout 1d
+          }
+          set egress_udp {
+            type inet_service
+            size 4096
+            flags dynamic
+            timeout 1d
+          }
           chain input {
             type filter hook input priority -10; policy accept;
             iifname "${tap}" ct state established,related accept
@@ -84,6 +96,8 @@ inputs:
             oifname "${tap}" ct state new drop
             iifname "${tap}" ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3 } drop
             iifname "${tap}" oifname "${config.services.tailscale.interfaceName}" drop
+            iifname "${tap}" ct state new tcp dport != { 53, 80, 443 } tcp dport != @egress_tcp add @egress_tcp { tcp dport } log prefix "${name}-egress: "
+            iifname "${tap}" ct state new udp dport != { 53, 123, 443, 3478, 41641 } udp dport != @egress_udp add @egress_udp { udp dport } log prefix "${name}-egress: "
           }
           chain postrouting {
             type nat hook postrouting priority srcnat; policy accept;
