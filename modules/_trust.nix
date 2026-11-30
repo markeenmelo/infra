@@ -104,7 +104,8 @@ let
       web = lib.optionalAttrs system.services.caddy.enable {
         inherit (system.services.caddy) globalConfig extraConfig;
         hosts = lib.mapAttrs (
-          _: host: lib.getAttrs (lib.splitString " " "extraConfig listenAddresses serverAliases") host
+          _: host:
+          lib.getAttrs (lib.splitString " " "hostName extraConfig listenAddresses serverAliases") host
         ) system.services.caddy.virtualHosts;
         access = lib.mapAttrs (_: instance: instance.settings.access_control or { }) (
           system.services.authelia.instances or { }
