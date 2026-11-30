@@ -43,12 +43,12 @@ in
           if [[ -f $marker && $(cat "$marker") == "$rev" && -n $(find "$marker" -mtime -7 -print) ]]; then
             exit 0
           fi
-          attempt=$STATE_DIRECTORY/attempted
-          if [[ -f $attempt && $(cat "$attempt") == "$rev" && -n $(find "$attempt" -mtime -1 -print) ]]; then
+          failed=$STATE_DIRECTORY/failed
+          if [[ -f $failed && $(cat "$failed") == "$rev" && -n $(find "$failed" -mtime -1 -print) ]]; then
             echo "prebuild: $rev failed within the last day; retrying once a day or when main moves" >&2
             exit 1
           fi
-          echo "$rev" > "$attempt"
+          trap 'echo "$rev" > "$failed"' ERR
           paths=$RUNTIME_DIRECTORY/paths
           nix build --out-link "$RUNTIME_DIRECTORY/result" --print-out-paths --keep-going --print-build-logs ${
             lib.concatMapStringsSep " " (
