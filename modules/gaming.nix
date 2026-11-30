@@ -12,7 +12,7 @@ in
         jovian.steam.enable = true;
         services.orca.enable = false;
         security.wrappers.galileo-mura-extractor.enable = false;
-        security.polkit.extraConfig = ''
+        security.polkit.extraConfig = lib.mkBefore ''
           polkit.addRule(function (action, subject) {
             if (action.id.indexOf("org.valve.policykit.") == 0) {
               return polkit.Result.NO;
