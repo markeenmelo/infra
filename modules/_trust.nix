@@ -47,6 +47,7 @@ let
       };
     in
     {
+      groups = lib.mapAttrs (name: user: (login name user).groups) system.users.users;
       users = lib.filterAttrs (
         _: user:
         lib.elem "wheel" user.groups
