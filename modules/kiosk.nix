@@ -153,29 +153,27 @@ in
     in
     {
       imports = [
+        home-manager
         operator-login
         steam
       ];
       specialisation.game-mode.configuration = {
-        imports = [ home-manager ];
         services.greetd.enable = lib.mkForce false;
         jovian.steam = {
           autoStart = true;
           user = "ian";
           desktopSession = "plasma";
         };
-        home-manager = {
-          users.ian = {
-            imports = [ steamConfig ];
-            home.stateVersion = config.system.stateVersion;
-            programs.steam.config.nonSteamApps.Minecraft = {
-              target = prism;
-              args = [
-                "--launch"
-                "fo"
-              ];
-            };
-          };
+      };
+      home-manager.users.ian = {
+        imports = [ steamConfig ];
+        home.stateVersion = config.system.stateVersion;
+        programs.steam.config.nonSteamApps.Minecraft = {
+          target = prism;
+          args = [
+            "--launch"
+            "fo"
+          ];
         };
       };
       users.users.ian = {

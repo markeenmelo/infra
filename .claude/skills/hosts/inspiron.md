@@ -11,7 +11,7 @@ The `game-mode` boot specialisation replaces the chooser with Jovian's SDDM auto
 Steam starts in gamescope; Switch to Desktop selects Plasma. Minecraft is a non-Steam shortcut
 for the same Prism instance `fo`, not another installation or a copy of his worlds. Sign in to
 Steam once before expecting a per-account shortcut. Leave Steam closed for the next patcher run
-if the account did not exist on first login. The default boot entry still runs the chooser.
+if the account did not exist on first login. The default boot entry still runs the chooser; Ian's Home Manager, with that shortcut, runs in both entries, since his home is persisted and both must agree on what it links. The chooser's Steam tile shows the shortcut too.
 Ian's NetworkManager denial runs before Jovian's active-user allow rule in either session.
 
 ## Minecraft
