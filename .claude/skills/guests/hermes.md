@@ -31,6 +31,10 @@ or a web page can talk the agent into using or leaking.
   with those accounts.
 - **State:** `var.img` on `apps/agents` holds `/var/lib`, with the agent's memory, skills,
   sessions and its refreshed sign-in under `/var/lib/hermes`. Neither snapshotted nor backed up.
+  All of it is the agent's to write, so what a page or a message talked it into keeping stays
+  until the image goes: deleting `var.img` with the guest stopped starts it empty. The record
+  `hermes-auth` keeps goes too, so the next start installs `hermes/auth` again, whose refresh
+  token is spent once Hermes has refreshed: store a new sign-in first.
 
 ## Secrets
 

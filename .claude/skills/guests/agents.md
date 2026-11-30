@@ -34,6 +34,14 @@ the whole flake (`just check`) fits in the guest's memory; a large build may not
 bastion's hermes runner here filled that root, so where the whole check cannot run here,
 [CLAUDE.md](../../../CLAUDE.md#method) says what to run instead.
 
+`home.img` outlives every restart, and everything in it is the agent's to write: Claude Code's
+memory, Paseo's schedules, shell startup files, Git hooks, programs in the Nix profile. A session
+steered by something it read can leave any of those behind for the sessions after it, and nothing
+in the guest tells a planted one from a kept one. The reset is deleting `home.img` with the guest
+stopped: the next start makes an empty one, as it does for `store.img`. The checkouts, Paseo's
+state, the memory and the Cursor and pi sign-ins go with it; the tailnet login and the SSH host
+key, in `state.img`, stay.
+
 ## Network
 
 The guest's network and host wiring come from [_guest.nix](../../../modules/_guest.nix), as for
