@@ -56,9 +56,8 @@ keys), and no backup holds Ian's home, so it and the Bluetooth pairings are copi
 disk first, into an archive only the operator reads and outside the checkout, since it holds Ian's sign-ins, and the install runs only if the copy reads back; they are unpacked once on the new disk as `marcos`, then copied into place by reflink, which
 shares the data on btrfs instead of doubling it, with greetd stopped and Ian's session ended, since greetd logs `ian` straight in, and `minecraft-instance`
 runs again so the restored instance takes the installed pack; greetd and bluetooth start again even if a step failed. The local archive goes only once
-all of that succeeded. Boot the installer image with the old disk mounted read-only; ROOT is
-`/mnt/old` while the old disk holds the ext4 install and `/mnt/old/persist` once it runs this
-layout:
+all of that succeeded. Boot the installer image with the old disk mounted read-only at `/mnt/old`; ROOT is
+`/mnt/old/persist`:
 
 ```sh
 (umask 077 && ssh root@ADDRESS tar -C ROOT -cf - home/ian var/lib/bluetooth > ~/inspiron-keep.tar) &&
