@@ -37,6 +37,7 @@ in
           ExecStopPost = pkgs.writeShellScript "prebuild-timed-out" ''
             if [ "$SERVICE_RESULT" = timeout ] && [ -f "$STATE_DIRECTORY/building" ]; then
               mv "$STATE_DIRECTORY/building" "$STATE_DIRECTORY/failed"
+              touch "$STATE_DIRECTORY/failed"
             fi
           '';
         };
