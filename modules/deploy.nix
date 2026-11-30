@@ -6,7 +6,6 @@
 }:
 let
   inherit (config.fleet) hosts;
-  deployable = hosts;
   systems = lib.unique (lib.mapAttrsToList (_: host: host.system) hosts);
   clean = "/run/current-system/sw/bin/clean-generations";
   nodes = config.flake.deploy.nodes;
@@ -61,7 +60,7 @@ in
         user = "root";
         path = (deployLib host.system).activate.nixos config.flake.nixosConfigurations.${name};
       };
-    }) deployable;
+    }) hosts;
 
     checks = lib.mkMerge [
       (lib.genAttrs systems (
@@ -176,12 +175,12 @@ in
     let
       hostCases = lib.concatMapStrings (name: "  ${name}) ;;\n") (lib.attrNames hosts);
       deployCases = lib.concatMapStrings (name: "  ${name}) exec \"$deploy\" \".#${name}\" \"$@\" ;;\n") (
-        lib.attrNames deployable
+        lib.attrNames hosts
       );
       members = lib.concatStringsSep "\n" (
         lib.mapAttrsToList (
           name: host: "${name} ${host.tailnetAddress} ${toString nodes.${name}.groups}"
-        ) deployable
+        ) hosts
       );
       systemctl = name: verb: description: {
         meta = { inherit description; };
