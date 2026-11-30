@@ -17,7 +17,7 @@
         telemetry
       ];
       system.stateVersion = "26.11";
-      # shortcut: writing a boot entry to this Dell's firmware variables freezes it, so Limine installs to the fallback path; upgrade once a firmware update fixes efibootmgr there
+      # shortcut: writing a boot entry to this Dell's firmware variables froze the installer twice, so Limine installs to the fallback path; fwupd's UEFI capsule updates write such entries too and may freeze it the same way; upgrade once efibootmgr is shown to work from the installed system
       boot.loader = {
         efi.canTouchEfiVariables = false;
         limine.efiInstallAsRemovable = true;

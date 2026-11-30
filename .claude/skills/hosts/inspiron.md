@@ -23,7 +23,7 @@ hand, and the tokens Prism keeps in `accounts.json` stay out of Nix.
 `storage`: a btrfs root on LUKS rolled back at every boot; Ian's home (his worlds, Prism's accounts, Steam,
 Plasma's settings) and the paired Bluetooth devices persist under `/persist` ([kiosk.nix](../../../modules/kiosk.nix)).
 Writing a boot entry into this Dell's firmware variables froze the installer twice, so Limine installs to
-the removable fallback path `\EFI\BOOT\BOOTX64.EFI` and never touches them, the `shortcut:` in
+the removable fallback path `\EFI\BOOT\BOOTX64.EFI` and never touches them; fwupd's UEFI capsule updates still write them, so a firmware update may freeze it the same way, the `shortcut:` in
 [host.nix](../../../modules/hosts/inspiron/host.nix). Limine is
 signed with inspiron's own keys (the `secure-boot` module), and LUKS opens with a TPM2 token sealed
 to PCR 7 without a PIN, the passphrase kept as fallback, on the same terms as beast's: Microsoft's
