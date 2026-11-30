@@ -34,6 +34,12 @@ in
           Nice = 10;
           IOSchedulingClass = "idle";
           TimeoutStartSec = "6h";
+          ExecStopPost = pkgs.writeShellScript "prebuild-timed-out" ''
+            if [ "$SERVICE_RESULT" = timeout ] && [ -f "$STATE_DIRECTORY/building" ]; then
+              mv "$STATE_DIRECTORY/building" "$STATE_DIRECTORY/failed"
+              touch "$STATE_DIRECTORY/failed"
+            fi
+          '';
         };
         script = ''
           set -o pipefail
@@ -43,6 +49,13 @@ in
           if [[ -f $marker && $(cat "$marker") == "$rev" && -n $(find "$marker" -mtime -7 -print) ]]; then
             exit 0
           fi
+          failed=$STATE_DIRECTORY/failed
+          if [[ -f $failed && $(cat "$failed") == "$rev" && -n $(find "$failed" -mtime -1 -print) ]]; then
+            echo "prebuild: $rev failed within the last day; retrying once a day or when main moves" >&2
+            exit 1
+          fi
+          trap 'echo "$rev" > "$failed"' ERR
+          echo "$rev" > "$STATE_DIRECTORY/building"
           paths=$RUNTIME_DIRECTORY/paths
           nix build --out-link "$RUNTIME_DIRECTORY/result" --print-out-paths --keep-going --print-build-logs ${
             lib.concatMapStringsSep " " (
