@@ -23,4 +23,5 @@ reaches and holds is in its file.
 A guest's table also logs, once a day for each port, a new connection the guest opens to a port
 other than DNS, the web's, NTP's and Tailscale's, as `NAME-egress:` in bastion's kernel log: a
 probe that drops nothing, there to size an allowlist of ports before one is enforced. A switch
-empties the sets that remember the ports, so each is logged again.
+that changes bastion's ruleset, or a reboot, empties the sets that remember the ports, so each is
+logged again; a set that fills stops logging new ports until its entries expire.
