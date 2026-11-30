@@ -15,8 +15,7 @@
 /secrets/ @markeenmelo
 /opentofu/ @markeenmelo
 /modules/secrets.nix @markeenmelo
-/modules/trust.nix @markeenmelo
-/modules/trust.json @markeenmelo
+/modules/*trust.* @markeenmelo
 /modules/opentofu.nix @markeenmelo
 /modules/agents.nix @markeenmelo
 /modules/claude.nix @markeenmelo
