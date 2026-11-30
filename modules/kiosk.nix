@@ -1,6 +1,6 @@
 { config, inputs, ... }:
 let
-  inherit (config.flake.modules.nixos) operator-login steam;
+  inherit (config.flake.modules.nixos) home-manager operator-login steam;
   steamConfig = config.flake.modules.homeManager.steam-config;
 in
 {
@@ -157,7 +157,7 @@ in
         steam
       ];
       specialisation.game-mode.configuration = {
-        imports = [ inputs.home-manager.nixosModules.home-manager ];
+        imports = [ home-manager ];
         services.greetd.enable = lib.mkForce false;
         jovian.steam = {
           autoStart = true;
@@ -165,8 +165,6 @@ in
           desktopSession = "plasma";
         };
         home-manager = {
-          useGlobalPkgs = true;
-          useUserPackages = true;
           users.ian = {
             imports = [ steamConfig ];
             home.stateVersion = config.system.stateVersion;
