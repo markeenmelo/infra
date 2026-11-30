@@ -16,13 +16,8 @@ The host table and where each builds are in [README.md](../../../README.md#hosts
 | [beast.md](beast.md) | Gaming desktop: disks, the games drive, unlock, install | `modules/hosts/beast/` |
 | [inspiron.md](inspiron.md) | Ian's Minecraft laptop: disk, kiosk session, Kids network | `modules/hosts/inspiron/`, `kiosk.nix` |
 
-Each host names its disk layout in `host.nix` ([storage.nix](../../../modules/storage.nix)):
-`storage`, a btrfs root rolled back at every boot with state preserved under `/persist`, or
-`plain-storage`, an ext4 root on the same LUKS partition that keeps everything and runs no
-Preservation. A `plain-storage` host keeps its identity at the live paths only, which sops-nix
-and unlock read ([secrets.nix](../../../modules/secrets.nix)); the install stages nothing under
-`/persist` for it, and its reinstall takes the mounted ext4 root itself as ROOT, where the
-`fleet.carry` paths resolve to the live files.
+Every host imports `storage` in `host.nix` ([storage.nix](../../../modules/storage.nix)): a btrfs
+root on LUKS, rolled back at every boot, with state preserved under `/persist`.
 
 [fwupd.nix](../../../modules/fwupd.nix) runs fwupd on bastion, thinkpad, beast and inspiron, not edge, whose firmware is
 Oracle's. Bastion, thinkpad, beast and inspiron boot Limine with their own Secure Boot keys (the `secure-boot` module, [secure-boot.nix](../../../modules/secure-boot.nix): signing on, sbctl, `/var/lib/sbctl` carried, and preserved where Preservation runs), so nixpkgs' Limine module signs fwupd's EFI

@@ -52,7 +52,6 @@ let
     };
   keyed.disko.devices.disk.os.content.partitions.state.content.settings = { inherit keyFile; };
   probe = probeWith config.flake.modules.nixos.storage keyed;
-  probePlain = probeWith config.flake.modules.nixos.plain-storage keyed;
   probePerlless = probeWith config.flake.modules.nixos.storage (
     { modulesPath, ... }:
     {
@@ -104,22 +103,6 @@ in
         machine.succeed("cryptsetup status state")
       ''
       + survivesReboot;
-    };
-    plain-storage = inputs.disko.lib.testLib.makeDiskoTest {
-      pkgs = inputs.nixpkgs.legacyPackages.${system};
-      name = "plain-storage";
-      disko-config.disko.devices = probePlain.config.disko.devices;
-      inherit (probePlain) extendModules;
-      extraTestScript = ''
-        machine.wait_for_unit("multi-user.target")
-        machine.succeed("cryptsetup status state")
-        machine.succeed("findmnt --types ext4 /")
-        machine.succeed("touch /kept")
-        machine.shutdown()
-        machine.start()
-        machine.wait_for_unit("multi-user.target")
-        machine.succeed("test -e /kept")
-      '';
     };
     storage-perlless = inputs.disko.lib.testLib.makeDiskoTest {
       pkgs = inputs.nixpkgs.legacyPackages.${system};
@@ -223,14 +206,4 @@ in
       };
     };
 
-  flake.modules.nixos.plain-storage =
-    { lib, ... }:
-    {
-      disko.devices.disk.os.content = layout lib {
-        type = "filesystem";
-        format = "ext4";
-        mountpoint = "/";
-        mountOptions = [ "noatime" ];
-      };
-    };
 }
