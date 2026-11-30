@@ -159,9 +159,10 @@ in
         plasma-browser-integration
         spectacle
       ];
-      environment.systemPackages = [ pkgs.brave-origin ];
-      environment.etc."brave/policies/managed/kiosk.json".text = builtins.toJSON {
-        DnsOverHttpsMode = "off";
+      programs.brave = {
+        enable = true;
+        package = pkgs.brave-origin;
+        policies.DnsOverHttpsMode = "off";
       };
       services.power-profiles-daemon.enable = false;
       environment.etc."xdg/kdeglobals".text = ''
