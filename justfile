@@ -69,3 +69,7 @@ install host target root:
 update:
     nix run .#tack -- update
     nix run .#update-pins
+
+[doc("Rewrite modules/trust.json from what every host evaluates to; read its diff before committing")]
+trust:
+    nix run .#trust
