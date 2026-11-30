@@ -6,8 +6,7 @@
 }:
 let
   inherit (config.fleet) hosts;
-  # shortcut: inspiron waits for its reinstall onto the btrfs layout, and a deploy onto its ext4 install would not boot; drop once it is reinstalled
-  deployable = removeAttrs hosts [ "inspiron" ];
+  deployable = hosts;
   systems = lib.unique (lib.mapAttrsToList (_: host: host.system) hosts);
   clean = "/run/current-system/sw/bin/clean-generations";
   nodes = config.flake.deploy.nodes;

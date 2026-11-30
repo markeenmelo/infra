@@ -16,13 +16,11 @@
         fwupd
         telemetry
       ];
-      system = {
-        stateVersion = "26.11";
-        etc.overlay.enable = true;
-      };
-      services.userborn = {
-        enable = true;
-        passwordFilesLocation = "/var/lib/nixos";
+      system.stateVersion = "26.11";
+      # shortcut: writing a boot entry to this Dell's firmware variables freezes it, so Limine installs to the fallback path; upgrade once a firmware update fixes efibootmgr there
+      boot.loader = {
+        efi.canTouchEfiVariables = false;
+        limine.efiInstallAsRemovable = true;
       };
     };
   };

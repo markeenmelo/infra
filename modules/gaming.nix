@@ -5,31 +5,8 @@ let
 in
 {
   flake.modules.nixos.steam =
-    { lib, pkgs, ... }:
+    { pkgs, ... }:
     {
-      specialisation.game-mode.configuration = {
-        imports = [ "${inputs.jovian}/modules" ];
-        jovian.steam.enable = true;
-        services.orca.enable = false;
-        security.wrappers.galileo-mura-extractor.enable = false;
-        security.polkit.extraConfig = lib.mkBefore ''
-          polkit.addRule(function (action, subject) {
-            if (action.id.indexOf("org.valve.policykit.") == 0) {
-              return polkit.Result.NO;
-            }
-          });
-        '';
-        services.upower.criticalPowerAction = lib.mkForce "PowerOff";
-        systemd.user.services.gamescope-session = {
-          overrideStrategy = "asDropin";
-          wants = [ "steam-config-patcher.service" ];
-          after = [ "steam-config-patcher.service" ];
-        };
-        nixpkgs.config.allowUnfreePackages = [
-          "steam-jupiter-unwrapped"
-          "steamdeck-hw-theme"
-        ];
-      };
       programs.steam = {
         enable = true;
         extraCompatPackages = [ pkgs.proton-ge-bin ];
@@ -55,7 +32,28 @@ in
     {
       imports = [ steam ];
       specialisation.game-mode.configuration = {
+        imports = [ "${inputs.jovian}/modules" ];
+        jovian.steam.enable = true;
+        services.orca.enable = false;
+        security.wrappers.galileo-mura-extractor.enable = false;
+        security.polkit.extraConfig = lib.mkBefore ''
+          polkit.addRule(function (action, subject) {
+            if (action.id.indexOf("org.valve.policykit.") == 0) {
+              return polkit.Result.NO;
+            }
+          });
+        '';
+        services.upower.criticalPowerAction = lib.mkForce "PowerOff";
+        systemd.user.services.gamescope-session = {
+          overrideStrategy = "asDropin";
+          wants = [ "steam-config-patcher.service" ];
+          after = [ "steam-config-patcher.service" ];
+        };
         home-manager.users.marcos.imports = [ homeManager.steam-config ];
+        nixpkgs.config.allowUnfreePackages = [
+          "steam-jupiter-unwrapped"
+          "steamdeck-hw-theme"
+        ];
       };
       programs.gamemode = {
         enable = true;
