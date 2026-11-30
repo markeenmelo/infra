@@ -44,8 +44,7 @@ let
         password = lib.any (field: user.${field} != null && !lib.hasPrefix "!" user.${field}) (
           lib.filter (lib.hasInfix "assword") (lib.attrNames user)
         );
-        inherit (user.openssh.authorizedKeys) keys;
-        keyFiles = map toString user.openssh.authorizedKeys.keyFiles;
+        inherit (user.openssh.authorizedKeys) keys keyFiles;
       };
     in
     {
@@ -79,18 +78,31 @@ let
           enable
           trustedInterfaces
           extraCommands
+          extraStopCommands
           extraInputRules
+          extraForwardRules
+          filterForward
+          allowPing
+          checkReversePath
           ;
         ports = ports firewall;
         interfaces = lib.mapAttrs (_: ports) firewall.interfaces;
       };
       nftables = {
-        inherit (nftables) ruleset;
-        rulesetFile = toString nftables.rulesetFile;
+        inherit (nftables) enable ruleset rulesetFile;
         tables = lib.mapAttrs (_: table: table.content) (
           lib.filterAttrs (_: table: table.enable) nftables.tables
         );
       };
+      etc = lib.mapAttrs (_: entry: entry.source) (
+        lib.filterAttrs (
+          name: entry:
+          entry.enable
+          && lib.any (prefix: lib.hasPrefix prefix name) (
+            lib.splitString " " "ssh/ sudoers doas pam.d/ polkit-1/ security/ nix/"
+          )
+        ) system.environment.etc
+      );
       secrets = readers (system.sops.secrets or { });
       templates = readers (system.sops.templates or { });
       tailscale = system.services.tailscale.extraUpFlags ++ system.services.tailscale.extraSetFlags;
