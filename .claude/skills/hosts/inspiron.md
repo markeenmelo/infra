@@ -83,4 +83,4 @@ the Kids VLAN's content filter.
 
 ## Builds
 
-It never builds: `max-jobs` is 0 and it has no build machine, so `ian`, whom `allowed-users` admits to the Nix daemon because his Home Manager activation records its profile there, can fetch signed paths but build nothing. `deploy` builds it on the deploying admin machine, whose `remote-builds` sends the build to bastion, and copies the closure over. Inspiron holds no builder key, which would let a compromised game write into bastion's trusted store.
+It never builds: `max-jobs` is 0 and it has no build machine, so `ian`, whom `allowed-users` admits to the Nix daemon because his Home Manager activation records its profile there, can fetch signed paths and add unsigned ones, which nothing trusts and the weekly GC removes, but cannot run a builder. `deploy` builds it on the deploying admin machine, whose `remote-builds` sends the build to bastion, and copies the closure over. Inspiron holds no builder key, which would let a compromised game write into bastion's trusted store.
