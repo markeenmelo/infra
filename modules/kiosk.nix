@@ -162,7 +162,11 @@ in
       programs.brave = {
         enable = true;
         package = pkgs.brave-origin;
-        policies.DnsOverHttpsMode = "off";
+        policies = {
+          DnsOverHttpsMode = "off";
+          TorDisabled = true;
+          BraveVPNDisabled = true;
+        };
       };
       services.power-profiles-daemon.enable = false;
       environment.etc."xdg/kdeglobals".text = ''

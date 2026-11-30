@@ -1,10 +1,8 @@
 { config, inputs, ... }:
 let
   inherit (config.flake.modules) homeManager;
-  inherit (config.flake.modules.nixos) game-mode steam;
-in
-{
-  flake.modules.nixos.game-mode =
+  inherit (config.flake.modules.nixos) steam;
+  gameMode =
     { lib, ... }:
     {
       imports = [ "${inputs.jovian}/modules" ];
@@ -29,6 +27,9 @@ in
         "steamdeck-hw-theme"
       ];
     };
+in
+{
+  flake.modules.nixos.game-mode = gameMode;
 
   flake.modules.nixos.steam =
     { pkgs, ... }:
@@ -57,10 +58,11 @@ in
     in
     {
       imports = [ steam ];
-      specialisation.game-mode.configuration = {
-        imports = [ game-mode ];
-        home-manager.users.marcos.imports = [ homeManager.steam-config ];
-      };
+      specialisation.game-mode.configuration =
+        args:
+        lib.recursiveUpdate (gameMode args) {
+          home-manager.users.marcos.imports = [ homeManager.steam-config ];
+        };
       programs.gamemode = {
         enable = true;
         settings.custom = {
