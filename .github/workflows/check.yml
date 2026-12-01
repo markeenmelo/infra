@@ -22,23 +22,39 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      pull-requests: read
+    outputs:
+      markdown: ${{ steps.scope.outputs.markdown }}
     steps:
+      - name: Tell whether the pull request changes only Markdown, which needs only the cheap checks
+        id: scope
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename' > "$RUNNER_TEMP/files"
+          if grep -qv '\.md$' "$RUNNER_TEMP/files"; then echo markdown=false; else echo markdown=true; fi >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
       - name: Copy the sources every host evaluates into the store, which the read-only evaluation below reads and cannot add
+        if: steps.scope.outputs.markdown != 'true'
         run: |
           nix eval --json .#nixosConfigurations --apply 'builtins.mapAttrs (_: host: host.config.system.build.toplevel.drvPath)' > /dev/null
-      - run: nix flake check --all-systems --no-build --option allow-import-from-derivation false
+      - if: steps.scope.outputs.markdown != 'true'
+        run: nix flake check --all-systems --no-build --option allow-import-from-derivation false
       - name: Build the cheap checks
         run: nix build --no-link --print-build-logs .#checks.x86_64-linux.format .#checks.x86_64-linux.secrets .#checks.x86_64-linux.links
       - name: Compare modules/trust.json with what the hosts evaluate to, where no module can replace the comparison
+        if: steps.scope.outputs.markdown != 'true'
         run: |
           set -o pipefail
           nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).hashed" | jq -S . > "$RUNNER_TEMP/trust.json"
           jq -S . modules/trust.json | diff -u - "$RUNNER_TEMP/trust.json"
       - name: Validate the OpenTofu projects against their locked providers
+        if: steps.scope.outputs.markdown != 'true'
         run: |
           nixpkgs=$(nix eval --raw .#nixosConfigurations.bastion.pkgs.path)
           for project in opentofu/*/; do
@@ -48,7 +64,7 @@ jobs:
 
   linux:
     needs: eval
-    if: github.event_name == 'push' || github.base_ref == 'main'
+    if: (github.event_name == 'push' || github.base_ref == 'main') && needs.eval.outputs.markdown != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
