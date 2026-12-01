@@ -148,7 +148,8 @@ in
             in its own home, which is ~/.local/state/agent-jail outside.
 
               --tv        also reach the televisions, for adb
-              --phone     also reach USB devices, for adb to a plugged-in phone
+              --phone     also reach every USB device you can open, for adb to a phone;
+                          unplug security keys first
               --ro PATH   also see PATH, read-only; may repeat
               COMMAND     run this instead of pi, e.g. agent -- adb devices
 

@@ -9,7 +9,7 @@ work stays in the guest ([agents.md](agents.md)).
 ```sh
 agent                      # pi, in the current project directory
 agent --tv                 # and the televisions, for adb
-agent --phone              # and USB devices, for adb to a plugged-in phone
+agent --phone              # and every USB device you can open, for adb to a phone
 agent --ro ~/Documents/x   # and a directory, read-only
 agent -- adb devices       # another program from the jail's tools
 agent --help               # the same, in short
@@ -47,6 +47,8 @@ The switches combine in any order, before the command.
   read-only; no hosted provider's key is in the jail, and pi's own startup requests are off. The
   settings size pi's compaction for that model's window, which pi's defaults, made for hosted
   models, would exceed; the window is small, so long tool output still crowds it.
-- **Phone:** `--phone` binds `/dev/bus/usb` and `/sys`. adb's key lives in the jail's home, so
+- **Phone:** `--phone` binds `/dev/bus/usb` and `/sys`, which is every USB device the operator's
+  account may open, not the phone alone: a security key or a smartcard reader too, so unplug those
+  first. adb's key lives in the jail's home, so
   authorize it on the phone without "always allow" and unplug when done: an agent with adb reads
   notifications and app data.
