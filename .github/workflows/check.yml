@@ -66,12 +66,17 @@ jobs:
       - name: Let bubblewrap map users for the MicroVM store images instead of copying their closures
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
-      - name: List the checks whose derivation differs from the base commit's
+      - name: List the checks whose derivation differs from the base commit's, leaving out the workstations', which bastion's prebuild builds when main moves
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
+          set -o pipefail
           drvs() { nix eval --json "$1#checks.x86_64-linux" --apply 'builtins.mapAttrs (_: check: check.drvPath)'; }
-          drvs . > "$RUNNER_TEMP/head.json"
+          workstations=$(nix eval --json .#deploy.nodes --apply 'builtins.mapAttrs (_: node: node.groups)' |
+            jq -c '[to_entries[] | select(.value | index("workstations")) | "-" + .key]')
+          drvs . | jq --argjson suffixes "$workstations" \
+            'with_entries(select(.key as $name | all($suffixes[]; . as $suffix | $name | endswith($suffix) | not)))' \
+            > "$RUNNER_TEMP/head.json"
           if [ -n "$BASE" ]; then
             drvs "github:$GITHUB_REPOSITORY/$BASE" > "$RUNNER_TEMP/base.json" || echo '{}' > "$RUNNER_TEMP/base.json"
           else
