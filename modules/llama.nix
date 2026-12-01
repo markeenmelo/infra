@@ -58,8 +58,13 @@ in
         listenStreams = [
           "127.0.0.1:${toString port}"
           "${hosts.${config.networking.hostName}.tailnetAddress}:${toString port}"
+          "/run/llama-proxy.sock"
         ];
-        socketConfig.FreeBind = true;
+        socketConfig = {
+          FreeBind = true;
+          SocketUser = "marcos";
+          SocketMode = "0600";
+        };
       };
       systemd.services.llama-proxy = {
         description = "Pass requests to the local model";

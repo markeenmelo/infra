@@ -161,18 +161,9 @@ in
             defaultProvider = "kimi-coding";
             defaultModel = "k3.1-pro";
           };
-          models.providers.beast = {
-            baseUrl = "http://beast:${toString llama.port}/v1";
-            api = "openai-completions";
-            apiKey = "none";
-            models = [
-              {
-                id = "default";
-                name = "beast local";
-                contextWindow = llama.context;
-                maxTokens = llama.context / 4;
-              }
-            ];
+          models.providers.beast = import ./_pi-beast.nix {
+            host = "beast";
+            inherit (llama) port context;
           };
         };
         home.file."${config.programs.pi-coding-agent.configDir}/mcp.json".source =
