@@ -65,7 +65,12 @@ enroll host:
 install host target root:
     nix run .#install -- "$@"
 
-[doc("Update every tack pin, NAME.pkg.nix pin, GitHub Action and OpenTofu provider")]
+[doc("Update every tack pin, NAME.pkg.nix pin, GitHub Action and OpenTofu provider, then the trust snapshot")]
 update:
     nix run .#tack -- update
     nix run .#update-pins
+    nix run .#trust
+
+[doc("Rewrite modules/trust.json from what every host evaluates to; read its diff before committing")]
+trust:
+    nix run .#trust

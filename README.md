@@ -24,6 +24,7 @@ direnv allow          # or: nix develop
 just                  # list every task
 just check            # evaluate every host and every check, building nothing
 just fmt              # format every file
+just trust            # rewrite the trust snapshot after changing logins, sudo, a firewall or secrets
 just switch           # switch the laptop you are on to this checkout
 just deploy bastion   # activate the committed checkout on bastion over the tailnet
 just tofu unifi plan  # plan an OpenTofu project
