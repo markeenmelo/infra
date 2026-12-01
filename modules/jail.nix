@@ -79,7 +79,7 @@ in
               echo "agent: / holds every path the jail hides" >&2
               exit 1
             fi
-            for hidden in "$home" /run /persist /nix /etc /proc /sys /dev; do
+            for hidden in "$home" /run /persist /nix /etc /proc /sys /dev /tmp /var; do
               case $hidden/ in
                 "$1"/*)
                   echo "agent: $1 holds $hidden, which the jail hides or provides" >&2
@@ -88,7 +88,7 @@ in
               esac
             done
             case $1/ in
-              "$home"/.* | /run/* | /persist/* | /nix/* | /etc/* | /proc/* | /sys/* | /dev/*)
+              "$home"/.* | /run/* | /persist/* | /nix/* | /etc/* | /proc/* | /sys/* | /dev/* | /tmp/* | /var/*)
                 echo "agent: $1 sits in a path the jail hides or provides" >&2
                 exit 1
                 ;;
@@ -103,6 +103,12 @@ in
               --ro)
                 path=$(realpath -e -- "$2")
                 refuse "$path"
+                case $here/ in
+                  "$path"/*)
+                    echo "agent: $path holds the project directory, which is writable" >&2
+                    exit 1
+                    ;;
+                esac
                 binds+=(--ro-bind "$path" "$path")
                 shift 2
                 ;;
@@ -114,6 +120,9 @@ in
             esac
           done
           refuse "$here"
+          if [ -e "$here/.git" ]; then
+            binds+=(--ro-bind "$here/.git" "$here/.git")
+          fi
           mkdir -p "$state/.pi/agent"
           [ $# -gt 0 ] || set -- pi
           exec pasta --config-net --quiet --no-map-gw \
