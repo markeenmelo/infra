@@ -14,7 +14,7 @@ env:
     max-jobs = auto
 
 concurrency:
-  group: check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  group: check-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -118,12 +118,13 @@ jobs:
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         id: tailnet
         if: >-
-          github.base_ref == 'main' && github.head_ref == 'dev' &&
-          github.event.pull_request.head.repo.full_name == github.repository
+          (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+          (github.base_ref == 'main' && github.head_ref == 'dev' &&
+          github.event.pull_request.head.repo.full_name == github.repository)
         continue-on-error: true
         with:
-          oauth-client-id: ${{ vars.TS_CI_PR_CLIENT_ID }}
-          audience: ${{ vars.TS_CI_PR_AUDIENCE }}
+          oauth-client-id: ${{ github.event_name == 'workflow_dispatch' && vars.TS_CI_CLIENT_ID || vars.TS_CI_PR_CLIENT_ID }}
+          audience: ${{ github.event_name == 'workflow_dispatch' && vars.TS_CI_AUDIENCE || vars.TS_CI_PR_AUDIENCE }}
           tags: tag:ci
           log-mode: quiet
       - name: Fetch what bastion's binary cache holds, evaluating nothing while on the tailnet

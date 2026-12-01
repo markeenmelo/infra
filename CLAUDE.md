@@ -32,7 +32,7 @@ exact command and ask for its output); query live state read-only through the
 Grafana and nixos MCP tools and `gh`; commit in small Conventional Commits (`type(scope): summary`,
 the body saying what changed and why), refactors and features apart; push branches, open pull
 requests into `dev`, answer reviewers and merge a clean round; prepare `deploy HOST` of a
-revision on `main` whose promotion pull request passed `check`, `linux` included, and whose own `check` run passed (for a host in the `workstations` deploy group, also bastion's `prebuild.service` finished without failing after `main` reached it, since `linux` does not build those systems) and report the command, saying when it changes remote access (SSH, firewall,
+revision on `main` whose promotion pull request's `check` did not fail (`linux` passed, or was skipped because the promotion changed only Markdown and the `justfile`) and whose own `check` run passed (for a host in the `workstations` deploy group, also bastion's `prebuild.service` finished without failing after `main` reached it, since `linux` does not build those systems) and report the command, saying when it changes remote access (SSH, firewall,
 Tailscale, users, sudo, deploy config) or data storage and persistence.
 
 **Ask first, naming the exact target and command:** any local activation, reboot, power-off,
@@ -77,8 +77,8 @@ service restarts, `tailscale serve`, file changes).
   evidence that nothing needs to change.
 - When a round brings no new finding and every required check passes, squash-merge naming the
   reviewed commit (`gh pr merge --squash --match-head-commit SHA`) and delete the branch. Builds run
-  only on the `dev` → `main` pull request and on `main`, so a build that breaks there is fixed or
-  reverted on `dev` before the promotion merges; a workstation's system builds only in bastion's prebuild once `main` moves, so its breakage is fixed on `dev` after. A promotion merged without a green `linux` leaves its failure in the baseline the next one diffs against, so `gh workflow run check.yml --ref main` builds every check before anything on it is deployed. A
+  only on the `dev` → `main` pull request and on a manual run of `check.yml`, so a build that breaks there is fixed or
+  reverted on `dev` before the promotion merges; a workstation's system builds only in bastion's prebuild once `main` moves, so its breakage is fixed on `dev` after. A promotion merged with a failed or cancelled `linux` leaves its failure in the baseline the next one diffs against, so `gh workflow run check.yml --ref main` builds every check before anything on it is deployed. A
   finding declined rather than fixed, or a file in [CODEOWNERS](.github/CODEOWNERS), waits for
   the operator. So does a skill edit that removes or loosens a rule instead of describing the
   code it lands with, and a change whose next step needs something only the operator can do or
