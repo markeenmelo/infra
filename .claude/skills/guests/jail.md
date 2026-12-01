@@ -16,20 +16,18 @@ agent -- adb devices       # another program from the jail's tools
 
 `--tv` comes first; the others may repeat and combine.
 
-- **Files:** the jail sees the Nix store, `/etc`, the directory it was started in, writable, and
-  what `--ro` names. Its home is `~/.local/state/agent-jail`, so pi's sessions and adb's key
+- **Files:** the jail sees the Nix store, `/etc`, the directory it was started in and what `--ro`
+  names, all read-only. It writes only in its own home, so what it produces is found under
+  `~/.local/state/agent-jail`. Its home is `~/.local/state/agent-jail`, so pi's sessions and adb's key
   persist there and nothing of the operator's home is visible: no SSH or Bitwarden socket, no
   sops key, no browser profile, no session bus, no Nix daemon. The start directory and every
   `--ro` path are checked the same way: refused when they are the home, a hidden directory of it,
   a directory above it such as `/home` or `/`, whose bind would lay the real home over the jail's,
   or anything in or above `/run`, `/persist`, `/nix`, `/etc`, `/proc`, `/sys`, `/dev`, `/tmp` and
-  `/var`: `/tmp` holds sockets of the session, an X server's and tmux's among them. A `--ro` path
-  may not hold the project either.
-- **What it leaves behind:** the project directory is writable, and what an agent writes there the
-  operator later runs outside the jail: an `.envrc`, a `flake.nix`, a Makefile, a script. A
-  project's `.git` is bound read-only, so the agent plants no hook or Git setting and makes no
-  commit; read its changes before running anything in the directory, and start it in a directory
-  that is a repository.
+  `/var`: `/tmp` holds sockets of the session, an X server's and tmux's among them.
+  Nothing the operator later runs is writable from inside: an agent that could write the start
+  directory could leave an `.envrc`, a `flake.nix` or a `.git` whose settings the shell prompt's
+  own `git status` would run as the operator.
 - **Network:** the jail has its own network namespace, which pasta connects to the outside, so
   its loopback is its own, where adb's server listens, and it sees none of the workstation's
   loopback services or abstract Unix sockets, such as an X server's. `agent` starts it as a

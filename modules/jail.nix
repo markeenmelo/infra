@@ -103,12 +103,6 @@ in
               --ro)
                 path=$(realpath -e -- "$2")
                 refuse "$path"
-                case $here/ in
-                  "$path"/*)
-                    echo "agent: $path holds the project directory, which is writable" >&2
-                    exit 1
-                    ;;
-                esac
                 binds+=(--ro-bind "$path" "$path")
                 shift 2
                 ;;
@@ -120,9 +114,6 @@ in
             esac
           done
           refuse "$here"
-          if [ -e "$here/.git" ]; then
-            binds+=(--ro-bind "$here/.git" "$here/.git")
-          fi
           mkdir -p "$state/.pi/agent"
           [ $# -gt 0 ] || set -- pi
           exec pasta --config-net --quiet --no-map-gw --dns none \
@@ -137,11 +128,11 @@ in
             --tmpfs "$home" --bind "$state" "$home" \
             --ro-bind ${models} "$home/.pi/agent/models.json" \
             --ro-bind ${settings} "$home/.pi/agent/settings.json" \
-            --bind "$here" "$here" --chdir "$here" "''${binds[@]}" \
+            --ro-bind "$here" "$here" --chdir "$here" "''${binds[@]}" \
             --setenv HOME "$home" --setenv USER "$USER" --setenv TERM "''${TERM:-xterm}" \
             --setenv PATH ${lib.makeBinPath tools} --setenv LANG C.UTF-8 \
             --setenv SSL_CERT_FILE /etc/ssl/certs/ca-certificates.crt \
-            --setenv PI_OFFLINE 1 \
+            --setenv PI_OFFLINE 1 --setenv __NIXOS_SET_ENVIRONMENT_DONE 1 --setenv __ETC_PROFILE_DONE 1 \
             -- "$@"
         '';
       };
