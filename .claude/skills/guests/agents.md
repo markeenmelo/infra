@@ -65,7 +65,8 @@ except ntfy's `alerts` topic, which needs none ([services: monitoring](../servic
 and the tailnet policy's tests keep the cache, the state database and bastion's DNS out. The
 guest is to leave that port: the LAN proxy also listens on `fleet.agentsGrafanaPort`, where it
 serves `grafana.DOMAIN` and aborts every other name, the tag is granted that port too, and
-bastion's firewall admits it on the tailnet interface alone. Its key is `agents/tailscale-auth-key` in `secrets/hosts/bastion.yaml`,
+bastion's firewall admits it on the tailnet interface alone. The tag also reaches beast's local
+model on `fleet.llamaPort` ([hosts: beast](../hosts/beast.md)), its only way into a workstation. Its key is `agents/tailscale-auth-key` in `secrets/hosts/bastion.yaml`,
 moved from the `enrollment_keys` output like a host's ([operating: tailnet](../operating/tailnet.md)) and
 read once, when `state.img` holds no login, so a refreshed key does not restart the guest.
 

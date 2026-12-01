@@ -107,6 +107,7 @@ in
             export TF_VAR_fleet_bans_port=${toString config.fleet.bansPort}
             export TF_VAR_fleet_paseo_port=${toString config.fleet.paseoPort}
             export TF_VAR_fleet_agents_grafana_port=${toString config.fleet.agentsGrafanaPort}
+            export TF_VAR_fleet_llama_port=${toString config.fleet.llamaPort}
             export TF_VAR_fleet_operators=${lib.escapeShellArg (builtins.toJSON operatorNames)}
             export TF_VAR_fleet_state_port=${toString statePort}
             export TF_VAR_fleet_tailscale_port=${toString tailscalePort}
