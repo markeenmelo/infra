@@ -9,11 +9,14 @@
     {
       formatter = pkgs.nixfmt-tree.override {
         runtimeInputs = [
+          pkgs.actionlint
           pkgs.biome
           pkgs.opentofu
+          pkgs.shellcheck
           pkgs.shfmt
           pkgs.stylua
           pkgs.taplo
+          pkgs.zizmor
         ];
         settings = {
           excludes = [
@@ -45,6 +48,24 @@
               command = "taplo";
               options = [ "format" ];
               includes = [ "*.toml" ];
+            };
+            actionlint = {
+              command = "actionlint";
+              options = [
+                "-config-file"
+                ".github/actionlint.yaml"
+              ];
+              includes = [ ".github/workflows/*.yml" ];
+            };
+            zizmor = {
+              command = "zizmor";
+              options = [
+                "--offline"
+                "--quiet"
+                "--config"
+                ".github/zizmor.yml"
+              ];
+              includes = [ ".github/workflows/*.yml" ];
             };
             biome = {
               command = "biome";
