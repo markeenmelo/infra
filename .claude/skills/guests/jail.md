@@ -58,8 +58,9 @@ The switches combine in any order, before the command.
   ([_agent-keys.nix](../../../modules/_agent-keys.nix) holds the one list), so pi's built-in
   providers and `--claude`'s Claude Code sign in as the guest's do. The agent can read them and
   send them out over the internet the jail reaches; rotate them as the guest's ([agents.md](agents.md#credentials)).
-  `/etc/claude-code/managed-settings.json` disables bypass mode, so Claude Code's permission
-  prompts cannot be turned off from inside, and its updater and non-essential traffic are off.
+  `/etc/claude-code/managed-settings.json` disables bypass mode and ignores every allow, ask
+  and deny rule but its own, of which it has none, so an allow rule written to the jail's
+  `~/.claude/settings.json` cannot skip Claude Code's permission prompts either, and its updater and non-essential traffic are off.
   Its state, `~/.claude`, lives in the jail's home.
 - **Phone:** `--phone` binds `/dev/bus/usb` and `/sys`, which is every USB device the operator's
   account may open, not the phone alone: a security key or a smartcard reader too, so unplug those

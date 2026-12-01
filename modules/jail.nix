@@ -173,6 +173,7 @@ in
       ) keys;
       environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
         permissions.disableBypassPermissionsMode = "disable";
+        allowManagedPermissionRulesOnly = true;
       };
       environment.systemPackages = [
         (pkgs.writeShellApplication {
