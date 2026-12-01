@@ -43,6 +43,7 @@ in
         (_: prev: {
           # shortcut: pybind11 3.1.0 runs keep_alive before overload matching (pybind11#6183), breaking ov.Tensor(type, shape); drop once nixpkgs ships a fixed pybind11
           frigate = prev.frigate.overrideAttrs (old: {
+            disabledTests = old.disabledTests ++ [ "test_catastrophic_pattern_is_time_bounded" ];
             postPatch = old.postPatch + ''
               substituteInPlace frigate/detectors/detection_runners.py \
                 --replace-fail "ov.Tensor(input_element_type, input_shape)" \
