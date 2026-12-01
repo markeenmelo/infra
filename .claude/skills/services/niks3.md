@@ -11,8 +11,8 @@ Bastion's `builder` imports `niks3-upload`: Nix's post-build hook hands
 each finished build to a small daemon. It needs ordinary Nix daemon access to register a GC root
 before queueing the path on disk. It then uploads the closure asynchronously with the bearer token. That hook is built
 from the pin's source, since the module overrides an argument only upstream's package takes. Every
-host that imports `cache-client`, `remote-builds` or `builder` reads the cache (`niks3-cache`), ahead of the
-Harmonia caches, and trusts `bastion-niks3-1`; the tailnet policy grants the cache and Garage
+host that imports `cache-client`, `remote-builds` or `builder` reads the cache (`niks3-cache`) and trusts
+`bastion-niks3-1`; the tailnet policy grants the cache and Garage
 ports to the admin clients and the kiosk. A builder that uploads is trusted by every host that
 reads, bastion included.
 

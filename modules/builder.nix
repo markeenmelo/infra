@@ -2,13 +2,9 @@
 let
   inherit (config.fleet) hosts;
   inherit (config.flake.modules.nixos) niks3-cache niks3-upload;
-  port = config.fleet.cachePort;
-  priority = 50;
   builders = {
     bastion = {
       hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICMInx05Ck0g1CMi7PlOOxABh/o8rDFnZAJxNXwPgiih";
-      # public half of harmonia-sign-key in secrets/hosts/bastion.yaml
-      cacheKey = "bastion-cache-1:KdPVnZyY7c8KxpwJ4V5xNwuQmfdiu8CN3XJ9g3+ecZQ=";
       maxJobs = 2;
       speedFactor = 1;
     };
@@ -18,24 +14,10 @@ let
     thinkpad = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEDFHuli2Hq2SXHpI0ssAe+F/No0lEGfGXnh/0F3hEsf";
     beast = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGCsa2+ytntO4vN0twxqwH4jcygfniekz6Ydwbl6JtYb";
   };
-  cacheClient =
-    { config, lib, ... }:
-    let
-      others = lib.filterAttrs (name: _: name != config.networking.hostName) builders;
-    in
-    {
-      imports = [ niks3-cache ];
-      nix.settings = {
-        substituters = lib.mapAttrsToList (
-          name: _: "http://${hosts.${name}.tailnetAddress}:${toString port}?priority=${toString priority}"
-        ) others;
-        trusted-public-keys = lib.mapAttrsToList (_: builder: builder.cacheKey) others;
-      };
-    };
   remoteBuilds =
     { config, lib, ... }:
     {
-      imports = [ cacheClient ];
+      imports = [ niks3-cache ];
       sops.secrets.nix-build-ssh-key = { };
       programs.ssh.extraConfig = lib.concatMapStrings (name: ''
         Host ${hosts.${name}.tailnetAddress}
@@ -87,28 +69,9 @@ let
         ) builderKeys;
       };
       services.openssh.settings.AllowUsers = [ "nix-ssh" ];
-      sops.secrets.harmonia-sign-key.restartUnits = [ "harmonia.service" ];
-      services.harmonia.cache = {
-        enable = true;
-        signKeyPaths = [ config.sops.secrets.harmonia-sign-key.path ];
-        settings = {
-          bind = "${hosts.${config.networking.hostName}.tailnetAddress}:${toString port}";
-          inherit priority;
-        };
-      };
-      systemd.sockets.harmonia.socketConfig.FreeBind = true;
-      networking.firewall.extraInputRules = ''
-        iifname "${config.services.tailscale.interfaceName}" tcp dport ${toString port} accept
-      '';
     };
 in
 {
-  options.fleet.cachePort = lib.mkOption {
-    type = lib.types.port;
-    description = "Port on bastion's tailnet address where Harmonia serves its binary cache; the `tofu` app hands it to `opentofu/tailscale` as `fleet_cache_port`.";
-  };
-  config.fleet.cachePort = 5005;
-
   config.flake.modules.nixos.builder = {
     imports = [ buildHost ];
     nix.settings = {
@@ -117,7 +80,7 @@ in
     };
   };
 
-  config.flake.modules.nixos.cache-client = cacheClient;
+  config.flake.modules.nixos.cache-client = niks3-cache;
 
   config.flake.modules.nixos.remote-builds = {
     imports = [ remoteBuilds ];

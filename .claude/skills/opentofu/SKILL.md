@@ -46,7 +46,7 @@ app passes as `TF_VAR_fleet_hosts`; the two bastion ports the
 edge reaches come the same way as `fleet_public_port` and `fleet_bans_port`
 ([proxy skill](../proxy/SKILL.md)), and each host's
 `fleet.hosts.HOST.telemetry` ports as `TF_VAR_fleet_telemetry`, and the cache port,
-the operator laptops, the state database's port, the routed LAN subnets and the gateway as `fleet_cache_port`,
+the operator laptops, the state database's port, the routed LAN subnets and the gateway as
 `fleet_operators`, `fleet_state_port`, `fleet_routes` and `fleet_lan`, and the binary cache's and Garage's ports as
 `fleet_nix_cache_port` and `fleet_garage_port`, so a new log
 sender or a moved port needs only a plan and an apply. Every project reads the domain
@@ -68,8 +68,8 @@ read-only for all of these; `acls_externally_managed_on` says so.
   bumped inputs' evaluation on the tailnet, so pull requests fetch from cache.nixos.org only. Agents merge into `dev`, whose
   push run never joins; `main` takes only the operator's merge of `dev`, and
   [CODEOWNERS](../../../.github/CODEOWNERS) holds workflows, the flake's inputs and pins, and this project for the
-  operator's review on the way. Any other Nix that reaches `main` is still evaluated on that run, which the policy lets reach bastion's Harmonia cache port
-  and nothing else. Like the OAuth client, it is a trust credential made in the admin console, since the OAuth
+  operator's review on the way. Any other Nix that reaches `main` is still evaluated on that run, which the policy lets reach bastion's binary cache, niks3 and the
+  Garage port it redirects downloads to, and nothing else. Like the OAuth client, it is a trust credential made in the admin console, since the OAuth
   client lacks the scope to create one: issuer GitHub, subject
   `repo:markeenmelo@8158196/infra@1445093287:*` (GitHub puts the owner's and repository's ids in
   the subject, so a renamed or recreated repository of the same name does not match), claim

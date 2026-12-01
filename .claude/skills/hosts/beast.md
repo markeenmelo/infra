@@ -3,7 +3,7 @@
 [modules/hosts/beast/](../../../modules/hosts/beast/) is the operator's gaming desktop: an ASRock
 Z690 board, an Intel 12th-gen CPU with its iGPU off in the firmware, and an NVIDIA card. It runs
 the `desktop` role ([desktop skill](../desktop/SKILL.md)) and `remote-builds`, which sends every build to bastion with its own
-`nix-build-ssh-key` and reads bastion's Harmonia and niks3 caches ([builder.nix](../../../modules/builder.nix)). It is an
+`nix-build-ssh-key` and reads bastion's niks3 cache ([builder.nix](../../../modules/builder.nix)). It is an
 operator machine like the thinkpad (`operatorNames` in
 [opentofu.nix](../../../modules/opentofu.nix)), so it reaches the cache and the OpenTofu state.
 The card runs NVIDIA's open kernel module, which can lag the newest kernel as ZFS does on bastion, so [kernel.nix](../../../modules/kernel.nix) boots the newest series that module builds for; VRAM is preserved across suspend, since the idle timer
