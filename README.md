@@ -134,6 +134,8 @@ Changes reach `main` in two steps: agents and the operator open pull requests in
 [CODEOWNERS](.github/CODEOWNERS) wait for the operator's review; the operator then approves and
 merges a pull request from `dev` into `main`, where `linux` builds what changed; `main` is what gets deployed.
 
+[dependabot.yml](.github/dependabot.yml) opens one pull request into `dev` a week bumping the SHA-pinned actions; the review bot skips it (a Dependabot run gets no secrets), so it waits for the operator, who owns `.github/`.
+
 ## Security
 
 See [SECURITY.md](SECURITY.md) for what is in scope and how to report a vulnerability.
