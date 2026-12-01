@@ -12,6 +12,7 @@ agent --tv                 # and the televisions, for adb
 agent --phone              # and USB devices, for adb to a plugged-in phone
 agent --ro ~/Documents/x   # and a directory, read-only
 agent -- adb devices       # another program from the jail's tools
+agent --help               # the same, in short
 ```
 
 `--tv` comes first; the others may repeat and combine.

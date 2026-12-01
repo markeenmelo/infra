@@ -144,6 +144,27 @@ in
           name = "agent";
           runtimeInputs = [ pkgs.coreutils ];
           text = ''
+            case ''${1-} in
+              -h | --help)
+                cat <<'HELP'
+            Usage: agent [--tv] [--phone] [--ro PATH]... [-- COMMAND...]
+
+            Runs pi on beast's local model in a jail, started in the current directory.
+            The jail sees that directory and each --ro PATH read-only, and writes only
+            in its own home, which is ~/.local/state/agent-jail outside.
+
+              --tv        also reach the televisions, for adb (must come first)
+              --phone     also reach USB devices, for adb to a plugged-in phone
+              --ro PATH   also see PATH, read-only; may repeat
+              COMMAND     run this instead of pi, e.g. agent -- adb devices
+
+            It reaches the internet and beast's model, nothing else on the tailnet or
+            the home networks. It asks for the sudo password to start. It refuses to
+            start in or above the home's hidden directories, /tmp and system paths.
+            HELP
+                exit 0
+                ;;
+            esac
             allow="${model}"
             if [ "''${1-}" = --tv ]; then
               allow="$allow ${lib.concatStringsSep " " (lib.attrValues tvs)}"
