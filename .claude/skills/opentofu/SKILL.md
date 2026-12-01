@@ -67,9 +67,10 @@ read-only for all of these; `acls_externally_managed_on` says so.
   request from `dev` into `main`, and a manual run of `check.yml` on `main`; `main`'s push builds
   nothing. Other pull requests never join: they could run their own edits to `check.yml` on the
   tailnet, while a promotion carries only what `dev` holds, where workflows change only by the
-  operator's merge, and the token of a pull request from a fork is never issued. Both list the output
-  paths before joining and only substitute them there, so nothing is evaluated or built on the
-  tailnet (a derivation, even a built-in fetcher, never runs), and leave before building.
+  operator's merge, and the token of a pull request from a fork is never issued. Both list the changed
+  checks' derivations before joining; on the tailnet a dry run against niks3 alone names the
+  output paths to fetch and only those are substituted, so nothing is evaluated or built there (a
+  derivation, even a built-in fetcher, never runs), and both leave before building.
   [CODEOWNERS](../../../.github/CODEOWNERS) holds workflows, the flake's inputs and pins, and this
   project for the operator's review. The policy lets `tag:ci` reach bastion's binary cache, niks3
   and the Garage port it redirects downloads to, and nothing else. Both ports also take writes,
