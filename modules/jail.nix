@@ -145,7 +145,8 @@ in
 
             Runs pi on beast's local model in a jail, started in the current directory.
             The jail sees that directory and each --ro PATH read-only, and writes only
-            in its own home, which is ~/.local/state/agent-jail outside.
+            in its own home, which is ~/.local/state/agent-jail outside. Read files
+            there by path; do not cd into it, since the agent wrote it.
 
               --tv        also reach the televisions, for adb
               --phone     also reach every USB device you can open, for adb to a phone;

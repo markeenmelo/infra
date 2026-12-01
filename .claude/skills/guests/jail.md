@@ -19,7 +19,9 @@ The switches combine in any order, before the command.
 
 - **Files:** the jail sees the Nix store, `/etc`, the directory it was started in and what `--ro`
   names, all read-only. It writes only in its own home, so what it produces is found under
-  `~/.local/state/agent-jail`. Its home is `~/.local/state/agent-jail`, so pi's sessions and adb's key
+  `~/.local/state/agent-jail`. That tree is the agent's: read a file there by its path and do not
+  `cd` into it, since a `.git` the agent left would have its settings run by the prompt's own
+  `git status`. Its home is `~/.local/state/agent-jail`, so pi's sessions and adb's key
   persist there and nothing of the operator's home is visible: no SSH or Bitwarden socket, no
   sops key, no browser profile, no session bus, no Nix daemon. The start directory and every
   `--ro` path are checked the same way: refused when they are the home, a hidden directory of it,
