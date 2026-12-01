@@ -22,7 +22,6 @@ in
       systemd.services.llama-cpp = {
         wantedBy = lib.mkForce [ ];
         unitConfig = {
-          RequiresMountsFor = model;
           ConditionPathExists = model;
         };
         serviceConfig = {
