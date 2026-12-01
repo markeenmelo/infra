@@ -29,6 +29,10 @@ in
       model = if socket == null then hosts.beast.tailnetAddress else "127.0.0.1";
       forward = pkgs.writeShellScript "agent-model" ''
         ${lib.getExe pkgs.socat} TCP-LISTEN:${toString llama.port},bind=127.0.0.1,fork,reuseaddr UNIX-CONNECT:/run/llama.sock &
+        for _ in 1 2 3 4 5 6 7 8 9 10; do
+          (exec 3<> /dev/tcp/127.0.0.1/${toString llama.port}) 2> /dev/null && break
+          sleep 0.1
+        done
         exec "$@"
       '';
       models = (pkgs.formats.json { }).generate "pi-models.json" {
