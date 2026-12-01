@@ -23,7 +23,7 @@ in
   flake.modules.nixos.agent-jail =
     { config, pkgs, ... }:
     let
-      model = if config.services.llama-cpp.enable then "127.0.0.1" else hosts.beast.tailnetAddress;
+      model = hosts.beast.tailnetAddress;
       models = (pkgs.formats.json { }).generate "pi-models.json" {
         providers.beast = {
           baseUrl = "http://${model}:${toString llama.port}/v1";
@@ -66,6 +66,7 @@ in
         runtimeInputs = [
           pkgs.bubblewrap
           pkgs.coreutils
+          pkgs.passt
         ];
         text = ''
           home=$(realpath -e -- "$HOME")
@@ -115,7 +116,10 @@ in
           refuse "$here"
           mkdir -p "$state/.pi/agent"
           [ $# -gt 0 ] || set -- pi
-          exec bwrap --unshare-all --share-net --die-with-parent --clearenv \
+          exec pasta --config-net --quiet --no-map-gw \
+            --tcp-ports none --udp-ports none --tcp-ns none --udp-ns none -- \
+            bwrap --unshare-all --share-net --die-with-parent --clearenv \
+            --uid "$(id -u)" --gid "$(id -g)" \
             --proc /proc --dev /dev --tmpfs /tmp --tmpfs /run \
             --ro-bind ${builtins.storeDir} ${builtins.storeDir} --ro-bind /etc /etc \
             --ro-bind ${
