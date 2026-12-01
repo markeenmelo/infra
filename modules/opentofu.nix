@@ -100,7 +100,6 @@ in
               )
             }
             export TF_VAR_fleet_edge_address=${lib.escapeShellArg edge}
-            export TF_VAR_fleet_cache_port=${toString config.fleet.cachePort}
             export TF_VAR_fleet_nix_cache_port=${toString config.fleet.nixCachePort}
             export TF_VAR_fleet_garage_port=${toString config.fleet.garagePort}
             export TF_VAR_fleet_public_port=${toString config.fleet.publicPort}
