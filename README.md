@@ -124,7 +124,7 @@ itself, and CI builds it only once [check.yml](.github/workflows/check.yml) has 
 
 [check.yml](.github/workflows/check.yml) has two jobs. `eval` runs on every pull request and on `main`: every
 system and check evaluates, the cheap `format`, `secrets` and `links` checks build, and the OpenTofu
-projects validate. `linux` runs
+projects validate; a pull request that changes only Markdown builds just the cheap checks and skips `linux`, since only those checks read a `.md` file. `linux` runs
 only on pull requests into `main` and pushes to `main`: on a push it builds every x86_64 check, on
 a pull request only those whose derivation differs from the base commit's. Every run first fetches what the
 fleet's public caches hold; `main`'s run and a promotion's also join the tailnet to read bastion's binary cache. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`host-HOST`, and `deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds them whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before. Their other checks still build.
