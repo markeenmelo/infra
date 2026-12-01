@@ -23,7 +23,14 @@ in
   flake.modules.nixos.agent-jail =
     { config, pkgs, ... }:
     let
-      model = hosts.beast.tailnetAddress;
+      socket = lib.findFirst (lib.hasPrefix "/") null (
+        config.systemd.sockets.llama-proxy.listenStreams or [ ]
+      );
+      model = if socket == null then hosts.beast.tailnetAddress else "127.0.0.1";
+      forward = pkgs.writeShellScript "agent-model" ''
+        ${lib.getExe pkgs.socat} TCP-LISTEN:${toString llama.port},bind=127.0.0.1,fork,reuseaddr UNIX-CONNECT:/run/llama.sock &
+        exec "$@"
+      '';
       models = (pkgs.formats.json { }).generate "pi-models.json" {
         providers.beast = import ./_pi-beast.nix {
           host = model;
@@ -119,12 +126,13 @@ in
             --tmpfs "$home" --bind "$state" "$home" \
             --ro-bind ${models} "$home/.pi/agent/models.json" \
             --ro-bind ${settings} "$home/.pi/agent/settings.json" \
+            ${lib.optionalString (socket != null) "--bind ${socket} /run/llama.sock"} \
             --ro-bind "$here" "$here" --chdir "$here" "''${binds[@]}" \
             --setenv HOME "$home" --setenv USER "$USER" --setenv TERM "''${TERM:-xterm}" \
             --setenv PATH ${lib.makeBinPath tools} --setenv LANG C.UTF-8 \
             --setenv SSL_CERT_FILE /etc/ssl/certs/ca-certificates.crt \
             --setenv PI_OFFLINE 1 --setenv __NIXOS_SET_ENVIRONMENT_DONE 1 --setenv __ETC_PROFILE_DONE 1 \
-            -- "$@"
+            -- ${lib.optionalString (socket != null) forward} "$@"
         '';
       };
       private = "0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/3 ::/0";
@@ -135,7 +143,7 @@ in
           name = "agent";
           runtimeInputs = [ pkgs.coreutils ];
           text = ''
-            allow="localhost ${model}"
+            allow="localhost${lib.optionalString (socket == null) " ${model}"}"
             args=()
             while [ $# -gt 0 ]; do
               case $1 in

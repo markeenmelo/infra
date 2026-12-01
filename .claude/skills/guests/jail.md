@@ -37,14 +37,16 @@ The switches combine in any order, before the command.
   system unit running as the operator, through `sudo`, because systemd's address filter, which
   pasta's connections pass, holds only there; a user unit ignores it. The filter denies every
   private, CGNAT, loopback and link-local range and all of IPv6, which leaves the internet over
-  IPv4, and admits beast's tailnet address, for the model, and loopback, which inside the namespace is
-  the jail's own: the filter covers every process of the unit, the jailed ones too. `--tv` adds the two televisions'
+  IPv4, and admits loopback, which inside the namespace is
+  the jail's own: the filter covers every process of the unit, the jailed ones too. On the thinkpad
+  it also admits beast's tailnet address, for the model. `--tv` adds the two televisions'
   addresses, which are `shared` clients in [opentofu/unifi](../../../opentofu/unifi/main.tf). The
   filter is by address, not port, so the jail reaches every port those addresses answer on.
-  From the thinkpad that is what beast's firewall and the tailnet policy admit. On beast itself the
-  address is local, so the firewall is not in the path and the jail reaches every service beast
-  binds to that address or to all addresses, SSH among them, for which it holds no key; services
-  bound to loopback alone stay out of reach.
+  From the thinkpad, for beast, that is what beast's firewall and the tailnet policy admit. On
+  beast itself the jail is given no address of beast's, which would be local there and reach every
+  service bound to it past the firewall: the model's socket unit also listens on a Unix socket only
+  the operator opens, the jail binds that one file, and a forwarder inside presents it on the
+  jail's own loopback.
 - **Model:** pi starts on beast's local model, through a `models.json` and a `settings.json` bound
   read-only; no hosted provider's key is in the jail, and pi's own startup requests are off. The
   settings size pi's compaction for that model's window, which pi's defaults, made for hosted
