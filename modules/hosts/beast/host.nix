@@ -10,6 +10,7 @@
     imports = with config.flake.modules.nixos; [
       desktop
       gaming
+      agent-jail
       llama
       remote-builds
       github-token

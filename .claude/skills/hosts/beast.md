@@ -125,7 +125,8 @@ megabytes and none of the card. It loads the model once at boot, so the card is 
 first ten minutes. `systemctl stop llama-cpp` frees the card at once and `systemctl start
 llama-cpp` brings the server back; nothing else starts it, and after a crash it returns by itself
 in five minutes. A request made while a game runs still loads the model, into whatever VRAM is free. A
-systemd socket takes the requests on `fleet.llamaPort`, on loopback and on the tailnet address,
+systemd socket takes the requests on `fleet.llamaPort`, on loopback and on the tailnet address, and
+on a Unix socket only the operator opens, which the workstations' jail binds ([guests: jail](../guests/jail.md)),
 and passes them on; while the server is down, connections are closed. That proxy is the first
 process to read what the agents guest sends: it runs as root with one capability, the one that
 lets it open the server's socket, and no network family but Unix sockets. While the model file is

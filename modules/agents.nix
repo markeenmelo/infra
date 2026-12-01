@@ -8,6 +8,7 @@ let
   paseoPort = config.fleet.paseoPort;
   grafanaPort = config.fleet.agentsGrafanaPort;
   bastion = config.fleet.hosts.bastion.tailnetAddress;
+  beast = config.fleet.hosts.beast.tailnetAddress;
   inherit (config.fleet) domain;
   grafana = "grafana.${domain}";
   inherit (config.flake.modules.nixos) claude-agent git;
@@ -119,6 +120,7 @@ let
 
       networking.firewall.enable = true;
       networking.hosts.${bastion} = [ grafana ];
+      networking.hosts.${beast} = [ "beast" ];
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
         config.services.openssh.ports
         ++ [ paseoPort ];
