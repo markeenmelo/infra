@@ -115,15 +115,6 @@ jobs:
           xargs -r -a "$RUNNER_TEMP/checks" nix build --no-link --keep-going --max-jobs 0 \
             --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")" \
             --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")" || true
-      - name: List, per check, its outputs and those of the derivations still missing, before joining the tailnet
-        run: |
-          mkdir "$RUNNER_TEMP/missing"
-          while read -r drv; do
-            list=$RUNNER_TEMP/missing/$(basename "$drv" .drv)
-            nix-store --query --outputs "$drv" > "$list.tops"
-            { nix-store --realise --dry-run --option substituters '' "$drv" 2>&1 || true; } |
-              { grep '^  /nix/store/.*\.drv$' || true; } | xargs -r nix-store --query --outputs > "$list.paths"
-          done < "$RUNNER_TEMP/drvs"
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         id: tailnet
         if: >-
@@ -142,16 +133,14 @@ jobs:
         continue-on-error: true
         run: |
           settings=$(cat "$RUNNER_TEMP/settings.json")
-          fetch() {
-            xargs -r -a "$1" nix-store --realise --keep-going --option connect-timeout "$(jq -r '."connect-timeout"' <<< "$settings")" \
-              --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")" \
-              --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")" || true
-          }
-          for tops in "$RUNNER_TEMP"/missing/*.tops; do
-            [ -e "$tops" ] || continue
-            fetch "$tops"
-            xargs -r -a "$tops" nix-store --check-validity 2> /dev/null || fetch "${tops%.tops}.paths"
-          done
+          options=(
+            --option connect-timeout "$(jq -r '."connect-timeout"' <<< "$settings")"
+            --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")"
+            --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")"
+          )
+          { xargs -r -a "$RUNNER_TEMP/drvs" nix-store --realise --dry-run "${options[@]}" 2>&1 > /dev/null || true; } |
+            { grep '^  /nix/store/' || true; } | { grep -v '\.drv$' || true; } > "$RUNNER_TEMP/fetch"
+          xargs -r -a "$RUNNER_TEMP/fetch" nix-store --realise --keep-going "${options[@]}" || true
       - name: Leave the tailnet before building
         if: steps.tailnet.outcome == 'success'
         run: sudo tailscale logout
