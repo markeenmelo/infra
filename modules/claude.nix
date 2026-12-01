@@ -100,6 +100,10 @@ let
     };
   };
   llm = pkgs: inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+  llama = {
+    port = config.fleet.llamaPort;
+    context = config.fleet.llamaContext;
+  };
   rtkHook = pkgs: {
     matcher = "Bash";
     hooks = [
@@ -156,6 +160,18 @@ in
             enableInstallTelemetry = false;
             defaultProvider = "kimi-coding";
             defaultModel = "k3.1-pro";
+          };
+          models.providers.beast = {
+            baseUrl = "http://beast:${toString llama.port}/v1";
+            api = "openai-completions";
+            apiKey = "none";
+            models = [
+              {
+                id = "default";
+                name = "beast local";
+                contextWindow = llama.context;
+              }
+            ];
           };
         };
         home.file."${config.programs.pi-coding-agent.configDir}/mcp.json".source =

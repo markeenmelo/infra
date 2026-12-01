@@ -2,6 +2,7 @@
 let
   inherit (config.fleet) hosts;
   port = config.fleet.llamaPort;
+  context = config.fleet.llamaContext;
   socket = "/run/llama-cpp/llama.sock";
 in
 {
@@ -10,6 +11,11 @@ in
     description = "Port where a host with the `llama` module takes requests for its local model, on loopback and on its tailnet address; the `tofu` app hands it to `opentofu/tailscale` as `fleet_llama_port`.";
   };
   config.fleet.llamaPort = 8012;
+  options.fleet.llamaContext = lib.mkOption {
+    type = lib.types.ints.positive;
+    description = "Context, in tokens, the local model serves each request with; pi's provider entry for it declares the same window.";
+  };
+  config.fleet.llamaContext = 16384;
 
   config.flake.modules.nixos.llama =
     {
@@ -28,7 +34,7 @@ in
         # shortcut: no API key, and the server answers any web origin, so a page in the browser of a host that reaches the port can run completions; add `api-key-file` from sops once a client is configured to send it
         settings = {
           host = socket;
-          ctx-size = 16384;
+          ctx-size = context;
           parallel = 1;
           jinja = true;
           no-slots = true;

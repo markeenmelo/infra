@@ -108,6 +108,11 @@ pi is configured through its Home Manager module for `marcos`, in `agent-tools` 
 model. It gets the same nixos and Grafana MCP servers as Claude Code through
 `~/.pi/agent/mcp.json`; what a pi session reads from Grafana, logs with host names, addresses,
 user names and request paths included, goes to the provider of the model it runs on.
+pi also lists beast's local model as the provider `beast`, through `models.json`, declaring the
+context window `fleet.llamaContext` the server gives each request; it is not the starting model,
+so a session picks it with `/model` or `--model beast/default`, and only then stays off hosted
+models. The guest resolves `beast` through its hosts file, and the model answers only while beast
+is on ([hosts: beast](../hosts/beast.md)).
 pi does not read `.claude/skills`, so the repository links `.agents/skills` to it; pi asks once
 whether to trust the repository before loading them, and `/trust` keeps the answer in
 `~/.pi/agent/trust.json` on `home.img`. The
