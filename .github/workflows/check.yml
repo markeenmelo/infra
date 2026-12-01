@@ -66,12 +66,16 @@ jobs:
       - name: Let bubblewrap map users for the MicroVM store images instead of copying their closures
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
-      - name: List the checks whose derivation differs from the base commit's
+      - name: List the checks whose derivation differs from the base commit's, leaving out the workstations' system closures, which bastion's prebuild builds when main moves
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
+          set -o pipefail
           drvs() { nix eval --json "$1#checks.x86_64-linux" --apply 'builtins.mapAttrs (_: check: check.drvPath)'; }
-          drvs . > "$RUNNER_TEMP/head.json"
+          skip=$(nix eval --json .#deploy.nodes --apply 'builtins.mapAttrs (_: node: node.groups)' |
+            jq -c '[to_entries[] | select(.value | index("workstations")) | .key | "host-" + ., "deploy-activate-" + ., "deploy-schema-" + .]')
+          drvs . | jq --argjson skip "$skip" 'with_entries(select(.key as $name | any($skip[]; . == $name) | not))' \
+            > "$RUNNER_TEMP/head.json"
           if [ -n "$BASE" ]; then
             drvs "github:$GITHUB_REPOSITORY/$BASE" > "$RUNNER_TEMP/base.json" || echo '{}' > "$RUNNER_TEMP/base.json"
           else
@@ -80,6 +84,11 @@ jobs:
           jq -rn --slurpfile head "$RUNNER_TEMP/head.json" --slurpfile base "$RUNNER_TEMP/base.json" \
             '$head[0] | to_entries[] | select($base[0][.key] != .value) | ".#checks.x86_64-linux." + .key' \
             > "$RUNNER_TEMP/checks"
+          jq -rn --slurpfile head "$RUNNER_TEMP/head.json" --slurpfile base "$RUNNER_TEMP/base.json" \
+            '$head[0] | to_entries[] | select($base[0][.key] != .value) | .value + "^*"' \
+            > "$RUNNER_TEMP/drvs"
+          nix eval --json .#nixosConfigurations.thinkpad.config.nix.settings \
+            --apply 's: { inherit (s) substituters trusted-public-keys connect-timeout; }' > "$RUNNER_TEMP/settings.json"
           echo "$(wc -l < "$RUNNER_TEMP/checks") of $(jq length "$RUNNER_TEMP/head.json") checks to build:"
           cat "$RUNNER_TEMP/checks"
       - name: Fetch what the public caches hold
@@ -91,21 +100,23 @@ jobs:
             --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")" || true
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         id: tailnet
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: >-
+          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+          (github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'dev' &&
+          github.event.pull_request.head.repo.full_name == github.repository)
         continue-on-error: true
         with:
-          oauth-client-id: ${{ vars.TS_CI_CLIENT_ID }}
-          audience: ${{ vars.TS_CI_AUDIENCE }}
+          oauth-client-id: ${{ github.event_name == 'push' && vars.TS_CI_CLIENT_ID || vars.TS_CI_PR_CLIENT_ID }}
+          audience: ${{ github.event_name == 'push' && vars.TS_CI_AUDIENCE || vars.TS_CI_PR_AUDIENCE }}
           tags: tag:ci
           log-mode: quiet
-      - name: Fetch what the builders' Harmonia caches hold
+      - name: Fetch what bastion's binary cache holds, evaluating nothing while on the tailnet
         if: steps.tailnet.outcome == 'success'
         timeout-minutes: 10
         continue-on-error: true
         run: |
-          settings=$(nix eval --json .#nixosConfigurations.thinkpad.config.nix.settings \
-            --apply 's: { inherit (s) substituters trusted-public-keys connect-timeout; }')
-          xargs -r -a "$RUNNER_TEMP/checks" nix build --no-link --keep-going --max-jobs 0 --option connect-timeout "$(jq -r '."connect-timeout"' <<< "$settings")" \
+          settings=$(cat "$RUNNER_TEMP/settings.json")
+          xargs -r -a "$RUNNER_TEMP/drvs" nix build --no-link --keep-going --max-jobs 0 --option connect-timeout "$(jq -r '."connect-timeout"' <<< "$settings")" \
             --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")" \
             --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")" || true
       - name: Leave the tailnet before building

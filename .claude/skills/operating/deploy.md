@@ -37,10 +37,11 @@ Bitwarden prompt. That is accepted: Nix refuses remote builds from an untrusted 
 (`you are not privileged to build input-addressed derivations`), and the key is readable only by root on
 an admin client. `cache-client` and `remote-builds` read bastion's niks3 cache, so a cleaned store refills
 from bastion instead of rebuilding.
-CI on `main` reads that cache too: [check.yml](../../../.github/workflows/check.yml) joins the tailnet as
-an ephemeral `tag:ci` node, whose only grants are niks3's and Garage's ports, fetches what bastion holds and leaves
-before it builds, so tailnet minutes stay short and nothing built by CI reaches bastion. Pull requests
-never join ([opentofu skill](../opentofu/SKILL.md)).
+CI on `main`, and on a promotion pull request from `dev`, reads that cache too:
+[check.yml](../../../.github/workflows/check.yml) joins the tailnet as an ephemeral `tag:ci` node, whose only
+grants are niks3's and Garage's ports, fetches what bastion holds by derivation, evaluating nothing
+there, and leaves before it builds, so tailnet minutes stay short and nothing built by CI reaches
+bastion. Other pull requests never join ([opentofu skill](../opentofu/SKILL.md)).
 Every host keeps its two newest system generations and collects the rest weekly
 ([base.nix](../../../modules/base.nix)): the desktops through `nh clean`, the others through `nix-gc`, which first
 deletes the older generations. The binary cache ([services: niks3](../services/niks3.md)) keeps what
