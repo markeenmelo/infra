@@ -135,16 +135,19 @@ in
           name = "agent";
           runtimeInputs = [ pkgs.coreutils ];
           text = ''
-            case ''${1-} in
-              -h | --help)
-                cat <<'HELP'
+            allow="localhost ${model}"
+            args=()
+            while [ $# -gt 0 ]; do
+              case $1 in
+                -h | --help)
+                  cat <<'HELP'
             Usage: agent [--tv] [--phone] [--ro PATH]... [-- COMMAND...]
 
             Runs pi on beast's local model in a jail, started in the current directory.
             The jail sees that directory and each --ro PATH read-only, and writes only
             in its own home, which is ~/.local/state/agent-jail outside.
 
-              --tv        also reach the televisions, for adb (must come first)
+              --tv        also reach the televisions, for adb
               --phone     also reach USB devices, for adb to a plugged-in phone
               --ro PATH   also see PATH, read-only; may repeat
               COMMAND     run this instead of pi, e.g. agent -- adb devices
@@ -153,19 +156,39 @@ in
             the home networks. It asks for the sudo password to start. It refuses to
             start in or above the home's hidden directories, /tmp and system paths.
             HELP
-                exit 0
-                ;;
-            esac
-            allow="${model}"
-            if [ "''${1-}" = --tv ]; then
-              allow="$allow ${lib.concatStringsSep " " (lib.attrValues tvs)}"
-              shift
-            fi
+                  exit 0
+                  ;;
+                --tv)
+                  allow="$allow ${lib.concatStringsSep " " (lib.attrValues tvs)}"
+                  shift
+                  ;;
+                --phone)
+                  args+=("$1")
+                  shift
+                  ;;
+                --ro)
+                  args+=("$1" "$2")
+                  shift 2
+                  ;;
+                --)
+                  args+=("$@")
+                  break
+                  ;;
+                -*)
+                  echo "agent: unknown option $1; see agent --help" >&2
+                  exit 2
+                  ;;
+                *)
+                  args+=(-- "$@")
+                  break
+                  ;;
+              esac
+            done
             exec sudo systemd-run --quiet --collect --pty --same-dir \
               --uid="$(id -u)" --gid="$(id -g)" \
               --property=IPAddressDeny="${private}" --property=IPAddressAllow="$allow" \
               --setenv=HOME="$HOME" --setenv=USER="$USER" --setenv=TERM="''${TERM:-xterm}" \
-              ${lib.getExe inside} "$@"
+              ${lib.getExe inside} "''${args[@]}"
           '';
         })
       ];

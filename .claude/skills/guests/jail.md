@@ -15,7 +15,7 @@ agent -- adb devices       # another program from the jail's tools
 agent --help               # the same, in short
 ```
 
-`--tv` comes first; the others may repeat and combine.
+The switches combine in any order, before the command.
 
 - **Files:** the jail sees the Nix store, `/etc`, the directory it was started in and what `--ro`
   names, all read-only. It writes only in its own home, so what it produces is found under
@@ -35,7 +35,8 @@ agent --help               # the same, in short
   system unit running as the operator, through `sudo`, because systemd's address filter, which
   pasta's connections pass, holds only there; a user unit ignores it. The filter denies every
   private, CGNAT, loopback and link-local range and all of IPv6, which leaves the internet over
-  IPv4, and admits beast's tailnet address, for the model. `--tv` adds the two televisions'
+  IPv4, and admits beast's tailnet address, for the model, and loopback, which inside the namespace is
+  the jail's own: the filter covers every process of the unit, the jailed ones too. `--tv` adds the two televisions'
   addresses, which are `shared` clients in [opentofu/unifi](../../../opentofu/unifi/main.tf). The
   filter is by address, not port, so the jail reaches every port those addresses answer on.
   From the thinkpad that is what beast's firewall and the tailnet policy admit. On beast itself the
