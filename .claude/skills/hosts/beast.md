@@ -123,8 +123,9 @@ A loaded model holds the VRAM the games need, so nothing loads it at boot. A sys
 listens on `fleet.llamaPort`, on loopback and on the tailnet address; the first request starts
 the server, and ten minutes without a connection stop it and free the card. `systemctl stop
 llama-proxy llama-cpp` frees it at once. A request made while a game runs still loads the model.
-While the model file is missing, or the games drive is, the server is skipped and requests are
-refused.
+The first request waits until the model has loaded. While the model file is missing, or the
+games drive is, or when a load fails, as when a game holds the VRAM, the connection is closed and
+the next request tries again; nothing restarts the server in between.
 
 The model is one GGUF file at `/games/models/default.gguf`, outside the Nix store, which bastion's
 cache would otherwise copy; the operator downloads it once and links that name to it. The server

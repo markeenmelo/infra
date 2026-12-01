@@ -44,7 +44,9 @@ in
         serviceConfig = {
           RuntimeDirectory = "llama-cpp";
           IPAddressDeny = "any";
-          ExecStartPost = "${lib.getExe' pkgs.coreutils "timeout"} 60 ${lib.getExe pkgs.bash} -c 'until [ -S ${socket} ]; do sleep 0.2; done'";
+          ExecStartPost = "${lib.getExe pkgs.bash} -c 'until ${lib.getExe pkgs.curl} -sf -o /dev/null --unix-socket ${socket} http://localhost/health; do sleep 0.5; done'";
+          TimeoutStartSec = "5min";
+          Restart = lib.mkForce "no";
         };
       };
       systemd.sockets.llama-proxy = {
@@ -58,7 +60,7 @@ in
       };
       systemd.services.llama-proxy = {
         description = "Pass requests to the local model and unload it when idle";
-        requires = [ "llama-cpp.service" ];
+        wants = [ "llama-cpp.service" ];
         after = [ "llama-cpp.service" ];
         serviceConfig = {
           ExecStart = "${config.systemd.package}/lib/systemd/systemd-socket-proxyd --exit-idle-time=10min ${socket}";
