@@ -114,7 +114,7 @@ service restarts, `tailscale serve`, file changes).
 - Run every shell snippet handed to the operator, or its closest local equivalent, first.
 - Edit, run the narrowest check that can fail on the change, fix, repeat, then commit. Before
   opening the pull request, `nix flake check` naming every affected x86_64 host; a branch that
-  changes only Markdown needs the outPath comparison and the `format`, `secrets` and `links` checks. Where
+  changes only Markdown or the `justfile` needs the outPath comparison and the `format`, `secrets` and `links` checks. Where
   the whole check cannot run, evaluate each check on its own, build the ones that can run here and say
   which were not built: CI builds hosts and VM tests only on the `dev` → `main` pull request, so an
   unbuilt change reaches `dev` unproven.
