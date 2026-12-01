@@ -14,6 +14,10 @@
         "nvidia-x11"
         "nvidia-settings"
       ];
+      nixpkgs.config = {
+        cudaCapabilities = [ "8.6" ];
+        cudaForwardCompat = false;
+      };
       boot = {
         initrd.availableKernelModules = [
           "xhci_pci"

@@ -10,6 +10,7 @@
     imports = with config.flake.modules.nixos; [
       desktop
       gaming
+      llama
       remote-builds
       github-token
       telemetry
