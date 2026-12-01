@@ -170,6 +170,7 @@ in
                 id = "default";
                 name = "beast local";
                 contextWindow = llama.context;
+                maxTokens = llama.context / 4;
               }
             ];
           };
