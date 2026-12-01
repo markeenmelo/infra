@@ -125,7 +125,7 @@ in
           fi
           mkdir -p "$state/.pi/agent"
           [ $# -gt 0 ] || set -- pi
-          exec pasta --config-net --quiet --no-map-gw \
+          exec pasta --config-net --quiet --no-map-gw --dns none \
             --tcp-ports none --udp-ports none --tcp-ns none --udp-ns none -- \
             bwrap --unshare-all --share-net --die-with-parent --clearenv \
             --uid "$(id -u)" --gid "$(id -g)" \
@@ -161,7 +161,6 @@ in
             exec sudo systemd-run --quiet --collect --pty --same-dir \
               --uid="$(id -u)" --gid="$(id -g)" \
               --property=IPAddressDeny="${private}" --property=IPAddressAllow="$allow" \
-              --property=NoNewPrivileges=yes \
               --setenv=HOME="$HOME" --setenv=USER="$USER" --setenv=TERM="''${TERM:-xterm}" \
               ${lib.getExe inside} "$@"
           '';
