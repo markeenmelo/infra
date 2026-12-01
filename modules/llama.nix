@@ -1,10 +1,14 @@
 let
   port = 8012;
-  model = "/games/models/default.gguf";
 in
 {
   flake.modules.nixos.llama =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       services.llama-cpp = {
         enable = true;
@@ -12,18 +16,19 @@ in
           cudaSupport = true;
           cudaPackages = pkgs.cudaPackages_13_5;
         };
+        # shortcut: no API key, and the server answers any web origin, so a page in the operator's browser can run completions; add `api-key-file` from sops once a client is configured to send it
         settings = {
-          inherit port model;
-          n-gpu-layers = 999;
-          ctx-size = 8192;
+          inherit port;
+          ctx-size = 16384;
+          parallel = 1;
           jinja = true;
+          no-slots = true;
+          no-webui = true;
         };
       };
       systemd.services.llama-cpp = {
         wantedBy = lib.mkForce [ ];
-        unitConfig = {
-          ConditionPathExists = model;
-        };
+        unitConfig.ConditionPathExists = config.services.llama-cpp.settings.model;
         serviceConfig = {
           IPAddressDeny = "any";
           IPAddressAllow = "localhost";
