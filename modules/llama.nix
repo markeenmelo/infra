@@ -33,24 +33,21 @@ in
           jinja = true;
           no-slots = true;
           no-webui = true;
+          sleep-idle-seconds = 600;
         };
       };
       systemd.services.llama-cpp = {
-        wantedBy = lib.mkForce [ ];
         unitConfig = {
+          WantsMountsFor = config.services.llama-cpp.settings.model;
           ConditionPathExists = config.services.llama-cpp.settings.model;
-          StopWhenUnneeded = true;
         };
         serviceConfig = {
           RuntimeDirectory = "llama-cpp";
           IPAddressDeny = "any";
-          ExecStartPost = "${lib.getExe pkgs.bash} -c 'until ${lib.getExe pkgs.curl} -sf -o /dev/null --unix-socket ${socket} http://localhost/health; do sleep 0.5; done'";
-          TimeoutStartSec = "5min";
-          Restart = lib.mkForce "no";
         };
       };
       systemd.sockets.llama-proxy = {
-        description = "Requests for the local model, which load it";
+        description = "Requests for the local model";
         wantedBy = [ "sockets.target" ];
         listenStreams = [
           "127.0.0.1:${toString port}"
@@ -59,7 +56,7 @@ in
         socketConfig.FreeBind = true;
       };
       systemd.services.llama-proxy = {
-        description = "Pass requests to the local model and unload it when idle";
+        description = "Pass requests to the local model";
         wants = [ "llama-cpp.service" ];
         after = [ "llama-cpp.service" ];
         serviceConfig = {
