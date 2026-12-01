@@ -102,8 +102,9 @@ jobs:
             '$head[0] | to_entries[] | select($base[0][.key] != .value) | ".#checks.x86_64-linux." + .key' \
             > "$RUNNER_TEMP/checks"
           jq -rn --slurpfile head "$RUNNER_TEMP/head.json" --slurpfile base "$RUNNER_TEMP/base.json" \
-            '$head[0] | to_entries[] | select($base[0][.key] != .value) | .value' |
-            xargs -r nix-store --query --requisites | { grep '\.drv$' || true; } | xargs -r nix-store --query --outputs | sort -u \
+            '$head[0] | to_entries[] | select($base[0][.key] != .value) | .value' > "$RUNNER_TEMP/drvs"
+          xargs -r -a "$RUNNER_TEMP/drvs" nix-store --query --outputs > "$RUNNER_TEMP/tops"
+          xargs -r -a "$RUNNER_TEMP/drvs" nix-store --query --requisites | { grep '\.drv$' || true; } | xargs -r nix-store --query --outputs | sort -u \
             > "$RUNNER_TEMP/paths"
           nix eval --json .#nixosConfigurations.thinkpad.config.nix.settings \
             --apply 's: { substituters = builtins.filter (url: builtins.substring 0 7 url == "http://") s.substituters; inherit (s) trusted-public-keys connect-timeout; }' \
@@ -135,9 +136,11 @@ jobs:
         continue-on-error: true
         run: |
           settings=$(cat "$RUNNER_TEMP/settings.json")
-          xargs -r -a "$RUNNER_TEMP/paths" nix-store --realise --keep-going --option connect-timeout "$(jq -r '."connect-timeout"' <<< "$settings")" \
-            --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")" \
-            --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")" || true
+          for list in tops paths; do
+            xargs -r -a "$RUNNER_TEMP/$list" nix-store --realise --keep-going --option connect-timeout "$(jq -r '."connect-timeout"' <<< "$settings")" \
+              --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")" \
+              --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")" || true
+          done
       - name: Leave the tailnet before building
         if: steps.tailnet.outcome == 'success'
         run: sudo tailscale logout
