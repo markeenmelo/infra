@@ -19,8 +19,10 @@ agent -- adb devices       # another program from the jail's tools
 - **Files:** the jail sees the Nix store, `/etc`, the directory it was started in, writable, and
   what `--ro` names. Its home is `~/.local/state/agent-jail`, so pi's sessions and adb's key
   persist there and nothing of the operator's home is visible: no SSH or Bitwarden socket, no
-  sops key, no browser profile, no session bus, no Nix daemon. It refuses to start in the home
-  itself, in a hidden directory of it, or under `/run` or `/persist`.
+  sops key, no browser profile, no session bus, no Nix daemon. The start directory and every
+  `--ro` path are checked the same way: refused when they are the home, a hidden directory of it,
+  a directory above it such as `/home` or `/`, whose bind would lay the real home over the jail's,
+  or anything in or above `/run`, `/persist`, `/nix`, `/etc`, `/proc`, `/sys` and `/dev`.
 - **Network:** `agent` starts the jail as a system unit running as the operator, through `sudo`,
   because systemd's address filter holds only there; a user unit ignores it. The filter denies
   every private, CGNAT, loopback and link-local range and all of IPv6, which leaves the internet

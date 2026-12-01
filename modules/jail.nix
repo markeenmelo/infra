@@ -68,10 +68,31 @@ in
           pkgs.coreutils
         ];
         text = ''
-          home=$HOME
+          home=$(realpath -e -- "$HOME")
           state=$home/.local/state/agent-jail
           here=$(pwd -P)
           binds=()
+          refuse() {
+            local hidden
+            if [ "$1" = / ]; then
+              echo "agent: / holds every path the jail hides" >&2
+              exit 1
+            fi
+            for hidden in "$home" /run /persist /nix /etc /proc /sys /dev; do
+              case $hidden/ in
+                "$1"/*)
+                  echo "agent: $1 holds $hidden, which the jail hides or provides" >&2
+                  exit 1
+                  ;;
+              esac
+            done
+            case $1/ in
+              "$home"/.* | /run/* | /persist/* | /nix/* | /etc/* | /proc/* | /sys/* | /dev/*)
+                echo "agent: $1 sits in a path the jail hides or provides" >&2
+                exit 1
+                ;;
+            esac
+          }
           while [ $# -gt 0 ]; do
             case $1 in
               --phone)
@@ -80,6 +101,7 @@ in
                 ;;
               --ro)
                 path=$(realpath -e -- "$2")
+                refuse "$path"
                 binds+=(--ro-bind "$path" "$path")
                 shift 2
                 ;;
@@ -90,12 +112,7 @@ in
               *) break ;;
             esac
           done
-          case $here/ in
-            "$home"/ | "$home"/.* | /run/* | /persist/* | //)
-              echo "agent: run it from a project directory, not $here" >&2
-              exit 1
-              ;;
-          esac
+          refuse "$here"
           mkdir -p "$state/.pi/agent"
           [ $# -gt 0 ] || set -- pi
           exec bwrap --unshare-all --share-net --die-with-parent --clearenv \
