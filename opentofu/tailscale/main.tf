@@ -94,6 +94,11 @@ variable "fleet_agents_grafana_port" {
   type        = number
 }
 
+variable "fleet_llama_port" {
+  description = "Port of the local model on beast, from fleet.llamaPort; the tofu app sets it."
+  type        = number
+}
+
 variable "fleet_state_port" {
   description = "Bastion port of the PostgreSQL that holds OpenTofu state; the tofu app sets it."
   type        = number
@@ -161,6 +166,7 @@ locals {
       { src = ["tag:kid"], dst = ["bastion"], ip = ["tcp:${var.fleet_cache_port}"] },
       { src = ["tag:admin-client"], dst = ["tag:agent"], ip = ["tcp:${var.fleet_paseo_port}"] },
       { src = ["tag:agent"], dst = ["bastion"], ip = ["tcp:443", "tcp:${var.fleet_agents_grafana_port}"] },
+      { src = ["thinkpad", "tag:agent"], dst = ["beast"], ip = ["tcp:${var.fleet_llama_port}"] },
       { src = ["edge"], dst = ["bastion"], ip = ["tcp:${var.fleet_public_port}", "tcp:${var.fleet_bans_port}"] },
       { src = local.operators, dst = ["bastion"], ip = ["tcp:${var.fleet_state_port}"] },
       { src = concat(local.admin_clients, ["tag:ci"]), dst = ["bastion"], ip = ["tcp:${var.fleet_cache_port}"] },
@@ -181,6 +187,11 @@ locals {
       { src = "tag:ci", proto = "tcp", accept = ["bastion:${var.fleet_cache_port}"], deny = ["tag:server:22", "tag:agent:22", "tag:agent:${var.fleet_paseo_port}", "bastion:443", "bastion:${var.fleet_agents_grafana_port}", "tag:admin-client:22", "bastion:${var.fleet_state_port}", "tag:kid:22"] },
       { src = "tag:agent", proto = "tcp", accept = ["bastion:443", "bastion:${var.fleet_agents_grafana_port}"], deny = ["tag:server:22", "tag:admin-client:22", "tag:kid:22", "bastion:${var.fleet_public_port}", "bastion:${var.fleet_bans_port}", "bastion:53", "bastion:${var.fleet_cache_port}", "bastion:${var.fleet_state_port}"] },
       { src = "edge", proto = "tcp", accept = ["bastion:${var.fleet_public_port}", "bastion:${var.fleet_bans_port}"], deny = ["bastion:443", "bastion:${var.fleet_agents_grafana_port}", "bastion:${var.fleet_cache_port}", "bastion:${var.fleet_state_port}"] },
+      { src = "thinkpad", proto = "tcp", accept = ["beast:${var.fleet_llama_port}"] },
+      { src = "tag:agent", proto = "tcp", accept = ["beast:${var.fleet_llama_port}"], deny = ["beast:22", "thinkpad:${var.fleet_llama_port}"] },
+      { src = "tag:server", proto = "tcp", deny = ["beast:${var.fleet_llama_port}"] },
+      { src = "tag:kid", proto = "tcp", deny = ["beast:${var.fleet_llama_port}"] },
+      { src = "group:members", proto = "tcp", deny = ["beast:${var.fleet_llama_port}"] },
       { src = "beast", proto = "tcp", accept = concat(local.nix_cache, ["bastion:${var.fleet_cache_port}"]) },
       { src = "tag:kid", proto = "tcp", accept = local.nix_cache },
       { src = "tag:agent", proto = "tcp", deny = local.nix_cache },

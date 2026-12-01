@@ -110,3 +110,37 @@ sudo chown marcos:users /games
 ```
 
 A reinstall follows [operating: deploy](../operating/deploy.md#install) and touches only the `os` disk. The NixOS installer is unsigned, so Secure Boot is turned off in the firmware first; the install signs Limine with the carried keys, Secure Boot goes back on, and the new LUKS header is sealed with the `systemd-cryptenroll` line above.
+
+## Local model
+
+[llama.nix](../../../modules/llama.nix) runs llama.cpp's server through nixpkgs' module, for work
+whose data may not go to a hosted model. It is built with CUDA from one pinned CUDA release, for the
+card's compute capability alone, which [hardware.nix](../../../modules/hosts/beast/hardware.nix)
+names beside the model's path; no public cache holds that build, so bastion compiles it at each
+llama.cpp update.
+
+A loaded model holds the VRAM the games need, so llama.cpp unloads it after ten idle minutes and
+loads it again for the next request, which waits for the load; asleep, the server holds a few
+megabytes and none of the card. It loads the model once at boot, so the card is taken for the
+first ten minutes. `systemctl stop llama-cpp` frees the card at once and `systemctl start
+llama-cpp` brings the server back; nothing else starts it, and after a crash it returns by itself
+in five minutes. A request made while a game runs still loads the model, into whatever VRAM is free. A
+systemd socket takes the requests on `fleet.llamaPort`, on loopback and on the tailnet address,
+and passes them on; while the server is down, connections are closed. That proxy is the first
+process to read what the agents guest sends: it runs as root with one capability, the one that
+lets it open the server's socket, and no network family but Unix sockets. While the model file is
+missing, or the games drive is, the server is skipped; after placing the file, `systemctl start llama-cpp`.
+
+The model is one GGUF file at `/games/models/default.gguf`, outside the Nix store, which bastion's
+cache would otherwise copy; the operator downloads it once and links that name to it. The server
+serves one request at a time with the whole context: llama.cpp divides the context among its
+parallel slots. How many layers go to the card is left to llama.cpp, which fits them to the free
+VRAM and keeps the rest on the CPU. It speaks both the OpenAI and the Anthropic request formats, on a Unix socket only the proxy
+reaches; systemd's address filter denies it every address, so it reaches nothing. On loopback a
+`fleet.loopbackGuards` entry lets only the operator's processes connect, and on the tailnet the
+policy admits the thinkpad and the agents guest ([main.tf](../../../opentofu/tailscale/main.tf)).
+Those clients share one server, so a session whose prompts the agents guest must not influence
+stops the tailnet side first.
+The port asks for no credential and the server answers any web origin, so a page open in a
+browser on beast or the thinkpad can run completions; its `/slots` endpoint, which would show such a page other
+clients' prompts, and its web interface are off. It keeps no state worth preserving.
