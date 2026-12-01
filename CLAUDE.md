@@ -78,7 +78,7 @@ service restarts, `tailscale serve`, file changes).
 - When a round brings no new finding and every required check passes, squash-merge naming the
   reviewed commit (`gh pr merge --squash --match-head-commit SHA`) and delete the branch. Builds run
   only on the `dev` → `main` pull request and on `main`, so a build that breaks there is fixed or
-  reverted on `dev` before the promotion merges; a workstation's system builds only in bastion's prebuild once `main` moves, so its breakage is fixed on `dev` after. A
+  reverted on `dev` before the promotion merges; a workstation's system builds only in bastion's prebuild once `main` moves, so its breakage is fixed on `dev` after. A promotion merged without a green `linux` leaves its failure in the baseline the next one diffs against, so `gh workflow run check.yml --ref main` builds every check before anything on it is deployed. A
   finding declined rather than fixed, or a file in [CODEOWNERS](.github/CODEOWNERS), waits for
   the operator. So does a skill edit that removes or loosens a rule instead of describing the
   code it lands with, and a change whose next step needs something only the operator can do or

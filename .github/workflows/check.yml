@@ -2,6 +2,7 @@ name: check
 
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -33,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename' > "$RUNNER_TEMP/files"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/files"
           if grep -qv '\.md$' "$RUNNER_TEMP/files"; then echo markdown=false; else echo markdown=true; fi >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,7 +65,7 @@ jobs:
 
   linux:
     needs: eval
-    if: github.base_ref == 'main' && needs.eval.outputs.markdown != 'true'
+    if: github.event_name == 'workflow_dispatch' || (github.base_ref == 'main' && needs.eval.outputs.markdown != 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -92,7 +93,11 @@ jobs:
             jq -c '[to_entries[] | select(.value | index("workstations")) | .key | "host-" + ., "deploy-activate-" + ., "deploy-schema-" + .]')
           drvs . | jq --argjson skip "$skip" 'with_entries(select(.key as $name | any($skip[]; . == $name) | not))' \
             > "$RUNNER_TEMP/head.json"
-          drvs "github:$GITHUB_REPOSITORY/$BASE" > "$RUNNER_TEMP/base.json" || echo '{}' > "$RUNNER_TEMP/base.json"
+          if [ -n "$BASE" ]; then
+            drvs "github:$GITHUB_REPOSITORY/$BASE" > "$RUNNER_TEMP/base.json" || echo '{}' > "$RUNNER_TEMP/base.json"
+          else
+            echo '{}' > "$RUNNER_TEMP/base.json"
+          fi
           jq -rn --slurpfile head "$RUNNER_TEMP/head.json" --slurpfile base "$RUNNER_TEMP/base.json" \
             '$head[0] | to_entries[] | select($base[0][.key] != .value) | ".#checks.x86_64-linux." + .key' \
             > "$RUNNER_TEMP/checks"
