@@ -65,11 +65,12 @@ in
     checks = lib.mkMerge [
       (lib.genAttrs systems (
         system:
-        (deployLib system).deployChecks {
-          nodes = lib.filterAttrs (
-            name: _: config.fleet.hosts.${name}.system == system
-          ) config.flake.deploy.nodes;
-        }
+        lib.concatMapAttrs (
+          name: node:
+          lib.mapAttrs' (check: lib.nameValuePair "${check}-${name}") (
+            (deployLib system).deployChecks { nodes.${name} = node; }
+          )
+        ) (lib.filterAttrs (name: _: config.fleet.hosts.${name}.system == system) config.flake.deploy.nodes)
       ))
       {
         ${config.fleet.hosts.bastion.system}.deploy-sudo =
