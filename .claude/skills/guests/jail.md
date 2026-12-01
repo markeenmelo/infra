@@ -1,0 +1,37 @@
+# Agent jail
+
+[jail.nix](../../../modules/jail.nix) gives thinkpad and beast `agent`, which runs pi in a
+bubblewrap jail for attended work the agents guest cannot reach: the televisions, a phone on USB,
+files on the workstation. It is not the boundary the guest is. The jail runs as the operator and
+shares the workstation's kernel, so what escapes it holds everything the operator does; unattended
+work stays in the guest ([agents.md](agents.md)).
+
+```sh
+agent                      # pi, in the current project directory
+agent --tv                 # and the televisions, for adb
+agent --phone              # and USB devices, for adb to a plugged-in phone
+agent --ro ~/Documents/x   # and a directory, read-only
+agent -- adb devices       # another program from the jail's tools
+```
+
+`--tv` comes first; the others may repeat and combine.
+
+- **Files:** the jail sees the Nix store, `/etc`, the directory it was started in, writable, and
+  what `--ro` names. Its home is `~/.local/state/agent-jail`, so pi's sessions and adb's key
+  persist there and nothing of the operator's home is visible: no SSH or Bitwarden socket, no
+  sops key, no browser profile, no session bus, no Nix daemon. It refuses to start in the home
+  itself, in a hidden directory of it, or under `/run` or `/persist`.
+- **Network:** `agent` starts the jail as a system unit running as the operator, through `sudo`,
+  because systemd's address filter holds only there; a user unit ignores it. The filter denies
+  every private, CGNAT, loopback and link-local range and all of IPv6, which leaves the internet
+  over IPv4, and admits beast's model: its tailnet address, or loopback on beast itself. `--tv`
+  adds the two televisions' addresses, which are `shared` clients in
+  [opentofu/unifi](../../../opentofu/unifi/main.tf). The filter is by address, not port, so the
+  jail reaches every port those addresses answer on: on beast, every loopback service.
+- **Model:** pi starts on beast's local model, through a `models.json` and a `settings.json` bound
+  read-only; no hosted provider's key is in the jail, and pi's own startup requests are off. The
+  settings size pi's compaction for that model's window, which pi's defaults, made for hosted
+  models, would exceed; the window is small, so long tool output still crowds it.
+- **Phone:** `--phone` binds `/dev/bus/usb` and `/sys`. adb's key lives in the jail's home, so
+  authorize it on the phone without "always allow" and unplug when done: an agent with adb reads
+  notifications and app data.
