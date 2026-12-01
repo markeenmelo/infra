@@ -122,11 +122,12 @@ llama.cpp update.
 A loaded model holds the VRAM the games need, so llama.cpp unloads it after ten idle minutes and
 loads it again for the next request, which waits for the load; asleep, the server holds a few
 megabytes and none of the card. It loads the model once at boot, so the card is taken for the
-first ten minutes. `systemctl stop llama-cpp` frees the card at once, and the next request starts
-it again. A request made while a game runs still loads the model, into whatever VRAM is free. A
+first ten minutes. `systemctl stop llama-cpp` frees the card at once and `systemctl start
+llama-cpp` brings the server back; nothing else starts it, and after a crash it returns by itself
+in five minutes. A request made while a game runs still loads the model, into whatever VRAM is free. A
 systemd socket takes the requests on `fleet.llamaPort`, on loopback and on the tailnet address,
-and passes them on. While the model file is missing, or the games drive is, the server is skipped
-and connections are closed; after placing the file, `systemctl start llama-cpp`.
+and passes them on; while the server is down, connections are closed. While the model file is
+missing, or the games drive is, the server is skipped; after placing the file, `systemctl start llama-cpp`.
 
 The model is one GGUF file at `/games/models/default.gguf`, outside the Nix store, which bastion's
 cache would otherwise copy; the operator downloads it once and links that name to it. The server

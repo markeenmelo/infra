@@ -57,8 +57,6 @@ in
       };
       systemd.services.llama-proxy = {
         description = "Pass requests to the local model";
-        wants = [ "llama-cpp.service" ];
-        after = [ "llama-cpp.service" ];
         serviceConfig = {
           ExecStart = "${config.systemd.package}/lib/systemd/systemd-socket-proxyd --exit-idle-time=10min ${socket}";
           IPAddressDeny = "any";
