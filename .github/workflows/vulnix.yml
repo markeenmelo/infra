@@ -29,11 +29,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
-      - name: List each host with the runner of its architecture
+      - name: List each server with the runner of its architecture
         id: list
         run: |
-          matrix=$(nix eval --json .#nixosConfigurations --apply 'builtins.mapAttrs (_: c: c.pkgs.stdenv.hostPlatform.system)' |
-            jq -c '{include: [to_entries[] | {host: .key, runner: {"x86_64-linux": "ubuntu-latest", "aarch64-linux": "ubuntu-24.04-arm"}[.value]}]}')
+          matrix=$(nix eval --json .#deploy.nodes --apply 'builtins.mapAttrs (_: node: { inherit (node) groups; inherit (node.profiles.system.path) system; })' |
+            jq -c '{include: [to_entries[] | select(.value.groups | index("servers")) | {host: .key, runner: {"x86_64-linux": "ubuntu-latest", "aarch64-linux": "ubuntu-24.04-arm"}[.value.system]}]}')
           jq -e '.include | length > 0 and all(.runner != null)' <<< "$matrix" > /dev/null
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
