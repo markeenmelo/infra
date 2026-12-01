@@ -117,17 +117,25 @@ A reinstall follows [operating: deploy](../operating/deploy.md#install) and touc
 whose data may not go to a hosted model. It is built with CUDA from one pinned CUDA release, for the
 card's compute capability alone, which [hardware.nix](../../../modules/hosts/beast/hardware.nix)
 names beside the model's path; no public cache holds that build, so bastion compiles it at each
-llama.cpp update. The unit never starts by itself, since a loaded model holds the VRAM the games
-need: `systemctl start llama-cpp` loads it and `systemctl stop llama-cpp` frees the card. While
-the model file is missing, or the games drive is, the unit is skipped, not failed.
+llama.cpp update.
+
+A loaded model holds the VRAM the games need, so nothing loads it at boot. A systemd socket
+listens on `fleet.llamaPort`, on loopback and on the tailnet address; the first request starts
+the server, and ten minutes without a connection stop it and free the card. `systemctl stop
+llama-proxy llama-cpp` frees it at once. A request made while a game runs still loads the model.
+While the model file is missing, or the games drive is, the server is skipped and requests are
+refused.
 
 The model is one GGUF file at `/games/models/default.gguf`, outside the Nix store, which bastion's
 cache would otherwise copy; the operator downloads it once and links that name to it. The server
 serves one request at a time with the whole context: llama.cpp divides the context among its
 parallel slots. How many layers go to the card is left to llama.cpp, which fits them to the free
-VRAM and keeps the rest on the CPU. It listens on loopback and speaks both the OpenAI and the
-Anthropic request formats; systemd's address filter denies it every address but loopback, so it
-reaches nothing, and a `fleet.loopbackGuards` entry lets only the operator's processes connect.
-The port asks for no credential and the server answers any web origin, so a page open in the
-operator's browser can run completions; its `/slots` endpoint, which would show such a page other
+VRAM and keeps the rest on the CPU. It speaks both the OpenAI and the Anthropic request formats, on a Unix socket only the proxy
+reaches; systemd's address filter denies it every address, so it reaches nothing. On loopback a
+`fleet.loopbackGuards` entry lets only the operator's processes connect, and on the tailnet the
+policy admits the thinkpad and the agents guest ([main.tf](../../../opentofu/tailscale/main.tf)).
+Those clients share one server, so a session whose prompts the agents guest must not influence
+stops the tailnet side first.
+The port asks for no credential and the server answers any web origin, so a page open in a
+browser on beast or the thinkpad can run completions; its `/slots` endpoint, which would show such a page other
 clients' prompts, and its web interface are off. It keeps no state worth preserving.

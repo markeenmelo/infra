@@ -52,11 +52,11 @@
   "beast": {
     "auth": "d11f3cd1f4926ef5",
     "etc": "18d536659e3d2c1e",
-    "firewall": "3b9ac9c1f714114b",
+    "firewall": "213bdaa2e0280b74",
     "groups": "333dbca5bc671dd6",
     "ids": "1a8e305ecc2f160b",
     "nat": "56070ccf46517246",
-    "nftables": "64019d13f47ff080",
+    "nftables": "9e7b8fb00356a612",
     "nix": "f41f2ffb1142562b",
     "polkit": "4aef35624acd4e16",
     "secrets": "8550c3f6f008f376",
