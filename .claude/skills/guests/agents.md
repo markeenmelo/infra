@@ -112,8 +112,9 @@ pi also lists beast's local model as the provider `beast`, through `models.json`
 context window `fleet.llamaContext` the server gives each request; it is not the starting model,
 so a session picks it with `/model` or `--model beast/default`, and only then stays off hosted
 models. A reply is capped at a quarter of that window. pi's compaction settings are one set for
-every model and stay sized for the hosted ones, so on the local model a long session compacts at
-every turn: it suits short prompts here. The guest resolves `beast` through its hosts file, and the model answers only while beast
+every model and stay sized for the hosted ones, so on the local model
+compaction starts at half the window and keeps more recent text than it frees: it suits short
+sessions here. The guest resolves `beast` through its hosts file, and the model answers only while beast
 is on ([hosts: beast](../hosts/beast.md)).
 pi does not read `.claude/skills`, so the repository links `.agents/skills` to it; pi asks once
 whether to trust the repository before loading them, and `/trust` keeps the answer in

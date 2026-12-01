@@ -15,7 +15,7 @@ in
     type = lib.types.ints.positive;
     description = "Context, in tokens, the local model serves each request with; pi's provider entry for it declares the same window.";
   };
-  config.fleet.llamaContext = 16384;
+  config.fleet.llamaContext = 32768;
 
   config.flake.modules.nixos.llama =
     {
