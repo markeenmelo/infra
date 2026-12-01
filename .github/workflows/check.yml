@@ -2,6 +2,7 @@ name: check
 
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -13,7 +14,7 @@ env:
     max-jobs = auto
 
 concurrency:
-  group: check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  group: check-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -22,23 +23,39 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      pull-requests: read
+    outputs:
+      cheap: ${{ steps.scope.outputs.cheap }}
     steps:
+      - name: Tell whether the pull request changes only Markdown and the justfile, which only the cheap checks read
+        id: scope
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/files"
+          if grep -qvE '\.md$|^justfile$' "$RUNNER_TEMP/files"; then echo cheap=false; else echo cheap=true; fi >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
       - name: Copy the sources every host evaluates into the store, which the read-only evaluation below reads and cannot add
+        if: steps.scope.outputs.cheap != 'true'
         run: |
           nix eval --json .#nixosConfigurations --apply 'builtins.mapAttrs (_: host: host.config.system.build.toplevel.drvPath)' > /dev/null
-      - run: nix flake check --all-systems --no-build --option allow-import-from-derivation false
+      - if: steps.scope.outputs.cheap != 'true'
+        run: nix flake check --all-systems --no-build --option allow-import-from-derivation false
       - name: Build the cheap checks
         run: nix build --no-link --print-build-logs .#checks.x86_64-linux.format .#checks.x86_64-linux.secrets .#checks.x86_64-linux.links
       - name: Compare modules/trust.json with what the hosts evaluate to, where no module can replace the comparison
+        if: steps.scope.outputs.cheap != 'true'
         run: |
           set -o pipefail
           nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).hashed" | jq -S . > "$RUNNER_TEMP/trust.json"
           jq -S . modules/trust.json | diff -u - "$RUNNER_TEMP/trust.json"
       - name: Validate the OpenTofu projects against their locked providers
+        if: steps.scope.outputs.cheap != 'true'
         run: |
           nixpkgs=$(nix eval --raw .#nixosConfigurations.bastion.pkgs.path)
           for project in opentofu/*/; do
@@ -48,7 +65,7 @@ jobs:
 
   linux:
     needs: eval
-    if: github.event_name == 'push' || github.base_ref == 'main'
+    if: github.event_name == 'workflow_dispatch' || (github.base_ref == 'main' && needs.eval.outputs.cheap != 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -66,12 +83,16 @@ jobs:
       - name: Let bubblewrap map users for the MicroVM store images instead of copying their closures
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
-      - name: List the checks whose derivation differs from the base commit's
+      - name: List the checks whose derivation differs from the base commit's, leaving out the workstations' system closures, which bastion's prebuild builds when main moves
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
+          set -o pipefail
           drvs() { nix eval --json "$1#checks.x86_64-linux" --apply 'builtins.mapAttrs (_: check: check.drvPath)'; }
-          drvs . > "$RUNNER_TEMP/head.json"
+          skip=$(nix eval --json .#deploy.nodes --apply 'builtins.mapAttrs (_: node: node.groups)' |
+            jq -c '[to_entries[] | select(.value | index("workstations")) | .key | "host-" + ., "deploy-activate-" + ., "deploy-schema-" + .]')
+          drvs . | jq --argjson skip "$skip" 'with_entries(select(.key as $name | any($skip[]; . == $name) | not))' \
+            > "$RUNNER_TEMP/head.json"
           if [ -n "$BASE" ]; then
             drvs "github:$GITHUB_REPOSITORY/$BASE" > "$RUNNER_TEMP/base.json" || echo '{}' > "$RUNNER_TEMP/base.json"
           else
@@ -80,6 +101,11 @@ jobs:
           jq -rn --slurpfile head "$RUNNER_TEMP/head.json" --slurpfile base "$RUNNER_TEMP/base.json" \
             '$head[0] | to_entries[] | select($base[0][.key] != .value) | ".#checks.x86_64-linux." + .key' \
             > "$RUNNER_TEMP/checks"
+          jq -rn --slurpfile head "$RUNNER_TEMP/head.json" --slurpfile base "$RUNNER_TEMP/base.json" \
+            '$head[0] | to_entries[] | select($base[0][.key] != .value) | .value' > "$RUNNER_TEMP/drvs"
+          nix eval --json .#nixosConfigurations.thinkpad.config.nix.settings \
+            --apply 's: { substituters = builtins.filter (url: builtins.substring 0 7 url == "http://") s.substituters; inherit (s) trusted-public-keys connect-timeout; }' \
+            > "$RUNNER_TEMP/settings.json"
           echo "$(wc -l < "$RUNNER_TEMP/checks") of $(jq length "$RUNNER_TEMP/head.json") checks to build:"
           cat "$RUNNER_TEMP/checks"
       - name: Fetch what the public caches hold
@@ -91,23 +117,30 @@ jobs:
             --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")" || true
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         id: tailnet
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: >-
+          (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+          (github.base_ref == 'main' && github.head_ref == 'dev' &&
+          github.event.pull_request.head.repo.full_name == github.repository)
         continue-on-error: true
         with:
-          oauth-client-id: ${{ vars.TS_CI_CLIENT_ID }}
-          audience: ${{ vars.TS_CI_AUDIENCE }}
+          oauth-client-id: ${{ github.event_name == 'workflow_dispatch' && vars.TS_CI_CLIENT_ID || vars.TS_CI_PR_CLIENT_ID }}
+          audience: ${{ github.event_name == 'workflow_dispatch' && vars.TS_CI_AUDIENCE || vars.TS_CI_PR_AUDIENCE }}
           tags: tag:ci
           log-mode: quiet
-      - name: Fetch what the builders' Harmonia caches hold
+      - name: Fetch what bastion's binary cache holds by output path, so nothing is evaluated or built while on the tailnet
         if: steps.tailnet.outcome == 'success'
         timeout-minutes: 10
         continue-on-error: true
         run: |
-          settings=$(nix eval --json .#nixosConfigurations.thinkpad.config.nix.settings \
-            --apply 's: { inherit (s) substituters trusted-public-keys connect-timeout; }')
-          xargs -r -a "$RUNNER_TEMP/checks" nix build --no-link --keep-going --max-jobs 0 --option connect-timeout "$(jq -r '."connect-timeout"' <<< "$settings")" \
-            --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")" \
-            --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")" || true
+          settings=$(cat "$RUNNER_TEMP/settings.json")
+          options=(
+            --option connect-timeout "$(jq -r '."connect-timeout"' <<< "$settings")"
+            --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")"
+            --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")"
+          )
+          { xargs -r -a "$RUNNER_TEMP/drvs" nix-store --realise --dry-run "${options[@]}" 2>&1 > /dev/null || true; } |
+            { grep '^  /nix/store/' || true; } | { grep -v '\.drv$' || true; } > "$RUNNER_TEMP/fetch"
+          xargs -r -a "$RUNNER_TEMP/fetch" nix-store --realise --keep-going "${options[@]}" || true
       - name: Leave the tailnet before building
         if: steps.tailnet.outcome == 'success'
         run: sudo tailscale logout
