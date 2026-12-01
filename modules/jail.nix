@@ -25,18 +25,9 @@ in
     let
       model = hosts.beast.tailnetAddress;
       models = (pkgs.formats.json { }).generate "pi-models.json" {
-        providers.beast = {
-          baseUrl = "http://${model}:${toString llama.port}/v1";
-          api = "openai-completions";
-          apiKey = "none";
-          models = [
-            {
-              id = "default";
-              name = "beast local";
-              contextWindow = llama.context;
-              maxTokens = llama.context / 4;
-            }
-          ];
+        providers.beast = import ./_pi-beast.nix {
+          host = model;
+          inherit (llama) port context;
         };
       };
       settings = (pkgs.formats.json { }).generate "pi-settings.json" {
