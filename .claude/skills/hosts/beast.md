@@ -110,3 +110,24 @@ sudo chown marcos:users /games
 ```
 
 A reinstall follows [operating: deploy](../operating/deploy.md#install) and touches only the `os` disk. The NixOS installer is unsigned, so Secure Boot is turned off in the firmware first; the install signs Limine with the carried keys, Secure Boot goes back on, and the new LUKS header is sealed with the `systemd-cryptenroll` line above.
+
+## Local model
+
+[llama.nix](../../../modules/llama.nix) runs llama.cpp's server through nixpkgs' module, for work
+whose data may not go to a hosted model. It is built with CUDA from one pinned CUDA release, for the
+card's compute capability alone, which [hardware.nix](../../../modules/hosts/beast/hardware.nix)
+names beside the model's path; no public cache holds that build, so bastion compiles it at each
+llama.cpp update. The unit never starts by itself, since a loaded model holds the VRAM the games
+need: `systemctl start llama-cpp` loads it and `systemctl stop llama-cpp` frees the card. While
+the model file is missing, or the games drive is, the unit is skipped, not failed.
+
+The model is one GGUF file at `/games/models/default.gguf`, outside the Nix store, which bastion's
+cache would otherwise copy; the operator downloads it once and links that name to it. The server
+serves one request at a time with the whole context: llama.cpp divides the context among its
+parallel slots. How many layers go to the card is left to llama.cpp, which fits them to the free
+VRAM and keeps the rest on the CPU. It listens on loopback and speaks both the OpenAI and the
+Anthropic request formats; systemd's address filter denies it every address but loopback, so it
+reaches nothing, and a `fleet.loopbackGuards` entry lets only the operator's processes connect.
+The port asks for no credential and the server answers any web origin, so a page open in the
+operator's browser can run completions; its `/slots` endpoint, which would show such a page other
+clients' prompts, and its web interface are off. It keeps no state worth preserving.
