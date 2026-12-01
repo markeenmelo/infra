@@ -127,7 +127,7 @@ system and check evaluates, the cheap `format`, `secrets` and `links` checks bui
 projects validate. `linux` runs
 only on pull requests into `main` and pushes to `main`: on a push it builds every x86_64 check, on
 a pull request only those whose derivation differs from the base commit's. Every run first fetches what the
-fleet's public caches hold; `main`'s run and a promotion's also join the tailnet to read bastion's binary cache. The aarch64-linux host `edge` is evaluated, not built, and so are the `workstations` deploy group's hosts, which bastion's prebuild builds whenever `main` moves; a build that fails there raises the unit-failure alert.
+fleet's public caches hold; `main`'s run and a promotion's also join the tailnet to read bastion's binary cache. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`host-HOST`, and `deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds them whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before. Their other checks still build.
 
 Changes reach `main` in two steps: agents and the operator open pull requests into `dev`, which
 [guard.yml](.github/workflows/guard.yml), `eval` and the review bot gate, and files in
