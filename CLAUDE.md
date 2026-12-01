@@ -32,7 +32,7 @@ exact command and ask for its output); query live state read-only through the
 Grafana and nixos MCP tools and `gh`; commit in small Conventional Commits (`type(scope): summary`,
 the body saying what changed and why), refactors and features apart; push branches, open pull
 requests into `dev`, answer reviewers and merge a clean round; prepare `deploy HOST` of a
-revision on `main` whose `check` run passed (for a host in the `workstations` deploy group, also bastion's `prebuild.service` finished without failing after `main` reached it, since `linux` does not build those systems) and report the command, saying when it changes remote access (SSH, firewall,
+revision on `main` whose promotion pull request passed `check`, `linux` included, and whose own `check` run passed (for a host in the `workstations` deploy group, also bastion's `prebuild.service` finished without failing after `main` reached it, since `linux` does not build those systems) and report the command, saying when it changes remote access (SSH, firewall,
 Tailscale, users, sudo, deploy config) or data storage and persistence.
 
 **Ask first, naming the exact target and command:** any local activation, reboot, power-off,

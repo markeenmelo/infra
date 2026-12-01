@@ -125,9 +125,9 @@ itself, and CI builds it only once [check.yml](.github/workflows/check.yml) has 
 [check.yml](.github/workflows/check.yml) has two jobs. `eval` runs on every pull request and on `main`: every
 system and check evaluates, the cheap `format`, `secrets` and `links` checks build, and the OpenTofu
 projects validate; a pull request that changes only Markdown builds just the cheap checks and skips `linux`, since only those checks read a `.md` file. `linux` runs
-only on pull requests into `main` and pushes to `main`: on a push it builds every x86_64 check, on
-a pull request only those whose derivation differs from the base commit's. Every run first fetches what the
-fleet's public caches hold; `main`'s run and a promotion's also join the tailnet to read bastion's binary cache. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`host-HOST`, and `deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds them whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before. Their other checks still build.
+only on the promotion, the pull request from `dev` into `main`, and builds the x86_64 checks whose derivation differs from
+`main`'s; `main` only moves by merging a promotion, so its push runs `eval` alone. It first fetches what the
+fleet's public caches hold, then joins the tailnet to read bastion's binary cache. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`host-HOST`, and `deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds them whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before. Their other checks still build.
 
 Changes reach `main` in two steps: agents and the operator open pull requests into `dev`, which
 [guard.yml](.github/workflows/guard.yml), `eval` and the review bot gate, and files in

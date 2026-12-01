@@ -64,7 +64,7 @@ jobs:
 
   linux:
     needs: eval
-    if: (github.event_name == 'push' || github.base_ref == 'main') && needs.eval.outputs.markdown != 'true'
+    if: github.base_ref == 'main' && needs.eval.outputs.markdown != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -92,11 +92,7 @@ jobs:
             jq -c '[to_entries[] | select(.value | index("workstations")) | .key | "host-" + ., "deploy-activate-" + ., "deploy-schema-" + .]')
           drvs . | jq --argjson skip "$skip" 'with_entries(select(.key as $name | any($skip[]; . == $name) | not))' \
             > "$RUNNER_TEMP/head.json"
-          if [ -n "$BASE" ]; then
-            drvs "github:$GITHUB_REPOSITORY/$BASE" > "$RUNNER_TEMP/base.json" || echo '{}' > "$RUNNER_TEMP/base.json"
-          else
-            echo '{}' > "$RUNNER_TEMP/base.json"
-          fi
+          drvs "github:$GITHUB_REPOSITORY/$BASE" > "$RUNNER_TEMP/base.json" || echo '{}' > "$RUNNER_TEMP/base.json"
           jq -rn --slurpfile head "$RUNNER_TEMP/head.json" --slurpfile base "$RUNNER_TEMP/base.json" \
             '$head[0] | to_entries[] | select($base[0][.key] != .value) | ".#checks.x86_64-linux." + .key' \
             > "$RUNNER_TEMP/checks"
@@ -117,13 +113,12 @@ jobs:
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         id: tailnet
         if: >-
-          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-          (github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'dev' &&
-          github.event.pull_request.head.repo.full_name == github.repository)
+          github.base_ref == 'main' && github.head_ref == 'dev' &&
+          github.event.pull_request.head.repo.full_name == github.repository
         continue-on-error: true
         with:
-          oauth-client-id: ${{ github.event_name == 'push' && vars.TS_CI_CLIENT_ID || vars.TS_CI_PR_CLIENT_ID }}
-          audience: ${{ github.event_name == 'push' && vars.TS_CI_AUDIENCE || vars.TS_CI_PR_AUDIENCE }}
+          oauth-client-id: ${{ vars.TS_CI_PR_CLIENT_ID }}
+          audience: ${{ vars.TS_CI_PR_AUDIENCE }}
           tags: tag:ci
           log-mode: quiet
       - name: Fetch what bastion's binary cache holds, evaluating nothing while on the tailnet
