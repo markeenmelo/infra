@@ -60,10 +60,29 @@ in
         serviceConfig = {
           ExecStart = "${config.systemd.package}/lib/systemd/systemd-socket-proxyd --exit-idle-time=10min ${socket}";
           IPAddressDeny = "any";
+          CapabilityBoundingSet = "CAP_DAC_OVERRIDE";
+          RestrictAddressFamilies = "AF_UNIX";
+          SystemCallFilter = [
+            "@system-service"
+            "~@privileged"
+          ];
+          SystemCallArchitectures = "native";
+          LockPersonality = true;
+          MemoryDenyWriteExecute = true;
           NoNewPrivileges = true;
+          PrivateDevices = true;
           PrivateTmp = true;
+          ProtectClock = true;
+          ProtectControlGroups = true;
           ProtectHome = true;
+          ProtectHostname = true;
+          ProtectKernelLogs = true;
+          ProtectKernelModules = true;
+          ProtectKernelTunables = true;
           ProtectSystem = "strict";
+          RestrictNamespaces = true;
+          RestrictRealtime = true;
+          RestrictSUIDSGID = true;
         };
       };
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
