@@ -71,7 +71,7 @@ service restarts, `tailscale serve`, file changes).
   commits land.
 - After each push, wait for `claude-code` to succeed on the head commit with its summary
   updated after it; read any Codex review too. Codex reviews only pull requests a person opens,
-  so on one the App opened it reviews only when the operator comments `@codex review`. A reviewer that failed, was skipped or cut its
+  so on one the App opened it reviews only when the operator comments `@codex review`. A pull request that changes only `TODO.md` gets no review ([review.yml](.github/workflows/review.yml) passes it unread). Otherwise, a reviewer that failed, was skipped or cut its
   coverage short is not a clean round: report it. Check every finding against the code, an
   evaluation or an experiment; fix what holds and reply on each with the fixing commit or the
   evidence that nothing needs to change.
