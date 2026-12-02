@@ -45,6 +45,7 @@ in
               "auth-secret"
               "encryption-key"
               "database-password"
+              "openai-compatible-api-key"
             ]
         );
         templates."${name}-env" = {
@@ -52,6 +53,7 @@ in
             AUTH_SECRET=${secret "auth-secret"}
             ENCRYPTION_KEY=${secret "encryption-key"}
             DATABASE_URL=postgresql://${name}:${secret "database-password"}@${gateway}:${toString config.services.postgresql.settings.port}/${name}
+            OPENAI_COMPATIBLE_API_KEY=${secret "openai-compatible-api-key"}
           '';
           restartUnits = [ unit ];
         };
@@ -138,7 +140,8 @@ in
           BUNDLED_DB = "0";
           NEXTAUTH_URL = "https://${name}.${domain}";
           AUTH_TRUST_HOST = "true";
-          MCP_ENABLED = "false";
+          MCP_ENABLED = "true";
+          OPENAI_COMPATIBLE_BASE_URL = "https://api.minimax.io/v1";
           TZ = config.time.timeZone;
         };
         environmentFiles = [ config.sops.templates."${name}-env".path ];
