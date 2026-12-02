@@ -51,7 +51,7 @@
   },
   "beast": {
     "auth": "d11f3cd1f4926ef5",
-    "etc": "56b55b797a7dc8a8",
+    "etc": "a75f631836a50f5f",
     "firewall": "213bdaa2e0280b74",
     "groups": "333dbca5bc671dd6",
     "ids": "1a8e305ecc2f160b",
@@ -64,7 +64,7 @@
     "sudo": "9a25faa934aee498",
     "tailscale": "c83bc0414242b82b",
     "users": "f16cba1fda3c5fd3",
-    "wrappers": "0adc0a4683bf5b6c"
+    "wrappers": "45c17bb1243cd241"
   },
   "edge": {
     "auth": "89715ae15f33ffef",
@@ -85,7 +85,7 @@
   },
   "inspiron": {
     "auth": "c446656914edc8c1",
-    "etc": "be5ff5a5626d49d3",
+    "etc": "4fb92b03d98ede72",
     "firewall": "3b9ac9c1f714114b",
     "groups": "5b375222775fdcd9",
     "ids": "08f7adc8e246b629",
@@ -99,11 +99,11 @@
     "tailscale": "8869eec6e02d8efd",
     "templates": "2b05d22bc9f2f9c7",
     "users": "0036146e84c65b3d",
-    "wrappers": "04bacc7b2083dbaf"
+    "wrappers": "2c9593e1c652c447"
   },
   "thinkpad": {
     "auth": "d11f3cd1f4926ef5",
-    "etc": "56b55b797a7dc8a8",
+    "etc": "a75f631836a50f5f",
     "firewall": "3b9ac9c1f714114b",
     "groups": "333dbca5bc671dd6",
     "ids": "1a8e305ecc2f160b",
@@ -117,6 +117,6 @@
     "tailscale": "c83bc0414242b82b",
     "templates": "3f5b2b58d2cc8d67",
     "users": "f16cba1fda3c5fd3",
-    "wrappers": "0adc0a4683bf5b6c"
+    "wrappers": "45c17bb1243cd241"
   }
 }
