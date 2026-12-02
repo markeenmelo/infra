@@ -60,7 +60,7 @@ person with its scopes, expires in at most a year, and names the source of the j
 
 `jobsync/auth-secret`, `jobsync/encryption-key` and `jobsync/database-password` in
 `secrets/hosts/bastion.yaml`, rendered into the container's environment file. The password is hex
-because it sits in a URL.
+because it sits in a URL. The MiniMax key is pi's, from `secrets/shared/agents.yaml` (above).
 
 ```sh
 f=secrets/hosts/bastion.yaml
