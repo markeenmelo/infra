@@ -20,7 +20,7 @@ The switches combine in any order, before the command.
 
 - **Files:** the jail sees the Nix store, `/etc`, the directory it was started in and what `--ro`
   names, all read-only. It writes only in its own home, so what it produces is found under
-  `~/.local/state/agent-jail`. That tree is the agent's: read a file there by its path and do not
+  `~/.local/state/agent-jail` (`agent-jail-claude` with `--claude`). That tree is the agent's: read a file there by its path and do not
   `cd` into it, since a `.git` the agent left would have its settings run by the prompt's own
   `git status`. Its home is `~/.local/state/agent-jail`, so pi's sessions and adb's key
   persist there and nothing of the operator's home is visible: no SSH or Bitwarden socket, no
@@ -60,10 +60,14 @@ The switches combine in any order, before the command.
   send them out over the internet the jail reaches; rotate them as the guest's ([agents.md](agents.md#credentials)).
   `/etc/claude-code/managed-settings.json` disables bypass mode, every hook and the status line,
   and admits no permission rule and no MCP server but its own, of which it has none; and the
-  jail's `~/.claude/settings.json` is an empty file bound read-only. The home is shared with pi
-  and any other program the jail runs, so without these one session could leave a hook, an allow
-  rule, an `apiKeyHelper` or a server that the next `--claude` would run without a prompt. Its updater and non-essential traffic are off.
-  Its state, `~/.claude`, lives in the jail's home.
+  jail's `~/.claude/settings.json` is an empty file bound read-only. Without these, a session in
+  that home could leave a hook, an allow rule, an `apiKeyHelper` or a server that the next `--claude` would run without a prompt. Nor
+  is a home a boundary between the sessions that share it: a `~/.bashrc`, which Claude Code's
+  shell sources, or a `~/.claude/CLAUDE.md` left there runs or steers the next session. So
+  `--claude` gets its own home, `~/.local/state/agent-jail-claude`, which pi and `agent -- COMMAND`
+  never see; what Claude Code writes there passes its prompts, and `agent --claude -- COMMAND`,
+  which runs in that home without them, is for the operator's own commands. Its updater and non-essential traffic are off.
+  Its state, `~/.claude`, lives in that home.
 - **Phone:** `--phone` binds `/dev/bus/usb` and `/sys`, which is every USB device the operator's
   account may open, not the phone alone: a security key or a smartcard reader too, so unplug those
   first. adb's key lives in the jail's home, so

@@ -119,6 +119,7 @@ in
                 ;;
               --claude)
                 command=claude
+                state=$home/.local/state/agent-jail-claude
                 shift
                 ;;
               --ro)
@@ -197,8 +198,10 @@ in
             in a jail started in the current directory, with the agents guest's Claude
             token and pi provider keys.
             The jail sees that directory and each --ro PATH read-only, and writes only
-            in its own home, which is ~/.local/state/agent-jail outside. Read files
-            there by path; do not cd into it, since the agent wrote it.
+            in its own home, which is ~/.local/state/agent-jail outside, or
+            ~/.local/state/agent-jail-claude with --claude, so a session without
+            Claude Code's prompts cannot leave files the next Claude session runs.
+            Read files there by path; do not cd into it, since the agent wrote it.
 
               --claude    run Claude Code instead of pi; its permission prompts cannot
                           be turned off
