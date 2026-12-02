@@ -22,7 +22,7 @@ its fonts still come from Stylix: its target is disabled and the native theme is
 background and surfaces overridden from `base00`–`base02` so it sits on the same background as
 the rest.
 Only Neovim does (`everforest`, background `medium`, in [neovim.nix](../../../modules/neovim.nix));
-Zed and bat, which ship no Everforest, take Stylix's.
+Zed, which ships no Everforest, takes Stylix's.
 
 Terminals and desktop chrome stay on Stylix. Ghostty starts [herdr](../../../modules/herdr.nix), the
 multiplexer, whose `terminal` theme follows Ghostty's Stylix palette; its prefix is `C-a`, with herdr's

@@ -7,9 +7,6 @@
           pkgs.jaq
           pkgs.rsync
           pkgs.unzip
-          pkgs.dnsutils
-          pkgs.glow
-          pkgs.sd
         ];
       };
   };

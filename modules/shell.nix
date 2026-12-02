@@ -6,9 +6,6 @@
       autosuggestion.enable = true;
       syntaxHighlighting.enable = true;
       defaultKeymap = "emacs";
-      shellAliases = {
-        cat = "bat -pp";
-      };
       history = {
         size = 50000;
         save = 50000;
@@ -75,8 +72,6 @@
       enable = true;
       icons = "auto";
     };
-    bat.enable = true;
-    lazygit.enable = true;
     fd.enable = true;
     ripgrep.enable = true;
   };
