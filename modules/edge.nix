@@ -199,7 +199,7 @@ in
 {
   options.fleet.publicPort = lib.mkOption {
     type = lib.types.port;
-    description = "Port on bastion's tailnet address where its Caddy terminates TLS for the connections the edge passes through; the `tofu` app hands it to `opentofu/tailscale` as `fleet_public_port`.";
+    description = "Port on bastion's tailnet address where its Caddy terminates TLS for the connections the edge passes through; the `tofu` app hands it to `opentofu/tailscale` as `fleet.ports.public`.";
   };
   config.fleet.publicPort = 8443;
 

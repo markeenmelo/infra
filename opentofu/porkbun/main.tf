@@ -31,19 +31,17 @@ variable "state_passphrase" {
   sensitive   = true
 }
 
-variable "fleet_domain" {
-  description = "The fleet's domain, from fleet.domain; the tofu app sets it."
-  type        = string
-}
-
-variable "fleet_edge_address" {
-  description = "The edge's public IPv4 address, from fleet.hosts.*.publicAddress; the tofu app sets it."
-  type        = string
+variable "fleet" {
+  description = "Fleet facts from modules/opentofu.nix; the tofu app sets it."
+  type = object({
+    domain       = string
+    edge_address = string
+  })
 }
 
 locals {
-  domain = var.fleet_domain
-  edge   = var.fleet_edge_address
+  domain = var.fleet.domain
+  edge   = var.fleet.edge_address
   records = {
     edge          = { subdomain = "*", type = "A", content = local.edge }
     caa-issue     = { subdomain = null, type = "CAA", content = "0 issue \"letsencrypt.org;validationmethods=dns-01\"" }

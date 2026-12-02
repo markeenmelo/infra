@@ -3,15 +3,12 @@ let
   wired = lib.filterAttrs (_: host: host.lan != null) config.fleet.hosts;
   lan = lib.mapAttrs (_: host: removeAttrs host.lan [ "routes" ]) wired;
   routes = lib.mergeAttrsList (lib.mapAttrsToList (_: host: host.lan.routes) wired);
-  edge = config.fleet.hosts.edge.publicAddress;
   gateways = lib.unique (lib.mapAttrsToList (_: host: host.gateway) lan);
   gateway =
     assert lib.assertMsg (
       lib.length gateways == 1
     ) "every fleet.hosts.*.lan must name the one UniFi gateway, found: ${toString gateways}";
     lib.head gateways;
-  hosts = builtins.toJSON (lib.mapAttrs (_: host: host.tailnetAddress) config.fleet.hosts);
-  telemetry = builtins.toJSON (lib.mapAttrs (_: host: host.telemetry) config.fleet.hosts);
   settings = ../opentofu/unifi/settings.json;
   program = ../opentofu/unifi/settings.jq;
   filterRules = ../opentofu/unifi/content-filter.json;
@@ -32,8 +29,31 @@ let
     assert lib.assertMsg (lib.all (lib.hasPrefix "ssh-") keys)
       "a deploy key carries options beyond `restrict`, which the stock image would apply to the install login: ${toString keys}";
     lib.concatStringsSep "\n" keys;
-  operatorNames = config.fleet.operators;
-  operators = map (name: config.fleet.hosts.${name}.tailnetAddress) operatorNames;
+  operators = map (name: config.fleet.hosts.${name}.tailnetAddress) config.fleet.operators;
+  fleet = builtins.toJSON {
+    inherit (config.fleet) domain operators;
+    inherit lan routes;
+    hosts = lib.mapAttrs (_: host: host.tailnetAddress) config.fleet.hosts;
+    telemetry = lib.mapAttrs (_: host: host.telemetry) config.fleet.hosts;
+    game_cache = {
+      address = config.fleet.hosts.bastion.lan.gameCache;
+      names = import ./_game-cache-names.nix;
+    };
+    edge_address = config.fleet.hosts.edge.publicAddress;
+    unlock_ports = unlockPorts;
+    deploy_keys = deployKeys;
+    ports = {
+      nix_cache = config.fleet.nixCachePort;
+      garage = config.fleet.garagePort;
+      public = config.fleet.publicPort;
+      bans = config.fleet.bansPort;
+      paseo = config.fleet.paseoPort;
+      agents_grafana = config.fleet.agentsGrafanaPort;
+      llama = config.fleet.llamaPort;
+      state = statePort;
+      tailscale = tailscalePort;
+    };
+  };
 in
 {
   fleet.operators = [
@@ -86,32 +106,7 @@ in
             cd "$(git rev-parse --show-toplevel)"
             export PG_CONN_STR=${lib.escapeShellArg "postgres://tofu@${config.fleet.hosts.bastion.tailnetAddress}:${toString statePort}/tofu?sslmode=disable"}
             export PG_SCHEMA_NAME=$project
-            export TF_VAR_fleet_domain=${lib.escapeShellArg config.fleet.domain}
-            export TF_VAR_fleet_hosts=${lib.escapeShellArg hosts}
-            export TF_VAR_fleet_telemetry=${lib.escapeShellArg telemetry}
-            export TF_VAR_fleet_lan=${lib.escapeShellArg (builtins.toJSON lan)}
-            export TF_VAR_fleet_routes=${lib.escapeShellArg (builtins.toJSON routes)}
-            export TF_VAR_fleet_game_cache=${
-              lib.escapeShellArg (
-                builtins.toJSON {
-                  address = config.fleet.hosts.bastion.lan.gameCache;
-                  names = import ./_game-cache-names.nix;
-                }
-              )
-            }
-            export TF_VAR_fleet_edge_address=${lib.escapeShellArg edge}
-            export TF_VAR_fleet_nix_cache_port=${toString config.fleet.nixCachePort}
-            export TF_VAR_fleet_garage_port=${toString config.fleet.garagePort}
-            export TF_VAR_fleet_public_port=${toString config.fleet.publicPort}
-            export TF_VAR_fleet_bans_port=${toString config.fleet.bansPort}
-            export TF_VAR_fleet_paseo_port=${toString config.fleet.paseoPort}
-            export TF_VAR_fleet_agents_grafana_port=${toString config.fleet.agentsGrafanaPort}
-            export TF_VAR_fleet_llama_port=${toString config.fleet.llamaPort}
-            export TF_VAR_fleet_operators=${lib.escapeShellArg (builtins.toJSON operatorNames)}
-            export TF_VAR_fleet_state_port=${toString statePort}
-            export TF_VAR_fleet_tailscale_port=${toString tailscalePort}
-            export TF_VAR_fleet_unlock_ports=${lib.escapeShellArg (builtins.toJSON unlockPorts)}
-            export TF_VAR_fleet_deploy_keys=${lib.escapeShellArg deployKeys}
+            export TF_VAR_fleet=${lib.escapeShellArg fleet}
             export TF_CLI_ARGS_init="-input=false -lockfile=readonly"
             command=$(printf '%q ' tofu -chdir="opentofu/$project" "$@")
             if [ -e "secrets/$project/api.yaml" ]; then
