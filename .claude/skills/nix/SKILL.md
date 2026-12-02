@@ -8,7 +8,7 @@ description: "How this flake is organized (dendritic flake-parts + import-tree):
 `flake.nix` holds only `flake-parts.lib.mkFlake` over `import-tree ./modules`, with the inputs
 [tack](https://docs.manic.systems/tack) pins in [pins.toml](../../../.tack/pins.toml) and locks in
 `.tack/pins.lock.json`. Every file under `modules/` is a flake-parts module for one concern, and
-nothing Nix lives elsewhere but tack's generated resolver, `.tack/default.nix`, which the
+nothing Nix lives elsewhere but the package expressions under `pkgs/` and tack's generated resolver, `.tack/default.nix`, which the
 `tack-resolver` check in [pins.nix](../../../modules/pins.nix) holds to the one in nixpkgs' `tack` source.
 [flake-parts.nix](../../../modules/flake-parts.nix) lists the systems and loads the flake module
 that makes `flake.modules.*` exist. [base.nix](../../../modules/base.nix) is what a host gets
