@@ -351,7 +351,7 @@ in
             name == "apcupsd"
           ) "grep -qF 'apcupsd_nominal_power_watts * apcupsd_ups_load_percent / 100' $out"}
         ''
-      ) (lib.importJSON ./grafana-dashboards.json);
+      ) (lib.importJSON ../assets/grafana-dashboards.json);
     in
     {
       imports = [ ntfy ];

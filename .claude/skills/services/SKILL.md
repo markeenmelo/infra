@@ -1,6 +1,6 @@
 ---
 name: services
-description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps with their PIA VPN namespace, Frigate cameras, the Dorian bot, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the game download cache, niks3 and Garage, the binary cache and its object store. Use before touching modules/{authelia,postgresql,opencloud,radicale,immich,jellyfin,nixflix,arr,vpn-watch,frigate,dorian,monitoring,ntfy,lancache,niks3,prebuild,garage}.nix or their *.pkg.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, transcoding, downloads, cameras, alerts or notifications."
+description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps with their PIA VPN namespace, Frigate cameras, the Dorian bot, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the game download cache, niks3 and Garage, the binary cache and its object store. Use before touching modules/{authelia,postgresql,opencloud,radicale,immich,jellyfin,nixflix,arr,vpn-watch,frigate,dorian,monitoring,ntfy,lancache,niks3,prebuild,garage}.nix or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, transcoding, downloads, cameras, alerts or notifications."
 ---
 
 # Services
@@ -15,9 +15,9 @@ and the decisions taken against.
 | [calendar.md](calendar.md) | Radicale CalDAV and CardDAV behind OpenCloud | `radicale.nix` |
 | [immich.md](immich.md) | Immich photos | `immich.nix` |
 | [jellyfin.md](jellyfin.md) | Jellyfin through nixflix | `jellyfin.nix`, `nixflix.nix` |
-| [arr.md](arr.md) | Sonarr, Radarr, Prowlarr, SABnzbd, Seerr, Recyclarr | `arr.nix`, `vpn-watch.nix`, `easynews-indexer.pkg.nix` |
+| [arr.md](arr.md) | Sonarr, Radarr, Prowlarr, SABnzbd, Seerr, Recyclarr | `arr.nix`, `vpn-watch.nix`, `pkgs/easynews-indexer.nix` |
 | [frigate.md](frigate.md) | Frigate NVR | `frigate.nix` |
-| [dorian.md](dorian.md) | Dorian Discord dice bot | `dorian.nix`, `dorian.pkg.nix` |
+| [dorian.md](dorian.md) | Dorian Discord dice bot | `dorian.nix`, `pkgs/dorian.nix` |
 | [monitoring.md](monitoring.md) | Prometheus, Loki, Alloy, Grafana, alerts, ntfy | `monitoring.nix`, `ntfy.nix` |
 | [lancache.md](lancache.md) | Game and Windows Update download cache | `lancache.nix` |
 | [niks3.md](niks3.md) | niks3, the binary cache in front of Garage, and the builds that fill it | `niks3.nix`, `prebuild.nix` |

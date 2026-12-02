@@ -1,6 +1,6 @@
 github_token=${GITHUB_TOKEN:-$(gh auth token 2> /dev/null || true)}
 
-caddy=modules/caddy.pkg.nix
+caddy=pkgs/caddy.nix
 modules=$(grep -o 'github\.com/[^@"]*' "$caddy")
 while read -r module; do
   latest=$(curl -fsS "https://proxy.golang.org/$module/@latest" | jaq -er .Version)
@@ -13,7 +13,7 @@ hub=$(git ls-remote https://github.com/crowdsecurity/hub HEAD | cut -f1)
 sed -i "s/hub_branch = \"[0-9a-f]*\"/hub_branch = \"$hub\"/" modules/crowdsec.nix
 grep -qF "hub_branch = \"$hub\"" modules/crowdsec.nix
 
-dashboards=modules/grafana-dashboards.json
+dashboards=assets/grafana-dashboards.json
 names=$(jaq -er 'keys[]' "$dashboards")
 while read -r name; do
   id=$(jaq -r --arg n "$name" '.[$n].id' "$dashboards")

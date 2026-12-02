@@ -9,7 +9,7 @@ let
         enable = true;
         base16Scheme = "${inputs.stylix.inputs.tinted-schemes}/base16/everforest.yaml";
         polarity = "dark";
-        image = ./wallpaper.jpg;
+        image = ../assets/wallpaper.jpg;
         overlays.enable = false;
         fonts = {
           sizes = {
