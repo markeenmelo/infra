@@ -1,0 +1,132 @@
+{ config, ... }:
+let
+  inherit (config.flake.modules.nixos) postgresql;
+  inherit (config.fleet) domain;
+  name = "forgejo";
+  port = 3300;
+  sshPort = 2222;
+  root = "/srv/forgejo";
+  hostname = "git.${domain}";
+  admins = "forgejo-admins";
+in
+{
+  flake.modules.nixos.forgejo =
+    { config, lib, ... }:
+    let
+      cfg = config.services.forgejo;
+      oauth = lib.escapeShellArgs [
+        "--name"
+        "authelia"
+        "--provider"
+        "openidConnect"
+        "--key"
+        name
+        "--auto-discover-url"
+        "https://auth.${domain}/.well-known/openid-configuration"
+        "--scopes"
+        "openid"
+        "--scopes"
+        "email"
+        "--scopes"
+        "profile"
+        "--scopes"
+        "groups"
+        "--group-claim-name"
+        "groups"
+        "--required-claim-name"
+        "groups"
+        "--required-claim-value"
+        admins
+        "--admin-group"
+        admins
+        "--skip-local-2fa"
+      ];
+    in
+    {
+      imports = [ postgresql ];
+      # pinned so a reinstall keeps the owner of apps/forgejo and tank/forgejo
+      users.users.${name}.uid = 970;
+      users.groups.${name}.gid = 970;
+      sops.secrets."${name}-oidc-client-secret" = {
+        key = "${name}/oidc-client-secret";
+        restartUnits = [ "${name}.service" ];
+      };
+      services.forgejo = {
+        enable = true;
+        stateDir = root;
+        database = {
+          type = "postgres";
+          createDatabase = true;
+        };
+        settings = {
+          server = {
+            DOMAIN = hostname;
+            ROOT_URL = "https://${hostname}/";
+            HTTP_ADDR = "127.0.0.1";
+            HTTP_PORT = port;
+            START_SSH_SERVER = true;
+            BUILTIN_SSH_SERVER_USER = "git";
+            SSH_DOMAIN = hostname;
+            SSH_PORT = sshPort;
+            SSH_LISTEN_PORT = sshPort;
+          };
+          service = {
+            REQUIRE_SIGNIN_VIEW = true;
+            DISABLE_REGISTRATION = false;
+            ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
+            SHOW_REGISTRATION_BUTTON = false;
+            ENABLE_INTERNAL_SIGNIN = false;
+          };
+          oauth2_client = {
+            ENABLE_AUTO_REGISTRATION = true;
+            USERNAME = "preferred_username";
+          };
+          openid = {
+            ENABLE_OPENID_SIGNIN = false;
+            ENABLE_OPENID_SIGNUP = false;
+          };
+          session.COOKIE_SECURE = true;
+          mailer.ENABLED = false;
+        };
+      };
+      systemd.services.${name} = {
+        wants = [ "authelia-main.service" ];
+        after = [ "authelia-main.service" ];
+        unitConfig.RequiresMountsFor = [
+          root
+          cfg.repositoryRoot
+        ];
+        serviceConfig.LoadCredential = [
+          "oidc-client-secret:${config.sops.secrets."${name}-oidc-client-secret".path}"
+        ];
+        # shortcut: the client secret is in forgejo's argv while the CLI runs, set it through the API once an admin token is in sops
+        preStart = lib.mkAfter ''
+          secret=$(cat "$CREDENTIALS_DIRECTORY/oidc-client-secret")
+          id=$(${lib.getExe cfg.package} admin auth list | while read -r source label _; do [ "$label" != authelia ] || echo "$source"; done)
+          if [ -n "$id" ]; then
+            ${lib.getExe cfg.package} admin auth update-oauth --id "$id" ${oauth} --secret "$secret"
+          else
+            ${lib.getExe cfg.package} admin auth add-oauth ${oauth} --secret "$secret"
+          fi
+        '';
+      };
+      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
+        sshPort
+      ];
+      fleet = {
+        people.marcos.groups = [ admins ];
+        web.apps.git = { inherit port; };
+        oidc.clients.${name} = {
+          client_name = "Forgejo";
+          token_endpoint_auth_method = "client_secret_basic";
+          redirect_uris = [ "https://${hostname}/user/oauth2/authelia/callback" ];
+          scopes = [
+            "openid"
+            "profile"
+            "email"
+            "groups"
+          ];
+        };
+      };
+    };
+}

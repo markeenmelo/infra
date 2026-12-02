@@ -30,6 +30,8 @@
         "/srv/immich"
         "/srv/opencloud"
         "/srv/nixflix-state"
+        "/srv/forgejo"
+        "/srv/forgejo/repositories"
       ];
       datasets = map (root: config.fileSystems.${root}.device) roots;
       inSnapshot =
