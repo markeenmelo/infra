@@ -18,7 +18,7 @@ project applies, and bastion's sshd forwards no ports, so a policy that loses th
 laptops' grant to the state port is repaired in the admin console (lifting
 `acls_externally_managed_on` first if it blocks the edit), then planned and applied again. The
 `format` check runs `tofu fmt` over the projects ([nix skill](../nix/SKILL.md)); validation needs the providers, so
-[check.yml](../../../.github/workflows/check.yml) runs `tofu validate` on each project.
+[check.yml](../../../.github/workflows/check.yml) runs `tofu validate` on each project against its locked providers.
 
 ```sh
 nix run .#tofu -- tailscale providers lock -platform=linux_amd64 -platform=linux_arm64  # provider change
@@ -62,14 +62,12 @@ all of these; `acls_externally_managed_on` says so.
   deploying the host that advertises it.
 - `tag:infra-provisioner` belongs to the OAuth client only.
 - CI joins as `tag:ci` through federated identities that accept GitHub's OIDC token from
-  `check.yml` in this repository, so no secret is stored. Two runs join: the promotion, the pull
-  request from `dev` into `main`, and a manual run of `check.yml` on `main`; `main`'s push builds
-  nothing. Other pull requests never join: they could run their own edits to `check.yml` on the
+  `check.yml` in this repository, so no secret is stored. Only the promotion and a manual run on
+  `main` join ([README](../../../README.md#ci)). Other pull requests never join: they could run their own edits to `check.yml` on the
   tailnet, while a promotion carries only what `dev` holds, where workflows change only by the
-  operator's merge, and the token of a pull request from a fork is never issued. Both list the changed
-  checks' derivations before joining; on the tailnet a dry run against niks3 alone names the
-  output paths to fetch and only those are substituted, so nothing is evaluated or built there (a
-  derivation, even a built-in fetcher, never runs), and both leave before building.
+  operator's merge, and the token of a pull request from a fork is never issued. On the tailnet
+  only the output paths niks3 names are substituted, so nothing is evaluated or built there (a
+  derivation, even a built-in fetcher, never runs).
   [CODEOWNERS](../../../.github/CODEOWNERS) holds workflows, the flake's inputs and pins, and this
   project for the operator's review. The policy lets `tag:ci` reach bastion's binary cache, niks3
   and the Garage port it redirects downloads to, and nothing else. Both ports also take writes,

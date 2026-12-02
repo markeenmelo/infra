@@ -62,3 +62,5 @@ its `.sops.yaml` rule, and secret material anywhere in the tree.
 
 A new host's recipient comes from `enroll` ([deploy.md](deploy.md#install)): add its anchor and an
 exact `hosts/HOST.yaml` rule, and the host to each shared rule whose file it reads.
+Then run `sops updatekeys -y` on each shared file the host now reads, and create its file with
+`sops edit secrets/hosts/HOST.yaml`.

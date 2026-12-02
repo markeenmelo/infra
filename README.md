@@ -50,8 +50,6 @@ nix run .#tofu -- unifi plan       # plan an OpenTofu project
   app or check goes. [CLAUDE.md](CLAUDE.md) holds the agents' rules and the decided stack.
   [TODO.md](TODO.md) lists the work to come.
 
-Flakes see only files Git tracks, so `git add` a new file before evaluating.
-
 ## Secrets
 
 Only ciphertext is committed. The operator decrypts with the age key in
@@ -125,12 +123,12 @@ itself, and CI builds it only once [check.yml](.github/workflows/check.yml) has 
 
 ## CI
 
-[check.yml](.github/workflows/check.yml) has two jobs. `eval` runs on every pull request and on `main`: every
-system and check evaluates, the cheap `format`, `secrets` and `links` checks build, and the OpenTofu
-projects validate; a pull request that changes only Markdown builds just the cheap checks and skips `linux`, since only those checks read them. `linux` runs
-only on the promotion, the pull request from `dev` into `main`, and builds the x86_64 checks whose derivation differs from
-`main`'s; `main` only moves by merging a promotion, so its push runs `eval` alone, and `gh workflow run check.yml --ref main` builds every check of `main` but the workstations' system closures when a promotion merged with a failed or cancelled `linux`; that run joins the tailnet too, as `main`, to read bastion's cache. It first fetches what the
-fleet's public caches hold, then joins the tailnet to read bastion's binary cache. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds the system itself whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before. Their other checks still build.
+[check.yml](.github/workflows/check.yml) has two jobs. `eval` runs on every pull request, on `main` and on a manual run: every
+system and check evaluates, the cheap `format`, `secrets` and `links` checks build, the trust snapshot is compared, and the OpenTofu
+projects validate; a pull request that changes only Markdown builds just the cheap checks, evaluating nothing else, and skips `linux`, since only those checks read it. `linux` runs
+only on the promotion, the pull request from `dev` into `main`, and on a manual run, and builds the x86_64 checks whose derivation differs from
+the base's, or every check when the base does not evaluate or, on a manual run, there is none. `main` only moves by merging a promotion, so its push runs `eval` alone, and `gh workflow run check.yml --ref main` builds every check of `main` when a promotion merged with a failed or cancelled `linux`. `linux` first fetches what the
+fleet's public caches hold; on the promotion from this repository's `dev` and on a manual run on `main` it then joins the tailnet as `tag:ci` to read bastion's binary cache and leaves before it builds, so nothing CI builds reaches bastion; a manual run on another branch never joins. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds the system itself whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before. Their other checks still build.
 
 Changes reach `main` in two steps: agents and the operator open pull requests into `dev`, which
 [guard.yml](.github/workflows/guard.yml), `eval` and the review bot gate, and files in
