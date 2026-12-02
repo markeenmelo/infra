@@ -83,6 +83,8 @@ in
           '';
         };
         ${lib.removeSuffix ".service" unit} = {
+          requires = [ "nftables.service" ];
+          after = [ "nftables.service" ];
           unitConfig.RequiresMountsFor = root;
           preStart = lib.mkBefore "install -d -m 0700 ${root}";
         };

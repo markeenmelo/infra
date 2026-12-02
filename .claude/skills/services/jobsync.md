@@ -21,6 +21,12 @@ link-local addresses, so the app reaches the internet but not bastion's apps, th
 tailnet. The bridge has podman's DNS off, so the container resolves through bastion's upstream
 resolver, the LAN gateway, the one private address it may reach, on port 53 alone.
 
+That fence holds only while the ruleset is loaded, so the container unit requires
+`nftables.service` and starts after it: a ruleset that fails to load keeps JobSync down, and
+stopping the ruleset stops it. Netavark's own NAT for the bridge and the published port survives
+a firewall reload, because bastion's ruleset deletes only the tables NixOS declares
+(`flushRuleset` is off when tables are declared).
+
 The entrypoint runs the Prisma migrations as root, then `chown -R`s `/data` to the image's
 `nextjs` user, uid 1001, and drops to it; that uid owns `/srv/jobsync` (uploaded resumes) on
 bastion with no user of that name.
