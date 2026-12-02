@@ -18,7 +18,7 @@ project applies, and bastion's sshd forwards no ports, so a policy that loses th
 laptops' grant to the state port is repaired in the admin console (lifting
 `acls_externally_managed_on` first if it blocks the edit), then planned and applied again. The
 `format` check runs `tofu fmt` over the projects ([nix skill](../nix/SKILL.md)); validation needs the providers, so
-[check.yml](../../../.github/workflows/check.yml) runs `tofu validate` on each project.
+[check.yml](../../../.github/workflows/check.yml) runs `tofu validate` on each project against its locked providers.
 
 ```sh
 nix run .#tofu -- tailscale providers lock -platform=linux_amd64 -platform=linux_arm64  # provider change
@@ -32,7 +32,13 @@ the exact command and reviews the plan ([CLAUDE.md](../../../CLAUDE.md#autonomy)
 addresses: rename with a `moved` block, adopt something that already exists with an `import`
 block, and drop either after one apply. A resource with
 `prevent_destroy` is removed by dropping the block, applying, then restoring it. Rotate the state
-passphrase with a `fallback` key provider carrying the old one, apply, remove it.
+passphrase with a second `key_provider` and `method` for the new one, pointing `state` and `plan`
+at the new method with a `fallback { method = ... }` block naming the old, apply, then remove the
+fallback and the old pair.
+
+Fleet facts reach every project as one object, `TF_VAR_fleet`, built in
+[opentofu.nix](../../../modules/opentofu.nix); each project's `variable "fleet"` declares only the
+attributes it reads, so a new log sender or a moved port needs only a plan and an apply.
 
 ## Tailscale
 
@@ -41,17 +47,10 @@ of a local (grants only; `tests` guard the SSH boundary and run on every apply),
 settings, DNS (global resolver, which a client using an exit node leaves for the exit node's own resolver, plus split DNS for the domain and for the game cache's download names to bastion, with a grant to the cache address; services: lancache.md), tags on devices enrolled
 without a key, and one auth key per host. Bastion's apps are reached through that split DNS and
 its LAN proxy, so the tailnet defines no Tailscale services; that is why `group:members` reach
-bastion on 443 and 53. Host addresses come from `fleet.hosts.*.tailnetAddress`, which the `tofu`
-app passes as `TF_VAR_fleet_hosts`; the two bastion ports the
-edge reaches come the same way as `fleet_public_port` and `fleet_bans_port`
-([proxy skill](../proxy/SKILL.md)), and each host's
-`fleet.hosts.HOST.telemetry` ports as `TF_VAR_fleet_telemetry`, and
-the operator laptops, the state database's port, the routed LAN subnets and the gateway as
-`fleet_operators`, `fleet_state_port`, `fleet_routes` and `fleet_lan`, and the binary cache's and Garage's ports as
-`fleet_nix_cache_port` and `fleet_garage_port`, so a new log
-sender or a moved port needs only a plan and an apply. Every project reads the domain
-from `fleet.domain` as `TF_VAR_fleet_domain`. The admin console is
-read-only for all of these; `acls_externally_managed_on` says so.
+bastion on 443 and 53. Host addresses, telemetry ports, the operator laptops (enrolled as
+`tag:admin-client`), the routed LAN subnets, the gateway and the bastion ports the edge reaches
+([proxy skill](../proxy/SKILL.md)) all come from `var.fleet`. The admin console is read-only for
+all of these; `acls_externally_managed_on` says so.
 
 - `grafite` is the operator's phone, an admin client outside the fleet.
 - `tag:kid` is inspiron, Ian's laptop on the Kids VLAN; its grants and their tests in `main.tf`
@@ -63,14 +62,12 @@ read-only for all of these; `acls_externally_managed_on` says so.
   deploying the host that advertises it.
 - `tag:infra-provisioner` belongs to the OAuth client only.
 - CI joins as `tag:ci` through federated identities that accept GitHub's OIDC token from
-  `check.yml` in this repository, so no secret is stored. Two runs join: the promotion, the pull
-  request from `dev` into `main`, and a manual run of `check.yml` on `main`; `main`'s push builds
-  nothing. Other pull requests never join: they could run their own edits to `check.yml` on the
+  `check.yml` in this repository, so no secret is stored. Only the promotion and a manual run on
+  `main` join ([README](../../../README.md#ci)). Other pull requests never join: they could run their own edits to `check.yml` on the
   tailnet, while a promotion carries only what `dev` holds, where workflows change only by the
-  operator's merge, and the token of a pull request from a fork is never issued. Both list the changed
-  checks' derivations before joining; on the tailnet a dry run against niks3 alone names the
-  output paths to fetch and only those are substituted, so nothing is evaluated or built there (a
-  derivation, even a built-in fetcher, never runs), and both leave before building.
+  operator's merge, and the token of a pull request from a fork is never issued. On the tailnet
+  only the output paths niks3 names are substituted, so nothing is evaluated or built there (a
+  derivation, even a built-in fetcher, never runs).
   [CODEOWNERS](../../../.github/CODEOWNERS) holds workflows, the flake's inputs and pins, and this
   project for the operator's review. The policy lets `tag:ci` reach bastion's binary cache, niks3
   and the Garage port it redirects downloads to, and nothing else. Both ports also take writes,
@@ -93,7 +90,7 @@ read-only for all of these; `acls_externally_managed_on` says so.
 ## Porkbun
 
 [main.tf](../../../opentofu/porkbun/main.tf) owns every record of the domain: one wildcard `A`
-to the edge (`fleet.hosts.*.publicAddress`, passed as `fleet_edge_address`), since the edge aborts any hostname it does not publish and the wildcard
+to the edge (`fleet.hosts.*.publicAddress`, passed as `fleet.edge_address`), since the edge aborts any hostname it does not publish and the wildcard
 certificate names none ([proxy skill](../proxy/SKILL.md)), so publishing an app needs no DNS
 change; the `CAA` set that confines issuance to Let's Encrypt, wildcard included, and to DNS-01,
 so holding the address the names point at, as the edge's provider does, gets no certificate, and forbids
@@ -125,9 +122,9 @@ service are caught after the fact by the `spend` budget, which Oracle evaluates 
 which mails `alert_email` on any spend at all. A paid resource is a deliberate edit of the quota.
 
 The border is the network's default security list, taken over so Oracle's own rule admitting
-port 22 is gone. It admits the web ports, `fleet_unlock_ports` for a host that takes its disk
+port 22 is gone. It admits the web ports, `fleet.unlock_ports` for a host that takes its disk
 passphrase over SSH from the initrd, where no host firewall runs yet, Tailscale's port
-(`fleet_tailscale_port`) so traffic to bastion connects directly instead of through a relay, and
+(`fleet.ports.tailscale`) so traffic to bastion connects directly instead of through a relay, and
 no ICMP at all, so the host finds the path MTU by probing ([host.nix](../../../modules/hosts/edge/host.nix)). Port 22 opens only with `-var install=NAME`, for the
 stock image and the nixos-anywhere installer. The same flag raises that one instance to
 `local.installer_memory`, the only size the installer, which runs from memory, has been through
@@ -137,7 +134,7 @@ install, without the flag, closes the port and shrinks the instance, which reboo
 precondition refuses a plan whose instances, at those sizes, exceed `local.free`.
 
 An instance launches from the newest Ubuntu image, which admits the deploy account's keys
-(`fleet_deploy_keys`), and ignores later images and later keys, since the install replaces both
+(`fleet.deploy_keys`), and ignores later images and later keys, since the install replaces both
 and the provider would otherwise reimage the boot volume for a new image and replace the instance
 for a new key. A1 capacity runs
 out: an apply that fails with `Out of host capacity` has created the network and is applied again
@@ -150,7 +147,7 @@ address, and the host is installed again.
 fixed client addresses, the LAN wildcard record that points the domain at bastion, the game cache's download names (services: lancache.md), IPS and
 controller settings, remote syslog to bastion ([services: monitoring](../services/monitoring.md)) and
 the firewall. Bastion's LAN address, MAC, gateway and syslog port come from `fleet.hosts.*.lan`
-as `fleet_lan`. Plan and apply from the LAN or through bastion's subnet route to the gateway;
+as `fleet.lan`. Plan and apply from the LAN or through bastion's subnet route to the gateway;
 apply a network or Wi-Fi change from a wired client, since it can cut the route mid-apply.
 
 **Who reaches what.** Each VLAN is its own firewall zone. The controller lets a custom zone out

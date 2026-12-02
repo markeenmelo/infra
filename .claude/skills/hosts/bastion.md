@@ -22,17 +22,9 @@ kernel series the ZFS module still supports; a nixpkgs bump moves it when ZFS ca
 
 ## Boot
 
-The state partition is LUKS on every host, since `base` imports `storage` ([storage.nix](../../../modules/storage.nix)),
-opened by a TPM2 token sealed to PCR 7 with the passphrase as fallback, and Limine is signed
-with the sbctl keys in `/var/lib/sbctl`, enrolled with Microsoft's CA kept (`-m`) because
-add-in option ROMs need it; PCR 7 then also matches under a Microsoft-signed loader that does
-not measure what it boots, so a stolen box can unseal the key and, with it, the pool keys under
-`/persist/zfs`; accepted over a TPM PIN. The NixOS installer is unsigned, so a reinstall turns Secure Boot off in the
-firmware, installs with the carried keys, turns it back on, then re-seals a new LUKS header:
-
-```sh
-sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-os-state
-```
+The TPM2 token takes no PIN ([enrollment](SKILL.md#secure-boot-and-tpm-enrollment)), so a stolen
+box can unseal the LUKS key and, with it, the pool keys under `/persist/zfs`; accepted over a TPM
+PIN.
 
 ## Network and power
 

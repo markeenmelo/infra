@@ -1,12 +1,48 @@
 { config, inputs, ... }:
 let
   inherit (config.flake.modules.nixos)
-    game-mode
     home-manager
     operator-login
     steam
     ;
-  steamConfig = config.flake.modules.homeManager.steam-config;
+  gameMode =
+    { lib, ... }:
+    {
+      imports = [ "${inputs.jovian}/modules" ];
+      jovian.steam.enable = true;
+      services.orca.enable = false;
+      security.wrappers.galileo-mura-extractor.enable = false;
+      security.polkit.extraConfig = lib.mkBefore ''
+        polkit.addRule(function (action, subject) {
+          if (action.id.indexOf("org.valve.policykit.") == 0) {
+            return polkit.Result.NO;
+          }
+        });
+      '';
+      services.upower.criticalPowerAction = lib.mkForce "PowerOff";
+      systemd.user.services.gamescope-session = {
+        overrideStrategy = "asDropin";
+        wants = [ "steam-config-patcher.service" ];
+        after = [ "steam-config-patcher.service" ];
+      };
+      nixpkgs.config.allowUnfreePackages = [
+        "steam-jupiter-unwrapped"
+        "steamdeck-hw-theme"
+      ];
+    };
+  steamConfig =
+    { lib, ... }:
+    {
+      imports = [ inputs.steam-config-nix.homeModules.default ];
+      programs.steam.config = {
+        enable = true;
+        onSteamRunning = "skip";
+      };
+      systemd.user.services.steam-config-patcher.Service = {
+        Type = lib.mkForce "oneshot";
+        TimeoutStartSec = "1min";
+      };
+    };
 in
 {
   flake.modules.nixos.kiosk =
@@ -72,7 +108,7 @@ in
     in
     {
       imports = [
-        game-mode
+        gameMode
         home-manager
         operator-login
         steam

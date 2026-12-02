@@ -19,14 +19,14 @@ _: {
             "nix-update"
             "--flake"
             "--override-filename"
-            "modules/${name}.pkg.nix"
+            "pkgs/${name}.nix"
           ]
           ++ flags
           ++ [ "legacyPackages.${pkgs.stdenv.hostPlatform.system}.${name}" ]
         );
     in
     {
-      legacyPackages = lib.mapAttrs (name: _: pkgs.callPackage ./${name}.pkg.nix { }) pins;
+      legacyPackages = lib.mapAttrs (name: _: pkgs.callPackage ../pkgs/${name}.nix { }) pins;
       packages.tack = pkgs.tack;
       checks.tack-resolver = pkgs.runCommand "tack-resolver" { } ''
         cmp ${pkgs.tack.src}/.tack/default.nix ${../.tack/default.nix} || {
@@ -35,8 +35,21 @@ _: {
         }
         touch $out
       '';
+      apps.update = {
+        meta.description = "update: move every tack pin, then run update-pins and trust, each in a fresh evaluation that reads the moved pins";
+        program = pkgs.writeShellApplication {
+          name = "update";
+          runtimeInputs = [ pkgs.git ];
+          text = ''
+            cd "$(git rev-parse --show-toplevel)"
+            nix run .#tack -- update
+            nix run .#update-pins
+            nix run .#trust
+          '';
+        };
+      };
       apps.update-pins = {
-        meta.description = "update-pins: bump each NAME.pkg.nix in pins, every Caddy plugin, Grafana dashboard, the CrowdSec hub commit, tack's resolver, the GitHub Actions and the OpenTofu providers to the latest upstream, with their hashes";
+        meta.description = "update-pins: bump each pkgs/NAME.nix in pins, every Caddy plugin, Grafana dashboard, the CrowdSec hub commit, tack's resolver, the GitHub Actions and the OpenTofu providers to the latest upstream, with their hashes";
         program = pkgs.writeShellApplication {
           name = "update-pins";
           excludeShellChecks = [ "SC2016" ];
@@ -53,7 +66,7 @@ _: {
             config.packages.tack
           ];
           text = lib.concatLines (
-            [ (builtins.readFile ./update-pins.sh) ]
+            [ (builtins.readFile ../assets/update-pins.sh) ]
             ++ lib.mapAttrsToList nixUpdate pins
             ++ [ "update_providers" ]
           );

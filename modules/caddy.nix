@@ -116,7 +116,7 @@ in
       };
       services.caddy = {
         enable = true;
-        package = pkgs.callPackage ./caddy.pkg.nix { };
+        package = pkgs.callPackage ../pkgs/caddy.nix { };
         environmentFile = config.sops.templates.caddy-env.path;
         globalConfig = ''
           acme_ca https://acme-v02.api.letsencrypt.org/directory

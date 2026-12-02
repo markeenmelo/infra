@@ -4,18 +4,18 @@
 /.claude/ @markeenmelo
 /.claude/skills/
 /.mcp.json @markeenmelo
-/justfile @markeenmelo
 /.envrc @markeenmelo
 /flake.nix @markeenmelo
 /flake.lock @markeenmelo
 /.tack/ @markeenmelo
-*.pkg.nix @markeenmelo
+/pkgs/ @markeenmelo
 /modules/pins.nix @markeenmelo
 /.sops.yaml @markeenmelo
 /secrets/ @markeenmelo
 /opentofu/ @markeenmelo
 /modules/secrets.nix @markeenmelo
 /modules/*trust.* @markeenmelo
+/assets/trust.json @markeenmelo
 /modules/opentofu.nix @markeenmelo
 /modules/agents.nix @markeenmelo
 /modules/claude.nix @markeenmelo

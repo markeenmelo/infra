@@ -53,7 +53,7 @@
                 get --form "username=<$CREDENTIALS_DIRECTORY/username" --form "password=<$CREDENTIALS_DIRECTORY/password" \
                   https://www.privateinternetaccess.com/api/client/v2/token | jaq -je .token > token
                 wg genkey > key
-                reply=$(get -G --connect-to "$cn::$(jaq -r .ip <<< "$server"):" --cacert ${./pia.crt} \
+                reply=$(get -G --connect-to "$cn::$(jaq -r .ip <<< "$server"):" --cacert ${../assets/pia.crt} \
                   --data-urlencode pt@token --data-urlencode "pubkey=$(wg pubkey < key)" "https://$cn:1337/addKey")
                 jaq -e '.status == "OK"' <<< "$reply" > /dev/null
                 jaq -r --rawfile key key '[

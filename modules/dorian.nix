@@ -28,7 +28,7 @@
         script = ''
           token=$(< "$CREDENTIALS_DIRECTORY/token")
           export DORIAN_TOKEN="$token"
-          exec ${lib.getExe (pkgs.callPackage ./dorian.pkg.nix { src = inputs.dorian; })}
+          exec ${lib.getExe (pkgs.callPackage ../pkgs/dorian.nix { src = inputs.dorian; })}
         '';
       };
     };

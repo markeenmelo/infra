@@ -8,7 +8,7 @@ in
 {
   options.fleet.llamaPort = lib.mkOption {
     type = lib.types.port;
-    description = "Port where a host with the `llama` module takes requests for its local model, on loopback and on its tailnet address; the `tofu` app hands it to `opentofu/tailscale` as `fleet_llama_port`.";
+    description = "Port where a host with the `llama` module takes requests for its local model, on loopback and on its tailnet address; the `tofu` app hands it to `opentofu/tailscale` as `fleet.ports.llama`.";
   };
   config.fleet.llamaPort = 8012;
   options.fleet.llamaContext = lib.mkOption {

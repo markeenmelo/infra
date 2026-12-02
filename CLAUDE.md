@@ -32,7 +32,7 @@ exact command and ask for its output); query live state read-only through the
 Grafana and nixos MCP tools and `gh`; commit in small Conventional Commits (`type(scope): summary`,
 the body saying what changed and why), refactors and features apart; push branches, open pull
 requests into `dev`, answer reviewers and merge a clean round; prepare `deploy HOST` of a
-revision on `main` whose promotion pull request's `check` did not fail (`linux` passed, or was skipped because the promotion changed only Markdown and the `justfile`) and whose own `check` run passed (for a host in the `workstations` deploy group, also bastion's `prebuild.service` finished without failing after `main` reached it, since `linux` does not build those systems) and report the command, saying when it changes remote access (SSH, firewall,
+revision on `main` whose promotion pull request's `check` did not fail (`linux` passed, or was skipped because the promotion changed only Markdown) and whose own `check` run passed (for a host in the `workstations` deploy group, also bastion's `prebuild.service` finished without failing after `main` reached it, since `linux` does not build those systems) and report the command, saying when it changes remote access (SSH, firewall,
 Tailscale, users, sudo, deploy config) or data storage and persistence.
 
 **Ask first, naming the exact target and command:** any local activation, reboot, power-off,
@@ -66,8 +66,8 @@ service restarts, `tailscale serve`, file changes).
   read their `git log -p` for anything credential-like; a branch that ever held a secret is
   rewritten before its first push. Ask when in doubt, or when the branch changes
   `modules/secrets.nix`. Never force-push a branch someone has reviewed.
-- Open the pull request with the sections Summary, Hosts affected, Validation run, Risks,
-  Rollback, and After deploying when the operator has something to run. The body stays true as
+- Open the pull request with the sections in [the template](.github/pull_request_template.md),
+  After deploying only when the operator has something to run. The body stays true as
   commits land.
 - After each push, wait for `claude-code` to succeed on the head commit with its summary
   updated after it; read any Codex review too. Codex reviews only pull requests a person opens,
@@ -77,8 +77,8 @@ service restarts, `tailscale serve`, file changes).
   evidence that nothing needs to change.
 - When a round brings no new finding and every required check passes, squash-merge naming the
   reviewed commit (`gh pr merge --squash --match-head-commit SHA`) and delete the branch. Builds run
-  only on the `dev` → `main` pull request and on a manual run of `check.yml`, so a build that breaks there is fixed or
-  reverted on `dev` before the promotion merges; a workstation's system builds only in bastion's prebuild once `main` moves, so its breakage is fixed on `dev` after. A promotion merged with a failed or cancelled `linux` leaves its failure in the baseline the next one diffs against, so `gh workflow run check.yml --ref main` builds every check but the workstations' system closures before anything on it is deployed. A
+  only on the promotion and on a manual run ([CI](README.md#ci)), so a build that breaks there is fixed or
+  reverted on `dev` before the promotion merges; a workstation's system builds only in bastion's prebuild once `main` moves, so its breakage is fixed on `dev` after. A promotion merged with a failed or cancelled `linux` leaves its failure in the baseline the next one diffs against, so `gh workflow run check.yml --ref main` runs before anything on it is deployed. A
   finding declined rather than fixed, or a file in [CODEOWNERS](.github/CODEOWNERS), waits for
   the operator. So does a skill edit that removes or loosens a rule instead of describing the
   code it lands with, and a change whose next step needs something only the operator can do or
@@ -114,7 +114,7 @@ service restarts, `tailscale serve`, file changes).
 - Run every shell snippet handed to the operator, or its closest local equivalent, first.
 - Edit, run the narrowest check that can fail on the change, fix, repeat, then commit. Before
   opening the pull request, `nix flake check` naming every affected x86_64 host; a branch that
-  changes only Markdown or the `justfile` needs the outPath comparison and the `format`, `secrets` and `links` checks. Where
+  changes only Markdown needs the outPath comparison and the `format`, `secrets` and `links` checks. Where
   the whole check cannot run, evaluate each check on its own, build the ones that can run here and say
   which were not built: CI builds hosts and VM tests only on the `dev` → `main` pull request, so an
   unbuilt change reaches `dev` unproven.

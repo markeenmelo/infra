@@ -7,9 +7,9 @@ and adds its port to `fleet.scrapeTargets`, which becomes a Prometheus job. Prom
 every scrape target answer without authentication, so an nftables guard admits only root and the
 stack's own users (pinned uids) to Loki's ports, every `fleet.scrapeTargets` port and the ports Alloy receives other hosts' telemetry
 on, and refuses the gateway's syslog port to every local sender; otherwise
-any service on bastion could read the whole journal through Loki or push data under another host's name. Exporter ports sit at 19xxx,
-clear of OpenCloud's internal block from 9100; CrowdSec's own metrics listener keeps 6060.
-Alloy ships bastion's journal to Loki and drops lines older than 12 h.
+any service on bastion could read the whole journal through Loki or push data under another host's name. Exporter ports
+(`ports` in the module) stay clear of OpenCloud's internal block from 9100.
+Alloy ships bastion's journal to Loki.
 Prometheus's, Loki's and Alloy's data lives under `/persist` and stays out of the backups ([backups skill](../backups/SKILL.md)):
 losing it costs history, nothing else. On a host with a `fleet.hosts.HOST.lan` fact, Alloy
 also takes the UniFi gateway's syslog (firewall blocks, IPS detections, admin activity) over UDP
@@ -25,10 +25,9 @@ Administration → Users while signed in through Authelia; changing the secret a
 Grafana and changes nothing. Datasources (`prometheus`, `loki`) and
 dashboards are provisioned read-only: change them in Nix, not in the UI. Dashboards are pinned
 community ones by grafana.com revision and hash, with their datasource input replaced by the
-provisioned uid; a bump is a new revision and hash. One query is corrected on the way in: the UPS
-dashboard's wattage panel divided nominal power by the load percentage, and now multiplies. That
-figure is the draw of everything on the UPS, not of bastion alone; the workstations send no
-telemetry, so nothing shows theirs.
+provisioned uid; a bump is a new revision and hash. The UPS dashboard's wattage panel has its
+query corrected on the way in; that figure is the draw of everything on the UPS, not of bastion
+alone.
 
 ## Other hosts
 
@@ -47,18 +46,16 @@ into the local Prometheus and Loki, and its firewall admits the pair only from t
 address, with a tailnet grant for the same ports ([opentofu skill](../opentofu/SKILL.md)). Nothing
 is authenticated, an accepted risk: a compromised host can push false data under its own name but
 read nothing; bastion stamps both `host` and `instance` with the sender, so it cannot pose as another
-host. Each always-on sender gets a critical `Host silent HOST` alert once its metrics have stopped for 10 minutes,
-since its own alerts, the edge's probes among them, stop with it and no data counts as fine.
-The workstations and inspiron send metrics and logs too, but are not `fleet.hosts.HOST.alwaysOn`: no `Host silent`, `Logs silent` or `Server login` alert, and none of the node
-alerts (failed or restarting units, full disks, low memory, OOM kills), since a machine that is shut,
-asleep or off the tailnet is normal and a games drive runs full; their metrics stay on the dashboards. Every sender retries its log pushes forever, so while bastion is out
+host. Each `fleet.hosts.HOST.alwaysOn` sender gets `Host silent HOST`, since its own alerts, the
+edge's probes among them, stop with it and no data counts as fine. The other senders get none of
+the per-host alerts (the `asleep` set in the module), since a machine that is shut, asleep or off
+the tailnet is normal and a games drive runs full. Every sender retries its log pushes forever, so while bastion is out
 of reach Alloy's queue fills and then stops reading the journal, which holds the backlog until the
 tailnet returns; Loki refuses pushed lines over a week old (its default ingestion window, apart
 from how long it keeps what it stored). Every Alloy, bastion's included, keeps its state under `/persist`, so it resumes
 from its journal position after a reboot instead of shipping the last 12 h again, but still skips
 lines older than 12 h, so a laptop rebooted after more than 12 h away loses the lines it never
-sent. Each always-on sender also gets a `Logs silent HOST` alert once Loki has taken nothing from it
-for 45 minutes, which catches a push that retries forever on a batch Loki keeps refusing.
+sent. `Logs silent HOST` catches a push that retries forever on a batch Loki keeps refusing.
 Bastion's own Alloy probes `https://auth.DOMAIN` through the gateway's wildcard record, so the
 LAN proxy's certificate and reachability get the same `Public endpoint down` and `Certificate
 expiring` alerts as the edge's. It also probes `auth.DOMAIN` at each `fleet.hosts.HOST.publicAddress`

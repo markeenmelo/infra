@@ -1,8 +1,7 @@
 # Secrets
 
-Only ciphertext enters Git; `.sops.yaml` owns the recipients, one exact rule per file. Claude
-never decrypts or edits a secret: it names the file, key and command and the operator runs it in a
-private terminal ([CLAUDE.md](../../../CLAUDE.md#autonomy)).
+Only ciphertext enters Git; `.sops.yaml` owns the recipients, one exact rule per file. Who decrypts
+and edits a secret: [CLAUDE.md](../../../CLAUDE.md#autonomy).
 
 **Never** paste a decrypted or generated value into chat, a command argument or Nix; commit editor
 backups of decrypted files; or add a plaintext placeholder to make a build pass. Removing
@@ -20,25 +19,22 @@ rotating every value its files held.
 
 ## Files
 
-| File | Recipients | Keys |
-|---|---|---|
-| `shared/login.yaml` | operator, bastion, thinkpad, beast | `marcos-password-hash` (`operator-login` in [access.nix](../../../modules/access.nix)): one password for `marcos`'s login and sudo on bastion and the workstations; edge has no `marcos` and is not a recipient, so the public host never holds the hash |
-| `hosts/HOST.yaml` | operator, HOST | `tailscale-auth-key` ([tailnet.md](tailnet.md)); on bastion also `authelia/{jwt,storage,smtp-password,USER-email,USER-password-hash,oidc-hmac,oidc-signing-key,ID-client-secret-hash}` ([services: identity](../services/identity.md)) and each OIDC app's `APP/oidc-client-secret`, Grafana's `grafana/{secret-key,admin-password,heartbeat-url}` and ntfy's `ntfy/{publisher-hash,publisher-token}` ([services: monitoring](../services/monitoring.md)), Jellyfin's `jellyfin/{api-key,password,ian-password}` ([services: jellyfin](../services/jellyfin.md)), the arr apps' `arr/{sonarr,radarr,prowlarr}-api-key`, `arr/{sonarr,radarr}-oidc-client-secret`, `arr/password`, the Private Internet Access account `pia/{username,password}`, `arr/sabnzbd-{api,nzb}-key`, `arr/{newshosting,tweaknews}-username`, `arr/newshosting-password`, `arr/easynews-{password,api-key}` and `arr/{ninjacentral,nzbgeek,althub}-api-key`, `arr/seerr-api-key` ([services: arr](../services/arr.md)), the restic password `backups/restic-password` and pCloud's rclone config `backups/rclone-pcloud` ([backups skill](../backups/SKILL.md)), the camera stream URLs `frigate-main`, `frigate-sub` ([services: frigate](../services/frigate.md)), `garage/{rpc-secret,admin-token,niks3-key-id,niks3-key-secret}` ([services: garage](../services/garage.md)), `niks3/{sign-key,api-token}` ([services: niks3](../services/niks3.md)), whose public half is `signingKey` in [niks3.nix](../../../modules/niks3.nix), and per exit node `vpn-exit/{ca,us,br}-auth-key` ([tailnet.md](tailnet.md)), and the agent MicroVM's `agents/{tailscale-auth-key,github-api-key,paseo-password,grafana-token}` (`github-api-key` is the GitHub App's private key, which stays on bastion) ([guests: agents](../guests/agents.md)) and the Hermes MicroVM's `hermes/{env,auth}` ([guests: hermes](../guests/hermes.md)), and Dorian's `dorian/token` ([services: dorian](../services/dorian.md)) |
-| `hosts/thinkpad.yaml` | operator, thinkpad | `tailscale-auth-key`, `wifi-psk` (MN-Home), `seneca/{identity,password}` (SenecaNET's WPA2-Enterprise profile), `nix-build-ssh-key` ([hosts: thinkpad](../hosts/thinkpad.md)) |
-| `hosts/beast.yaml` | operator, beast | `tailscale-auth-key` and `nix-build-ssh-key`, whose public half is `builderKeys.beast` in [builder.nix](../../../modules/builder.nix) and which sends every build to bastion; wired, no `wifi` module ([hosts: beast](../hosts/beast.md)) |
-| `hosts/inspiron.yaml` | operator, inspiron | `tailscale-auth-key`, `kids-wifi-psk` (MN-Kids's passphrase, also in `unifi/operator.yaml`), and its own `marcos-password-hash`, a password unlike the fleet's so the least-protected laptop never holds the hash that opens sudo elsewhere ([hosts: inspiron](../hosts/inspiron.md)) |
-| `shared/agents.yaml` | operator, bastion, thinkpad, beast | `agents/{claude-token,zai-api-key,kimi-api-key,minimax-api-key}`: the agent guest's Claude token and pi's provider keys, which the workstations' `agent` jail uses too ([guests: jail](../guests/jail.md)) |
-| `shared/github.yaml` | operator, thinkpad, beast | `nix-access-tokens`, one nix.conf line `access-tokens = github.com=TOKEN` holding a classic personal access token with `repo` scope, so evaluation and `tack update` read private repositories, including ones the operator only contributes to, and get the authenticated GitHub rate limit ([github-token.nix](../../../modules/github-token.nix)); it lands in `marcos`'s user nix.conf, never the system one, which the `deploy` account's Nix also reads, and `marcos`'s session sets `TACK_NIX_CONF_TOKENS=1`, so every tack command reads it too. The agent guest does not hold it, so a private pin does not evaluate there |
-| `shared/crowdsec.yaml` | operator, bastion, edge | `edge-bouncer-key`, which only reads ban decisions: bastion registers it, the edge's bouncer uses it ([proxy skill](../proxy/SKILL.md)) |
-| `tailscale/operator.yaml` | operator | Tailscale OAuth client, tailnet name, state passphrase ([opentofu skill](../opentofu/SKILL.md)) |
-| `porkbun/api.yaml` | operator, bastion | `PORKBUN_API_KEY`, `PORKBUN_SECRET_KEY` for bastion's DNS-01 ([proxy skill](../proxy/SKILL.md)) and the `tofu` app |
-| `porkbun/operator.yaml` | operator | state passphrase for the DNS records; the app adds `api.yaml` ([opentofu skill](../opentofu/SKILL.md)) |
-| `oracle/operator.yaml` | operator | `TF_VAR_tenancy_ocid`, `TF_VAR_user_ocid`, `TF_VAR_fingerprint`, `TF_VAR_private_key` (the API signing key, PEM), `TF_VAR_region` (the home region), `TF_VAR_alert_email` (where the spend alert goes), state passphrase ([opentofu skill](../opentofu/SKILL.md)); the `wake` app starts an instance with the same key ([wake.nix](../../../modules/wake.nix)) |
-| `unifi/operator.yaml` | operator | `UNIFI_API_KEY` for the gateway, the Wi-Fi passphrases by SSID, state passphrase ([opentofu skill](../opentofu/SKILL.md)) |
+A file's recipients are its rule in `.sops.yaml`; its keys are the `sops.secrets` declared beside
+their consumers (`grep -rn sopsFile modules` finds the shared files' readers).
 
-`agents/claude-token` in `shared/agents.yaml` is Claude Code's sign-in for the agent guest and the workstations' jail
-([guests: agents](../guests/agents.md)), the token from `claude setup-token`. It makes model requests only, so the guest has no Remote Control
-and none of the account's connectors, and one revocation signs it out.
+- `hosts/HOST.yaml`: what only that host reads, its `tailscale-auth-key` ([tailnet.md](tailnet.md))
+  first; on bastion also every app's and guest's credentials.
+- `shared/login.yaml`: `marcos`'s password hash for bastion and the workstations. Edge has no
+  `marcos` and inspiron keeps its own hash in its host file, so neither holds the hash that opens
+  sudo elsewhere.
+- `shared/agents.yaml`: the hosted model credentials the agents guest and the workstations' jail
+  share ([guests: agents](../guests/agents.md#credentials)).
+- `shared/github.yaml`: the workstations' `nix-access-tokens` line
+  ([github-token.nix](../../../modules/github-token.nix)); the agent guest does not hold it.
+- `shared/crowdsec.yaml`: the edge bouncer's read-only key ([proxy skill](../proxy/SKILL.md)).
+- `porkbun/api.yaml`: the Porkbun API pair, for bastion's DNS-01 and the `tofu` app.
+- `*/operator.yaml`: operator-only OpenTofu credentials and state passphrases
+  ([opentofu skill](../opentofu/SKILL.md)); the `wake` app also reads `oracle/operator.yaml`.
 
 ## Delivery
 
@@ -64,7 +60,7 @@ its `.sops.yaml` rule, and secret material anywhere in the tree.
 
 ## New host
 
-1. Operator shares the host's age recipient (above).
-2. Add the anchor and an exact `hosts/HOST.yaml` rule to `.sops.yaml`; add the host to each shared
-   rule whose file it reads.
-3. Operator runs `sops updatekeys -y` on those shared files and `sops edit` for the host file.
+A new host's recipient comes from `enroll` ([deploy.md](deploy.md#install)): add its anchor and an
+exact `hosts/HOST.yaml` rule, and the host to each shared rule whose file it reads.
+Then run `sops updatekeys -y` on each shared file the host now reads, and create its file with
+`sops edit secrets/hosts/HOST.yaml`.

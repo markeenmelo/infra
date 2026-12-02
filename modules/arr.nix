@@ -279,7 +279,7 @@ let
               NEWZNAB_APIKEY=$(< "$CREDENTIALS_DIRECTORY/easynews-api-key")
               export EASYNEWS_USER EASYNEWS_PASS NEWZNAB_APIKEY
               exec ${
-                lib.getExe (pkgs.callPackage ./easynews-indexer.pkg.nix { src = inputs.easynews-indexer; })
+                lib.getExe (pkgs.callPackage ../pkgs/easynews-indexer.nix { src = inputs.easynews-indexer; })
               } \
                 --bind 127.0.0.1:${toString easynewsPort} --threads 4
             '';

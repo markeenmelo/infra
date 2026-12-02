@@ -52,22 +52,16 @@ The switches combine in any order, before the command.
   read-only, and pi's own startup requests are off; the hosted providers are a `/model` away. The
   settings size pi's compaction for that model's window, which pi's defaults, made for hosted
   models, would exceed; the window is small, so long tool output still crowds it.
-- **Hosted models:** the jail holds the agent guest's credentials from `secrets/shared/agents.yaml`:
-  Claude Code's token and pi's Z.ai, Kimi and MiniMax keys, each readable only by the operator
-  on the workstation, bound read-only and exported under the guest's variable names
-  ([_agent-keys.nix](../../../modules/_agent-keys.nix) holds the one list), so pi's built-in
-  providers and `--claude`'s Claude Code sign in as the guest's do. The agent can read them and
-  send them out over the internet the jail reaches; rotate them as the guest's ([agents.md](agents.md#credentials)).
-  `/etc/claude-code/managed-settings.json` disables bypass mode, every hook and the status line,
-  and admits no permission rule and no MCP server but its own, of which it has none; and the
-  jail's `~/.claude/settings.json` is an empty file bound read-only. Without these, a session in
-  that home could leave a hook, an allow rule, an `apiKeyHelper` or a server that the next `--claude` would run without a prompt. Nor
-  is a home a boundary between the sessions that share it: a `~/.bashrc`, which Claude Code's
-  shell sources, or a `~/.claude/CLAUDE.md` left there runs or steers the next session. So
-  `--claude` gets its own home, `~/.local/state/agent-jail-claude`, which pi and `agent -- COMMAND`
-  never see; what Claude Code writes there passes its prompts, and `agent --claude -- COMMAND`,
-  which runs in that home without them, is for the operator's own commands. Its updater and non-essential traffic are off.
-  Its state, `~/.claude`, lives in that home.
+- **Hosted models:** the jail holds the agent guest's credentials
+  ([_agent-keys.nix](../../../modules/_agent-keys.nix), [agents.md](agents.md#credentials)), and
+  the agent can read them and send them out over the internet the jail reaches. The managed
+  settings and the empty, read-only `~/.claude/settings.json` in jail.nix keep a session from
+  leaving a hook, an allow rule, an `apiKeyHelper` or an MCP server that the next `--claude` would
+  run without a prompt. A home is no boundary between the sessions that share it either: a
+  `~/.bashrc`, which Claude Code's shell sources, or a `~/.claude/CLAUDE.md` runs or steers the next
+  one. So `--claude` gets its own home, which pi and `agent -- COMMAND` never see; `agent --claude
+  -- COMMAND` runs in that home without Claude Code's prompts, so it is for the operator's own
+  commands.
 - **Phone:** `--phone` binds `/dev/bus/usb` and `/sys`, which is every USB device the operator's
   account may open, not the phone alone: a security key or a smartcard reader too, so unplug those
   first. adb's key lives in the jail's home, so
