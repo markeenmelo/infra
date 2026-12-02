@@ -332,12 +332,12 @@ in
 {
   options.fleet.paseoPort = lib.mkOption {
     type = lib.types.port;
-    description = "Port on the agents guest where the Paseo daemon takes clients: it binds every interface and the guest's firewall admits the port on the tailnet interface alone; the `tofu` app hands it to `opentofu/tailscale` as `fleet_paseo_port`.";
+    description = "Port on the agents guest where the Paseo daemon takes clients: it binds every interface and the guest's firewall admits the port on the tailnet interface alone; the `tofu` app hands it to `opentofu/tailscale` as `fleet.ports.paseo`.";
   };
   config.fleet.paseoPort = 6767;
   options.fleet.agentsGrafanaPort = lib.mkOption {
     type = lib.types.port;
-    description = "Bastion port where the LAN proxy serves Grafana and nothing else, for the agents guest: the firewall admits it on the tailnet interface alone; the `tofu` app hands it to `opentofu/tailscale` as `fleet_agents_grafana_port`.";
+    description = "Bastion port where the LAN proxy serves Grafana and nothing else, for the agents guest: the firewall admits it on the tailnet interface alone; the `tofu` app hands it to `opentofu/tailscale` as `fleet.ports.agents_grafana`.";
   };
   config.fleet.agentsGrafanaPort = 4443;
 
