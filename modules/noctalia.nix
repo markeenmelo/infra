@@ -181,13 +181,13 @@
               {
                 name = "local";
                 kind = "path";
-                location = "${./noctalia-plugins}";
+                location = "${../assets/noctalia-plugins}";
                 enabled = true;
               }
               {
                 name = "pinned";
                 kind = "path";
-                location = "${pkgs.callPackage ./noctalia-plugins.pkg.nix { src = inputs.noctalia-plugins; }}";
+                location = "${pkgs.callPackage ../pkgs/noctalia-plugins.nix { src = inputs.noctalia-plugins; }}";
                 enabled = true;
               }
             ];

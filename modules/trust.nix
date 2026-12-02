@@ -7,12 +7,12 @@ in
     { config, pkgs, ... }:
     {
       checks.trust = pkgs.runCommand "trust" { } (
-        lib.throwIf (lib.importJSON ./trust.json != trust.hashed)
-          "modules/trust.json no longer matches what the hosts evaluate to: run `nix run .#trust`, read the diff and commit it"
+        lib.throwIf (lib.importJSON ../assets/trust.json != trust.hashed)
+          "assets/trust.json no longer matches what the hosts evaluate to: run `nix run .#trust`, read the diff and commit it"
           "touch $out"
       );
       apps.trust = {
-        meta.description = "trust: rewrite modules/trust.json from what every host evaluates to";
+        meta.description = "trust: rewrite assets/trust.json from what every host evaluates to";
         program = pkgs.writeShellApplication {
           name = "trust";
           runtimeInputs = [
@@ -21,8 +21,8 @@ in
           ];
           text = ''
             cd "$(git rev-parse --show-toplevel)"
-            install -m 644 ${pkgs.writeText "trust.json" (builtins.toJSON trust.hashed)} modules/trust.json
-            treefmt modules/trust.json
+            install -m 644 ${pkgs.writeText "trust.json" (builtins.toJSON trust.hashed)} assets/trust.json
+            treefmt assets/trust.json
           '';
         };
       };

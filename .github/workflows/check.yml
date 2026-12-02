@@ -48,12 +48,12 @@ jobs:
         run: nix flake check --all-systems --no-build --option allow-import-from-derivation false
       - name: Build the cheap checks
         run: nix build --no-link --print-build-logs .#checks.x86_64-linux.format .#checks.x86_64-linux.secrets .#checks.x86_64-linux.links
-      - name: Compare modules/trust.json with what the hosts evaluate to, where no module can replace the comparison
+      - name: Compare assets/trust.json with what the hosts evaluate to, where no module can replace the comparison
         if: steps.scope.outputs.cheap != 'true'
         run: |
           set -o pipefail
           nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).hashed" | jq -S . > "$RUNNER_TEMP/trust.json"
-          jq -S . modules/trust.json | diff -u - "$RUNNER_TEMP/trust.json"
+          jq -S . assets/trust.json | diff -u - "$RUNNER_TEMP/trust.json"
       - name: Validate the OpenTofu projects against their locked providers
         if: steps.scope.outputs.cheap != 'true'
         run: |

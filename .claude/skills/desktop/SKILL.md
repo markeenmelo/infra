@@ -60,7 +60,7 @@ immutable; its extensions, language servers and keymaps are declared in zed.nix.
   clock (`%A %H:%M`), agenda and weather; on the right the tray, tailnet, bluetooth, volume,
   network, CPU (as text), battery and notifications. Noctalia holds them
   ([noctalia.nix](../../../modules/noctalia.nix)), the agenda through this repository's own plugin
-  ([agenda](../../../modules/noctalia-plugins/agenda/widget.luau)). An item that holds
+  ([agenda](../../../assets/noctalia-plugins/agenda/widget.luau)). An item that holds
   more opens a `base01` popup next to
   it on click: the clock lists today's events, volume has a slider, and tailnet lists the exit
   nodes to switch to.
@@ -104,7 +104,7 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 - **Cursor:** Bibata Modern Classic, 24 px, through Stylix on the Linux laptops.
 - **Icons:** Papirus-Dark through Stylix for GTK apps on the Linux laptops; bar and
   status glyphs stay Nerd Font (see Rules).
-- **Wallpaper:** [wallpaper.jpg](../../../modules/wallpaper.jpg), set as Stylix's `image`, which
+- **Wallpaper:** [wallpaper.jpg](../../../assets/wallpaper.jpg), set as Stylix's `image`, which
   applies it. It is the only image in the look; nothing else is
   derived from it, since the colors come from Everforest, not from the picture.
 - **Lock screen:** the wallpaper, blurred, with the clock in NotoSans Nerd Font Propo and the password field on a

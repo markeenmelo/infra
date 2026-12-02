@@ -38,6 +38,7 @@ nix run .#tofu -- unifi plan       # plan an OpenTofu project
   [`.tack/pins.toml`](.tack/pins.toml) and imports every file under [`modules/`](modules/) with
   flake-parts and import-tree. Each file is one concern and sets every class it touches: NixOS
   and Home Manager. Importing a module enables it; there are no `enable` options.
+- [`pkgs/`](pkgs/): package expressions the modules call; [`assets/`](assets/): data and scripts they read.
 - [`modules/hosts/`](modules/hosts/): each host's facts, hardware, disk layout and the roles it
   imports.
 - [`opentofu/`](opentofu/): the Tailscale policy, the public DNS records, the UniFi network and the
