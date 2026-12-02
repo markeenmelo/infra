@@ -87,7 +87,6 @@
         packages = [
           config.formatter
           pkgs.jaq
-          pkgs.just
           pkgs.mkpasswd
           pkgs.openssl
           pkgs.sops
@@ -103,7 +102,6 @@
             {
               nativeBuildInputs = [
                 config.formatter
-                pkgs.just
               ];
             }
             ''
@@ -111,7 +109,6 @@
               chmod -R u+w tree
               cd tree
               treefmt --ci --tree-root .
-              just --fmt --check
               touch $out
             '';
         links = pkgs.runCommand "links" { } ''

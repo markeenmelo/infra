@@ -16,18 +16,20 @@ to be read; nothing here is meant to be reused as is.
 
 ## Quick start
 
-The dev shell provides `just`, `sops`, `openssl`, `mkpasswd`, `jaq` (jq in Rust) and the formatter. `just` lists the tasks; each wraps a
-flake app or a Nix command:
+The dev shell provides `sops`, `openssl`, `mkpasswd`, `jaq` (jq in Rust) and the formatter. Each task
+is a flake app (`nix flake show` lists them with a description) or a Nix command:
 
 ```sh
-direnv allow          # or: nix develop
-just                  # list every task
-just check            # evaluate every host and every check, building nothing
-just fmt              # format every file
-just trust            # rewrite the trust snapshot after changing logins, sudo, a firewall or secrets
-just switch           # switch the laptop you are on to this checkout
-just deploy bastion   # activate the committed checkout on bastion over the tailnet
-just tofu unifi plan  # plan an OpenTofu project
+direnv allow                       # or: nix develop
+nix eval --json .#nixosConfigurations --apply 'builtins.mapAttrs (_: host: host.config.system.build.toplevel.drvPath)' > /dev/null
+nix flake check --no-build --all-systems --option allow-import-from-derivation false
+                                   # the two lines above: evaluate every host and every check, building nothing
+nix fmt                            # format every file
+nix run .#trust                    # rewrite the trust snapshot after changing logins, sudo, a firewall or secrets
+nix run .#update                   # move every pin, then rewrite the trust snapshot
+nh os switch .                     # switch the laptop you are on to this checkout
+nix run .#deploy -- bastion        # activate the committed checkout on bastion over the tailnet
+nix run .#tofu -- unifi plan       # plan an OpenTofu project
 ```
 
 ## Layout
@@ -72,12 +74,12 @@ rollback: an activation that breaks the SSH path reverts by itself. The app refu
 tracked changes.
 
 ```sh
-just deploy HOST           # activate the committed checkout
-just deploy HOST --boot    # set the boot default only; no rollback
-just reboot HOST
-just deploy workstations   # the online hosts of a group: servers, workstations or all
-just unlock edge           # send the disk passphrase to the edge waiting in its initrd
-just switch                # the laptop switches itself
+nix run .#deploy -- HOST           # activate the committed checkout
+nix run .#deploy -- HOST --boot    # set the boot default only; no rollback
+nix run .#reboot -- HOST
+nix run .#deploy -- workstations   # the online hosts of a group: servers, workstations or all
+nix run .#unlock -- edge           # send the disk passphrase to the edge waiting in its initrd
+nh os switch .                     # the laptop switches itself
 ```
 
 Who builds what, the deploy account and recovery: the [operating skill: deploy](.claude/skills/operating/deploy.md).
@@ -89,9 +91,9 @@ wipes the disk, and it carries the host's SSH and tailnet identity so sops-nix d
 boot.
 
 ```sh
-just enroll HOST                          # a new host: make its identity on this machine
-just install HOST USER@ADDRESS IDENTITY   # a new host, with the directory enroll named
-just install HOST root@ADDRESS /mnt/old/persist   # a reinstall, identity carried off the old disk
+nix run .#enroll -- HOST                          # a new host: make its identity on this machine
+nix run .#install -- HOST USER@ADDRESS IDENTITY   # a new host, with the directory enroll named
+nix run .#install -- HOST root@ADDRESS /mnt/old/persist   # a reinstall, identity carried off the old disk
 ```
 
 The steps around these commands: the [operating skill: deploy](.claude/skills/operating/deploy.md#install); the
@@ -102,7 +104,7 @@ resizes its instance for the install).
 
 1. Give the host a tag in `enrollment` in [opentofu/tailscale](opentofu/tailscale/main.tf) and
    apply, which mints its tailnet key ([opentofu skill](.claude/skills/opentofu/SKILL.md)).
-2. `just enroll HOST` prints the three facts its configuration needs: the age recipient, the
+2. `nix run .#enroll -- HOST` prints the three facts its configuration needs: the age recipient, the
    tailnet address and the initrd host key.
 3. Add the recipient and a `hosts/HOST.yaml` rule to `.sops.yaml`
    ([operating skill: secrets](.claude/skills/operating/secrets.md#new-host)), then create the file with the
@@ -112,7 +114,7 @@ resizes its instance for the install).
    enrolled login on first boot: rotate the key first to have one
    ([operating skill: deploy](.claude/skills/operating/deploy.md#install)).
 4. Write `modules/hosts/HOST/`: `host.nix` (facts and the roles it imports), `hardware.nix` and
-   `disko.nix`, `git add` them, and `just check`.
+   `disko.nix`, `git add` them, and run the two check commands of the [quick start](#quick-start).
 5. Install as in [Bootstrap](#bootstrap), add the host to the table above, and delete the identity
    directory once it answers on the tailnet.
 
@@ -124,7 +126,7 @@ itself, and CI builds it only once [check.yml](.github/workflows/check.yml) has 
 
 [check.yml](.github/workflows/check.yml) has two jobs. `eval` runs on every pull request and on `main`: every
 system and check evaluates, the cheap `format`, `secrets` and `links` checks build, and the OpenTofu
-projects validate; a pull request that changes only Markdown and the `justfile` builds just the cheap checks and skips `linux`, since only those checks read them. `linux` runs
+projects validate; a pull request that changes only Markdown builds just the cheap checks and skips `linux`, since only those checks read them. `linux` runs
 only on the promotion, the pull request from `dev` into `main`, and builds the x86_64 checks whose derivation differs from
 `main`'s; `main` only moves by merging a promotion, so its push runs `eval` alone, and `gh workflow run check.yml --ref main` builds every check of `main` but the workstations' system closures when a promotion merged with a failed or cancelled `linux`; that run joins the tailnet too, as `main`, to read bastion's cache. It first fetches what the
 fleet's public caches hold, then joins the tailnet to read bastion's binary cache. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`host-HOST`, and `deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds the system itself whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before; the two deploy-rs checks are not built at all. Their other checks still build.

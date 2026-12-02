@@ -35,10 +35,10 @@ _: {
         }
         touch $out
       '';
-      apps.update-pins = {
-        meta.description = "update-pins: bump each NAME.pkg.nix in pins, every Caddy plugin, Grafana dashboard, the CrowdSec hub commit, tack's resolver, the GitHub Actions and the OpenTofu providers to the latest upstream, with their hashes";
+      apps.update = {
+        meta.description = "update: move every tack pin, then bump each NAME.pkg.nix in pins, every Caddy plugin, Grafana dashboard, the CrowdSec hub commit, tack's resolver, the GitHub Actions and the OpenTofu providers to the latest upstream, with their hashes, and rewrite the trust snapshot";
         program = pkgs.writeShellApplication {
-          name = "update-pins";
+          name = "update";
           excludeShellChecks = [ "SC2016" ];
           runtimeInputs = [
             pkgs.curl
@@ -53,9 +53,16 @@ _: {
             config.packages.tack
           ];
           text = lib.concatLines (
-            [ (builtins.readFile ./update-pins.sh) ]
+            [
+              ''cd "$(git rev-parse --show-toplevel)"''
+              "tack update"
+              (builtins.readFile ./update-pins.sh)
+            ]
             ++ lib.mapAttrsToList nixUpdate pins
-            ++ [ "update_providers" ]
+            ++ [
+              "update_providers"
+              "nix run .#trust"
+            ]
           );
         };
       };

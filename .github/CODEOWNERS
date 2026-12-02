@@ -4,7 +4,6 @@
 /.claude/ @markeenmelo
 /.claude/skills/
 /.mcp.json @markeenmelo
-/justfile @markeenmelo
 /.envrc @markeenmelo
 /flake.nix @markeenmelo
 /flake.lock @markeenmelo

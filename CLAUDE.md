@@ -32,7 +32,7 @@ exact command and ask for its output); query live state read-only through the
 Grafana and nixos MCP tools and `gh`; commit in small Conventional Commits (`type(scope): summary`,
 the body saying what changed and why), refactors and features apart; push branches, open pull
 requests into `dev`, answer reviewers and merge a clean round; prepare `deploy HOST` of a
-revision on `main` whose promotion pull request's `check` did not fail (`linux` passed, or was skipped because the promotion changed only Markdown and the `justfile`) and whose own `check` run passed (for a host in the `workstations` deploy group, also bastion's `prebuild.service` finished without failing after `main` reached it, since `linux` does not build those systems) and report the command, saying when it changes remote access (SSH, firewall,
+revision on `main` whose promotion pull request's `check` did not fail (`linux` passed, or was skipped because the promotion changed only Markdown) and whose own `check` run passed (for a host in the `workstations` deploy group, also bastion's `prebuild.service` finished without failing after `main` reached it, since `linux` does not build those systems) and report the command, saying when it changes remote access (SSH, firewall,
 Tailscale, users, sudo, deploy config) or data storage and persistence.
 
 **Ask first, naming the exact target and command:** any local activation, reboot, power-off,
@@ -114,7 +114,7 @@ service restarts, `tailscale serve`, file changes).
 - Run every shell snippet handed to the operator, or its closest local equivalent, first.
 - Edit, run the narrowest check that can fail on the change, fix, repeat, then commit. Before
   opening the pull request, `nix flake check` naming every affected x86_64 host; a branch that
-  changes only Markdown or the `justfile` needs the outPath comparison and the `format`, `secrets` and `links` checks. Where
+  changes only Markdown needs the outPath comparison and the `format`, `secrets` and `links` checks. Where
   the whole check cannot run, evaluate each check on its own, build the ones that can run here and say
   which were not built: CI builds hosts and VM tests only on the `dev` → `main` pull request, so an
   unbuilt change reaches `dev` unproven.

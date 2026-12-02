@@ -38,7 +38,7 @@ Secure Boot:
 ```sh
 sudo mkdir -p /persist/var/lib/sbctl /var/lib/sbctl && sudo mount --bind /persist/var/lib/sbctl /var/lib/sbctl
 sudo nix shell nixpkgs#sbctl -c sbctl create-keys
-just deploy inspiron                      # from the operator's machine
+nix run .#deploy -- inspiron              # from the operator's machine
 sudo sbctl verify                         # BOOTX64.EFI signed; kernels are checked by hash instead
 systemctl reboot --firmware-setup         # Secure Boot > Expert Key Management: custom mode, delete all keys
 sudo sbctl enroll-keys --microsoft
@@ -62,7 +62,7 @@ all of that succeeded. Boot the installer image with the old disk mounted read-o
 ```sh
 (umask 077 && ssh root@ADDRESS tar -C ROOT -cf - home/ian var/lib/bluetooth > ~/inspiron-keep.tar) &&
   tar -tf ~/inspiron-keep.tar home/ian var/lib/bluetooth > /dev/null &&
-  just install inspiron root@ADDRESS ROOT
+  nix run .#install -- inspiron root@ADDRESS ROOT
 ssh marcos@inspiron 'mkdir -m 700 /persist/home/marcos/restore && tar -C /persist/home/marcos/restore -xf -' < ~/inspiron-keep.tar &&
   ssh -t marcos@inspiron '(sudo systemctl stop display-manager bluetooth && { sudo loginctl terminate-user ian || true; } && sleep 3 &&
     sudo cp -a --reflink=auto /persist/home/marcos/restore/home/ian/. /persist/home/ian/ &&
