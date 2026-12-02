@@ -25,9 +25,7 @@ Only Neovim does (`everforest`, background `medium`, in [neovim.nix](../../../mo
 Zed, which ships no Everforest, takes Stylix's.
 
 Terminals and desktop chrome stay on Stylix. Ghostty starts [herdr](../../../modules/herdr.nix), the
-multiplexer, whose `terminal` theme follows Ghostty's Stylix palette; its prefix is `C-a`, with herdr's
-own keys after it (`v` and `-` split, `h` `j` `k` `l` focus, `r` resize mode) plus `H` `J` `K` `L` to resize
-directly, and its update and manifest checks are off, since Nix pins it. Zed's settings file is
+multiplexer, whose `terminal` theme follows Ghostty's Stylix palette; its keys are in herdr.nix. Zed's settings file is
 immutable; its extensions, language servers and keymaps are declared in zed.nix.
 
 ## Rules
@@ -56,14 +54,9 @@ immutable; its extensions, language servers and keymaps are declared in zed.nix.
 - **Grouping:** none: items sit flat on the bar, 8 px apart. An item shows only while it carries
   news (an event within two hours); a steady "all fine" state stays out of the bar and in its
   tooltip; only the CPU load always shows, as Omarchy's monitor does.
-- **Bar items:** on the left the launcher and the workspaces as plain numbers; in the center the
-  clock (`%A %H:%M`), agenda and weather; on the right the tray, tailnet, bluetooth, volume,
-  network, CPU (as text), battery and notifications. Noctalia holds them
-  ([noctalia.nix](../../../modules/noctalia.nix)), the agenda through this repository's own plugin
-  ([agenda](../../../assets/noctalia-plugins/agenda/widget.luau)). An item that holds
-  more opens a `base01` popup next to
-  it on click: the clock lists today's events, volume has a slider, and tailnet lists the exit
-  nodes to switch to.
+- **Bar items:** in [noctalia.nix](../../../modules/noctalia.nix), the agenda through this
+  repository's own plugin ([agenda](../../../assets/noctalia-plugins/agenda/widget.luau)). An item
+  that holds more opens a `base01` popup next to it on click.
 - **Notifications:** top right, `base01` background, a 2 px `base0D` border, or
   `base08` for critical ones.
 - **Icons:** Nerd Font glyphs in the text color; color only where it carries state.
@@ -121,44 +114,33 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 
 ## The Linux desktop role
 
-The role is one file per concern, each setting its NixOS and Home Manager halves: the base in
-[desktop.nix](../../../modules/desktop.nix) (Home Manager as a NixOS module, NetworkManager,
-Bluetooth, PipeWire (whose Bluetooth outputs never suspend when idle, since waking one drops the first seconds of sound), UPower, power-profiles-daemon for the bar's power profiles, the apps, Luciole
-as the file manager), [umbriel.nix](../../../modules/umbriel.nix)
-(the compositor session from nixpkgs' module, and `programs.umbriel.settings`, a config layered
-over Umbriel's packaged `config.toml`: tables merge by key and the last file wins, so only changes
-to stock are written; hosts and odyssey.nix add their outputs; `Mod + /` lists the keybinds),
-[noctalia.nix](../../../modules/noctalia.nix) (bar, launcher, notifications, lock, idle, the polkit agent, the greeter,
-whose output layout is derived from Umbriel's positions; apps it launches run as their own systemd
-units, so a shell restart does not take them down; the `desktop-config-HOST` check fails on any
-key either program's validator rejects or warns about). Noctalia and its greeter are nixpkgs' packages,
-served by cache.nixos.org. Umbriel (which brings its portal) and Luciole come from noctalia-dev's own
-flakes as tack pins, built against their own nixpkgs so `noctalia.cachix.org` serves them, each on its
-`cachix` branch, the newest commit CI cached; nixpkgs
-provides the NixOS and Home Manager modules Noctalia, its greeter and Umbriel plug into, while Luciole brings its own
-Home Manager module, so a Luciole bump can change its options too,
-[printing.nix](../../../modules/printing.nix) and
-[odyssey.nix](../../../modules/odyssey.nix) (the desk monitor's mode and DDC brightness). Wi-Fi
-profiles are their own `wifi` module ([wifi.nix](../../../modules/wifi.nix)), which a host
-imports beside the role, so a wired desktop holds no Wi-Fi secrets; Steam with Proton-GE, GameMode, MangoHud and the Umbriel rule for Steam games (tearing allowed, VRR always, pointer confined) are the `gaming` module ([gaming.nix](../../../modules/gaming.nix)), imported the same way by the thinkpad and beast, where Steam is an app in the Umbriel session with no gamescope session or boot entry of its own; Steam alone is its `steam` module, which the kiosk role imports. A game launched with `gamemoderun mangohud %command%` holds the `performance` power profile while it runs (a `powerprofilesctl launch` hold in the user unit `gamemode-performance`), and power-profiles-daemon returns to the profile set before it when the game exits, so the thinkpad's AC and battery switching keeps its say; the player is in the `gamemode` group, which GameMode's polkit rule requires for its governor and kernel tweaks; MangoHud stays hidden until Shift_R+F12 and takes its colors and fonts from Stylix. The tailnet client accepts bastion's subnet routes
-so the LANs stay reachable away from home; at home MN-Home is the Home LAN, which bastion does not
-advertise, so the laptop's own LAN stays on-link and only the printer, on the IoT LAN, goes
-through bastion. Bitwarden's desktop app is the SSH agent
-(`~/.bitwarden-ssh-agent.sock`), started at login ([bitwarden.nix](../../../modules/bitwarden.nix)). oo7 serves the Secret Service that apps keep their passwords in, unlocked
-with the login password at the greeter (`pam_oo7` on greetd, [noctalia.nix](../../../modules/noctalia.nix)); it moves gnome-keyring's keyrings
-into `~/.local/share/keyrings/v1` on its first start.
+One file per concern, each setting its NixOS and Home Manager halves:
+[desktop.nix](../../../modules/desktop.nix) (the base and the apps),
+[umbriel.nix](../../../modules/umbriel.nix), [noctalia.nix](../../../modules/noctalia.nix) (bar,
+launcher, notifications, lock, idle, polkit agent, greeter), [printing.nix](../../../modules/printing.nix),
+[odyssey.nix](../../../modules/odyssey.nix) (the desk monitor) and
+[bitwarden.nix](../../../modules/bitwarden.nix) (the SSH agent). A host imports
+[wifi.nix](../../../modules/wifi.nix) beside the role, so a wired desktop holds no Wi-Fi secrets,
+and [gaming.nix](../../../modules/gaming.nix) (thinkpad, beast); the kiosk role imports only its
+`steam` module.
 
-Idle locks, turns the screen off and suspends on the timers in
-[noctalia.nix](../../../modules/noctalia.nix), unless an app holds an idle inhibitor, as a browser
-does while a video plays; on battery two earlier timers there turn the screen off and suspend
-sooner. The idle suspend is skipped while the Nix daemon holds an `ssh-ng` connection (a build sent to bastion, or a deploy building on the host); Noctalia does not
-retry it, so the host then stays awake until next used. On battery `power-profile-ac` holds
-power-saver (a hold in the unit `power-saver-on-battery`, which outranks a game's performance hold) and caps the panel brightness, and on AC releases the hold and restores the brightness;
-the battery charges to 90% and resumes at
-85%. The btrfs scrub
-([desktop.nix](../../../modules/desktop.nix)) starts on AC only. Shutting the lid removes the built-in panel from the desktop, docked or not, and windows move
-to another display until it opens; undocked on AC that leaves no display until the lid opens or the
-idle timer suspends, and the idle lock still engages with no output, so opening the lid shows the
-lock screen. Shutting it suspends on
-battery only: on AC the idle timer does, since a monitor that sleeps drops off DRM and logind would
-read that as an undock.
+- PipeWire's Bluetooth outputs never suspend when idle: waking one drops the first seconds of sound.
+- `programs.umbriel.settings` is layered over Umbriel's packaged `config.toml` (tables merge by
+  key, the last file wins), so only changes to stock are written; `Mod + /` lists the keybinds.
+- Apps Noctalia launches run as their own systemd units, so a shell restart does not take them
+  down. The `desktop-config-HOST` check fails on any key Umbriel's or Noctalia's validator rejects or
+  warns about.
+- Luciole brings its own Home Manager module, so a Luciole bump can change its options too.
+- A game's `performance` hold ends when it exits, and the thinkpad's power-saver hold on battery
+  ([hardware.nix](../../../modules/hosts/thinkpad/hardware.nix)) outranks it. The player is in the
+  `gamemode` group, which GameMode's polkit rule requires.
+- The tailnet client accepts bastion's subnet routes so the LANs stay reachable away from home;
+  bastion does not advertise the Home LAN, so at home the laptop's own LAN stays on-link.
+- oo7 serves the Secret Service, unlocked with the login password at the greeter (`pam_oo7`);
+  on its first start it moves gnome-keyring's keyrings into `~/.local/share/keyrings/v1`.
+- Idle suspend is skipped while the Nix daemon holds an `ssh-ng` connection (a build sent to
+  bastion, or a deploy building on the host); Noctalia does not retry it, so the host then stays
+  awake until next used.
+- Shutting the lid removes the built-in panel, docked or not, and suspends on battery only: on AC
+  the idle timer does, since a monitor that sleeps drops off DRM and logind would read that as an
+  undock. With no display left the idle lock still engages, so opening the lid shows the lock screen.

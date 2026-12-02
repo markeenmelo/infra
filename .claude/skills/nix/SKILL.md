@@ -63,35 +63,31 @@ Answer each before the module is done; a reviewer will ask otherwise.
 ## Nix rules
 
 **Arguments** — request only what you use; inner modules take their own `lib`/`pkgs`. Every host
-follows the one `nixpkgs`. No overlays unless nixpkgs forces one, no `inputs.self` pass-through,
-no mixed package sets. `with` only for capability imports. Some pins keep the nixpkgs their upstream
-locked, because an upstream cache
-holds a package only as built against its own nixpkgs: `llm-agents` (Claude Code, pi,
-cursor-agent, rtk, Paseo and Hermes from numtide's cache) and noctalia-dev's pins (Umbriel and Luciole from
-Noctalia's cache). A package nixpkgs ships at the same release comes from nixpkgs, not a pin: `tack`,
-`nix-update`, Noctalia and its greeter.
+follows the one `nixpkgs`, except the pins that keep upstream's for its cache (Inputs). No overlays
+unless nixpkgs forces one, no `inputs.self` pass-through, no mixed package sets. `with` only for
+capability imports.
 
-**Merging** — let the module system merge; `//` is shallow and skips priorities, so it appears
-nowhere in Nix here: config shared between classes or hosts is a module both import, and a value
-built from several parts is `lib.mkMerge [ … ]` (inside module config) or `lib.listToAttrs`.
+**Merging** — no `//` anywhere: config shared between classes or hosts is a module both import,
+and a value built from several parts is `lib.mkMerge [ … ]` or `lib.listToAttrs`.
 `mkDefault` for policy a host may override; a non-obvious `mkForce` gets one sentence in the owning skill naming the attribute.
 Extend an upstream default list at its priority: `mkDefault (mkAfter …)`.
 
 **Inputs** — an input is a tack pin; a new one lists the transitive inputs it never uses in
 `omit_inputs`. Since the flake itself declares no inputs, flake-parts' `inputs'` and `self.inputs`
-are empty: read `inputs`. A package whose upstream flake is ahead of nixpkgs comes from a pin
+are empty: read `inputs`. A package nixpkgs ships at the same release comes from nixpkgs, not a
+pin (`tack`, `nix-update`, Noctalia and its greeter). One whose upstream flake is ahead of nixpkgs comes from a pin
 following its release tags, unless nixpkgs is close enough that its cached build beats compiling the pin (nh, just-lsp). Where upstream publishes a binary cache, the pin keeps upstream's
-nixpkgs, and tracks the branch upstream's CI caches when that is not a tag, so the cache serves it;
-otherwise it is built against our nixpkgs, unless that build is too large to repeat (Zed, Ghostty)
-or upstream says its flake is not for consumers (Tailscale). Paseo's daemon and
-desktop app come from llm-agents, which numtide caches, and only its NixOS module from the `paseo` pin, held to the same release by an assertion in agents.nix.
+nixpkgs, since the cache holds a package only as built against it, and tracks the branch upstream's CI caches when that is not a tag:
+`llm-agents` (Claude Code, pi, cursor-agent, rtk, Paseo and Hermes from numtide's cache) and
+noctalia-dev's pins (Umbriel and Luciole from Noctalia's cache). Otherwise the pin is built against our nixpkgs, unless that build is too large to repeat (Zed, Ghostty)
+or upstream says its flake is not for consumers (Tailscale).
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
 asleep, so every host gives up on an unreachable one sooner than Nix's defaults
 (`connect-timeout`, `download-attempts` in [base.nix](../../../modules/base.nix)), and `fallback` then
 builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Every host trusts, after bastion's
 cache and cache.nixos.org, the caches the pins' upstreams publish
 ([base.nix](../../../modules/base.nix)): numtide's for llm-agents, nix-community's, microvm's,
-and Noctalia's, and last the NixOS CUDA team's, which holds nixpkgs built with `cudaSupport` and serves nothing until a host turns that on. A cache serves a pin only where it keeps its own nixpkgs; a pin that follows ours rarely hits it.
+and Noctalia's, and last the NixOS CUDA team's, which holds nixpkgs built with `cudaSupport` and serves nothing until a host turns that on.
 
 **Apps** — every operator task is a flake app built with `writeShellApplication`; switch to
 `writers.writePython3Bin` past ~100 lines or when it parses data. Only workflow YAML and `.envrc`
@@ -104,22 +100,17 @@ over `nixosTest`; the VM tests, `storage` in [storage.nix](../../../modules/stor
 edge) and `deploy-sudo` in [deploy.nix](../../../modules/deploy.nix), need KVM, which the linux CI job enables. The `apps` check builds
 every flake app, which is what runs shellcheck on them, and `format` fails on unformatted Nix, OpenTofu, Luau, shell, TOML, JSON or YAML
 ([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`, and on a workflow that actionlint (its shell through shellcheck) or zizmor, offline, rejects; their exceptions are in [actionlint.yaml](../../../.github/actionlint.yaml) and [zizmor.yml](../../../.github/zizmor.yml). `links` fails on a relative Markdown link whose target is missing.
-`trust` ([trust.nix](../../../modules/trust.nix)) fails, at evaluation, when [trust.json](../../../assets/trust.json) differs from what [_trust.nix](../../../modules/_trust.nix) reads from every host and each of bastion's guests: one hash per kind of setting that decides who logs in, who becomes root, what the network and the proxy admit and who reads a secret; that file is the list. Store paths are in the hashes, so the program behind a wrapper or a hook counts and an update moves most of them.
-Those options can be set from any file, so the file turns such a change into an edit of a path [CODEOWNERS](../../../.github/CODEOWNERS) holds; `nix run .#trust` rewrites it, as `nix run .#update` does, and `nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).clear.HOST.KIND"` shows the value behind a hash. It sees values, not what a unit runs: a changed script passes. A module can replace the check, so [check.yml](../../../.github/workflows/check.yml) runs the same comparison itself, on `nixosConfigurations` with the function read from the file.
-What CI builds when is in [README.md](../../../README.md#ci) and [check.yml](../../../.github/workflows/check.yml), which builds every check when the base does not evaluate. A check whose derivation matches the base's is
-not rebuilt: a pull request into `main` builds what differs from `main`, and a push to `main` builds nothing, as `main` moves only by merging a promotion; the workstations' `deploy-activate-` and `deploy-schema-` checks, which hold their systems, are left out.
-A pull request into any other branch only evaluates and builds the cheap `format`, `secrets` and `links` checks, and one that changes only Markdown builds those checks alone, evaluating nothing else. A package that filters a source into the store while it is evaluated (a Python workspace read from a filtered copy of its source) cannot be evaluated read-only, so [check.yml](../../../.github/workflows/check.yml) and the README's check commands evaluate every host's system once before `nix flake check --no-build`. Assertions guard
+`trust` ([trust.nix](../../../modules/trust.nix)) fails, at evaluation, when [trust.json](../../../assets/trust.json) differs from what [_trust.nix](../../../modules/_trust.nix) reads from every host and each of bastion's guests: one hash per kind of setting that decides who logs in, who becomes root, what the network and the proxy admit and who reads a secret. Those options can be set from any file, so the snapshot turns such a change into an edit of a path [CODEOWNERS](../../../.github/CODEOWNERS) holds. `nix run .#trust` rewrites it (so does `nix run .#update`, as store paths are in the hashes); `nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).clear.HOST.KIND"` shows the value behind a hash. It sees values, not what a unit runs: a changed script passes. A module can replace `checks.trust`, so [check.yml](../../../.github/workflows/check.yml) repeats the comparison itself, with the function read from the file.
+What CI builds when: [README](../../../README.md#ci). A package that filters a source into the store while it is evaluated (a Python workspace read from a filtered copy of its source) cannot be evaluated read-only, so [check.yml](../../../.github/workflows/check.yml) and the README's check commands evaluate every host's system once before `nix flake check --no-build`. Assertions guard
 independently contributed policy, never a value against the expression that produced it.
 
-**Language** — `let`, never `rec`; `inherit` over repetition; conditional config through
-`mkIf`, `lib.optional`, `lib.optionals` and `lib.optionalString`, not `if` around whole attrsets.
+**Language** — no `rec`; no `if` around whole attrsets (`mkIf`, `lib.optionals` instead).
 A value computed from another option reads `config`, never a copy. Store paths come from
 interpolating a derivation, never a literal `/nix/store` path or `builtins.currentSystem`; no
 `--impure`, `getEnv` or import-from-derivation in anything a check or app evaluates.
 
 **Options** — every declared option has a type and a description, camelCase except when it names
-a package attribute; `enum` and `submodule` over `attrs`, `anything` or `raw`, so values are
-checked and the type extends across files. No `mkEnableOption` (import = enable).
+a package attribute; `enum` and `submodule` over `attrs`, `anything` or `raw`. No `mkEnableOption`.
 
 **Style** — `lib.getExe`, relative paths, `enableStrictShellChecks` on units whose scripts are this
 repository's. Comments follow [CLAUDE.md](../../../CLAUDE.md).
