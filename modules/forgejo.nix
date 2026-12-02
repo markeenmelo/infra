@@ -95,6 +95,14 @@ in
           mailer.ENABLED = false;
         };
       };
+      systemd.services."${name}-secrets" = {
+        unitConfig.RequiresMountsFor = [
+          root
+          cfg.repositoryRoot
+        ];
+        # the boot-time tmpfiles pass can run before the nofail mounts, so lay out and own the datasets once they are mounted
+        serviceConfig.ExecStartPre = "+${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}";
+      };
       systemd.services.${name} = {
         wants = [
           "authelia-main.service"
