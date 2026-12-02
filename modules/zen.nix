@@ -86,6 +86,7 @@ let
       Default = "Startpage";
     };
     Preferences = locked {
+      "browser.link.open_newwindow.override.external" = 7;
       "browser.urlbar.speculativeConnect.enabled" = false;
       "media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled" = true;
       "network.prefetch-next" = false;
