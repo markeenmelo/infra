@@ -55,7 +55,7 @@ nix run .#unlock -- HOST            # send the disk passphrase to a host waiting
 ```
 
 The `deploy` app refuses a run that names no host or group, has uncommitted tracked changes, or passes
-any flag outside its allow list, so none can skip the checks, turn a rollback off, stretch the confirm timeout or set SSH options; `clean` keeps the newest two generations, so
+any flag outside its allow list, so none can skip the checks, turn a rollback off, stretch the confirm timeout or set SSH options; it hands the checks the operator's GitHub token (`GITHUB_TOKEN`, else `gh auth token`) so their fetches are not rate limited; `clean` keeps the newest two generations, so
 the previous one stays in the Limine menu. Each node carries a deploy-rs group, `servers` for an
 `alwaysOn` host and `workstations` for the rest; a group deploys its online hosts in one run with
 `--groups`, building concurrently and activating one after another, and a failure rolls back the

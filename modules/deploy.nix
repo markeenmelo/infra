@@ -203,6 +203,7 @@ in
         program = pkgs.writeShellApplication {
           name = "deploy";
           runtimeInputs = [
+            pkgs.gh
             pkgs.git
             pkgs.jaq
           ];
@@ -234,6 +235,11 @@ in
             [ ''${#targets[@]} -gt 0 ] || { echo "deploy: no host in $target is online" >&2; exit 1; }
             groups=()
             [ "$target" = all ] || groups=(--groups "$target")
+            github_token=''${GITHUB_TOKEN:-$(gh auth token 2> /dev/null || true)}
+            if [ -n "$github_token" ]; then
+              NIX_CONFIG="''${NIX_CONFIG-}"$'\n'"access-tokens = github.com=$github_token"
+              export NIX_CONFIG
+            fi
             exec "$deploy" --targets "''${targets[@]}" "''${groups[@]}" "$@"
           '';
         };
