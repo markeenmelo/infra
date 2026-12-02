@@ -77,10 +77,7 @@ in
             SHOW_REGISTRATION_BUTTON = false;
             ENABLE_INTERNAL_SIGNIN = false;
           };
-          oauth2_client = {
-            ENABLE_AUTO_REGISTRATION = true;
-            USERNAME = "preferred_username";
-          };
+          oauth2_client.ENABLE_AUTO_REGISTRATION = true;
           openid = {
             ENABLE_OPENID_SIGNIN = false;
             ENABLE_OPENID_SIGNUP = false;
