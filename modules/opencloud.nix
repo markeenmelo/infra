@@ -32,13 +32,7 @@ in
   flake.modules.homeManager.desktop =
     { pkgs, ... }:
     let
-      client = pkgs.symlinkJoin {
-        inherit (pkgs.opencloud-desktop) name meta;
-        paths = [ pkgs.opencloud-desktop ];
-        nativeBuildInputs = [ pkgs.makeWrapper ];
-        # shortcut: Fusion instead of Stylix's Kvantum, whose missing QML style aborts the client; drop when either ships one
-        postBuild = "wrapProgram $out/bin/opencloud --set QT_STYLE_OVERRIDE Fusion";
-      };
+      client = pkgs.opencloud-desktop;
     in
     {
       home.packages = [ client ];

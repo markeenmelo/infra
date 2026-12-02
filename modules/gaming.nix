@@ -37,7 +37,6 @@ in
       programs.steam = {
         enable = true;
         extraCompatPackages = [ pkgs.proton-ge-bin ];
-        protontricks.enable = true;
       };
       nixpkgs.config.allowUnfreePackages = [
         "steam"

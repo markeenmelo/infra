@@ -43,7 +43,10 @@ in
         common
       ];
       stylix = {
-        targets.plymouth.logoAnimated = false;
+        targets = {
+          plymouth.logoAnimated = false;
+          qt.enable = false;
+        };
         cursor = {
           package = pkgs.bibata-cursors;
           name = "Bibata-Modern-Classic";
@@ -60,6 +63,7 @@ in
         {
           stylix.targets = {
             zen-browser.profileNames = [ "default" ];
+            qt.enable = false;
           };
         }
       ];
