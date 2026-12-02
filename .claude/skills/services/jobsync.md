@@ -46,11 +46,21 @@ JobSync keeps its own accounts and anyone who reaches the page can sign up; upst
 to close sign-up. Hosted model API keys are entered in its settings and stored encrypted with
 `jobsync/encryption-key`; losing that key loses the stored API keys, not the data.
 
+The OpenAI-compatible provider is the exception: JobSync reads its key only from the server's
+environment and sends it only to the URL in `OPENAI_COMPATIBLE_BASE_URL`, so the module sets
+that URL (MiniMax's API) and the key is `agents/minimax-api-key` from `secrets/shared/agents.yaml`, the one pi uses ([guests: agents](../guests/agents.md#credentials)), so rotating it there rotates both. The URL entered
+in JobSync's settings must match it, or the provider answers 401. Coding plans from Z.ai and
+Kimi forbid use outside their listed coding tools; MiniMax's plan key is the operator's call.
+
+The MCP endpoint, `/api/mcp` on the app's hostname, is on. Each client authenticates with a
+personal access token a person generates under Settings, Access Tokens; a token acts as that
+person with its scopes, expires in at most a year, and names the source of the jobs it adds.
+
 ## Secrets
 
 `jobsync/auth-secret`, `jobsync/encryption-key` and `jobsync/database-password` in
 `secrets/hosts/bastion.yaml`, rendered into the container's environment file. The password is hex
-because it sits in a URL.
+because it sits in a URL. The MiniMax key is pi's, from `secrets/shared/agents.yaml` (above).
 
 ```sh
 f=secrets/hosts/bastion.yaml

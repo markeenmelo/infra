@@ -32,26 +32,36 @@ in
       };
       users.groups.${name}.gid = 1001;
       sops = {
-        secrets = lib.listToAttrs (
-          map
-            (key: {
-              name = "${name}-${key}";
-              value = {
-                key = "${name}/${key}";
-                restartUnits = [ unit ] ++ lib.optional (key == "database-password") "${name}-database.service";
-              };
-            })
-            [
-              "auth-secret"
-              "encryption-key"
-              "database-password"
-            ]
-        );
+        secrets = lib.mkMerge [
+          (lib.listToAttrs (
+            map
+              (key: {
+                name = "${name}-${key}";
+                value = {
+                  key = "${name}/${key}";
+                  restartUnits = [ unit ] ++ lib.optional (key == "database-password") "${name}-database.service";
+                };
+              })
+              [
+                "auth-secret"
+                "encryption-key"
+                "database-password"
+              ]
+          ))
+          {
+            "${name}-openai-compatible-api-key" = {
+              sopsFile = ../secrets/shared/agents.yaml;
+              key = "agents/minimax-api-key";
+              restartUnits = [ unit ];
+            };
+          }
+        ];
         templates."${name}-env" = {
           content = ''
             AUTH_SECRET=${secret "auth-secret"}
             ENCRYPTION_KEY=${secret "encryption-key"}
             DATABASE_URL=postgresql://${name}:${secret "database-password"}@${gateway}:${toString config.services.postgresql.settings.port}/${name}
+            OPENAI_COMPATIBLE_API_KEY=${secret "openai-compatible-api-key"}
           '';
           restartUnits = [ unit ];
         };
@@ -138,7 +148,8 @@ in
           BUNDLED_DB = "0";
           NEXTAUTH_URL = "https://${name}.${domain}";
           AUTH_TRUST_HOST = "true";
-          MCP_ENABLED = "false";
+          MCP_ENABLED = "true";
+          OPENAI_COMPATIBLE_BASE_URL = "https://api.minimax.io/v1";
           TZ = config.time.timeZone;
         };
         environmentFiles = [ config.sops.templates."${name}-env".path ];

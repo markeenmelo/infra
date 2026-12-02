@@ -116,7 +116,7 @@ the tailnet's WireGuard.
 ## Credentials
 
 Whatever the guest holds, an injected prompt can use or leak. Bastion decrypts the Paseo password,
-the Grafana token (from `secrets/hosts/bastion.yaml`), the Claude token and pi's three provider keys (from `secrets/shared/agents.yaml`, which the workstations' jail reads too) into the same read-only share as the tailnet key, owned by uid 1000,
+the Grafana token (from `secrets/hosts/bastion.yaml`), the Claude token and pi's three provider keys (from `secrets/shared/agents.yaml`, which the workstations' jail reads too, and JobSync its MiniMax key) into the same read-only share as the tailnet key, owned by uid 1000,
 the uid of `marcos` in the guest and on bastion ([agents.nix](../../../modules/agents.nix) pins both), and every shell in the guest exports them; a changed token
 restarts the guest, through `agents-restart`. The GitHub token is minted on bastion, below.
 
