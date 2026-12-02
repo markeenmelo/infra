@@ -22,7 +22,7 @@ its fonts still come from Stylix: its target is disabled and the native theme is
 background and surfaces overridden from `base00`–`base02` so it sits on the same background as
 the rest.
 Only Neovim does (`everforest`, background `medium`, in [neovim.nix](../../../modules/neovim.nix));
-Zed and bat, which ship no Everforest, take Stylix's.
+Zed, which ships no Everforest, takes Stylix's.
 
 Terminals and desktop chrome stay on Stylix. Ghostty starts [herdr](../../../modules/herdr.nix), the
 multiplexer, whose `terminal` theme follows Ghostty's Stylix palette; its prefix is `C-a`, with herdr's
@@ -102,7 +102,7 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 ## Cursor, icons and wallpaper
 
 - **Cursor:** Bibata Modern Classic, 24 px, through Stylix on the Linux laptops.
-- **Icons:** Papirus-Dark through Stylix for GTK and Qt apps on the Linux laptops; bar and
+- **Icons:** Papirus-Dark through Stylix for GTK apps on the Linux laptops; bar and
   status glyphs stay Nerd Font (see Rules).
 - **Wallpaper:** [wallpaper.jpg](../../../modules/wallpaper.jpg), set as Stylix's `image`, which
   applies it. It is the only image in the look; nothing else is
@@ -112,25 +112,12 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 
 ## Toolkits and sound
 
-- **GTK and Qt:** themed by Stylix (adw-gtk3 dark for GTK, Qt following it), never a second
-  theme engine; dark mode is on everywhere it can be asked for.
+- **GTK and Qt:** GTK is themed by Stylix (adw-gtk3 dark), never a second theme engine; Stylix's
+  Qt target, which would bring Kvantum, is off; NixOS's `qt` module gives Qt apps the adwaita-dark style instead; dark mode is
+  on everywhere it can be asked for.
 - **Sound:** no event or notification sounds; alerts are visual.
 - **System accent:** where the OS has one, it is blue, matching
   `base0D`.
-
-## Game Mode
-
-The `game-mode` module in [gaming.nix](../../../modules/gaming.nix) is Jovian's `gamescope-wayland`
-session. On beast and thinkpad it is a boot specialisation beside Umbriel, keeping the normal greeter,
-login and desktop default; on inspiron it is the only session ([Inspiron](../hosts/inspiron.md)). It
-forces `services.upower.criticalPowerAction` to `PowerOff` rather than ignoring critical battery outside Steam.
-Valve's helpers would let any user, even a remote one, run root scripts such as formatting a device or a factory reset without a password; Jovian's Steam calls them through its own `pkexec` stub, which never elevates, so a polkit rule there denies every `org.valve.policykit.` action, and the Steam Deck's setuid display-calibration wrapper is off. No Steam Deck hardware profile is enabled.
-
-Steam settings belong to the player's Home Manager `steam-config` module, not every local account.
-Game Mode waits for the patcher to finish: its service `Type` is forced to `oneshot` because
-upstream's `exec` only orders process startup, not the shortcut write. A running Steam session is
-left alone; changes wait for a later activation with Steam closed. The module sets no global Proton
-choice or launch options.
 
 ## The Linux desktop role
 
@@ -153,7 +140,7 @@ Home Manager module, so a Luciole bump can change its options too,
 [printing.nix](../../../modules/printing.nix) and
 [odyssey.nix](../../../modules/odyssey.nix) (the desk monitor's mode and DDC brightness). Wi-Fi
 profiles are their own `wifi` module ([wifi.nix](../../../modules/wifi.nix)), which a host
-imports beside the role, so a wired desktop holds no Wi-Fi secrets; Steam with Proton-GE and protontricks, GameMode, MangoHud and the Umbriel rule for Steam games (tearing allowed, VRR always, pointer confined) are the `gaming` module ([gaming.nix](../../../modules/gaming.nix)), imported the same way by the thinkpad and beast; Steam alone is its `steam` module, which the kiosk role imports. A game launched with `gamemoderun mangohud %command%` holds the `performance` power profile while it runs (a `powerprofilesctl launch` hold in the user unit `gamemode-performance`), and power-profiles-daemon returns to the profile set before it when the game exits, so the thinkpad's AC and battery switching keeps its say; the player is in the `gamemode` group, which GameMode's polkit rule requires for its governor and kernel tweaks; MangoHud stays hidden until Shift_R+F12 and takes its colors and fonts from Stylix. The tailnet client accepts bastion's subnet routes
+imports beside the role, so a wired desktop holds no Wi-Fi secrets; Steam with Proton-GE, GameMode, MangoHud and the Umbriel rule for Steam games (tearing allowed, VRR always, pointer confined) are the `gaming` module ([gaming.nix](../../../modules/gaming.nix)), imported the same way by the thinkpad and beast, where Steam is an app in the Umbriel session with no gamescope session or boot entry of its own; Steam alone is its `steam` module, which the kiosk role imports. A game launched with `gamemoderun mangohud %command%` holds the `performance` power profile while it runs (a `powerprofilesctl launch` hold in the user unit `gamemode-performance`), and power-profiles-daemon returns to the profile set before it when the game exits, so the thinkpad's AC and battery switching keeps its say; the player is in the `gamemode` group, which GameMode's polkit rule requires for its governor and kernel tweaks; MangoHud stays hidden until Shift_R+F12 and takes its colors and fonts from Stylix. The tailnet client accepts bastion's subnet routes
 so the LANs stay reachable away from home; at home MN-Home is the Home LAN, which bastion does not
 advertise, so the laptop's own LAN stays on-link and only the printer, on the IoT LAN, goes
 through bastion. Bitwarden's desktop app is the SSH agent

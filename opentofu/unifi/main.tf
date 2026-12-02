@@ -41,22 +41,18 @@ variable "wlan_passphrases" {
   }
 }
 
-variable "fleet_game_cache" {
-  description = "Bastion's game cache address and the download names DNS sends to it, from fleet.hosts.bastion.lan.gameCache and modules/_game-cache-names.nix; the tofu app sets it."
+variable "fleet" {
+  description = "Fleet facts from modules/opentofu.nix; the tofu app sets it."
   type = object({
-    address = string
-    names   = list(string)
+    domain     = string
+    game_cache = object({ address = string, names = list(string) })
+    lan = map(object({
+      address    = string
+      gateway    = string
+      mac        = string
+      syslogPort = number
+    }))
   })
-}
-
-variable "fleet_lan" {
-  description = "LAN facts per wired fleet host, from fleet.hosts.*.lan; the tofu app sets it."
-  type = map(object({
-    address    = string
-    gateway    = string
-    mac        = string
-    syslogPort = number
-  }))
 }
 
 # shortcut: the gateway's certificate is self-signed, verify it once it serves one for the domain
@@ -66,14 +62,9 @@ provider "unifi" {
   http_max_retries = 3
 }
 
-variable "fleet_domain" {
-  description = "The fleet's domain, from fleet.domain; the tofu app sets it."
-  type        = string
-}
-
 locals {
-  domain  = var.fleet_domain
-  bastion = var.fleet_lan.bastion
+  domain  = var.fleet.domain
+  bastion = var.fleet.lan.bastion
   vlans   = { Homelab = 2, Cameras = 3, IoT = 4, Home = 10, Kids = 20 }
   vlan_of = { for name, id in local.vlans : id => name }
   network = merge({ Default = unifi_network.default.id }, { for name, net in unifi_network.vlan : name => net.id })
@@ -129,8 +120,8 @@ locals {
       "Allow Home to IoT media and printer"           = { from = "Home", to = "IoT", to_ips = local.role.shared }
       "Allow IoT to Bastion HTTPS"                    = { from = "IoT", from_ips = local.role.player, to = "Homelab", to_ips = [local.bastion.address], protocol = "tcp", port = 443 }
       "Allow Kids to Bastion HTTPS"                   = { from = "Kids", to = "Homelab", to_ips = [local.bastion.address], protocol = "tcp", port = 443 }
-      "Allow Home to game cache"                      = { from = "Home", to = "Homelab", to_ips = [var.fleet_game_cache.address], protocol = "tcp", ports = "Bastion LAN TCP" }
-      "Allow Kids to game cache"                      = { from = "Kids", to = "Homelab", to_ips = [var.fleet_game_cache.address], protocol = "tcp", ports = "Bastion LAN TCP" }
+      "Allow Home to game cache"                      = { from = "Home", to = "Homelab", to_ips = [var.fleet.game_cache.address], protocol = "tcp", ports = "Bastion LAN TCP" }
+      "Allow Kids to game cache"                      = { from = "Kids", to = "Homelab", to_ips = [var.fleet.game_cache.address], protocol = "tcp", ports = "Bastion LAN TCP" }
       "Allow Frigate to Tapo C120"                    = { from = "Homelab", from_ips = [local.bastion.address], to = "Cameras", to_ips = [local.clients["Front Yard Camera"].ip], protocol = "tcp", ports = "Camera streams" }
       "Allow Bastion-routed tailnet clients to IoT"   = { from = "Homelab", from_ips = [local.bastion.address], to = "IoT", to_ips = local.role.shared }
       "Allow Bastion-routed tailnet clients to Kids"  = { from = "Homelab", from_ips = [local.bastion.address], to = "Kids" }
@@ -262,10 +253,10 @@ resource "unifi_dns_record" "wildcard" {
 }
 
 resource "unifi_dns_record" "game_cache" {
-  for_each = toset(var.fleet_game_cache.names)
+  for_each = toset(var.fleet.game_cache.names)
   name     = each.value
   type     = "A"
-  record   = var.fleet_game_cache.address
+  record   = var.fleet.game_cache.address
   ttl      = 300
 }
 

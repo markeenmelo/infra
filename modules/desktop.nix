@@ -142,13 +142,11 @@ in
     {
       imports = [ inputs.luciole.homeModules.default ];
       home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [
-        pkgs.file-roller
         pkgs.loupe
         pkgs.papers
         pkgs.telegram-desktop
         pkgs.whatsapp-electron
         pkgs.spotify
-        pkgs.bruno
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop
         pkgs.wl-clipboard
       ];

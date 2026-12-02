@@ -23,7 +23,7 @@ The guest's Nix store is a read-only image built with bastion, under a writable 
 that matters is pushed. Three images live there: `store.img` (the overlay, deleted before every
 start because the guest's Nix database starts empty), `state.img` (`/var/lib`: the tailnet node,
 the SSH host key) and `home.img` (`/home`). The root is memory and is lost on restart, and builds write their temporary files there. Evaluating
-the whole flake (`just check`) fits in the guest's memory; a large build may not, since building
+the whole flake (the README's check commands) fits in the guest's memory; a large build may not, since building
 bastion's hermes runner here filled that root, so where the whole check cannot run here,
 [CLAUDE.md](../../../CLAUDE.md#method) says what to run instead.
 

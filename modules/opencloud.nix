@@ -36,7 +36,7 @@ in
         inherit (pkgs.opencloud-desktop) name meta;
         paths = [ pkgs.opencloud-desktop ];
         nativeBuildInputs = [ pkgs.makeWrapper ];
-        # shortcut: Fusion instead of Stylix's Kvantum, whose missing QML style aborts the client; drop when either ships one
+        # shortcut: Fusion instead of the session's adwaita-dark, untested with this client since Kvantum's missing QML style aborted it; drop once it runs under adwaita-dark
         postBuild = "wrapProgram $out/bin/opencloud --set QT_STYLE_OVERRIDE Fusion";
       };
     in

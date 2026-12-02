@@ -94,22 +94,21 @@ cache and cache.nixos.org, the caches the pins' upstreams publish
 and Noctalia's, and last the NixOS CUDA team's, which holds nixpkgs built with `cudaSupport` and serves nothing until a host turns that on. A cache serves a pin only where it keeps its own nixpkgs; a pin that follows ours rarely hits it.
 
 **Apps** — every operator task is a flake app built with `writeShellApplication`; switch to
-`writers.writePython3Bin` past ~100 lines or when it parses data. Only workflow YAML, `.envrc` and
-the `justfile` stay outside Nix; a recipe only names a flake app or a Nix or nh command, with no
-logic beyond picking the platform's switch.
+`writers.writePython3Bin` past ~100 lines or when it parses data. Only workflow YAML and `.envrc`
+stay outside Nix.
 
 **Checks** — a check that needs a host's `pkgs` sits under `flake.checks.${fleet.hosts.HOST.system}`;
 one that needs only tools stays in `perSystem`. A check made for every NixOS host that runs a
 service goes through [_host-checks.nix](../../../modules/_host-checks.nix) (name, enabled predicate, derivation). Prefer `runCommand` assertions on generated config
 over `nixosTest`; the VM tests, `storage` in [storage.nix](../../../modules/storage.nix) (`storage-perlless` for the
 edge) and `deploy-sudo` in [deploy.nix](../../../modules/deploy.nix), need KVM, which the linux CI job enables. The `apps` check builds
-every flake app, which is what runs shellcheck on them, and `format` fails on unformatted Nix, OpenTofu, Luau, shell, TOML, JSON, YAML or
-`justfile` ([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`, and on a workflow that actionlint (its shell through shellcheck) or zizmor, offline, rejects; their exceptions are in [actionlint.yaml](../../../.github/actionlint.yaml) and [zizmor.yml](../../../.github/zizmor.yml). `links` fails on a relative Markdown link whose target is missing.
+every flake app, which is what runs shellcheck on them, and `format` fails on unformatted Nix, OpenTofu, Luau, shell, TOML, JSON or YAML
+([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`, and on a workflow that actionlint (its shell through shellcheck) or zizmor, offline, rejects; their exceptions are in [actionlint.yaml](../../../.github/actionlint.yaml) and [zizmor.yml](../../../.github/zizmor.yml). `links` fails on a relative Markdown link whose target is missing.
 `trust` ([trust.nix](../../../modules/trust.nix)) fails, at evaluation, when [trust.json](../../../modules/trust.json) differs from what [_trust.nix](../../../modules/_trust.nix) reads from every host and each of bastion's guests: one hash per kind of setting that decides who logs in, who becomes root, what the network and the proxy admit and who reads a secret; that file is the list. Store paths are in the hashes, so the program behind a wrapper or a hook counts and an update moves most of them.
-Those options can be set from any file, so the file turns such a change into an edit of a path [CODEOWNERS](../../../.github/CODEOWNERS) holds; `just trust` rewrites it, as `just update` does, and `nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).clear.HOST.KIND"` shows the value behind a hash. It sees values, not what a unit runs: a changed script passes. A module can replace the check, so [check.yml](../../../.github/workflows/check.yml) runs the same comparison itself, on `nixosConfigurations` with the function read from the file.
+Those options can be set from any file, so the file turns such a change into an edit of a path [CODEOWNERS](../../../.github/CODEOWNERS) holds; `nix run .#trust` rewrites it, as `nix run .#update` does, and `nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).clear.HOST.KIND"` shows the value behind a hash. It sees values, not what a unit runs: a changed script passes. A module can replace the check, so [check.yml](../../../.github/workflows/check.yml) runs the same comparison itself, on `nixosConfigurations` with the function read from the file.
 What CI builds when is in [README.md](../../../README.md#ci) and [check.yml](../../../.github/workflows/check.yml), which builds every check when the base does not evaluate. A check whose derivation matches the base's is
-not rebuilt: a pull request into `main` builds what differs from `main`, and a push to `main` builds nothing, as `main` moves only by merging a promotion; the workstations' `host-`, `deploy-activate-` and `deploy-schema-` checks are left out.
-A pull request into any other branch only evaluates and builds the cheap `format`, `secrets` and `links` checks, and one that changes only Markdown and the `justfile` builds those checks alone, evaluating nothing else. A package that filters a source into the store while it is evaluated (a Python workspace read from a filtered copy of its source) cannot be evaluated read-only, so [check.yml](../../../.github/workflows/check.yml) and `just check` evaluate every host's system once before `nix flake check --no-build`. Assertions guard
+not rebuilt: a pull request into `main` builds what differs from `main`, and a push to `main` builds nothing, as `main` moves only by merging a promotion; the workstations' `deploy-activate-` and `deploy-schema-` checks, which hold their systems, are left out.
+A pull request into any other branch only evaluates and builds the cheap `format`, `secrets` and `links` checks, and one that changes only Markdown builds those checks alone, evaluating nothing else. A package that filters a source into the store while it is evaluated (a Python workspace read from a filtered copy of its source) cannot be evaluated read-only, so [check.yml](../../../.github/workflows/check.yml) and the README's check commands evaluate every host's system once before `nix flake check --no-build`. Assertions guard
 independently contributed policy, never a value against the expression that produced it.
 
 **Language** — `let`, never `rec`; `inherit` over repetition; conditional config through
@@ -127,10 +126,9 @@ repository's. Comments follow [CLAUDE.md](../../../CLAUDE.md).
 
 ## Package updates
 
-`just update` is the only updater: it runs `tack update`, which moves a pin with a `tag` template
+`nix run .#update` ([pins.nix](../../../modules/pins.nix)) is the only updater: it runs `tack update`, which moves a pin with a `tag` template
 to its newest matching release tag and every other pin to its branch head (on a host with the
-GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then the `update-pins`
-app ([pins.nix](../../../modules/pins.nix)). nix-update bumps each `NAME.pkg.nix` in `pins` with its
+GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, each in a fresh evaluation that reads the moved pins, the `update-pins` app and `trust`. nix-update bumps each `NAME.pkg.nix` in `pins` with its
 hashes, and [update-pins.sh](../../../modules/update-pins.sh) bumps what nix-update cannot see
 (Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock, the SHA-pinned actions through pinact). The operator reads the
@@ -149,7 +147,7 @@ hash keeps the old tree where cached and fails elsewhere; `nix run .#tack -- upd
 own version literal so only that line is rewritten.
 
 [vulnix.yml](../../../.github/workflows/vulnix.yml) scans each server's runtime closure weekly against NIST's CVEs (the always-on hosts; the workstations are not scanned), one job per host on a runner
-of its architecture (`ubuntu-24.04-arm` for edge), built from the public caches that host trusts; the workflow says what fails a run. vulnix matches by name and version, so most matches are
+of its architecture (`ubuntu-24.04-arm` for edge), built from the public caches that host trusts, and reports its findings in the run summary without failing. vulnix matches by name and version, so most matches are
 another project with the same name or a CVE nixpkgs already patches. A confirmed false positive
 or an accepted risk goes in [vulnix.toml](../../../vulnix.toml) as a section per package with
 `cve`, `comment` and an `until` date, so it comes back for review; a real one is fixed by the

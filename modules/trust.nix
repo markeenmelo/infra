@@ -8,7 +8,7 @@ in
     {
       checks.trust = pkgs.runCommand "trust" { } (
         lib.throwIf (lib.importJSON ./trust.json != trust.hashed)
-          "modules/trust.json no longer matches what the hosts evaluate to: run `just trust`, read the diff and commit it"
+          "modules/trust.json no longer matches what the hosts evaluate to: run `nix run .#trust`, read the diff and commit it"
           "touch $out"
       );
       apps.trust = {

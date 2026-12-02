@@ -7,7 +7,7 @@ only, nothing of bastion, the LANs or the tailnet reachable but the home gateway
 ([agents.md](agents.md) names that limit), no login, journal on the console
 and so in `microvm@hermes`'s log. Inside runs
 [Hermes Agent](https://github.com/NousResearch/hermes-agent) through upstream's own NixOS
-module, from the `hermes-agent` tack pin, which follows the `v0.{version}` tag template in `.tack/pins.toml` that `just update`
+module, from the `hermes-agent` tack pin, which follows the `v0.{version}` tag template in `.tack/pins.toml` that `nix run .#update`
 moves to the newest matching tag ([nix skill](../nix/SKILL.md)). Only the module comes
 from that pin, so it follows the fleet's nixpkgs. The package is llm-agents' `hermes-agent`, which
 numtide's cache serves, so nothing is compiled. It can trail the module by patch releases; an
