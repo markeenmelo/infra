@@ -30,6 +30,8 @@
         "/srv/immich"
         "/srv/opencloud"
         "/srv/nixflix-state"
+        "/srv/forgejo"
+        "/srv/forgejo/repositories"
       ];
       datasets = map (root: config.fileSystems.${root}.device) roots;
       inSnapshot =
@@ -88,13 +90,25 @@
       };
       assertions =
         map
-          (path: {
-            assertion = lib.any (root: path == root || lib.hasPrefix "${root}/" path) (lib.tail roots);
-            message = "${path} holds household data but is outside every backup root.";
-          })
+          (
+            path:
+            let
+              mount = lib.last (
+                lib.sort (a: b: lib.stringLength a < lib.stringLength b) (
+                  lib.filter (m: path == m || lib.hasPrefix "${m}/" path) (lib.attrNames config.fileSystems)
+                )
+              );
+            in
+            {
+              assertion = lib.elem mount (lib.tail roots);
+              message = "${path} holds household data on ${mount}, which is not a backup root.";
+            }
+          )
           [
             config.services.immich.mediaLocation
             config.services.opencloud.stateDir
+            config.services.forgejo.stateDir
+            config.services.forgejo.repositoryRoot
           ];
 
       services.postgresqlBackup = {

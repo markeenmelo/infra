@@ -6,6 +6,8 @@
       datasets = {
         "/srv" = "apps/srv";
         "/srv/postgresql" = "apps/postgresql";
+        "/srv/forgejo" = "apps/forgejo";
+        "/srv/forgejo/repositories" = "tank/forgejo";
         "/srv/nixflix-state" = "apps/nixflix";
         "/srv/immich" = "tank/immich";
         "/srv/opencloud" = "tank/opencloud";
@@ -78,8 +80,8 @@
         sanoid = {
           enable = true;
           datasets = lib.mkMerge [
-            (lib.genAttrs [ "apps/srv" "apps/postgresql" "apps/nixflix" ] (_: snapshots 24 3))
-            (lib.genAttrs [ "tank/immich" "tank/opencloud" ] (_: snapshots 0 3))
+            (lib.genAttrs [ "apps/srv" "apps/postgresql" "apps/nixflix" "apps/forgejo" ] (_: snapshots 24 3))
+            (lib.genAttrs [ "tank/immich" "tank/opencloud" "tank/forgejo" ] (_: snapshots 0 3))
           ];
         };
       };

@@ -50,6 +50,7 @@ variable "fleet" {
       agents_grafana = number
       llama          = number
       state          = number
+      forgejo_ssh    = number
     })
   })
 }
@@ -106,6 +107,7 @@ locals {
       { src = ["thinkpad", "tag:agent"], dst = ["beast"], ip = ["tcp:${var.fleet.ports.llama}"] },
       { src = ["edge"], dst = ["bastion"], ip = ["tcp:${var.fleet.ports.public}", "tcp:${var.fleet.ports.bans}"] },
       { src = local.operators, dst = ["bastion"], ip = ["tcp:${var.fleet.ports.state}"] },
+      { src = local.admin_clients, dst = ["bastion"], ip = ["tcp:${var.fleet.ports.forgejo_ssh}"] },
       { src = concat(local.admin_clients, ["tag:kid", "tag:ci"]), dst = ["bastion"], ip = ["tcp:${var.fleet.ports.nix_cache}", "tcp:${var.fleet.ports.garage}"] },
       { src = concat(local.admin_clients, ["group:members"]), dst = ["bastion"], ip = ["tcp:443", "udp:443"] },
       { src = local.admin_clients, dst = [var.fleet.lan.bastion.gateway], ip = ["tcp:443"] },
@@ -116,13 +118,13 @@ locals {
     ])
     tests = concat([for host, ports in local.telemetry : { src = host, proto = "tcp", accept = [for port in ports : "bastion:${port}"], deny = [for port in setsubtract(flatten(values(local.telemetry)), ports) : "bastion:${port}"] }], [
       { src = "tag:admin-client", proto = "tcp", accept = ["tag:server:22", "tag:agent:22", "tag:agent:${var.fleet.ports.paseo}", "tag:kid:22"] },
-      { src = "tag:kid", proto = "tcp", accept = local.nix_cache, deny = concat(["bastion:22", "bastion:${var.fleet.ports.public}", "bastion:${var.fleet.ports.bans}", "edge:22", "tag:admin-client:22", "tag:agent:22", "tag:agent:${var.fleet.ports.paseo}", "bastion:443", "bastion:${var.fleet.ports.agents_grafana}", "bastion:53", "bastion:${var.fleet.ports.state}"], [for port in setsubtract(flatten(values(local.telemetry)), flatten([for host, tags in local.enrollment : lookup(local.telemetry, host, []) if contains(tags, "tag:kid")])) : "bastion:${port}"]) },
-      { src = "thinkpad", proto = "tcp", accept = concat(local.nix_cache, ["bastion:${var.fleet.ports.state}", "${var.fleet.game_cache.address}:80", "${var.fleet.game_cache.address}:443"]) },
+      { src = "tag:kid", proto = "tcp", accept = local.nix_cache, deny = concat(["bastion:${var.fleet.ports.forgejo_ssh}", "bastion:22", "bastion:${var.fleet.ports.public}", "bastion:${var.fleet.ports.bans}", "edge:22", "tag:admin-client:22", "tag:agent:22", "tag:agent:${var.fleet.ports.paseo}", "bastion:443", "bastion:${var.fleet.ports.agents_grafana}", "bastion:53", "bastion:${var.fleet.ports.state}"], [for port in setsubtract(flatten(values(local.telemetry)), flatten([for host, tags in local.enrollment : lookup(local.telemetry, host, []) if contains(tags, "tag:kid")])) : "bastion:${port}"]) },
+      { src = "thinkpad", proto = "tcp", accept = concat(local.nix_cache, ["bastion:${var.fleet.ports.state}", "bastion:${var.fleet.ports.forgejo_ssh}", "${var.fleet.game_cache.address}:80", "${var.fleet.game_cache.address}:443"]) },
       { src = "tag:server", proto = "tcp", deny = ["tag:server:22", "tag:agent:22", "tag:agent:${var.fleet.ports.paseo}", "tag:admin-client:22", "tag:kid:22"] },
-      { src = "group:members", proto = "tcp", accept = ["${var.fleet.game_cache.address}:80", "${var.fleet.game_cache.address}:443"], deny = ["tag:server:22", "tag:agent:22", "tag:agent:${var.fleet.ports.paseo}", "bastion:${var.fleet.ports.agents_grafana}", "bastion:${var.fleet.ports.state}", "tag:kid:22"] },
-      { src = "tag:ci", proto = "tcp", accept = local.nix_cache, deny = ["tag:server:22", "tag:agent:22", "tag:agent:${var.fleet.ports.paseo}", "bastion:443", "bastion:${var.fleet.ports.agents_grafana}", "tag:admin-client:22", "bastion:${var.fleet.ports.state}", "tag:kid:22"] },
-      { src = "tag:agent", proto = "tcp", accept = ["bastion:443", "bastion:${var.fleet.ports.agents_grafana}"], deny = ["tag:server:22", "tag:admin-client:22", "tag:kid:22", "bastion:${var.fleet.ports.public}", "bastion:${var.fleet.ports.bans}", "bastion:53", "bastion:${var.fleet.ports.state}"] },
-      { src = "edge", proto = "tcp", accept = ["bastion:${var.fleet.ports.public}", "bastion:${var.fleet.ports.bans}"], deny = ["bastion:443", "bastion:${var.fleet.ports.agents_grafana}", "bastion:${var.fleet.ports.state}"] },
+      { src = "group:members", proto = "tcp", accept = ["${var.fleet.game_cache.address}:80", "${var.fleet.game_cache.address}:443"], deny = ["bastion:${var.fleet.ports.forgejo_ssh}", "tag:server:22", "tag:agent:22", "tag:agent:${var.fleet.ports.paseo}", "bastion:${var.fleet.ports.agents_grafana}", "bastion:${var.fleet.ports.state}", "tag:kid:22"] },
+      { src = "tag:ci", proto = "tcp", accept = local.nix_cache, deny = ["bastion:${var.fleet.ports.forgejo_ssh}", "tag:server:22", "tag:agent:22", "tag:agent:${var.fleet.ports.paseo}", "bastion:443", "bastion:${var.fleet.ports.agents_grafana}", "tag:admin-client:22", "bastion:${var.fleet.ports.state}", "tag:kid:22"] },
+      { src = "tag:agent", proto = "tcp", accept = ["bastion:443", "bastion:${var.fleet.ports.agents_grafana}"], deny = ["bastion:${var.fleet.ports.forgejo_ssh}", "tag:server:22", "tag:admin-client:22", "tag:kid:22", "bastion:${var.fleet.ports.public}", "bastion:${var.fleet.ports.bans}", "bastion:53", "bastion:${var.fleet.ports.state}"] },
+      { src = "edge", proto = "tcp", accept = ["bastion:${var.fleet.ports.public}", "bastion:${var.fleet.ports.bans}"], deny = ["bastion:${var.fleet.ports.forgejo_ssh}", "bastion:443", "bastion:${var.fleet.ports.agents_grafana}", "bastion:${var.fleet.ports.state}"] },
       { src = "thinkpad", proto = "tcp", accept = ["beast:${var.fleet.ports.llama}"] },
       { src = "tag:agent", proto = "tcp", accept = ["beast:${var.fleet.ports.llama}"], deny = ["beast:22", "thinkpad:${var.fleet.ports.llama}"] },
       { src = "tag:server", proto = "tcp", deny = ["beast:${var.fleet.ports.llama}"] },

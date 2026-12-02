@@ -9,24 +9,29 @@ in
     enable = true;
     config = { inherit user; };
   };
-  flake.modules.homeManager.base.programs = {
-    git = {
-      enable = true;
-      settings = {
-        inherit user;
-        init.defaultBranch = "main";
-        pull.rebase = true;
-        push.autoSetupRemote = true;
-        difftool.prompt = false;
+  flake.modules.homeManager.base =
+    { pkgs, ... }:
+    {
+      home.packages = [ pkgs.tea ];
+      programs = {
+        git = {
+          enable = true;
+          settings = {
+            inherit user;
+            init.defaultBranch = "main";
+            pull.rebase = true;
+            push.autoSetupRemote = true;
+            difftool.prompt = false;
+          };
+        };
+        gh.enable = true;
+        difftastic = {
+          enable = true;
+          git = {
+            enable = true;
+            mode = "difftool";
+          };
+        };
       };
     };
-    gh.enable = true;
-    difftastic = {
-      enable = true;
-      git = {
-        enable = true;
-        mode = "difftool";
-      };
-    };
-  };
 }
