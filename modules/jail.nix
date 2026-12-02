@@ -135,7 +135,7 @@ in
             esac
           done
           refuse "$here"
-          mkdir -p "$state/.pi/agent"
+          mkdir -p "$state/.pi/agent" "$state/.claude"
           [ $# -gt 0 ] || set -- "$command"
           exec pasta --config-net --quiet --no-map-gw --dns none \
             --tcp-ports none --udp-ports none --tcp-ns none --udp-ns none -- \
@@ -149,6 +149,7 @@ in
             --tmpfs "$home" --bind "$state" "$home" \
             --ro-bind ${models} "$home/.pi/agent/models.json" \
             --ro-bind ${settings} "$home/.pi/agent/settings.json" \
+            --ro-bind ${builtins.toFile "claude-settings.json" "{}"} "$home/.claude/settings.json" \
             ${lib.optionalString (socket != null) "--bind ${socket} /run/llama.sock"} ${keyBinds} \
             --ro-bind "$here" "$here" --chdir "$here" "''${binds[@]}" \
             --setenv HOME "$home" --setenv USER "$USER" --setenv TERM "''${TERM:-xterm}" \
@@ -174,6 +175,10 @@ in
       environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
         permissions.disableBypassPermissionsMode = "disable";
         allowManagedPermissionRulesOnly = true;
+        allowManagedHooksOnly = true;
+        disableAllHooks = true;
+        allowManagedMcpServersOnly = true;
+        allowedMcpServers = [ ];
       };
       environment.systemPackages = [
         (pkgs.writeShellApplication {
