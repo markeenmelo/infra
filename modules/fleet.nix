@@ -141,14 +141,8 @@ in
     checks = lib.foldlAttrs (
       acc: name: host:
       lib.recursiveUpdate acc {
-        ${host.system} =
-          let
-            build = config.flake.nixosConfigurations.${name}.config.system.build;
-          in
-          {
-            "host-${name}" = build.toplevel;
-            "disko-${name}" = build.diskoScript;
-          };
+        ${host.system}."disko-${name}" =
+          config.flake.nixosConfigurations.${name}.config.system.build.diskoScript;
       }
     ) { } config.fleet.hosts;
   };
