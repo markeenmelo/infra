@@ -54,9 +54,13 @@ immutable; its extensions, language servers and keymaps are declared in zed.nix.
 - **Grouping:** none: items sit flat on the bar, 8 px apart. An item shows only while it carries
   news (an event within two hours); a steady "all fine" state stays out of the bar and in its
   tooltip; only the CPU load always shows, as Omarchy's monitor does.
-- **Bar items:** in [noctalia.nix](../../../modules/noctalia.nix), the agenda through this
-  repository's own plugin ([agenda](../../../assets/noctalia-plugins/agenda/widget.luau)). An item
-  that holds more opens a `base01` popup next to it on click.
+- **Bar items:** on the left the launcher and the workspaces as plain numbers; in the center the
+  clock (`%A %H:%M`), agenda and weather; on the right the tray, tailnet, bluetooth, volume,
+  network, CPU (as text), battery and notifications. Noctalia holds them
+  ([noctalia.nix](../../../modules/noctalia.nix)), the agenda through this repository's own plugin
+  ([agenda](../../../assets/noctalia-plugins/agenda/widget.luau)). An item that holds more opens a
+  `base01` popup next to it on click: the clock lists today's events, volume has a slider, and
+  tailnet lists the exit nodes to switch to.
 - **Notifications:** top right, `base01` background, a 2 px `base0D` border, or
   `base08` for critical ones.
 - **Icons:** Nerd Font glyphs in the text color; color only where it carries state.
