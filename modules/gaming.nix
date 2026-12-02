@@ -58,11 +58,6 @@ in
     in
     {
       imports = [ steam ];
-      specialisation.game-mode.configuration =
-        args:
-        lib.recursiveUpdate (gameMode args) {
-          home-manager.users.marcos.imports = [ homeManager.steam-config ];
-        };
       programs.gamemode = {
         enable = true;
         settings.custom = {

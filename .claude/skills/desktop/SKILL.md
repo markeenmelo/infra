@@ -118,20 +118,6 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 - **System accent:** where the OS has one, it is blue, matching
   `base0D`.
 
-## Game Mode
-
-The `game-mode` module in [gaming.nix](../../../modules/gaming.nix) is Jovian's `gamescope-wayland`
-session. On beast and thinkpad it is a boot specialisation beside Umbriel, keeping the normal greeter,
-login and desktop default; on inspiron it is the only session ([Inspiron](../hosts/inspiron.md)). It
-forces `services.upower.criticalPowerAction` to `PowerOff` rather than ignoring critical battery outside Steam.
-Valve's helpers would let any user, even a remote one, run root scripts such as formatting a device or a factory reset without a password; Jovian's Steam calls them through its own `pkexec` stub, which never elevates, so a polkit rule there denies every `org.valve.policykit.` action, and the Steam Deck's setuid display-calibration wrapper is off. No Steam Deck hardware profile is enabled.
-
-Steam settings belong to the player's Home Manager `steam-config` module, not every local account.
-Game Mode waits for the patcher to finish: its service `Type` is forced to `oneshot` because
-upstream's `exec` only orders process startup, not the shortcut write. A running Steam session is
-left alone; changes wait for a later activation with Steam closed. The module sets no global Proton
-choice or launch options.
-
 ## The Linux desktop role
 
 The role is one file per concern, each setting its NixOS and Home Manager halves: the base in
@@ -153,7 +139,7 @@ Home Manager module, so a Luciole bump can change its options too,
 [printing.nix](../../../modules/printing.nix) and
 [odyssey.nix](../../../modules/odyssey.nix) (the desk monitor's mode and DDC brightness). Wi-Fi
 profiles are their own `wifi` module ([wifi.nix](../../../modules/wifi.nix)), which a host
-imports beside the role, so a wired desktop holds no Wi-Fi secrets; Steam with Proton-GE and protontricks, GameMode, MangoHud and the Umbriel rule for Steam games (tearing allowed, VRR always, pointer confined) are the `gaming` module ([gaming.nix](../../../modules/gaming.nix)), imported the same way by the thinkpad and beast; Steam alone is its `steam` module, which the kiosk role imports. A game launched with `gamemoderun mangohud %command%` holds the `performance` power profile while it runs (a `powerprofilesctl launch` hold in the user unit `gamemode-performance`), and power-profiles-daemon returns to the profile set before it when the game exits, so the thinkpad's AC and battery switching keeps its say; the player is in the `gamemode` group, which GameMode's polkit rule requires for its governor and kernel tweaks; MangoHud stays hidden until Shift_R+F12 and takes its colors and fonts from Stylix. The tailnet client accepts bastion's subnet routes
+imports beside the role, so a wired desktop holds no Wi-Fi secrets; Steam with Proton-GE and protontricks, GameMode, MangoHud and the Umbriel rule for Steam games (tearing allowed, VRR always, pointer confined) are the `gaming` module ([gaming.nix](../../../modules/gaming.nix)), imported the same way by the thinkpad and beast, where Steam is an app in the Umbriel session with no gamescope session or boot entry of its own; Steam alone is its `steam` module, which the kiosk role imports. A game launched with `gamemoderun mangohud %command%` holds the `performance` power profile while it runs (a `powerprofilesctl launch` hold in the user unit `gamemode-performance`), and power-profiles-daemon returns to the profile set before it when the game exits, so the thinkpad's AC and battery switching keeps its say; the player is in the `gamemode` group, which GameMode's polkit rule requires for its governor and kernel tweaks; MangoHud stays hidden until Shift_R+F12 and takes its colors and fonts from Stylix. The tailnet client accepts bastion's subnet routes
 so the LANs stay reachable away from home; at home MN-Home is the Home LAN, which bastion does not
 advertise, so the laptop's own LAN stays on-link and only the printer, on the IoT LAN, goes
 through bastion. Bitwarden's desktop app is the SSH agent
