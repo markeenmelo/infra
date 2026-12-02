@@ -37,6 +37,7 @@
       agents
       hermes
       radicale
+      jobsync
       dorian
       fwupd
       secure-boot
