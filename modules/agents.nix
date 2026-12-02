@@ -207,6 +207,7 @@ let
         hostnames = [ "agents" ];
         settings = {
           version = 1;
+          pluginsEnabled = true;
           daemon = {
             cors.allowedOrigins = [ ];
             relay.enabled = false;

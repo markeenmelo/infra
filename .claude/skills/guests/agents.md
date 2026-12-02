@@ -109,7 +109,7 @@ not start. The phone app connects to `agents` on that port; the desktop app as a
 origin, so a web page elsewhere cannot drive it, and keep the browser tools off, since their tabs
 live in the desktop app and would browse from the workstation, outside the guest. They also inject
 Paseo's MCP server into every agent, so any session can start, prompt and stop other agents and
-create schedules. The unit writes those settings over `~/.paseo/config.json` at every start, so a
+create schedules. Plugins are on; one is installed by hand in the guest (`paseo plugin install SOURCE`), and its build runs as `marcos` with the guest's tokens, so read its source first. The unit writes those settings over `~/.paseo/config.json` at every start, so a
 setting changed in an app lasts until the next restart. Traffic to the daemon is plain HTTP inside
 the tailnet's WireGuard.
 
