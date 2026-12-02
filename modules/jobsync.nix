@@ -32,22 +32,30 @@ in
       };
       users.groups.${name}.gid = 1001;
       sops = {
-        secrets = lib.listToAttrs (
-          map
-            (key: {
-              name = "${name}-${key}";
-              value = {
-                key = "${name}/${key}";
-                restartUnits = [ unit ] ++ lib.optional (key == "database-password") "${name}-database.service";
-              };
-            })
-            [
-              "auth-secret"
-              "encryption-key"
-              "database-password"
-              "openai-compatible-api-key"
-            ]
-        );
+        secrets = lib.mkMerge [
+          (lib.listToAttrs (
+            map
+              (key: {
+                name = "${name}-${key}";
+                value = {
+                  key = "${name}/${key}";
+                  restartUnits = [ unit ] ++ lib.optional (key == "database-password") "${name}-database.service";
+                };
+              })
+              [
+                "auth-secret"
+                "encryption-key"
+                "database-password"
+              ]
+          ))
+          {
+            "${name}-openai-compatible-api-key" = {
+              sopsFile = ../secrets/shared/agents.yaml;
+              key = "agents/minimax-api-key";
+              restartUnits = [ unit ];
+            };
+          }
+        ];
         templates."${name}-env" = {
           content = ''
             AUTH_SECRET=${secret "auth-secret"}
