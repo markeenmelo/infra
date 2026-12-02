@@ -90,7 +90,7 @@ jobs:
           set -o pipefail
           drvs() { nix eval --json "$1#checks.x86_64-linux" --apply 'builtins.mapAttrs (_: check: check.drvPath)'; }
           skip=$(nix eval --json .#deploy.nodes --apply 'builtins.mapAttrs (_: node: node.groups)' |
-            jq -c '[to_entries[] | select(.value | index("workstations")) | .key | "host-" + ., "deploy-activate-" + ., "deploy-schema-" + .]')
+            jq -c '[to_entries[] | select(.value | index("workstations")) | .key | "deploy-activate-" + ., "deploy-schema-" + .]')
           drvs . | jq --argjson skip "$skip" 'with_entries(select(.key as $name | any($skip[]; . == $name) | not))' \
             > "$RUNNER_TEMP/head.json"
           if [ -n "$BASE" ]; then

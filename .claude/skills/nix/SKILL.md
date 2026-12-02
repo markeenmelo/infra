@@ -149,7 +149,7 @@ hash keeps the old tree where cached and fails elsewhere; `nix run .#tack -- upd
 own version literal so only that line is rewritten.
 
 [vulnix.yml](../../../.github/workflows/vulnix.yml) scans each server's runtime closure weekly against NIST's CVEs (the always-on hosts; the workstations are not scanned), one job per host on a runner
-of its architecture (`ubuntu-24.04-arm` for edge), built from the public caches that host trusts; the workflow says what fails a run. vulnix matches by name and version, so most matches are
+of its architecture (`ubuntu-24.04-arm` for edge), built from the public caches that host trusts, and reports its findings in the run summary without failing. vulnix matches by name and version, so most matches are
 another project with the same name or a CVE nixpkgs already patches. A confirmed false positive
 or an accepted risk goes in [vulnix.toml](../../../vulnix.toml) as a section per package with
 `cve`, `comment` and an `until` date, so it comes back for review; a real one is fixed by the
