@@ -158,7 +158,7 @@ in
 {
   options.fleet.bansPort = lib.mkOption {
     type = lib.types.port;
-    description = "Port on bastion's tailnet address where CrowdSec's local API serves ban decisions to the edge's firewall bouncer; the `tofu` app hands it to `opentofu/tailscale` as `fleet_bans_port`.";
+    description = "Port on bastion's tailnet address where CrowdSec's local API serves ban decisions to the edge's firewall bouncer; the `tofu` app hands it to `opentofu/tailscale` as `fleet.ports.bans`.";
   };
   config.fleet.bansPort = 8081;
 

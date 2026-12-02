@@ -11,7 +11,7 @@ in
 {
   options.fleet.operators = lib.mkOption {
     type = lib.types.listOf lib.types.str;
-    description = "Hosts the operator works and deploys from, by name: the `tofu` app hands them to `opentofu/tailscale` as `fleet_operators`, bastion lets them reach the state database, and the Server login alert accepts `deploy` logins from them.";
+    description = "Hosts the operator works and deploys from, by name: the `tofu` app hands them to `opentofu/tailscale` as `fleet.operators`, bastion lets them reach the state database, and the Server login alert accepts `deploy` logins from them.";
   };
 
   options.fleet.hosts = lib.mkOption {
@@ -30,12 +30,12 @@ in
           };
           tailnetAddress = lib.mkOption {
             type = lib.types.strMatching "100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.${octet}\\.${octet}";
-            description = "The host's Tailscale IPv4 address, in Tailscale's 100.64.0.0/10, kept across reinstalls by its carried tailnet identity; the `tofu` app hands it to `opentofu/tailscale` as `fleet_hosts`.";
+            description = "The host's Tailscale IPv4 address, in Tailscale's 100.64.0.0/10, kept across reinstalls by its carried tailnet identity; the `tofu` app hands it to `opentofu/tailscale` as `fleet.hosts`.";
           };
           publicAddress = lib.mkOption {
             type = lib.types.nullOr ipv4;
             default = null;
-            description = "The host's public IPv4 address, for a host the internet reaches; the `tofu` app hands the edge's to `opentofu/porkbun` as `fleet_edge_address`, and bastion probes from outside each that publishes apps.";
+            description = "The host's public IPv4 address, for a host the internet reaches; the `tofu` app hands the edge's to `opentofu/porkbun` as `fleet.edge_address`, and bastion probes from outside each that publishes apps.";
           };
           lan = lib.mkOption {
             type = lib.types.nullOr (
@@ -64,13 +64,13 @@ in
                   };
                   routes = lib.mkOption {
                     type = lib.types.attrsOf (lib.types.strMatching "${octet}(\\.${octet}){3}/(3[0-2]|[12]?[0-9])");
-                    description = "LAN subnets, by name, the host advertises to the tailnet as their router; the `tofu` app hands them to `opentofu/tailscale` as `fleet_routes`.";
+                    description = "LAN subnets, by name, the host advertises to the tailnet as their router; the `tofu` app hands them to `opentofu/tailscale` as `fleet.routes`.";
                   };
                 };
               }
             );
             default = null;
-            description = "A host wired to the LAN at a fixed address; the `tofu` app hands these to `opentofu/unifi` and `opentofu/tailscale` as `fleet_lan`.";
+            description = "A host wired to the LAN at a fixed address; the `tofu` app hands these to `opentofu/unifi` and `opentofu/tailscale` as `fleet.lan`.";
           };
           alwaysOn = lib.mkOption {
             type = lib.types.bool;
@@ -101,7 +101,7 @@ in
                 options = {
                   port = lib.mkOption {
                     type = lib.types.port;
-                    description = "TCP port on `publicAddress` where the initrd's sshd takes the disk passphrase; the `tofu` app hands these to `opentofu/oracle` as `fleet_unlock_ports`.";
+                    description = "TCP port on `publicAddress` where the initrd's sshd takes the disk passphrase; the `tofu` app hands these to `opentofu/oracle` as `fleet.unlock_ports`.";
                   };
                   hostKey = lib.mkOption {
                     type = lib.types.strMatching "ssh-ed25519 [A-Za-z0-9+/]+";
