@@ -6,7 +6,9 @@ The guest is the boundary for unattended agents: its own kernel, no fleet secret
 the LANs or the tailnet's hosts. It is not a `fleet.hosts` entry: it builds inside bastion's
 closure. A bastion deploy installs the guest's new system but does not restart it, since a nixpkgs
 or plugin bump would end every session in it on each update; `agents-restart` in agents.nix names
-what does restart it, and anything else reaches the guest at its next restart.
+what does restart it, and anything else reaches the guest at its next restart. `microvm@NAME`
+requires `install-microvm-NAME` ([_guest.nix](../../../modules/_guest.nix)): upstream only orders the
+two, so a restart could boot the guest into the previous system before the link moved.
 
 cloud-hypervisor, not QEMU: the QEMU runner opens its disks with io_uring, which
 [server.nix](../../../modules/server.nix) disables. It cannot pass systemd credentials, so the
