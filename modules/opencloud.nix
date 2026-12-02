@@ -32,7 +32,13 @@ in
   flake.modules.homeManager.desktop =
     { pkgs, ... }:
     let
-      client = pkgs.opencloud-desktop;
+      client = pkgs.symlinkJoin {
+        inherit (pkgs.opencloud-desktop) name meta;
+        paths = [ pkgs.opencloud-desktop ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        # shortcut: Fusion instead of the session's adwaita-dark, which lacks a QML style as Kvantum did when it aborted the client; drop once the client runs under adwaita-dark
+        postBuild = "wrapProgram $out/bin/opencloud --set QT_STYLE_OVERRIDE Fusion";
+      };
     in
     {
       home.packages = [ client ];
