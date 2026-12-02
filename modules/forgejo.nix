@@ -49,9 +49,8 @@ in
     in
     {
       imports = [ postgresql ];
-      # pinned so a reinstall keeps the owner of apps/forgejo and tank/forgejo
-      users.users.${name}.uid = 970;
-      users.groups.${name}.gid = 970;
+      users.users.${name}.uid = 362;
+      users.groups.${name}.gid = 362;
       sops.secrets."${name}-oidc-client-secret" = {
         key = "${name}/oidc-client-secret";
         restartUnits = [ "${name}.service" ];
@@ -125,10 +124,10 @@ in
           id=$(${lib.getExe cfg.package} admin auth list | while read -r source label _; do [ "$label" != authelia ] || echo "$source"; done)
           if [ -n "$id" ]; then
             ${lib.getExe cfg.package} admin auth update-oauth --id "$id" ${oauth} --secret "$secret" ||
-              echo "forgejo: Authelia unreachable, keeping the authelia source as it was" >&2
+              echo "forgejo: updating the authelia source failed, keeping it as it was" >&2
           else
             ${lib.getExe cfg.package} admin auth add-oauth ${oauth} --secret "$secret" ||
-              echo "forgejo: Authelia unreachable, no authelia source until the next start" >&2
+              echo "forgejo: adding the authelia source failed, retrying on the next start" >&2
           fi
         '';
       };
