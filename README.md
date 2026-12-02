@@ -10,8 +10,8 @@ to be read; nothing here is meant to be reused as is.
 |---|---|---|---|
 | `bastion` | x86_64-linux | Home server: LAN and public proxy, identity, apps, storage, monitoring, backups, remote builder, the fleet's binary cache (niks3 on Garage), MicroVMs (agents, hermes) | itself |
 | `edge` | aarch64-linux | Public HTTPS edge (Oracle Cloud instance): passes TLS through to bastion unread; encrypted, unlocked over SSH | itself |
-| `thinkpad` | x86_64-linux | Operator laptop, with an optional Steam Game Mode boot entry | bastion |
-| `beast` | x86_64-linux | Operator gaming desktop, with an optional Steam Game Mode boot entry | bastion |
+| `thinkpad` | x86_64-linux | Operator laptop | bastion |
+| `beast` | x86_64-linux | Operator gaming desktop | bastion |
 | `inspiron` | x86_64-linux | Ian's kiosk on the Kids VLAN: Steam Big Picture with Minecraft | bastion, through the deploying admin host |
 
 ## Quick start
@@ -129,7 +129,7 @@ system and check evaluates, the cheap `format`, `secrets` and `links` checks bui
 projects validate; a pull request that changes only Markdown builds just the cheap checks and skips `linux`, since only those checks read them. `linux` runs
 only on the promotion, the pull request from `dev` into `main`, and builds the x86_64 checks whose derivation differs from
 `main`'s; `main` only moves by merging a promotion, so its push runs `eval` alone, and `gh workflow run check.yml --ref main` builds every check of `main` but the workstations' system closures when a promotion merged with a failed or cancelled `linux`; that run joins the tailnet too, as `main`, to read bastion's cache. It first fetches what the
-fleet's public caches hold, then joins the tailnet to read bastion's binary cache. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`host-HOST`, and `deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds the system itself whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before; the two deploy-rs checks are not built at all. Their other checks still build.
+fleet's public caches hold, then joins the tailnet to read bastion's binary cache. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds the system itself whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before. Their other checks still build.
 
 Changes reach `main` in two steps: agents and the operator open pull requests into `dev`, which
 [guard.yml](.github/workflows/guard.yml), `eval` and the review bot gate, and files in
