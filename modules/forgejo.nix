@@ -90,8 +90,14 @@ in
         };
       };
       systemd.services.${name} = {
-        wants = [ "authelia-main.service" ];
-        after = [ "authelia-main.service" ];
+        wants = [
+          "authelia-main.service"
+          "caddy.service"
+        ];
+        after = [
+          "authelia-main.service"
+          "caddy.service"
+        ];
         unitConfig.RequiresMountsFor = [
           root
           cfg.repositoryRoot
@@ -104,9 +110,11 @@ in
           secret=$(cat "$CREDENTIALS_DIRECTORY/oidc-client-secret")
           id=$(${lib.getExe cfg.package} admin auth list | while read -r source label _; do [ "$label" != authelia ] || echo "$source"; done)
           if [ -n "$id" ]; then
-            ${lib.getExe cfg.package} admin auth update-oauth --id "$id" ${oauth} --secret "$secret"
+            ${lib.getExe cfg.package} admin auth update-oauth --id "$id" ${oauth} --secret "$secret" ||
+              echo "forgejo: Authelia unreachable, keeping the authelia source as it was" >&2
           else
-            ${lib.getExe cfg.package} admin auth add-oauth ${oauth} --secret "$secret"
+            ${lib.getExe cfg.package} admin auth add-oauth ${oauth} --secret "$secret" ||
+              echo "forgejo: Authelia unreachable, no authelia source until the next start" >&2
           fi
         '';
       };
