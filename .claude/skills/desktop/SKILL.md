@@ -113,7 +113,7 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 ## Toolkits and sound
 
 - **GTK and Qt:** GTK is themed by Stylix (adw-gtk3 dark), never a second theme engine; Stylix's
-  Qt target, which would bring Kvantum, is off, so Qt apps keep their own Fusion style; dark mode is
+  Qt target, which would bring Kvantum, is off; NixOS's `qt` module gives Qt apps the adwaita-dark style instead; dark mode is
   on everywhere it can be asked for.
 - **Sound:** no event or notification sounds; alerts are visual.
 - **System accent:** where the OS has one, it is blue, matching

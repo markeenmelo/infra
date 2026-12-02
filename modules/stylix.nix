@@ -59,6 +59,10 @@ in
           light = "Papirus";
         };
       };
+      qt = {
+        enable = true;
+        style = "adwaita-dark";
+      };
       home-manager.sharedModules = [
         {
           stylix.targets = {
