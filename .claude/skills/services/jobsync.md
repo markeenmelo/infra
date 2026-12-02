@@ -9,15 +9,22 @@ its image. The LAN proxy serves it; it is not published.
 ## How it runs
 
 The image is a store path (`dockerTools.pullImage`), loaded into podman on every start, so a boot
-needs no registry and podman's storage on the rolled-back root can be lost. The container shares
-the host's network, because its entrypoint binds `0.0.0.0` and it reaches the shared PostgreSQL on
-`127.0.0.1`; the firewall opens nothing for it, and podman's DNS port stays closed because no
-container uses podman's own network.
+needs no registry and podman's storage on the rolled-back root can be lost.
 
-The entrypoint runs the Prisma migrations as root, then drops to the image's `nextjs` user, uid
-1001, which owns `/srv/jobsync` (uploaded resumes) on bastion with no user of that name.
+The container runs as root at first, on podman's default bridge rather than the host network, so
+it cannot reach the services bastion keeps on loopback (Caddy's admin API, the monitoring
+stack) whose loopback guards let root through. Only `127.0.0.1:3737` is published, for the LAN
+proxy. From the bridge, bastion's firewall admits PostgreSQL alone, and the module's
+`jobsync-egress` table rejects forwarded traffic to private, tailnet and link-local addresses
+except DNS, so the app reaches the internet but not the LAN or the tailnet as bastion. The
+bridge has podman's DNS off, so the container resolves through bastion's upstream servers.
 
-The database is `jobsync` in the shared PostgreSQL, reached over TCP with a password, since peer
+The entrypoint runs the Prisma migrations as root, then `chown -R`s `/data` to the image's
+`nextjs` user, uid 1001, and drops to it; that uid owns `/srv/jobsync` (uploaded resumes) on
+bastion with no user of that name.
+
+The database is `jobsync` in the shared PostgreSQL, reached over TCP from the bridge with a
+password: the `pg_hba` line admits only the `jobsync` role from the bridge's subnet, since peer
 authentication cannot map the container's uids. `jobsync-database.service` sets the role's
 password from the secret before the container starts. Backups take both the dump and
 `/srv/jobsync` without a declaration of their own ([backups skill](../backups/SKILL.md)).

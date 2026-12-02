@@ -6,6 +6,9 @@ let
   port = 3737;
   root = "/srv/jobsync";
   version = "1.2.2";
+  subnet = "10.88.0.0/16";
+  gateway = "10.88.0.1";
+  bridge = "podman0";
 in
 {
   flake.modules.nixos.jobsync =
@@ -41,13 +44,14 @@ in
           content = ''
             AUTH_SECRET=${secret "auth-secret"}
             ENCRYPTION_KEY=${secret "encryption-key"}
-            DATABASE_URL=postgresql://${name}:${secret "database-password"}@127.0.0.1:5432/${name}
+            DATABASE_URL=postgresql://${name}:${secret "database-password"}@${gateway}:${toString config.services.postgresql.settings.port}/${name}
           '';
           restartUnits = [ unit ];
         };
       };
       services.postgresql = {
         ensureDatabases = [ name ];
+        authentication = "host ${name} ${name} ${subnet} scram-sha-256\n";
         ensureUsers = [
           {
             inherit name;
@@ -82,7 +86,26 @@ in
           preStart = lib.mkBefore "install -d -m 0700 ${root}";
         };
       };
-      virtualisation.podman.dns.openFirewall = false;
+      virtualisation.podman = {
+        dns.openFirewall = false;
+        defaultNetwork.settings = {
+          network_interface = bridge;
+          subnets = [ { inherit subnet gateway; } ];
+        };
+      };
+      networking = {
+        firewall.interfaces.${bridge}.allowedTCPPorts = [ config.services.postgresql.settings.port ];
+        nftables.tables."${name}-egress" = {
+          family = "inet";
+          content = ''
+            chain forward {
+              type filter hook forward priority filter; policy accept;
+              iifname "${bridge}" meta l4proto { tcp, udp } th dport 53 accept
+              iifname "${bridge}" ip daddr { 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 } reject
+            }
+          '';
+        };
+      };
       virtualisation.oci-containers.containers.${name} = {
         image = "ghcr.io/gsync/jobsync:${version}";
         imageFile = pkgs.dockerTools.pullImage {
@@ -103,7 +126,7 @@ in
         };
         environmentFiles = [ config.sops.templates."${name}-env".path ];
         volumes = [ "${root}:/data" ];
-        networks = [ "host" ];
+        ports = [ "127.0.0.1:${toString port}:${toString port}" ];
       };
       fleet.web.apps.${name}.port = port;
     };
