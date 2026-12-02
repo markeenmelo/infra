@@ -18,9 +18,11 @@ shared PostgreSQL, over the socket with peer authentication, and the nightly dum
 Losing `/srv/forgejo/custom/conf` breaks two-factor secrets and tokens stored encrypted with
 `SECRET_KEY`; restore it with the repositories.
 
-The module defaults to nixpkgs' `forgejo-lts`. A nixpkgs bump that moves to the next LTS runs the
-database migrations on start; Forgejo cannot migrate down, so a rollback past it needs the
-snapshot and the dump from before.
+The module runs nixpkgs' `forgejo`, the newest stable release, rather than `forgejo-lts`, for
+the Actions features CI uses (job summaries, server-side `if`, the rerun and job APIs); a stable
+release is supported for about three months, so `nix run .#update` moves it to the next one. Each
+such move runs the database migrations on start. Forgejo cannot migrate down, so a rollback past
+one needs the snapshot and the dump from before it.
 
 ## Sign-in
 

@@ -11,7 +11,12 @@ let
 in
 {
   flake.modules.nixos.forgejo =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       cfg = config.services.forgejo;
       oauth = lib.escapeShellArgs [
@@ -53,6 +58,7 @@ in
       };
       services.forgejo = {
         enable = true;
+        package = pkgs.forgejo;
         stateDir = root;
         database = {
           type = "postgres";
@@ -77,7 +83,10 @@ in
             SHOW_REGISTRATION_BUTTON = false;
             ENABLE_INTERNAL_SIGNIN = false;
           };
-          oauth2_client.ENABLE_AUTO_REGISTRATION = true;
+          oauth2_client = {
+            ENABLE_AUTO_REGISTRATION = true;
+            USERNAME = "preferred_username";
+          };
           openid = {
             ENABLE_OPENID_SIGNIN = false;
             ENABLE_OPENID_SIGNUP = false;
