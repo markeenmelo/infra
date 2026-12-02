@@ -186,7 +186,7 @@ in
           name = "agent";
           runtimeInputs = [ pkgs.coreutils ];
           text = ''
-            allow="localhost${lib.optionalString (socket == null) " ${model}"}"
+            allow="127.0.0.0/8 ::1/128${lib.optionalString (socket == null) " ${model}"}"
             args=()
             while [ $# -gt 0 ]; do
               case $1 in
