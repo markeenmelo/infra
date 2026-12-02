@@ -25,29 +25,9 @@ Plasma's settings) and the paired Bluetooth devices persist under `/persist` ([k
 Writing a boot entry into this Dell's firmware variables froze the installer twice, so Limine installs to
 the removable fallback path `\EFI\BOOT\BOOTX64.EFI` and never touches them; fwupd's UEFI capsule updates still write them, so a firmware update may freeze it the same way, the `shortcut:` in
 [disko.nix](../../../modules/hosts/inspiron/disko.nix). Limine is
-signed with inspiron's own keys (the `secure-boot` module), and LUKS opens with a TPM2 token sealed
-to PCR 7 without a PIN, the passphrase kept as fallback, on the same terms as beast's: Microsoft's
-CA stays enrolled so the firmware's own signed drivers still load, which also lets a stolen laptop
-unseal the key under a Microsoft-signed loader; accepted, since a PIN would stop Ian's boot.
-
-The keys sit under `/persist/var/lib/sbctl` and a reinstall carries them, so the firmware keeps
-trusting the new install and only the TPM is sealed again, with the last command below. Made the
-first time, they are bound in by hand before the first deploy that signs, as on beast ([beast](beast.md)). Dell's firmware calls setup mode Expert Key Management, under
-Secure Boot:
-
-```sh
-sudo mkdir -p /persist/var/lib/sbctl /var/lib/sbctl && sudo mount --bind /persist/var/lib/sbctl /var/lib/sbctl
-sudo nix shell nixpkgs#sbctl -c sbctl create-keys
-just deploy inspiron                      # from the operator's machine
-sudo sbctl verify                         # BOOTX64.EFI signed; kernels are checked by hash instead
-systemctl reboot --firmware-setup         # Secure Boot > Expert Key Management: custom mode, delete all keys
-sudo sbctl enroll-keys --microsoft
-systemctl reboot --firmware-setup         # turn Secure Boot on
-sudo sbctl status                         # Secure Boot enabled
-sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-os-state
-```
-
-A firmware update changes PCR 7; reseal with the last command plus `--wipe-slot=tpm2`.
+signed with inspiron's own keys and the TPM2 token takes no PIN, since a PIN would stop Ian's boot
+([enrollment](SKILL.md#secure-boot-and-tpm-enrollment)). Dell's firmware calls setup mode Secure
+Boot > Expert Key Management: custom mode, delete all keys.
 
 ### Reinstall
 

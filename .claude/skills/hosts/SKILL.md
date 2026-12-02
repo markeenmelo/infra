@@ -22,11 +22,41 @@ root on LUKS, rolled back at every boot, with state preserved under `/persist`.
 [fwupd.nix](../../../modules/fwupd.nix) runs fwupd on bastion, thinkpad, beast and inspiron, not edge, whose firmware is
 Oracle's. Bastion, thinkpad, beast and inspiron boot Limine with their own Secure Boot keys (the `secure-boot` module, [secure-boot.nix](../../../modules/secure-boot.nix): signing on, sbctl, `/var/lib/sbctl` carried and preserved), so nixpkgs' Limine module signs fwupd's EFI
 app with the sbctl keys (`fwupd-efi.service`) and has capsule updates boot it without shim, which
-none of them has. A capsule update reflashes the firmware, after which the TPM may not unseal and LUKS asks for the passphrase; re-seal as in the host's file.
+none of them has. A capsule update reflashes the firmware, after which the TPM may not unseal and LUKS asks for the passphrase; re-seal as below.
 Of the boot path, only Limine's EFI binary is signed (fwupd's app, above, is signed too): the hash of its config is enrolled into it, and the config pins
 each kernel and initrd by BLAKE2 hash, refusing to boot on a mismatch, so `sbctl verify` lists the
 kernels as unsigned. When `sbctl enroll-keys` fails with "File is immutable" (the kernel's efivarfs guard on variables
 that already exist), `chattr -i` the files it names first.
+
+## Secure Boot and TPM enrollment
+
+LUKS on these four opens with a TPM2 token sealed to PCR 7, the passphrase kept as fallback. With
+Secure Boot off PCR 7 is the same for any loader, so the token is sealed only once it is on. The
+keys are enrolled beside Microsoft's CA, which firmware drivers and option ROMs need; PCR 7 then
+also matches under a Microsoft-signed loader that does not measure what it boots, so a stolen box
+can unseal the key unless the token also takes a PIN (`--tpm2-with-pin=yes`). Each host's file
+says which it chose.
+
+The keys live in `/persist/var/lib/sbctl`, which `install` carries. The first deploy that turns
+signing on installs Limine before Preservation mounts `/var/lib/sbctl`, and the installer reads the
+keys only there and ignores a failed `sbctl sign`, so the keys are bound in by hand first and the
+signature is checked before the firmware enforces it:
+
+```sh
+sudo mkdir -p /persist/var/lib/sbctl /var/lib/sbctl && sudo mount --bind /persist/var/lib/sbctl /var/lib/sbctl
+sudo nix shell nixpkgs#sbctl -c sbctl create-keys   # only on a host that has none
+just deploy HOST                          # from the operator's machine
+sudo sbctl verify                         # BOOTX64.EFI signed; kernels are checked by hash instead
+systemctl reboot --firmware-setup         # custom mode, reset to setup mode (menu named in the host's file)
+sudo sbctl enroll-keys --microsoft
+systemctl reboot --firmware-setup         # turn Secure Boot on
+sudo sbctl status                         # Secure Boot enabled
+sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-os-state
+```
+
+A firmware update changes PCR 7: reseal with the last command plus `--wipe-slot=tpm2`. The NixOS
+installer is unsigned, so a reinstall turns Secure Boot off, installs with the carried keys, turns
+it back on and seals the new LUKS header with the last command.
 
 `wake.nix` powers on bastion and beast by Wake-on-LAN, from home only, and edge through the Oracle API; the
 command is in [operating: deploy](../operating/deploy.md).

@@ -16,16 +16,10 @@ nix run .#tofu -- tailscale output -json enrollment_keys | jaq .HOST |
   sops set --value-stdin secrets/hosts/HOST.yaml '["tailscale-auth-key"]'
 ```
 
-The key is spent by `enroll` for a new host ([deploy.md](deploy.md#install)), or on
-the first boot of a host whose `/var/lib/tailscale` holds no login, and ignored once the node is logged in, so it only
-matters at install time: an expired key in Git blocks nothing until a reinstall, when the operator
-applies and copies again.
-
-## Reinstall
-
-The `install` app carries `/persist/var/lib/tailscale` with `/persist/etc/ssh` (both in
-`fleet.carry`, [deploy.md](deploy.md#install)), so the node keeps its identity; otherwise it joins as a new node under the
-same name and the old one is removed in the admin console. Never `tailscale logout` a live host.
+The key is read only while `/var/lib/tailscale` holds no login, so it matters only at enrollment
+and install ([deploy.md](deploy.md#install)): an expired key in Git blocks nothing until then. A
+reinstall whose carried state is rejected joins as a new node under the same name; remove the old
+one in the admin console. Never `tailscale logout` a live host.
 
 ## VPN exit nodes
 
