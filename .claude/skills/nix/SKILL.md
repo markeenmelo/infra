@@ -26,7 +26,7 @@ Background: [dendritic pattern](https://github.com/mightyiam/dendritic),
 | Hardware, disko, networking, host-only data | `modules/hosts/HOST/` |
 | Cross-concern facts | Typed `fleet.*` options beside their owner; never `specialArgs` or `_module.args` |
 | Package expression or pin set | `pkgs/NAME.nix`, outside `modules/`; other imported Nix is `modules/_NAME.nix`, and data a module reads sits in `assets/` |
-| Apps, data, scripts, tests | Beside the feature they serve |
+| Apps, tests | Beside the feature they serve |
 | Dev shell | `modules/dev-shell.nix`, plain `mkShellNoCC`; `nix fmt` through treefmt |
 
 Rules:
