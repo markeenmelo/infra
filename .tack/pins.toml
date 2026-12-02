@@ -1,3 +1,7 @@
+[inputs.blackboard-mcp]
+url = "github:Mattlo0546/blackboard-mcp"
+type = "fetch"
+
 [inputs.caveman]
 url = "github:JuliusBrussee/caveman"
 tag = "v{version}"

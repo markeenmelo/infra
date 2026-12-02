@@ -14,6 +14,7 @@
       github-token
       gaming
       agent-jail
+      blackboard
       telemetry
       fwupd
       secure-boot
