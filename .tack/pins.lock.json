@@ -1,5 +1,6 @@
 {
   "$declared": {
+    "blackboard-mcp": "github:Mattlo0546/blackboard-mcp",
     "caveman": "github:JuliusBrussee/caveman",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
     "deploy-rs": "github:serokell/deploy-rs",
@@ -29,6 +30,19 @@
     "trailofbits-skills": "github:trailofbits/skills",
     "umbriel": "github:noctalia-dev/umbriel/cachix",
     "zen-browser": "github:0xc000022070/zen-browser-flake"
+  },
+  "blackboard-mcp": {
+    "type": "github",
+    "owner": "Mattlo0546",
+    "repo": "blackboard-mcp",
+    "rev": "9ad0878fbbeb1ca3dc6cac856cc2e8d4b02df280",
+    "narHash": "sha256-9Fy45OSfyFPvJbVsAoIDQRkzhJSgIvzVmbt/ETbOKTQ=",
+    "lastModified": 1792512380,
+    "archive": {
+      "hash": "sha256-b7yJoiDznMl7WOJ1n3G/gb+Gj43N1zM/JCV7dshuOfI=",
+      "outHash": "sha256-LV6iUAfUJMEBSyo1uBLpdIDxqeqsrK64GarsSej3ofc="
+    },
+    "public": true
   },
   "caveman": {
     "type": "github",

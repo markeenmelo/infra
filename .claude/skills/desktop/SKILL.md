@@ -1,6 +1,6 @@
 ---
 name: desktop
-description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: Omarchy-style design, Everforest through Stylix, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,wifi,printing,odyssey,bitwarden,stylix,gaming}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
+description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: Omarchy-style design, Everforest through Stylix, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,wifi,printing,odyssey,bitwarden,stylix,gaming,blackboard}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
 ---
 
 # Desktop
@@ -125,7 +125,8 @@ launcher, notifications, lock, idle, polkit agent, greeter), [printing.nix](../.
 [odyssey.nix](../../../modules/odyssey.nix) (the desk monitor) and
 [bitwarden.nix](../../../modules/bitwarden.nix) (the SSH agent). A host imports
 [wifi.nix](../../../modules/wifi.nix) beside the role, so a wired desktop holds no Wi-Fi secrets,
-and [gaming.nix](../../../modules/gaming.nix) (thinkpad, beast); the kiosk role imports only its
+and [gaming.nix](../../../modules/gaming.nix) (thinkpad, beast) and
+[blackboard.nix](../../../modules/blackboard.nix) (thinkpad); the kiosk role imports only its
 `steam` module.
 
 - PipeWire's Bluetooth outputs never suspend when idle: waking one drops the first seconds of sound.
@@ -148,3 +149,9 @@ and [gaming.nix](../../../modules/gaming.nix) (thinkpad, beast); the kiosk role 
 - Shutting the lid removes the built-in panel, docked or not, and suspends on battery only: on AC
   the idle timer does, since a monitor that sleeps drops off DRM and logind would read that as an
   undock. With no display left the idle lock still engages, so opening the lid shows the lock screen.
+- `blackboard-mcp` signs in to a Blackboard Learn Ultra site in a Chromium window and saves the
+  session and a browser profile, which also holds the school's single sign-on, under
+  `~/.blackboard-mcp`; `sync` downloads course PDFs to `~/BlackboardFiles`. The site is set in
+  `~/.blackboard-mcp/config.json` (`base_url`), not here. It runs outside the agent jail, which
+  reads the files with `agent --ro ~/BlackboardFiles` and never gets the session
+  ([jail](../guests/jail.md)).
