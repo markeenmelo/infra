@@ -1,6 +1,6 @@
 ---
 name: guests
-description: "The MicroVMs on bastion: the agents guest where Claude Code and the other coding agents run unattended (its disks, WAN-only network, tailnet node, Paseo, the GitHub App token and other credentials it holds) and the Hermes guest running Nous Research's Hermes Agent behind a Telegram bot on the operator's ChatGPT subscription; and the bubblewrap jail that runs pi on the workstations for attended work on the televisions, a phone or local files. Use before touching modules/{agents,claude,hermes,_guest,jail}.nix or the microvm, paseo and hermes-agent inputs, changing what a guest reaches or holds, or debugging a guest's boot, network, sign-in or bot."
+description: "The MicroVMs on bastion: the agents guest where Claude Code and the other coding agents run unattended (its disks, WAN-only network, tailnet node, Paseo, the GitHub App token and other credentials it holds) and the Hermes guest running Nous Research's Hermes Agent behind a Telegram bot on the operator's ChatGPT subscription; and the bubblewrap jail that runs pi or Claude Code on the workstations for attended work on the televisions, a phone or local files. Use before touching modules/{agents,claude,hermes,_guest,jail}.nix or the microvm, paseo and hermes-agent inputs, changing what a guest reaches or holds, or debugging a guest's boot, network, sign-in or bot."
 ---
 
 # Guests

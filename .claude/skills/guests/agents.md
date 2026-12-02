@@ -4,16 +4,11 @@
 bastion ([microvm.nix](https://microvm-nix.github.io/microvm.nix/) host module, cloud-hypervisor).
 The guest is the boundary for unattended agents: its own kernel, no fleet secret, no route to
 the LANs or the tailnet's hosts. It is not a `fleet.hosts` entry: it builds inside bastion's
-closure. A bastion deploy installs the guest's new system but leaves the running guest alone:
-`restartIfChanged` is off, since a nixpkgs or plugin bump changes every store path in its units
-and would end every session in it on each update. `agents-restart` restarts it instead, and only
-when agents.nix, the shared [_guest.nix](../../../modules/_guest.nix), the operator's login key, or one of its tokens changed since the unit
-last ran; anything else, a new Claude Code included, reaches the guest at its next restart. The system a running guest booted stays a garbage-collector
-root until then.
-`microvm@agents` requires `install-microvm-agents`, which points the guest at its new system:
-upstream only orders the two, so a restart could boot the guest before the link moved, into
-the previous system. The guest's kernel command line in `microvm@agents`'s log names the system
-it booted.
+closure. A bastion deploy installs the guest's new system but does not restart it, since a nixpkgs
+or plugin bump would end every session in it on each update; `agents-restart` in agents.nix names
+what does restart it, and anything else reaches the guest at its next restart. `microvm@NAME`
+requires `install-microvm-NAME` ([_guest.nix](../../../modules/_guest.nix)): upstream only orders the
+two, so a restart could boot the guest into the previous system before the link moved.
 
 cloud-hypervisor, not QEMU: the QEMU runner opens its disks with io_uring, which
 [server.nix](../../../modules/server.nix) disables. It cannot pass systemd credentials, so the
@@ -27,9 +22,7 @@ The guest's Nix store is a read-only image built with bastion, under a writable 
 ([data.nix](../../../modules/hosts/bastion/data.nix)), neither snapshotted nor backed up: work
 that matters is pushed. Three images live there: `store.img` (the overlay, deleted before every
 start because the guest's Nix database starts empty), `state.img` (`/var/lib`: the tailnet node,
-the SSH host key) and `home.img` (`/home`). `/home/agent` is a symlink to `/home/marcos`, left by the
-`home-move` unit when the user was renamed, so old absolute paths in tool state still resolve; the
-unit runs on every boot and redoes only what an interrupted move left undone. The root is memory and is lost on restart, and builds write their temporary files there. Evaluating
+the SSH host key) and `home.img` (`/home`). The root is memory and is lost on restart, and builds write their temporary files there. Evaluating
 the whole flake (the README's check commands) fits in the guest's memory; a large build may not, since building
 bastion's hermes runner here filled that root, so where the whole check cannot run here,
 [CLAUDE.md](../../../CLAUDE.md#method) says what to run instead.
@@ -87,58 +80,38 @@ login, so a change to the guest is a change to agents.nix. Agent sessions run un
 ## Claude
 
 `nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) gives the guest's Claude Code
-the caveman and ponytail plugins, Trail of Bits' `insecure-defaults` and
-`sharp-edges`, the official `skill-creator` and `claude-md-management`, the language servers,
-the rtk hook, and the nixos and Grafana MCP servers, the Grafana one with `--disable-write` and
-only the tool groups for what the fleet runs, on `agents/grafana-token`, a Viewer service
-account's token. GitHub goes through `gh`, which reads the fresh App token on every call; an MCP
-server would read it once and lose GitHub within the hour.
-All of it arrives as managed settings and one generated plugin, so nothing depends on the
-agent's home. Opus 5.5 is the default model through `ANTHROPIC_MODEL`, which a `--model` Paseo
-passes still overrides. caveman and ponytail start at their levels through their environment variables,
-which also turns caveman on in headless runs. The guest has no Bash sandbox: the guest itself
-is the boundary. The account's connectors stay out.
+its plugins, MCP servers and model as managed settings and one generated plugin, so nothing
+depends on the agent's home. The Grafana MCP server is read-only, on `agents/grafana-token`, a
+Viewer service account's token. GitHub goes through `gh`, which reads the fresh App token on every
+call; an MCP server would read it once and lose GitHub within the hour. The guest has no Bash
+sandbox: the guest itself is the boundary. The account's connectors stay out.
 
 ## Paseo and the other agents
 
 Cursor's CLI (`cursor-agent`) and pi sit beside Claude Code; no other coding agent is installed.
-All three, rtk and Paseo's daemon and desktop app come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)), not nixpkgs, and numtide's cache serves them; Paseo's NixOS module comes from the `paseo` pin at the same release, which an assertion in agents.nix holds them to.
-pi is configured through its Home Manager module for `marcos`, in `agent-tools` in
-[claude.nix](../../../modules/claude.nix), with install telemetry off and Kimi For Coding's `k3.1-pro` as its starting
-model. It gets the same nixos and Grafana MCP servers as Claude Code through
-`~/.pi/agent/mcp.json`; what a pi session reads from Grafana, logs with host names, addresses,
-user names and request paths included, goes to the provider of the model it runs on.
-pi also lists beast's local model as the provider `beast`, through `models.json`, declaring the
-context window `fleet.llamaContext` the server gives each request; it is not the starting model,
-so a session picks it with `/model` or `--model beast/default`, and only then stays off hosted
-models. A reply is capped at a quarter of that window. pi's compaction settings are one set for
-every model and stay sized for the hosted ones, so on the local model
-compaction starts at half the window and keeps more recent text than it frees: it suits short
-sessions here. The guest resolves `beast` through its hosts file, and the model answers only while beast
-is on ([hosts: beast](../hosts/beast.md)).
-pi does not read `.claude/skills`, so the repository links `.agents/skills` to it; pi asks once
-whether to trust the repository before loading them, and `/trust` keeps the answer in
-`~/.pi/agent/trust.json` on `home.img`. The
-[Paseo](https://paseo.sh) daemon runs any of them for its desktop, web and mobile clients,
-through the module of Paseo's own flake (the `paseo` pin, at its release tag) running llm-agents' `paseo` package. The daemon runs
-as `marcos` with the same tokens a shell gets, written for it at each start to a file only
-`marcos` reads, with its relay off (`--no-relay`). It listens on `fleet.paseoPort`, which the
-guest's firewall opens on the tailnet interface only and the tailnet policy grants to admin
-clients alone ([opentofu skill](../opentofu/SKILL.md)), and asks every client for the daemon
-password, `agents/paseo-password` in `secrets/hosts/bastion.yaml`, exported as `PASEO_PASSWORD`
-like the tokens below; it may not hold a single quote, and the token script fails the unit, so the daemon does not
-start, without it. The phone app connects to `agents` on that port; the desktop app (llm-agents' `paseo-desktop` in
-[desktop.nix](../../../modules/desktop.nix)) as a Remote SSH host `ssh://marcos@agents`; a browser through `ssh -N -L 6767:127.0.0.1:6767
-marcos@agents` and `http://localhost:6767`. The daemon accepts only `agents`, `localhost` and
-IP addresses as host names and accepts a browser origin only when it is the host it serves, so a
-web page elsewhere cannot drive it: Paseo's own default also admits `https://app.paseo.sh`, which
-the declared `services.paseo.settings` leaves out. The unit writes those settings over
-`~/.paseo/config.json` at every start, so a setting changed in an app lasts until the next
-restart. The settings inject Paseo's own MCP server into every agent it starts, so any session in
-the guest can start, prompt and stop other agents and create schedules, and give terminal agents the hooks that report their status. The settings keep Paseo's
-browser tools off: their tabs live in the desktop app, so an agent would browse from the
-workstation, with its network and signed-in sessions, outside the guest. Traffic to the daemon is plain HTTP inside the tailnet's WireGuard. Paseo's state, `~/.paseo`,
-lives on `home.img`.
+They, rtk and Paseo come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)), held to the
+`paseo` pin's release by an assertion in agents.nix. pi's configuration is `agent-tools` in
+[claude.nix](../../../modules/claude.nix). It gets the same MCP servers as Claude Code, so what a
+pi session reads from Grafana, logs with host names, addresses, user names and request paths
+included, goes to the provider of the model it runs on. Its `beast` provider keeps a session off
+hosted models only once picked with `/model`, answers only while beast is on
+([hosts: beast](../hosts/beast.md)), and shares the compaction settings sized for hosted models,
+so it suits short sessions. pi reads the skills through `.agents/skills` once `/trust` is given.
+
+The [Paseo](https://paseo.sh) daemon (`services.paseo` in agents.nix) runs any of them for its
+desktop, web and mobile clients, as `marcos` with the same tokens a shell gets. It listens on
+`fleet.paseoPort`, which the guest's firewall opens on the tailnet interface only and the tailnet
+policy grants to admin clients alone ([opentofu skill](../opentofu/SKILL.md)), and asks every
+client for `agents/paseo-password`, which may not hold a single quote; without it the daemon does
+not start. The phone app connects to `agents` on that port; the desktop app as a Remote SSH host
+`ssh://marcos@agents`; a browser through `ssh -N -L 6767:127.0.0.1:6767 marcos@agents` and
+`http://localhost:6767`. The declared settings drop Paseo's default `https://app.paseo.sh`
+origin, so a web page elsewhere cannot drive it, and keep the browser tools off, since their tabs
+live in the desktop app and would browse from the workstation, outside the guest. They also inject
+Paseo's MCP server into every agent, so any session can start, prompt and stop other agents and
+create schedules. The unit writes those settings over `~/.paseo/config.json` at every start, so a
+setting changed in an app lasts until the next restart. Traffic to the daemon is plain HTTP inside
+the tailnet's WireGuard.
 
 ## Credentials
 

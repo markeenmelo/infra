@@ -65,7 +65,7 @@ the previous one stays in the Limine menu. Each node carries a deploy-rs group, 
 hosts already activated. "Online" comes from `tailscale status` on the deploying machine, the
 coordination server's view, so a host switched off a minute ago may still count and fail the run.
 
-Claude prepares the command and the operator runs it ([CLAUDE.md](../../../CLAUDE.md#autonomy)); a deploy
+Who runs a deploy: [CLAUDE.md](../../../CLAUDE.md#autonomy). A deploy
 that changes SSH, firewall, Tailscale, users, sudo or this module is an access change. The first
 activation of a host is a nixos-anywhere install, not a deploy. The installed generation has no
 deploy-rs activation files, so the first deploy after an install cannot roll back to it: a failed
@@ -90,7 +90,7 @@ A path that holds the only copy of a key goes in `fleet.carry` beside its owner,
 can forget it. Fleet hosts
 admit no root login and no SSH off the tailnet ([ssh.nix](../../../modules/ssh.nix)), so a
 reinstall always goes through the installer image, where root is the login. The disk is wiped;
-it is an access change, and the operator runs it.
+it is an access change.
 
 A new host has no old disk to carry from, and its facts need three values before its
 configuration evaluates: the age recipient its secrets file is encrypted to, its tailnet address,
@@ -104,7 +104,7 @@ under `~/.config/sops`,
 since it is the only copy until the host has booted. The install takes it as ROOT, stages it under `/persist` and at the live paths as for a reinstall, and leaves it
 in place, since a finished install proves nothing about the first boot; the operator deletes it
 once the host answers on the tailnet. Losing it before then means enrolling again and changing
-the three facts.
+the three facts. The recipient also goes into `.sops.yaml` ([secrets.md](secrets.md#new-host)).
 
 ```sh
 nix run .#enroll -- HOST            # after the tailscale project minted HOST's enrollment key
