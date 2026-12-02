@@ -95,9 +95,14 @@ in
       };
       networking = {
         firewall.interfaces.${bridge}.allowedTCPPorts = [ config.services.postgresql.settings.port ];
-        nftables.tables."${name}-egress" = {
+        nftables.tables.${name} = {
           family = "inet";
           content = ''
+            chain input {
+              type filter hook input priority filter - 1; policy accept;
+              iifname "${bridge}" tcp dport ${toString config.services.postgresql.settings.port} accept
+              iifname "${bridge}" ct state new drop
+            }
             chain forward {
               type filter hook forward priority filter; policy accept;
               iifname "${bridge}" meta l4proto { tcp, udp } th dport 53 accept

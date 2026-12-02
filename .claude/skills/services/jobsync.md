@@ -14,9 +14,11 @@ needs no registry and podman's storage on the rolled-back root can be lost.
 The container runs as root at first, on podman's default bridge rather than the host network, so
 it cannot reach the services bastion keeps on loopback (Caddy's admin API, the monitoring
 stack) whose loopback guards let root through. Only `127.0.0.1:3737` is published, for the LAN
-proxy. From the bridge, bastion's firewall admits PostgreSQL alone, and the module's
-`jobsync-egress` table rejects forwarded traffic to private, tailnet and link-local addresses
-except DNS, so the app reaches the internet but not the LAN or the tailnet as bastion. The
+proxy. The module's `jobsync` table drops every new connection from the bridge to bastion
+itself but PostgreSQL's, ahead of the openings the firewall gives every interface (the LAN
+proxy's 80 and 443, the game cache), and rejects forwarded traffic to private, tailnet and
+link-local addresses except DNS, so the app reaches the internet but not bastion's apps, the LAN
+or the tailnet. The
 bridge has podman's DNS off, so the container resolves through bastion's upstream servers.
 
 The entrypoint runs the Prisma migrations as root, then `chown -R`s `/data` to the image's
