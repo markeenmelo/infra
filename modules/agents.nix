@@ -357,6 +357,7 @@ in
         map (builtins.hashFile "sha256") [
           ./agents.nix
           ./_guest.nix
+          ./_agent-keys.nix
           ./_operator-key.nix
         ]
       );
