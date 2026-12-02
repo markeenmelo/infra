@@ -39,6 +39,13 @@ creation_rules:
           - *bastion
           - *thinkpad
           - *beast
+  - path_regex: ^secrets/shared/agents\.yaml$
+    key_groups:
+      - age:
+          - *operator
+          - *bastion
+          - *thinkpad
+          - *beast
   - path_regex: ^secrets/shared/github\.yaml$
     key_groups:
       - age:

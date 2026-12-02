@@ -32,13 +32,10 @@ let
   agentUid = 1000;
   githubAppId = "5897261";
   githubToken = "github-token";
-  tokenVariables = {
-    claude-token = "CLAUDE_CODE_OAUTH_TOKEN";
+  sharedKeys = import ./_agent-keys.nix;
+  tokenVariables = sharedKeys // {
     paseo-password = "PASEO_PASSWORD";
     grafana-token = "GRAFANA_SERVICE_ACCOUNT_TOKEN";
-    zai-api-key = "ZAI_API_KEY";
-    kimi-api-key = "KIMI_API_KEY";
-    minimax-api-key = "MINIMAX_API_KEY";
   };
 
   guest =
@@ -360,6 +357,7 @@ in
         map (builtins.hashFile "sha256") [
           ./agents.nix
           ./_guest.nix
+          ./_agent-keys.nix
           ./_operator-key.nix
         ]
       );
@@ -403,10 +401,13 @@ in
         (lib.listToAttrs (
           map (
             name:
-            lib.nameValuePair "agents-${name}" {
-              key = "agents/${name}";
-              restartUnits = [ "agents-restart.service" ];
-            }
+            lib.nameValuePair "agents-${name}" (
+              {
+                key = "agents/${name}";
+                restartUnits = [ "agents-restart.service" ];
+              }
+              // lib.optionalAttrs (sharedKeys ? ${name}) { sopsFile = ../secrets/shared/agents.yaml; }
+            )
           ) tokens
         ))
       ];
