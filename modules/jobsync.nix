@@ -24,6 +24,13 @@ in
     in
     {
       imports = [ postgresql ];
+      # the image's nextjs ids, which own the resumes after the entrypoint's chown
+      users.users.${name} = {
+        isSystemUser = true;
+        uid = 1001;
+        group = name;
+      };
+      users.groups.${name}.gid = 1001;
       sops = {
         secrets = lib.listToAttrs (
           map
@@ -137,6 +144,15 @@ in
         environmentFiles = [ config.sops.templates."${name}-env".path ];
         volumes = [ "${root}:/data" ];
         ports = [ "127.0.0.1:${toString port}:${toString port}" ];
+        capabilities = {
+          ALL = false;
+          CHOWN = true;
+          DAC_OVERRIDE = true;
+          FOWNER = true;
+          SETUID = true;
+          SETGID = true;
+        };
+        extraOptions = [ "--security-opt=no-new-privileges" ];
       };
       fleet.web.apps.${name}.port = port;
     };

@@ -28,8 +28,11 @@ a firewall reload, because bastion's ruleset deletes only the tables NixOS decla
 (`flushRuleset` is off when tables are declared).
 
 The entrypoint runs the Prisma migrations as root, then `chown -R`s `/data` to the image's
-`nextjs` user, uid 1001, and drops to it; that uid owns `/srv/jobsync` (uploaded resumes) on
-bastion with no user of that name.
+`nextjs` user, uid 1001, and drops to it. On bastion that uid and gid belong to a locked
+`jobsync` system account, so no later user takes the uploaded resumes in `/srv/jobsync`. Rootful
+podman maps container root to host root, so the container keeps only the capabilities the
+entrypoint's chown and user switch need, with `no-new-privileges`; if a new release needs more,
+the container fails at start and its journal names the denied operation.
 
 The database is `jobsync` in the shared PostgreSQL, reached over TCP from the bridge with a
 password: the `pg_hba` line admits only the `jobsync` role from the bridge's subnet, since peer
