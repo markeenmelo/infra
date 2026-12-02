@@ -1,7 +1,7 @@
 { config, ... }:
 let
   inherit (config.flake.modules.nixos) postgresql;
-  inherit (config.fleet) domain;
+  inherit (config.fleet) domain hosts;
   name = "jobsync";
   port = 3737;
   root = "/srv/jobsync";
@@ -50,6 +50,7 @@ in
         };
       };
       services.postgresql = {
+        enableTCPIP = true;
         ensureDatabases = [ name ];
         authentication = "host ${name} ${name} ${subnet} scram-sha-256\n";
         ensureUsers = [
@@ -105,7 +106,9 @@ in
             }
             chain forward {
               type filter hook forward priority filter; policy accept;
-              iifname "${bridge}" meta l4proto { tcp, udp } th dport 53 accept
+              iifname "${bridge}" ip daddr ${
+                hosts.${config.networking.hostName}.lan.gateway
+              } meta l4proto { tcp, udp } th dport 53 accept
               iifname "${bridge}" ip daddr { 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 } reject
             }
           '';

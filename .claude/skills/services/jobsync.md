@@ -17,9 +17,9 @@ stack) whose loopback guards let root through. Only `127.0.0.1:3737` is publishe
 proxy. The module's `jobsync` table drops every new connection from the bridge to bastion
 itself but PostgreSQL's, ahead of the openings the firewall gives every interface (the LAN
 proxy's 80 and 443, the game cache), and rejects forwarded traffic to private, tailnet and
-link-local addresses except DNS, so the app reaches the internet but not bastion's apps, the LAN
-or the tailnet. The
-bridge has podman's DNS off, so the container resolves through bastion's upstream servers.
+link-local addresses, so the app reaches the internet but not bastion's apps, the LAN or the
+tailnet. The bridge has podman's DNS off, so the container resolves through bastion's upstream
+resolver, the LAN gateway, the one private address it may reach, on port 53 alone.
 
 The entrypoint runs the Prisma migrations as root, then `chown -R`s `/data` to the image's
 `nextjs` user, uid 1001, and drops to it; that uid owns `/srv/jobsync` (uploaded resumes) on
