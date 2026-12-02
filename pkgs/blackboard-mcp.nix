@@ -6,7 +6,7 @@
 }:
 python3.pkgs.buildPythonApplication {
   pname = "blackboard-mcp";
-  version = "0.2.0";
+  version = (lib.importTOML "${src}/pyproject.toml").project.version;
   pyproject = true;
   inherit src;
 
