@@ -104,7 +104,7 @@ every flake app, which is what runs shellcheck on them, and `format` fails on un
 What CI builds when: [README](../../../README.md#ci). A package that filters a source into the store while it is evaluated (a Python workspace read from a filtered copy of its source) cannot be evaluated read-only, so [check.yml](../../../.github/workflows/check.yml) and the README's check commands evaluate every host's system once before `nix flake check --no-build`. Assertions guard
 independently contributed policy, never a value against the expression that produced it.
 
-**Language** — no `rec`; no `if` around whole attrsets (`mkIf`, `lib.optionals` instead).
+**Language** — no `rec`; `inherit` over repetition; no `if` around whole attrsets (`mkIf`, `lib.optional`, `lib.optionals`, `lib.optionalString` instead).
 A value computed from another option reads `config`, never a copy. Store paths come from
 interpolating a derivation, never a literal `/nix/store` path or `builtins.currentSystem`; no
 `--impure`, `getEnv` or import-from-derivation in anything a check or app evaluates.
