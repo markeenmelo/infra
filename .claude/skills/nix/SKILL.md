@@ -128,7 +128,7 @@ repository's. Comments follow [CLAUDE.md](../../../CLAUDE.md).
 
 `nix run .#update` ([pins.nix](../../../modules/pins.nix)) is the only updater: it runs `tack update`, which moves a pin with a `tag` template
 to its newest matching release tag and every other pin to its branch head (on a host with the
-GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)). nix-update bumps each `NAME.pkg.nix` in `pins` with its
+GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, each in a fresh evaluation that reads the moved pins, the `update-pins` app and `trust`. nix-update bumps each `NAME.pkg.nix` in `pins` with its
 hashes, and [update-pins.sh](../../../modules/update-pins.sh) bumps what nix-update cannot see
 (Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock, the SHA-pinned actions through pinact). The operator reads the
