@@ -45,7 +45,7 @@ signature is checked before the firmware enforces it:
 ```sh
 sudo mkdir -p /persist/var/lib/sbctl /var/lib/sbctl && sudo mount --bind /persist/var/lib/sbctl /var/lib/sbctl
 sudo nix shell nixpkgs#sbctl -c sbctl create-keys   # only on a host that has none
-just deploy HOST                          # from the operator's machine
+nix run .#deploy -- HOST                  # from the operator's machine
 sudo sbctl verify                         # BOOTX64.EFI signed; kernels are checked by hash instead
 systemctl reboot --firmware-setup         # custom mode, reset to setup mode (menu named in the host's file)
 sudo sbctl enroll-keys --microsoft
