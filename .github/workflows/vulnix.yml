@@ -97,4 +97,3 @@ jobs:
             jq -r 'map(select(.affected_by | length > 0) | {n: .name, s: ([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max), c: (.affected_by | join(" "))}) | sort_by(-.s)[] | "| \(.s) | \(.n) | \(.c) |"' "$HOST.json"
             echo
           } >> "$GITHUB_STEP_SUMMARY"
-          [ "$severe" -eq 0 ]

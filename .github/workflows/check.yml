@@ -27,7 +27,7 @@ jobs:
     outputs:
       cheap: ${{ steps.scope.outputs.cheap }}
     steps:
-      - name: Tell whether the pull request changes only Markdown and the justfile, which only the cheap checks read
+      - name: Tell whether the pull request changes only Markdown, which only the cheap checks read
         id: scope
         if: github.event_name == 'pull_request'
         env:
@@ -35,7 +35,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/files"
-          if grep -qvE '\.md$|^justfile$' "$RUNNER_TEMP/files"; then echo cheap=false; else echo cheap=true; fi >> "$GITHUB_OUTPUT"
+          if grep -qvE '\.md$' "$RUNNER_TEMP/files"; then echo cheap=false; else echo cheap=true; fi >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -90,7 +90,7 @@ jobs:
           set -o pipefail
           drvs() { nix eval --json "$1#checks.x86_64-linux" --apply 'builtins.mapAttrs (_: check: check.drvPath)'; }
           skip=$(nix eval --json .#deploy.nodes --apply 'builtins.mapAttrs (_: node: node.groups)' |
-            jq -c '[to_entries[] | select(.value | index("workstations")) | .key | "host-" + ., "deploy-activate-" + ., "deploy-schema-" + .]')
+            jq -c '[to_entries[] | select(.value | index("workstations")) | .key | "deploy-activate-" + ., "deploy-schema-" + .]')
           drvs . | jq --argjson skip "$skip" 'with_entries(select(.key as $name | any($skip[]; . == $name) | not))' \
             > "$RUNNER_TEMP/head.json"
           if [ -n "$BASE" ]; then
