@@ -10,9 +10,9 @@ Work the operator wants done. An item leaves this file in the pull request that 
 - **Automatic server deploys:** servers deploy without the operator running the command.
 - **Forgejo on bastion:** the primary forge, reached from the tailnet and the LAN only, with GitHub
   kept as a mirror of `main`. Stacked pull requests:
-  - Forge: an `apps/forgejo` dataset at `/srv/forgejo` that the operator creates, the shared
-    PostgreSQL, sanoid and backups, Authelia sign-in, the LAN proxy and split DNS, and branch
-    protection applied from the module in place of the GitHub rulesets: `main` takes no push,
+  - Branch protection, applied from the module through the API with an admin token in sops, in
+    place of the GitHub rulesets; the same token sets the OIDC client secret, ending the
+    `shortcut:` in [forgejo.nix](modules/forgejo.nix): `main` takes no push,
     merges only by the operator after the operator's approval, dismisses stale approvals and
     requires `guard`, `eval`, `linux` and `claude-code`; `dev` takes no push and requires `guard`,
     `eval` and `claude-code`; both bind admins. Prove that CODEOWNERS requests the operator's
