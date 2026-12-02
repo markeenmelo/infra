@@ -57,19 +57,13 @@ variable "region" {
   type        = string
 }
 
-variable "fleet_deploy_keys" {
-  description = "Public keys of the deploy account, one per line, from users.users.deploy; the tofu app sets it."
-  type        = string
-}
-
-variable "fleet_tailscale_port" {
-  description = "UDP port Tailscale takes direct connections on, from services.tailscale.port; the tofu app sets it."
-  type        = number
-}
-
-variable "fleet_unlock_ports" {
-  description = "TCP ports where a host's initrd takes its disk passphrase over SSH, from fleet.hosts.*.unlock; the tofu app sets it."
-  type        = list(number)
+variable "fleet" {
+  description = "Fleet facts from modules/opentofu.nix; the tofu app sets it."
+  type = object({
+    deploy_keys  = string
+    unlock_ports = list(number)
+    ports        = object({ tailscale = number })
+  })
 }
 
 variable "alert_email" {
@@ -108,7 +102,7 @@ locals {
   memory           = { for name, instance in local.instances : name => name == var.install ? max(instance.memory, local.installer_memory) : instance.memory }
   network          = "10.80.0.0/24"
   anywhere         = "0.0.0.0/0"
-  tcp_ports        = concat([80, 443], var.fleet_unlock_ports, var.install == "" ? [] : [22])
+  tcp_ports        = concat([80, 443], var.fleet.unlock_ports, var.install == "" ? [] : [22])
   protocol         = { tcp = "6", udp = "17" }
 }
 
@@ -167,8 +161,8 @@ resource "oci_core_default_security_list" "fleet" {
     source   = local.anywhere
     protocol = local.protocol.udp
     udp_options {
-      min = var.fleet_tailscale_port
-      max = var.fleet_tailscale_port
+      min = var.fleet.ports.tailscale
+      max = var.fleet.ports.tailscale
     }
   }
 }
@@ -200,7 +194,7 @@ resource "oci_core_instance" "fleet" {
     assign_public_ip = false
   }
   metadata = {
-    ssh_authorized_keys = var.fleet_deploy_keys
+    ssh_authorized_keys = var.fleet.deploy_keys
   }
   lifecycle {
     prevent_destroy = true
