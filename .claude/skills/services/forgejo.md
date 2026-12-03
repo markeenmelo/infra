@@ -63,8 +63,10 @@ next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and 
 rather than `actions/checkout`, so no third-party action runs on bastion. `review` runs Claude Code headless (`claude -p`, from the
 `llm-agents` pin on the runner's path) over the base checkout and the pull request's diff as data,
 with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
-through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` the
-operator sets in the repository's settings. Jobs work under `/var/cache/forgejo-runner`, which
+through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` that
+`forgejo-config` sets from `agents/claude-token` (below). Forgejo reports a skipped job as `skipped`, which branch protection
+counts as passing, so `review` never skips itself on a pull request that could merge: it fails on
+a draft, whose review runs on the first push after it is marked ready, and runs on every push. Jobs work under `/var/cache/forgejo-runner`, which
 systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists it in `ExecPaths`:
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy.
