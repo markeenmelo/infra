@@ -60,7 +60,11 @@ runner scoped to `marcos/infra`, with the `bastion` host label, so a repository 
 cannot use it: jobs run as the dynamic `forgejo-runner` user,
 without containers, against bastion's Nix daemon, so a check built once is in the store for the
 next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and the job token
-rather than `actions/checkout`, so no third-party action runs on bastion. Jobs work under `/var/cache/forgejo-runner`, which
+rather than `actions/checkout`, so no third-party action runs on bastion. `review` runs Claude Code headless (`claude -p`, from the
+`llm-agents` pin on the runner's path) over the base checkout and the pull request's diff as data,
+with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
+through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` the
+operator sets in the repository's settings. Jobs work under `/var/cache/forgejo-runner`, which
 systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists it in `ExecPaths`:
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy.
