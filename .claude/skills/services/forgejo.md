@@ -56,7 +56,7 @@ printf %s "$secret" | jaq -R . | sops set --value-stdin $f '["forgejo"]["oidc-cl
 nix run nixpkgs#authelia -- crypto hash generate pbkdf2 --password "$secret" | awk '/Digest:/{print $2}' |
   jaq -R . | sops set --value-stdin $f '["authelia"]["forgejo-client-secret-hash"]'
 unset secret
-read -rs "t?GitHub mirror token: " && echo &&
+printf "GitHub mirror token: " >&2; read -rs t && echo &&
   printf %s "$t" | grep -qE '^github_pat_[A-Za-z0-9_]+$' &&
   printf %s "$t" | jaq -R . | sops set --value-stdin $f '["forgejo"]["github-mirror-token"]' ||
   echo "not stored: not a fine-grained github_pat_ token" >&2
