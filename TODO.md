@@ -15,6 +15,13 @@ Work the operator wants done. An item leaves this file in the pull request that 
     Forgejo is primary, decide whether the operator keeps pushing `dev` and `main` directly.
   - vulnix on the forge, with a runner on edge for its aarch64 leg and a tailnet grant from edge
     to the forge.
+  - Gate owned paths on `dev` when the forge becomes primary and the operator stops pushing
+    there: `protected_file_patterns` derived from CODEOWNERS (`dir/**`, an owner-less subdirectory
+    carved out with `{..,[!x]**}` alternatives, since `unprotected_file_patterns` exempts pushes
+    only), merged by the operator with `force_merge`. Proven on Forgejo 17.0.2: the author can
+    remove a CODEOWNERS request and merge, protected patterns refuse that merge to a non-admin even
+    with `force_merge`, and an instance admin's `force_merge` merges despite `apply_to_admins`;
+    they also refuse any direct push that changes such a path, admins included.
   - Primary: prebuild reading the forge or folded into a CI job on `main`, the forge's `check`
     proving a skipped `linux` passes `main`'s protection for a Markdown-only promotion, and
     CLAUDE.md, the skills, README and the pull request template rewritten around Forgejo and `tea`.

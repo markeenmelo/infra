@@ -16,42 +16,6 @@ let
     linux = "check / linux (pull_request)";
     review = "review / claude-code (pull_request)";
   };
-  codeowners = map (line: lib.filter (word: word != "") (lib.splitString " " line)) (
-    lib.filter (line: line != "" && !lib.hasPrefix "#" line) (
-      lib.splitString "\n" (builtins.readFile ../.github/CODEOWNERS)
-    )
-  );
-  except =
-    dir: name:
-    let
-      chars = lib.stringToCharacters name;
-      prefix = n: lib.concatStrings (lib.take n chars);
-      count = lib.length chars;
-    in
-    "${dir}{${
-      lib.concatStringsSep "," (
-        lib.genList (n: "${prefix n}[!${lib.elemAt chars n}]**") count
-        ++ lib.genList (n: prefix (n + 1)) (count - 1)
-        ++ [ "${name}[!/]**" ]
-      )
-    }}";
-  ownedGlob =
-    path:
-    let
-      bare = lib.removePrefix "/" path;
-      carved = lib.filter (
-        line: lib.length line == 1 && lib.hasPrefix path (lib.head line) && lib.head line != path
-      ) codeowners;
-    in
-    if carved != [ ] then
-      except bare (lib.removeSuffix "/" (lib.removePrefix path (lib.head (lib.head carved))))
-    else if lib.hasSuffix "/" bare then
-      "${bare}**"
-    else
-      bare;
-  protectedFiles = lib.concatMapStringsSep ";" (line: ownedGlob (lib.head line)) (
-    lib.filter (line: lib.length line > 1) codeowners
-  );
   rule =
     branch: overrides:
     lib.mergeAttrsList [
@@ -83,7 +47,6 @@ let
     };
     dev = rule "dev" {
       block_on_official_review_requests = true;
-      protected_file_patterns = protectedFiles;
       status_check_contexts = [
         checks.guard
         checks.eval
