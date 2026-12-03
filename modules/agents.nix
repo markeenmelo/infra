@@ -11,6 +11,7 @@ let
   beast = config.fleet.hosts.beast.tailnetAddress;
   inherit (config.fleet) domain;
   grafana = "grafana.${domain}";
+  forge = "git.${domain}";
   inherit (config.flake.modules.nixos) claude-agent git;
   inherit (config.flake.modules.homeManager) agent-tools;
   box = import ./_guest.nix inputs {
@@ -36,6 +37,7 @@ let
   tokenVariables = sharedKeys // {
     paseo-password = "PASEO_PASSWORD";
     grafana-token = "GRAFANA_SERVICE_ACCOUNT_TOKEN";
+    forgejo-token = "FORGEJO_TOKEN";
   };
 
   guest =
@@ -48,6 +50,9 @@ let
     let
       gh = pkgs.writeShellScriptBin "gh" ''
         GH_TOKEN=$(cat ${guestSecrets}/${githubToken}) exec ${lib.getExe pkgs.gh} "$@"
+      '';
+      tea = pkgs.writeShellScriptBin "tea" ''
+        GITEA_INSTANCE_URL=https://${forge} GITEA_TOKEN=$(cat ${guestSecrets}/forgejo-token) exec ${lib.getExe pkgs.tea} "$@"
       '';
       forTokens =
         line:
@@ -116,7 +121,11 @@ let
       services.journald.settings.Journal.ForwardToConsole = lib.mkForce false;
 
       networking.firewall.enable = true;
-      networking.hosts.${bastion} = [ grafana ];
+      # shortcut: the guest reaches the forge on bastion's 443, move it to the agents port once agentsGrafanaPort is renamed to serve both
+      networking.hosts.${bastion} = [
+        grafana
+        forge
+      ];
       networking.hosts.${beast} = [ "beast" ];
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
         config.services.openssh.ports
@@ -178,10 +187,17 @@ let
       environment.extraInit = forTokens (variable: value: ''export ${variable}="${value}"'');
       programs.git = {
         enable = true;
-        config.credential."https://github.com".helper = "!${lib.getExe gh} auth git-credential";
+        config.credential = {
+          "https://github.com".helper = "!${lib.getExe gh} auth git-credential";
+          "https://${forge}" = {
+            username = "agents";
+            helper = "!f() { test \"$1\" = get && echo \"password=$(cat ${guestSecrets}/forgejo-token)\"; }; f";
+          };
+        };
       };
       environment.systemPackages = [
         gh
+        tea
         pkgs.ripgrep
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.cursor-agent
       ];
@@ -364,6 +380,14 @@ in
     in
     {
       imports = [ box.host ];
+      systemd.services.forgejo.preStart = lib.mkIf config.services.forgejo.enable (
+        lib.mkAfter ''
+          if ! ${lib.getExe config.services.forgejo.package} admin user list | while read -r _ user _; do [ "$user" != agents ] || echo found; done | grep -q found; then
+            ${lib.getExe config.services.forgejo.package} admin user create --username agents --email agents@${domain} --random-password --restricted --must-change-password=false >/dev/null ||
+              echo "forgejo: creating the agents user failed" >&2
+          fi
+        ''
+      );
 
       users.users.marcos.uid = agentUid;
 
