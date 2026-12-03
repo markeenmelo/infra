@@ -122,9 +122,8 @@ to its newest matching release tag and every other pin to its branch head (on a 
 GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, each in a fresh evaluation that reads the moved pins, the `update-pins` app and `trust`. nix-update bumps each `pkgs/NAME.nix` in `pins` with its
 hashes, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
 (Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, tack's resolver after a tack bump, each OpenTofu
-provider's constraint and lock, the SHA-pinned actions through pinact). The operator reads the
-diff before committing, above all action, `pins.lock.json` and plugin moves: actions run with secrets,
-the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
+provider's constraint and lock). The operator reads the
+diff before committing, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
 Claude Code plugins as `marcos` in the agent guest ([guests: agents](../guests/agents.md));
 a provider move needs a `tofu plan` with no changes. Updates take the newest release
 at once, with no release-age cool-down: that read is the only gate. A source tree the fleet
