@@ -19,6 +19,8 @@ modules/[^/]*trust\.[^/]* @marcos
 assets/trust\.json @marcos
 modules/opentofu\.nix @marcos
 modules/agents\.nix @marcos
+modules/forgejo\.nix @marcos
+modules/forgejo-runner\.nix @marcos
 modules/claude\.nix @marcos
 modules/deploy\.nix @marcos
 modules/install\.nix @marcos

@@ -19,6 +19,8 @@
 /assets/trust.json @markeenmelo
 /modules/opentofu.nix @markeenmelo
 /modules/agents.nix @markeenmelo
+/modules/forgejo.nix @markeenmelo
+/modules/forgejo-runner.nix @markeenmelo
 /modules/claude.nix @markeenmelo
 /modules/deploy.nix @markeenmelo
 /modules/install.nix @markeenmelo
