@@ -94,13 +94,24 @@ in
           mailer.ENABLED = false;
         };
       };
-      systemd.services."${name}-secrets" = {
+      systemd.services."${name}-layout" = {
+        description = "Lay out and own Forgejo's datasets once they are mounted";
+        requiredBy = [ "${name}-secrets.service" ];
+        before = [ "${name}-secrets.service" ];
         unitConfig.RequiresMountsFor = [
           root
           cfg.repositoryRoot
         ];
-        serviceConfig.ExecStartPre = "+${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}";
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = "${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}";
+        };
       };
+      systemd.services."${name}-secrets".unitConfig.RequiresMountsFor = [
+        root
+        cfg.repositoryRoot
+      ];
       systemd.services.${name} = {
         wants = [
           "authelia-main.service"
