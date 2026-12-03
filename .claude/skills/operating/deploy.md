@@ -37,8 +37,6 @@ Bitwarden prompt. That is accepted: Nix refuses remote builds from an untrusted 
 (`you are not privileged to build input-addressed derivations`), and the key is readable only by root on
 an admin client. `cache-client` and `remote-builds` read bastion's niks3 cache, so a cleaned store refills
 from bastion instead of rebuilding.
-CI reads that cache too, never writing to it ([README](../../../README.md#ci), `tag:ci` in the
-[opentofu skill](../opentofu/SKILL.md)).
 Every host keeps its two newest system generations and collects the rest weekly
 ([base.nix](../../../modules/base.nix)): the desktops through `nh clean`, the others through `nix-gc`, which first
 deletes the older generations. The binary cache ([services: niks3](../services/niks3.md)) keeps what

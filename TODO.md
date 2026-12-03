@@ -12,8 +12,6 @@ Work the operator wants done. An item leaves this file in the pull request that 
   secret change, narrowing the `shortcut:` in [forgejo.nix](modules/forgejo.nix), since Forgejo
   has no API for it.
 - **GitHub cutover:** GitHub keeps `main` alone:
-  - drop `tag:ci`, its grants and the GitHub trust credentials from the tailscale
-    project and the opentofu skill;
   - turn off Issues, Wiki, Projects and Dependabot; never archive, which rejects the mirror's
     pushes;
   - uninstall the GitHub App and drop `githubAppId`, `gh-token` and the `gh` wrapper from

@@ -61,31 +61,6 @@ all of these; `acls_externally_managed_on` says so.
 - Approval (`autoApprovers`) is not retroactive: apply a new route or exit node approver before
   deploying the host that advertises it.
 - `tag:infra-provisioner` belongs to the OAuth client only.
-- CI joins as `tag:ci` through federated identities that accept GitHub's OIDC token from
-  `check.yml` in this repository, so no secret is stored. Only the promotion and a manual run on
-  `main` join ([README](../../../README.md#ci)). Other pull requests never join: they could run their own edits to `check.yml` on the
-  tailnet, while a promotion carries only what `dev` holds, where workflows change only by the
-  operator's merge, and the token of a pull request from a fork is never issued. On the tailnet
-  only the output paths niks3 names are substituted, so nothing is evaluated or built there (a
-  derivation, even a built-in fetcher, never runs).
-  `owned` in [forgejo.nix](../../../modules/forgejo.nix) holds workflows, the flake's inputs and
-  pins, and this project for the operator's merge. The policy lets `tag:ci` reach bastion's binary cache, niks3
-  and the Garage port it redirects downloads to, and nothing else. Both ports also take writes,
-  niks3 uploads and Garage's S3 API, each behind a token or key CI does not hold.
-  Like the OAuth client, each identity is a trust credential made in the admin console, since the
-  OAuth client lacks the scope to create one: issuer GitHub, scope `auth_keys`, tag `tag:ci`, and
-  (GitHub puts the owner's and repository's ids in the subject, so a renamed or recreated
-  repository of the same name does not match):
-  - **main:** subject `repo:markeenmelo@8158196/infra@1445093287:ref:refs/heads/main`, claims
-    `event_name` = `workflow_dispatch` and `job_workflow_ref` =
-    `markeenmelo/infra/.github/workflows/check.yml@refs/heads/main`; its client id and audience are
-    the repository variables `TS_CI_CLIENT_ID` and `TS_CI_AUDIENCE`.
-  - **promotion:** subject `repo:markeenmelo@8158196/infra@1445093287:pull_request`, claims
-    `base_ref` = `main`, `head_ref` = `dev` and `job_workflow_ref` =
-    `markeenmelo/infra/.github/workflows/check.yml@refs/pull/*/merge`; its client id and audience are
-    `TS_CI_PR_CLIENT_ID` and `TS_CI_PR_AUDIENCE`.
-
-  Client ids and audiences are not secret and are set with `gh variable set`.
 
 ## Porkbun
 
