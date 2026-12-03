@@ -133,4 +133,4 @@ Changes reach `main` in two steps on the forge, and nobody pushes `dev` or `main
 ([forgejo.nix](modules/forgejo.nix)) merges only by the operator, once the same checks pass; the operator then approves and
 merges a pull request from `dev` into `main`, where `linux` builds what changed; `main` is what gets deployed.
 
-GitHub keeps a copy of `main` alone, which the forge's push mirror updates on every merge ([services: forgejo](.claude/skills/services/forgejo.md#protection-and-settings)); it holds no workflows and Actions are off there, and each sync deletes any other branch, such as one Dependabot opens until the GitHub cutover ([TODO](TODO.md)) turns it off.
+GitHub keeps a copy of `main` alone, which the forge's push mirror updates on every merge ([services: forgejo](.claude/skills/services/forgejo.md#protection-and-settings)).

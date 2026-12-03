@@ -141,8 +141,8 @@ the operator's fine-grained GitHub token, which Forgejo never returns, change fr
 `/srv/forgejo/github-mirror.sha256` records once Forgejo has accepted that request. The sync itself runs later, so a push
 GitHub refuses is not retried by the next run; its error shows only in the mirror settings. Forgejo pushes it with `git push -f --mirror` and refspecs
 for `main` and tags alone, so a commit made on GitHub's `main` is lost at the next sync, and every
-other GitHub branch, `dev` and Dependabot's included, and every tag the forge lacks are deleted; GitHub's rulesets must let the token's account
-force-push `main` and delete branches, or the sync fails after updating `main`. It also keeps `marcos/infra` public, which prebuild reads
+other GitHub branch, `dev` included, and every tag the forge lacks are deleted; GitHub's rulesets must let the token's account
+force-push `main` and delete branches, or the sync fails after updating `main`, and the GitHub repository keeps Actions, Issues, Wiki, Projects and Dependabot off and must never be archived, which refuses every push. It also keeps `marcos/infra` public, which prebuild reads
 without a token. That needs `REQUIRE_SIGNIN_VIEW` off, which opens the whole instance to anyone who
 reaches the LAN proxy, the tailnet and every LAN segment that reaches bastion, without signing in:
 the explore pages and the account list, `agents` included, and every public repository with its

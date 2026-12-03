@@ -11,11 +11,8 @@ Work the operator wants done. An item leaves this file in the pull request that 
 - **Forgejo OIDC source:** the OIDC CLI runs only when the authentication source's settings or
   secret change, narrowing the `shortcut:` in [forgejo.nix](modules/forgejo.nix), since Forgejo
   has no API for it.
-- **GitHub cutover:** GitHub keeps `main` alone:
-  - turn off Issues, Wiki, Projects and Dependabot; never archive, which rejects the mirror's
-    pushes;
-  - repoint `acls_external_link` in `opentofu/tailscale/main.tf` if the forge becomes the
-    reference; `modules/github-token.nix` stays for the `github:` inputs.
+- **Tailscale policy link:** repoint `acls_external_link` in `opentofu/tailscale/main.tf` to the
+  forge if it becomes the reference; GitHub's mirrored copy serves it now.
 - **Workstation ricing:** a better look on the workstations.
 - **Secrets:** better handling of secrets, possibly kept in a private repository.
 - **Cleanup:** simplify the code for clarity and reuse.
