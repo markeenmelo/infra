@@ -81,3 +81,19 @@ exactly 40 characters, without a newline, and must exist before the deploy that 
 openssl rand -hex 20 | tr -d '\n' | jaq -R . |
   sops set --value-stdin secrets/hosts/bastion.yaml '["forgejo"]["runner-bastion"]'
 ```
+
+## The agents account
+
+The agents guest works on the forge as `agents`, a restricted, non-admin local user that
+[agents.nix](../../../modules/agents.nix) creates in Forgejo's `preStart` when it is missing, with a
+random password nobody keeps: it sees only the repositories it is a collaborator on, and signs in
+with `agents/forgejo-token` alone ([guests: agents](../guests/agents.md)). The operator mints that
+token and adds `agents` as a Write collaborator on each repository it works on. From thinkpad, the
+token goes from bastion into sops without being shown:
+
+```sh
+ssh bastion 'f=$(systemctl show -p ExecStart --value forgejo | grep -o -m1 "/nix/store/[^ ;]*/bin/forgejo")
+  sudo -u forgejo env FORGEJO_WORK_DIR=/srv/forgejo FORGEJO_CUSTOM=/srv/forgejo/custom "$f" admin user generate-access-token \
+    --username agents --token-name agents --scopes write:repository,write:issue,read:user --raw' |
+  tr -d '\n' | jaq -R . | sops set --value-stdin secrets/hosts/bastion.yaml '["agents"]["forgejo-token"]'
+```
