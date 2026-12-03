@@ -159,7 +159,6 @@ in
             SSH_LISTEN_PORT = sshPort;
           };
           service = {
-            REQUIRE_SIGNIN_VIEW = true;
             DISABLE_REGISTRATION = false;
             ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
             SHOW_REGISTRATION_BUTTON = false;
@@ -246,6 +245,9 @@ in
               branch: protection: "protect ${branch} ${lib.escapeShellArg (builtins.toJSON protection)}\n"
             ) protections
           ))
+          ''
+            api -X PATCH "$base/repos/${repository}" --data '{"private":false}' > /dev/null
+          ''
           ''
             api "$base/repos/${repository}/branch_protections" |
               jaq -r --argjson keep '${builtins.toJSON (lib.attrNames protections)}' -f ${pkgs.writeText "undeclared-rules.jq" ".[] | .rule_name | select(. as $name | $keep | index($name) | not)"} |
