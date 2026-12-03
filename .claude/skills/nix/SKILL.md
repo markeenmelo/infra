@@ -137,8 +137,12 @@ nix-update: a build with its own dependency hash (Caddy with its plugins). Never
 hash keeps the old tree where cached and fails elsewhere; `nix run .#tack -- update PIN` instead. Each pin keeps its
 own version literal so only that line is rewritten.
 
-[vulnix.yml](../../../.github/workflows/vulnix.yml) scans each server's runtime closure weekly against NIST's CVEs (the always-on hosts; the workstations are not scanned), one job per host on a runner
-of its architecture (`ubuntu-24.04-arm` for edge), built from the public caches that host trusts, and reports its findings in the run summary without failing. vulnix matches by name and version, so most matches are
+[vulnix.nix](../../../modules/vulnix.nix) scans each server's deployed runtime closure (`/run/current-system`) against
+NIST's CVEs, ten minutes after boot and weekly (the servers import it; the workstations
+are not scanned), and logs each finding and a `vulnix: report critical=N all=M` line, which Loki
+holds; Grafana alerts when a report counts packages at CVSS 9 or higher or unscored, and when a host
+has logged none for 8 days. [vulnix.yml](../../../.github/workflows/vulnix.yml) still scans on GitHub
+until the cutover deletes it. vulnix matches by name and version, so most matches are
 another project with the same name or a CVE nixpkgs already patches. A confirmed false positive
 or an accepted risk goes in [vulnix.toml](../../../vulnix.toml) as a section per package with
 `cve`, `comment` and an `until` date, so it comes back for review; a real one is fixed by the

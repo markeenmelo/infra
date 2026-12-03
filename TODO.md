@@ -13,8 +13,6 @@ Work the operator wants done. An item leaves this file in the pull request that 
   - The OIDC CLI runs only when the authentication source's settings or secret change, narrowing
     the `shortcut:` in [forgejo.nix](modules/forgejo.nix), since Forgejo has no API for it; once
     Forgejo is primary, decide whether the operator keeps pushing `dev` and `main` directly.
-  - vulnix on the forge, with a runner on edge for its aarch64 leg and a tailnet grant from edge
-    to the forge.
   - Gate owned paths on `dev` when the forge becomes primary and the operator stops pushing
     there: `protected_file_patterns` derived from CODEOWNERS (`dir/**`, an owner-less subdirectory
     carved out with `{..,[!x]**}` alternatives, since `unprotected_file_patterns` exempts pushes

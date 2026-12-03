@@ -9,6 +9,9 @@ let
     host.publicAddress != null && config.flake.nixosConfigurations.${name}.config.fleet.probes != { }
   ) hosts;
   watched = lib.filterAttrs (_: host: host.alwaysOn) senders;
+  scanned = lib.attrNames (
+    lib.filterAttrs (_: nixos: nixos.config.systemd.services ? vulnix) config.flake.nixosConfigurations
+  );
   awake = "instance!~\"${lib.concatStringsSep "|" (lib.attrNames asleep)}\"";
   redact = ''(?i)[?&#;](?:[a-z0-9_.\[\]-]*(?:token|secret|key|password|passwd|signature|credential|session|jwt)|(?:[a-z0-9_.\[\]-]*[_.\[-])?(?:code|pass|pwd|sig|auth))\]?=([^&;#\s"]+)'';
   senderPorts = telemetry: [
@@ -634,6 +637,21 @@ in
                       expr = "absent_over_time({host=\"${sender}\"}[30m])";
                       summary = "${sender} has delivered no logs to bastion for 45 minutes";
                     }) watched
+                    ++ map (host: {
+                      title = "Vulnerability scan stale ${host}";
+                      datasource = "loki";
+                      expr = "absent_over_time({host=\"${host}\", unit=\"vulnix.service\"} |= \"vulnix: report\" [8d])";
+                      summary = "${host} has logged no vulnix report for 8 days: `journalctl -u vulnix` on it shows why the weekly scan failed";
+                    }) scanned
+                    ++ [
+                      {
+                        title = "Critical vulnerabilities";
+                        datasource = "loki";
+                        expr = "max by (host) (last_over_time({unit=\"vulnix.service\"} |= \"vulnix: report\" | regexp \"critical=(?P<critical>[0-9]+)\" | unwrap critical [8d]))";
+                        for = "0s";
+                        summary = "{{ $labels.host }}'s last vulnix scan found {{ $values.A }} packages with an unwhitelisted CVE of CVSS 9 or higher, or unscored: `journalctl -u vulnix -g finding` on it lists them; fix with the update that carries the patch, or whitelist a false positive in vulnix.toml with an `until` date";
+                      }
+                    ]
                     ++ [
                       {
                         title = "Heartbeat";
