@@ -79,10 +79,11 @@ jobs:
           out=$RUNNER_TEMP/review.json
           jq -e '.is_error == false and .structured_output.summary != null' "$out" > /dev/null
           text=$(jq -c .structured_output "$out")
-          RUNNER_KEY=$(cat "${CREDENTIALS_DIRECTORY:-/nonexistent}/token" 2>/dev/null || true)
-          for name in REVIEW_KEY TOKEN RUNNER_KEY; do
-            [ -z "${!name-}" ] || [[ $text != *"${!name}"* ]] || {
-              echo "the review contains the value of $name" >&2
+          runner_key=$(cat "${CREDENTIALS_DIRECTORY:-/nonexistent}/token" 2>/dev/null || true)
+          for pair in "REVIEW_KEY=${REVIEW_KEY-}" "TOKEN=${TOKEN-}" "RUNNER_KEY=$runner_key"; do
+            value=${pair#*=}
+            [ -z "$value" ] || [[ $text != *"$value"* ]] || {
+              echo "the review contains the value of ${pair%%=*}" >&2
               exit 1
             }
           done
