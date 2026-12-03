@@ -123,7 +123,8 @@ sweeps any `config-` token a killed run left, so no admin token is kept. It sets
 [forgejo.nix](../../../modules/forgejo.nix), the agents module's part (`agents` restricted,
 non-admin and unable to create repositories, and every `agents` token older than the one in
 `agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
-`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`.
+`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`. It also keeps `marcos/infra` public, which prebuild reads
+without a token; it is public on GitHub too, and the forge answers only the tailnet and the LAN.
 
 Only the operator pushes to `dev` and `main` directly, which keeps the copies in step while GitHub
 stays primary; `main` merges only by the operator after the operator's approval, with `linux`
