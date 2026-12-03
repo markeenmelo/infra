@@ -21,8 +21,6 @@ concurrency:
 jobs:
   eval:
     runs-on: bastion
-    permissions:
-      contents: read
     timeout-minutes: 60
     outputs:
       cheap: ${{ steps.scope.outputs.cheap }}
@@ -70,8 +68,6 @@ jobs:
     needs: eval
     if: github.event_name == 'workflow_dispatch' || (github.base_ref == 'main' && needs.eval.outputs.cheap != 'true')
     runs-on: bastion
-    permissions:
-      contents: read
     timeout-minutes: 360
     steps:
       - name: Fetch the commit under test
