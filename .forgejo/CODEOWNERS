@@ -3,7 +3,7 @@
 \.forgejo/.* @marcos
 CLAUDE\.md @marcos
 AGENTS\.md @marcos
-\.claude/[^/]+ @marcos
+\.claude/(s|[^s].*|s[^k].*|sk[^i].*|ski[^l].*|skil[^l].*|skill[^s].*|skills[^/].*) @marcos
 \.mcp\.json @marcos
 \.envrc @marcos
 flake\.nix @marcos

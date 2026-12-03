@@ -26,6 +26,7 @@ let
         push_whitelist_usernames = [ operator ];
         enable_status_check = true;
         block_on_rejected_reviews = true;
+        dismiss_stale_approvals = true;
         apply_to_admins = true;
       }
       overrides
@@ -37,7 +38,6 @@ let
       approvals_whitelist_username = [ operator ];
       enable_merge_whitelist = true;
       merge_whitelist_usernames = [ operator ];
-      dismiss_stale_approvals = true;
       status_check_contexts = [
         checks.guard
         checks.eval
