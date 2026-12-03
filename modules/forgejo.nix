@@ -128,7 +128,7 @@ in
         serviceConfig.LoadCredential = [
           "oidc-client-secret:${config.sops.secrets."${name}-oidc-client-secret".path}"
         ];
-        # shortcut: the client secret is in forgejo's argv while the CLI runs, set it through the API once an admin token is in sops
+        # shortcut: the client secret is in forgejo's argv while the CLI runs, run the CLI only when the source's settings or secret change
         preStart = lib.mkAfter ''
           secret=$(cat "$CREDENTIALS_DIRECTORY/oidc-client-secret")
           id=$(${lib.getExe cfg.package} admin auth list | while read -r source label _; do [ "$label" != authelia ] || echo "$source"; done)
