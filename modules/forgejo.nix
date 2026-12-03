@@ -213,6 +213,7 @@ in
       };
       systemd.timers."${name}-config" = {
         wantedBy = [ "timers.target" ];
+        restartTriggers = [ config.systemd.units."${name}-config.service".text ];
         timerConfig = {
           OnActiveSec = "1min";
           OnUnitActiveSec = "1h";
