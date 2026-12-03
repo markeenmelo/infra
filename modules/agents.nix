@@ -380,6 +380,26 @@ in
     in
     {
       imports = [ box.host ];
+      systemd.services.forgejo-config = lib.mkIf config.services.forgejo.enable {
+        serviceConfig.LoadCredential = [
+          "claude-token:${secret "claude-token"}"
+          "forgejo-token:${secret "forgejo-token"}"
+        ];
+        script = lib.mkAfter ''
+          api -X PATCH "$base/admin/users/agents" \
+            --data '{"login_name":"agents","source_id":0,"restricted":true,"admin":false,"max_repo_creation":0}' > /dev/null
+          live=$(tr -d '\n' < "$CREDENTIALS_DIRECTORY/forgejo-token" | tail -c 8)
+          [ ''${#live} -eq 8 ]
+          tokens=$(api "$base/admin/users/agents/tokens?limit=50")
+          keep=$(jq -er --arg live "$live" 'map(select(.token_last_eight == $live)) | first | .id' <<< "$tokens")
+          jq -r --argjson keep "$keep" '.[] | select(.id < $keep) | .id' <<< "$tokens" |
+            while read -r id; do
+              api -X DELETE "$base/admin/users/agents/tokens/$id" > /dev/null
+            done
+          jq -n --rawfile value "$CREDENTIALS_DIRECTORY/claude-token" '{data: ($value | rtrimstr("\n"))}' |
+            api -X PUT "$base/repos/marcos/infra/actions/secrets/CLAUDE_CODE_OAUTH_TOKEN" --data @- > /dev/null
+        '';
+      };
       systemd.services.forgejo.preStart = lib.mkIf config.services.forgejo.enable (
         lib.mkAfter ''
           if ! ${lib.getExe config.services.forgejo.package} admin user list | while read -r _ user _; do [ "$user" != agents ] || echo found; done | grep -q found; then
@@ -420,6 +440,8 @@ in
       sops.secrets = lib.mkMerge [
         {
           agents-tailscale-auth-key.key = "agents/tailscale-auth-key";
+          agents-claude-token.restartUnits = [ "forgejo-config.timer" ];
+          agents-forgejo-token.restartUnits = [ "forgejo-config.timer" ];
           agents-github-app-key.key = "agents/github-api-key";
         }
         (lib.listToAttrs (

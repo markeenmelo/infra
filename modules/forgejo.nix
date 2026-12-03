@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   inherit (config.flake.modules.nixos) postgresql;
   inherit (config.fleet) domain;
@@ -8,6 +8,70 @@ let
   root = "/srv/forgejo";
   hostname = "git.${domain}";
   admins = "forgejo-admins";
+  operator = "marcos";
+  repository = "${operator}/infra";
+  checks = {
+    guard = "guard / guard (pull_request_target)";
+    eval = "check / eval (pull_request)";
+    linux = "check / linux (pull_request)";
+    review = "review / claude-code (pull_request)";
+  };
+  rule =
+    branch: overrides:
+    lib.mergeAttrsList [
+      {
+        approvals_whitelist_teams = [ ];
+        approvals_whitelist_username = [ ];
+        block_on_official_review_requests = false;
+        block_on_outdated_branch = false;
+        enable_approvals_whitelist = false;
+        enable_merge_whitelist = false;
+        ignore_stale_approvals = false;
+        merge_whitelist_teams = [ ];
+        merge_whitelist_usernames = [ ];
+        protected_file_patterns = "";
+        push_whitelist_deploy_keys = false;
+        push_whitelist_teams = [ ];
+        require_signed_commits = false;
+        required_approvals = 0;
+        status_check_contexts = [ ];
+        unprotected_file_patterns = "";
+      }
+      {
+        rule_name = branch;
+        enable_push = true;
+        enable_push_whitelist = true;
+        push_whitelist_usernames = [ operator ];
+        enable_status_check = true;
+        block_on_rejected_reviews = true;
+        dismiss_stale_approvals = true;
+        apply_to_admins = true;
+      }
+      overrides
+    ];
+  protections = {
+    main = rule "main" {
+      required_approvals = 1;
+      enable_approvals_whitelist = true;
+      approvals_whitelist_username = [ operator ];
+      enable_merge_whitelist = true;
+      merge_whitelist_usernames = [ operator ];
+      status_check_contexts = [
+        checks.guard
+        checks.eval
+        checks.linux
+        checks.review
+      ];
+    };
+    dev = rule "dev" {
+      block_on_official_review_requests = true;
+      status_check_contexts = [
+        checks.guard
+        checks.eval
+        checks.review
+      ];
+    };
+  };
 in
 {
   flake.modules.nixos.forgejo =
@@ -106,6 +170,78 @@ in
           Type = "oneshot";
           RemainAfterExit = true;
           ExecStart = "${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}";
+        };
+      };
+      systemd.services."${name}-config" = {
+        description = "Apply Forgejo's branch protection and settings through its API, with a token that lives while this runs";
+        requires = [ "${name}.service" ];
+        after = [ "${name}.service" ];
+        path = [
+          cfg.package
+          pkgs.curl
+          pkgs.jq
+        ];
+        environment = {
+          FORGEJO_WORK_DIR = cfg.stateDir;
+          FORGEJO_CUSTOM = cfg.customDir;
+        };
+        serviceConfig = {
+          Type = "oneshot";
+          User = cfg.user;
+          Group = cfg.group;
+          RuntimeDirectory = "${name}-config";
+          UMask = "0077";
+        };
+        enableStrictShellChecks = true;
+        script = lib.mkMerge [
+          (lib.mkBefore ''
+            base=http://127.0.0.1:${toString port}/api/v1
+            for _ in $(seq 60); do
+              curl -fsS "$base/version" > /dev/null 2>&1 && break
+              sleep 2
+            done
+            curl -fsS "$base/version" > /dev/null
+            token_name=config-$(date +%s%N)
+            token=$(forgejo admin user generate-access-token --username ${operator} --token-name "$token_name" --scopes write:admin,write:repository --raw)
+            printf 'Authorization: token %s\n' "$token" > "$RUNTIME_DIRECTORY/auth"
+            unset token
+            api() {
+              curl -fsS -H @"$RUNTIME_DIRECTORY/auth" -H 'Content-Type: application/json' "$@"
+            }
+            trap 'api -X DELETE "$base/admin/users/${operator}/tokens/$token_name" > /dev/null || echo "forgejo-config: revoking $token_name failed" >&2' EXIT
+            api "$base/admin/users/${operator}/tokens" |
+              jq -r --arg current "$token_name" '.[] | select((.name | startswith("config-")) and .name != $current) | .id' |
+              while read -r id; do
+                api -X DELETE "$base/admin/users/${operator}/tokens/$id" > /dev/null
+              done
+            protect() {
+              if api "$base/repos/${repository}/branch_protections/$1" > /dev/null 2>&1; then
+                api -X PATCH "$base/repos/${repository}/branch_protections/$1" --data "$2" > /dev/null
+              else
+                api -X POST "$base/repos/${repository}/branch_protections" --data "$2" > /dev/null
+              fi
+            }
+          '')
+          (lib.concatStrings (
+            lib.mapAttrsToList (
+              branch: protection: "protect ${branch} ${lib.escapeShellArg (builtins.toJSON protection)}\n"
+            ) protections
+          ))
+          ''
+            api "$base/repos/${repository}/branch_protections" |
+              jq -r --argjson keep '${builtins.toJSON (lib.attrNames protections)}' '.[] | .rule_name | select(. as $name | $keep | index($name) | not)' |
+              while read -r rule; do
+                api -X DELETE "$base/repos/${repository}/branch_protections/$rule" > /dev/null
+              done
+          ''
+        ];
+      };
+      systemd.timers."${name}-config" = {
+        wantedBy = [ "timers.target" ];
+        restartTriggers = [ config.systemd.units."${name}-config.service".text ];
+        timerConfig = {
+          OnActiveSec = "1min";
+          OnUnitActiveSec = "1h";
         };
       };
       systemd.services."${name}-secrets".unitConfig.RequiresMountsFor = [

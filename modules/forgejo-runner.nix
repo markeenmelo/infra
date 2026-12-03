@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config.fleet) domain;
   name = "bastion";
@@ -57,6 +57,7 @@ in
         ];
         path = [
           config.nix.package
+          inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
           pkgs.bash
           pkgs.coreutils
           pkgs.curl

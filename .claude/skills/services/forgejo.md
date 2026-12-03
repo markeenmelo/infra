@@ -60,7 +60,13 @@ runner scoped to `marcos/infra`, with the `bastion` host label, so a repository 
 cannot use it: jobs run as the dynamic `forgejo-runner` user,
 without containers, against bastion's Nix daemon, so a check built once is in the store for the
 next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and the job token
-rather than `actions/checkout`, so no third-party action runs on bastion. Jobs work under `/var/cache/forgejo-runner`, which
+rather than `actions/checkout`, so no third-party action runs on bastion. `review` runs Claude Code headless (`claude -p`, from the
+`llm-agents` pin on the runner's path) over the base checkout and the pull request's diff as data,
+with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
+through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` that
+`forgejo-config` sets from `agents/claude-token` (below). Forgejo reports a skipped job as `skipped`, which branch protection
+counts as passing, so `review` never skips itself on a pull request that could merge: it fails on
+a draft, whose review runs on the first push after it is marked ready, and runs on every push. Jobs work under `/var/cache/forgejo-runner`, which
 systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists it in `ExecPaths`:
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy.
@@ -107,3 +113,28 @@ ssh bastion 'cat /dev/shm/agents-token' | tr -d '\n' | grep -E '^[0-9a-f]{40}$' 
   sops set --value-stdin secrets/hosts/bastion.yaml '["agents"]["forgejo-token"]' &&
   ssh bastion 'rm /dev/shm/agents-token'
 ```
+
+## Protection and settings
+
+`forgejo-config` applies what the forge's own settings would otherwise hold, a minute after boot or
+after a deploy that changes it or its secrets, and hourly, from its timer, so a failure raises the unit-failure alert without failing a
+deploy: it mints a token for the operator with the CLI, uses it on the API, revokes it on exit, and
+sweeps any `config-` token a killed run left, so no admin token is kept. It sets the branch protection in
+[forgejo.nix](../../../modules/forgejo.nix), the agents module's part (`agents` restricted,
+non-admin and unable to create repositories, and every `agents` token older than the one in
+`agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
+`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`.
+
+Only the operator pushes to `dev` and `main` directly, which keeps the copies in step while GitHub
+stays primary; `main` merges only by the operator after the operator's approval, with `linux`
+among its checks, and `dev` takes any writer's merge once `guard`, `eval` and `review` pass and
+no CODEOWNERS review request is open; the pull request's author can remove that request, so
+owned paths are not yet gated on the forge, which is not primary. Approvals on both branches are
+dismissed by a new commit. The status names are Forgejo's
+`WORKFLOW / JOB (EVENT)`.
+
+[.forgejo/CODEOWNERS](../../../.forgejo/CODEOWNERS) only requests the operator's review. Forgejo reads CODEOWNERS from the default branch, `main`, not from the pull request's base, and
+takes each pattern as an anchored Go regular expression rather than a glob, so it is `.github/CODEOWNERS` translated (`CLAUDE\.md`,
+`\.github/.*`, `[^/]*` for `*`) and takes effect once a promotion carries it to `main`. Every
+matching line applies, with no later line unowning a path, so a GitHub line without owners becomes
+a narrower pattern instead.
