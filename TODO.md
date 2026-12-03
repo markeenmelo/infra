@@ -4,12 +4,42 @@ Work the operator wants done. An item leaves this file in the pull request that 
 
 - **Sandboxes:** tighten the isolation of apps and services, choosing per service between systemd
   sandboxing and a MicroVM.
-- **Private runners:** run CI on runners of the fleet's own.
 - **Personal project deployments:** automated deployment of personal projects, in the manner of
   Dokploy or Coolify.
 - **pr-agent:** run it as a pull request reviewer on the ChatGPT Plus subscription.
 - **Automatic server deploys:** servers deploy without the operator running the command.
-- **Personal Git instance:** maybe.
+- **Forgejo on bastion:** the primary forge, reached from the tailnet and the LAN only, with GitHub
+  kept as a mirror of `main`. Stacked pull requests:
+  - Branch protection, applied from the module through the API with an admin token in sops, in
+    place of the GitHub rulesets; the same token sets the OIDC client secret, ending the
+    `shortcut:` in [forgejo.nix](modules/forgejo.nix): `main` takes no push,
+    merges only by the operator after the operator's approval, dismisses stale approvals and
+    requires `guard`, `eval`, `linux` and `claude-code`; `dev` takes no push and requires `guard`,
+    `eval` and `claude-code`; both bind admins. Prove that CODEOWNERS requests the operator's
+    review and `block_on_official_review_requests` holds the merge, or fall back to
+    `protected_file_patterns`.
+  - CI: `services.gitea-actions-runner` on bastion's host label, the workflows moved to
+    `.forgejo/workflows/` without the steps a fresh GitHub machine needs (Nix install, KVM rule,
+    tailnet fetch, the base-commit derivation diff), and the review run as `claude -p` posting
+    through the Forgejo reviews API, since claude-code-action is GitHub-only. Anyone who can push
+    runs code on bastion as the runner and can read the secrets of jobs that share it, an accepted
+    risk. Prove `concurrency`, `pull_request_target`, `timeout-minutes` and `needs`/`outputs`;
+    decide vulnix's aarch64 leg.
+  - Primary: the agents guest on a Forgejo token with a tailnet grant to the forge, prebuild
+    reading the forge or folded into a CI job on `main`, and CLAUDE.md, the skills, README and
+    the pull request template rewritten around Forgejo.
+- **GitHub cutover:** once Forgejo is primary, GitHub keeps `main` alone:
+  - a Forgejo push mirror with branch filter `main`, sync on commit, and a fine-grained token
+    with Contents write on `infra` alone;
+  - delete `.github/` and CODEOWNERS (the App's token cannot push workflows; the operator pushes
+    the commit);
+  - turn off Actions, Issues, Wiki, Projects and Dependabot; replace the rulesets with one that
+    lets only the mirror push `main`; delete `dev`; never archive, which rejects the mirror's
+    pushes;
+  - uninstall the GitHub App and drop `githubAppId`, `gh-token` and the `gh` wrapper from
+    `modules/agents.nix`;
+  - repoint `acls_external_link` in `opentofu/tailscale/main.tf` if the forge becomes the
+    reference; `modules/github-token.nix` stays for the `github:` inputs.
 - **Workstation ricing:** a better look on the workstations.
 - **Secrets:** better handling of secrets, possibly kept in a private repository.
 - **Cleanup:** simplify the code for clarity and reuse.

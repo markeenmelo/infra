@@ -2,21 +2,21 @@
   "bastion": {
     "auth": "e91d10d05e6141a3",
     "etc": "cd77748d57951e2e",
-    "firewall": "a9bf1d5212e52716",
+    "firewall": "2d001d164d3cea91",
     "forwarding": "df6fb8c96952cff2",
-    "groups": "c901529966e06b1f",
-    "ids": "d246ab8937ce96cd",
+    "groups": "33016d3fd5b98e10",
+    "ids": "c884ce986cae30b9",
     "nat": "56070ccf46517246",
-    "nftables": "029ca45ad515e00f",
+    "nftables": "fccc88ef1b0732d8",
     "nix": "7692d4fc61cd0cf1",
     "polkit": "d1b721d471643349",
-    "secrets": "58082f2374f8f5a6",
+    "secrets": "0196b499e1c5189d",
     "ssh": "4f0aeb31cef7ff2e",
     "sudo": "9a25faa934aee498",
     "tailscale": "5726fc22859f5d57",
-    "templates": "c279846dbe3f1adc",
+    "templates": "e358b8dc97db4378",
     "users": "b846c3bd43b78088",
-    "web": "db256fe9a811173b",
+    "web": "8fa6de05e6538c20",
     "wrappers": "0c99a3aa4ef36683"
   },
   "bastion/agents": {
@@ -51,7 +51,7 @@
   },
   "beast": {
     "auth": "d11f3cd1f4926ef5",
-    "etc": "56b55b797a7dc8a8",
+    "etc": "a75f631836a50f5f",
     "firewall": "213bdaa2e0280b74",
     "groups": "333dbca5bc671dd6",
     "ids": "1a8e305ecc2f160b",
@@ -64,7 +64,7 @@
     "sudo": "9a25faa934aee498",
     "tailscale": "c83bc0414242b82b",
     "users": "f16cba1fda3c5fd3",
-    "wrappers": "0adc0a4683bf5b6c"
+    "wrappers": "45c17bb1243cd241"
   },
   "edge": {
     "auth": "89715ae15f33ffef",
@@ -85,7 +85,7 @@
   },
   "inspiron": {
     "auth": "c446656914edc8c1",
-    "etc": "be5ff5a5626d49d3",
+    "etc": "4fb92b03d98ede72",
     "firewall": "3b9ac9c1f714114b",
     "groups": "5b375222775fdcd9",
     "ids": "08f7adc8e246b629",
@@ -99,11 +99,11 @@
     "tailscale": "8869eec6e02d8efd",
     "templates": "2b05d22bc9f2f9c7",
     "users": "0036146e84c65b3d",
-    "wrappers": "04bacc7b2083dbaf"
+    "wrappers": "2c9593e1c652c447"
   },
   "thinkpad": {
     "auth": "d11f3cd1f4926ef5",
-    "etc": "56b55b797a7dc8a8",
+    "etc": "a75f631836a50f5f",
     "firewall": "3b9ac9c1f714114b",
     "groups": "333dbca5bc671dd6",
     "ids": "1a8e305ecc2f160b",
@@ -117,6 +117,6 @@
     "tailscale": "c83bc0414242b82b",
     "templates": "3f5b2b58d2cc8d67",
     "users": "f16cba1fda3c5fd3",
-    "wrappers": "0adc0a4683bf5b6c"
+    "wrappers": "45c17bb1243cd241"
   }
 }

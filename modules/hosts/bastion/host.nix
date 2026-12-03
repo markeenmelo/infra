@@ -38,6 +38,7 @@
       hermes
       radicale
       jobsync
+      forgejo
       dorian
       fwupd
       secure-boot
