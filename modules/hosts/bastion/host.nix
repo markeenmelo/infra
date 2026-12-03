@@ -16,6 +16,7 @@
   fleet.hosts.bastion.module = {
     imports = with config.flake.modules.nixos; [
       server
+      vulnix
       operator-login
       lan-proxy
       public-proxy
