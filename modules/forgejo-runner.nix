@@ -76,6 +76,7 @@ in
           CacheDirectory = "forgejo-runner";
           RuntimeDirectory = "forgejo-runner";
           WorkingDirectory = "%S/forgejo-runner";
+          ExecPaths = [ "/var/cache/forgejo-runner" ];
           LoadCredential = "token:${secret}";
           ExecStartPre = pkgs.writeShellScript "forgejo-runner-config" ''
             secret=$(${lib.getExe' pkgs.coreutils "cat"} "$CREDENTIALS_DIRECTORY/token")
