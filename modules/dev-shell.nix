@@ -68,10 +68,17 @@
                 "--config"
                 ".github/zizmor.yml"
               ];
-              includes = [
-                ".github/workflows/*.yml"
-                ".forgejo/workflows/*.yml"
+              includes = [ ".github/workflows/*.yml" ];
+            };
+            zizmor-forgejo = {
+              command = "zizmor";
+              options = [
+                "--offline"
+                "--quiet"
+                "--config"
+                ".forgejo/zizmor.yml"
               ];
+              includes = [ ".forgejo/workflows/*.yml" ];
             };
             biome = {
               command = "biome";

@@ -51,8 +51,8 @@ and leaves the guest alone.
 
 The guest joins the tailnet as `tag:agent`
 ([main.tf](../../../opentofu/tailscale/main.tf)): admin clients reach its port 22 and the Paseo port, and the tag's one
-grant is bastion's port 443, for Grafana: the guest resolves `grafana.DOMAIN` to bastion's
-tailnet address through its hosts file. That port is the LAN proxy, which routes by host name,
+grant is bastion's port 443, for Grafana and the forge: the guest resolves `grafana.DOMAIN` and
+`git.DOMAIN` to bastion's tailnet address through its hosts file. That port is the LAN proxy, which routes by host name,
 so the guest reaches the sign-in page of every app it serves; each app's own login is the gate,
 except ntfy's `alerts` topic, which needs none ([services: monitoring](../services/monitoring.md)),
 and the tailnet policy's tests keep the cache, the state database and bastion's DNS out. The
@@ -83,7 +83,9 @@ login, so a change to the guest is a change to agents.nix. Agent sessions run un
 its plugins, MCP servers and model as managed settings and one generated plugin, so nothing
 depends on the agent's home. The Grafana MCP server is read-only, on `agents/grafana-token`, a
 Viewer service account's token. GitHub goes through `gh`, which reads the fresh App token on every
-call; an MCP server would read it once and lose GitHub within the hour. The guest has no Bash
+call; an MCP server would read it once and lose GitHub within the hour. The forge goes through `tea`,
+whose wrapper passes `agents/forgejo-token` as `GITEA_TOKEN`, and Git over HTTPS through a
+credential helper that reads the same token as the user `agents`. The guest has no Bash
 sandbox: the guest itself is the boundary. The account's connectors stay out.
 
 ## Paseo and the other agents
@@ -116,7 +118,7 @@ the tailnet's WireGuard.
 ## Credentials
 
 Whatever the guest holds, an injected prompt can use or leak. Bastion decrypts the Paseo password,
-the Grafana token (from `secrets/hosts/bastion.yaml`), the Claude token and pi's three provider keys (from `secrets/shared/agents.yaml`, which the workstations' jail reads too) into the same read-only share as the tailnet key, owned by uid 1000,
+the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), the Claude token and pi's three provider keys (from `secrets/shared/agents.yaml`, which the workstations' jail reads too) into the same read-only share as the tailnet key, owned by uid 1000,
 the uid of `marcos` in the guest and on bastion ([agents.nix](../../../modules/agents.nix) pins both), and every shell in the guest exports them; a changed token
 restarts the guest, through `agents-restart`. The GitHub token is minted on bastion, below.
 

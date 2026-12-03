@@ -2,6 +2,7 @@
 let
   inherit (config.fleet) domain;
   name = "bastion";
+  repository = "marcos/infra";
 in
 {
   flake.modules.nixos.forgejo-runner =
@@ -42,7 +43,7 @@ in
       systemd.services.forgejo = {
         serviceConfig.LoadCredential = [ "runner-${name}:${secret}" ];
         preStart = lib.mkAfter ''
-          ${lib.getExe config.services.forgejo.package} forgejo-cli actions register --secret-file "$CREDENTIALS_DIRECTORY/runner-${name}" --name ${name} >/dev/null ||
+          ${lib.getExe config.services.forgejo.package} forgejo-cli actions register --secret-file "$CREDENTIALS_DIRECTORY/runner-${name}" --name ${name} --scope ${repository} >/dev/null ||
             echo "forgejo: registering the ${name} runner failed" >&2
         '';
       };
@@ -76,6 +77,7 @@ in
           CacheDirectory = "forgejo-runner";
           RuntimeDirectory = "forgejo-runner";
           WorkingDirectory = "%S/forgejo-runner";
+          ExecPaths = [ "/var/cache/forgejo-runner" ];
           LoadCredential = "token:${secret}";
           ExecStartPre = pkgs.writeShellScript "forgejo-runner-config" ''
             secret=$(${lib.getExe' pkgs.coreutils "cat"} "$CREDENTIALS_DIRECTORY/token")

@@ -56,17 +56,22 @@ unset secret
 ## CI runner
 
 [forgejo-runner.nix](../../../modules/forgejo-runner.nix) runs `forgejo-runner` on bastion as a
-global runner with the `bastion` host label: jobs run as the dynamic `forgejo-runner` user,
+runner scoped to `marcos/infra`, with the `bastion` host label, so a repository anyone else creates
+cannot use it: jobs run as the dynamic `forgejo-runner` user,
 without containers, against bastion's Nix daemon, so a check built once is in the store for the
 next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and the job token
-rather than `actions/checkout`, so no third-party action runs on bastion. Forgejo resolves its own
+rather than `actions/checkout`, so no third-party action runs on bastion. Jobs work under `/var/cache/forgejo-runner`, which
+systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists it in `ExecPaths`:
+a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy.
 
-Anyone who can push to the forge runs code on bastion as `forgejo-runner`, and jobs share that
-user, so a job can read the environment of a later one and the runner's own registration token
-under `/run/credentials`, which lets it take jobs for every repository on the forge: an Actions
-secret and the runner itself are in the hands of whoever can push, an accepted risk while only
-admins can sign in. The runner's user is in `allowed-users`, never
+Anyone who can push to `marcos/infra` runs code on bastion as `forgejo-runner`, the agents
+guest's `agents` account included, so an injected prompt in the guest reaches bastion's host,
+its LAN and its tailnet identity, past the guest's own firewall. Jobs share that user, so a job can
+read the environment of a later one and the runner's registration token under
+`/run/credentials`: an Actions secret and the runner itself are in the hands of whoever can push.
+The operator accepted both when choosing a runner on bastion's host over a guest. The runner's user
+is in `allowed-users`, never
 `trusted-users`, so it cannot import unsigned paths or change substituters; what its jobs build
 the daemon builds, and the post-build hook uploads to the binary cache like any build on bastion.
 
@@ -78,4 +83,27 @@ exactly 40 characters, without a newline, and must exist before the deploy that 
 ```sh
 openssl rand -hex 20 | tr -d '\n' | jaq -R . |
   sops set --value-stdin secrets/hosts/bastion.yaml '["forgejo"]["runner-bastion"]'
+```
+
+## The agents account
+
+The agents guest works on the forge as `agents`, a restricted, non-admin local user that
+[agents.nix](../../../modules/agents.nix) creates in Forgejo's `preStart` when it is missing, with a
+random password nobody keeps: it sees only the repositories it is a collaborator on, and signs in
+with `agents/forgejo-token` alone ([guests: agents](../guests/agents.md)). The operator mints that
+token and adds `agents` as a Write collaborator on each repository it works on. From thinkpad, the
+token goes from bastion into sops without being shown, in two steps: sudo needs the terminal `-t`
+gives, and a terminal's output, sudo's prompt included, would reach the pipe, so the first writes
+the token to a file in bastion's memory, the second reads it into sops and deletes it only once
+sops has written it. A token name can be
+used once; pick a new one to replace a token, then delete the old one.
+
+```sh
+ssh -t bastion 'umask 077; f=$(systemctl show -p ExecStart --value forgejo | grep -o "/nix/store/[^ ;]*/bin/forgejo" | head -n1)
+  sudo -u forgejo env FORGEJO_WORK_DIR=/srv/forgejo FORGEJO_CUSTOM=/srv/forgejo/custom "$f" admin user generate-access-token \
+    --username agents --token-name NAME --scopes write:repository,write:issue,read:user --raw > /dev/shm/agents-token.new &&
+  mv /dev/shm/agents-token.new /dev/shm/agents-token'
+ssh bastion 'cat /dev/shm/agents-token' | tr -d '\n' | grep -E '^[0-9a-f]{40}$' | jaq -R . |
+  sops set --value-stdin secrets/hosts/bastion.yaml '["agents"]["forgejo-token"]' &&
+  ssh bastion 'rm /dev/shm/agents-token'
 ```
