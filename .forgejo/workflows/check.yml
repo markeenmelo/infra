@@ -53,8 +53,8 @@ jobs:
         if: steps.scope.outputs.cheap != 'true'
         run: |
           set -o pipefail
-          nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).hashed" | jq -S . > "$RUNNER_TEMP/trust.json"
-          jq -S . assets/trust.json | diff -u - "$RUNNER_TEMP/trust.json"
+          nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).hashed" | jaq -S . > "$RUNNER_TEMP/trust.json"
+          jaq -S . assets/trust.json | diff -u - "$RUNNER_TEMP/trust.json"
       - name: Validate the OpenTofu projects against their locked providers
         if: steps.scope.outputs.cheap != 'true'
         run: |
@@ -84,7 +84,7 @@ jobs:
         run: |
           set -o pipefail
           skip=$(nix eval --json .#deploy.nodes --apply 'builtins.mapAttrs (_: node: node.groups)' |
-            jq -c '[to_entries[] | select(.value | index("workstations")) | .key | "deploy-activate-" + ., "deploy-schema-" + .]')
+            jaq -c '[to_entries[] | select(.value | index("workstations")) | .key | "deploy-activate-" + ., "deploy-schema-" + .]')
           nix eval --json .#checks.x86_64-linux --apply builtins.attrNames |
-            jq -r --argjson skip "$skip" '.[] | select(. as $name | $skip | index($name) | not) | ".#checks.x86_64-linux." + .' |
+            jaq -r --argjson skip "$skip" '.[] | select(. as $name | $skip | index($name) | not) | ".#checks.x86_64-linux." + .' |
             xargs nix build --no-link --keep-going --print-build-logs

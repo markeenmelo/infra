@@ -179,7 +179,7 @@ in
         path = [
           cfg.package
           pkgs.curl
-          pkgs.jq
+          pkgs.jaq
         ];
         environment = {
           FORGEJO_WORK_DIR = cfg.stateDir;
@@ -210,7 +210,7 @@ in
             }
             trap 'api -X DELETE "$base/admin/users/${operator}/tokens/$token_name" > /dev/null || echo "forgejo-config: revoking $token_name failed" >&2' EXIT
             api "$base/admin/users/${operator}/tokens" |
-              jq -r --arg current "$token_name" '.[] | select((.name | startswith("config-")) and .name != $current) | .id' |
+              jaq -r --arg current "$token_name" -f ${pkgs.writeText "stale-config-tokens.jq" ''.[] | select((.name | startswith("config-")) and .name != $current) | .id''} |
               while read -r id; do
                 api -X DELETE "$base/admin/users/${operator}/tokens/$id" > /dev/null
               done
@@ -229,7 +229,7 @@ in
           ))
           ''
             api "$base/repos/${repository}/branch_protections" |
-              jq -r --argjson keep '${builtins.toJSON (lib.attrNames protections)}' '.[] | .rule_name | select(. as $name | $keep | index($name) | not)' |
+              jaq -r --argjson keep '${builtins.toJSON (lib.attrNames protections)}' -f ${pkgs.writeText "undeclared-rules.jq" ".[] | .rule_name | select(. as $name | $keep | index($name) | not)"} |
               while read -r rule; do
                 api -X DELETE "$base/repos/${repository}/branch_protections/$rule" > /dev/null
               done

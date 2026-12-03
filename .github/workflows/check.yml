@@ -40,6 +40,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
+      - name: Put jaq on the path, built from the flake's nixpkgs for this runner
+        if: steps.scope.outputs.cheap != 'true'
+        run: |
+          nix build --out-link "$RUNNER_TEMP/jaq" "path:$(nix eval --raw .#nixosConfigurations.bastion.pkgs.path)#jaq"
+          echo "$RUNNER_TEMP/jaq/bin" >> "$GITHUB_PATH"
       - name: Copy the sources every host evaluates into the store, which the read-only evaluation below reads and cannot add
         if: steps.scope.outputs.cheap != 'true'
         run: |
@@ -52,8 +57,8 @@ jobs:
         if: steps.scope.outputs.cheap != 'true'
         run: |
           set -o pipefail
-          nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).hashed" | jq -S . > "$RUNNER_TEMP/trust.json"
-          jq -S . assets/trust.json | diff -u - "$RUNNER_TEMP/trust.json"
+          nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).hashed" | jaq -S . > "$RUNNER_TEMP/trust.json"
+          jaq -S . assets/trust.json | diff -u - "$RUNNER_TEMP/trust.json"
       - name: Validate the OpenTofu projects against their locked providers
         if: steps.scope.outputs.cheap != 'true'
         run: |
@@ -83,6 +88,10 @@ jobs:
       - name: Let bubblewrap map users for the MicroVM store images instead of copying their closures
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
+      - name: Put jaq on the path, built from the flake's nixpkgs for this runner
+        run: |
+          nix build --out-link "$RUNNER_TEMP/jaq" "path:$(nix eval --raw .#nixosConfigurations.bastion.pkgs.path)#jaq"
+          echo "$RUNNER_TEMP/jaq/bin" >> "$GITHUB_PATH"
       - name: List the checks whose derivation differs from the base commit's, leaving out the workstations' system closures, which bastion's prebuild builds when main moves
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -90,31 +99,31 @@ jobs:
           set -o pipefail
           drvs() { nix eval --json "$1#checks.x86_64-linux" --apply 'builtins.mapAttrs (_: check: check.drvPath)'; }
           skip=$(nix eval --json .#deploy.nodes --apply 'builtins.mapAttrs (_: node: node.groups)' |
-            jq -c '[to_entries[] | select(.value | index("workstations")) | .key | "deploy-activate-" + ., "deploy-schema-" + .]')
-          drvs . | jq --argjson skip "$skip" 'with_entries(select(.key as $name | any($skip[]; . == $name) | not))' \
+            jaq -c '[to_entries[] | select(.value | index("workstations")) | .key | "deploy-activate-" + ., "deploy-schema-" + .]')
+          drvs . | jaq --argjson skip "$skip" 'with_entries(select(.key as $name | any($skip[]; . == $name) | not))' \
             > "$RUNNER_TEMP/head.json"
           if [ -n "$BASE" ]; then
             drvs "github:$GITHUB_REPOSITORY/$BASE" > "$RUNNER_TEMP/base.json" || echo '{}' > "$RUNNER_TEMP/base.json"
           else
             echo '{}' > "$RUNNER_TEMP/base.json"
           fi
-          jq -rn --slurpfile head "$RUNNER_TEMP/head.json" --slurpfile base "$RUNNER_TEMP/base.json" \
+          jaq -rn --slurpfile head "$RUNNER_TEMP/head.json" --slurpfile base "$RUNNER_TEMP/base.json" \
             '$head[0] | to_entries[] | select($base[0][.key] != .value) | ".#checks.x86_64-linux." + .key' \
             > "$RUNNER_TEMP/checks"
-          jq -rn --slurpfile head "$RUNNER_TEMP/head.json" --slurpfile base "$RUNNER_TEMP/base.json" \
+          jaq -rn --slurpfile head "$RUNNER_TEMP/head.json" --slurpfile base "$RUNNER_TEMP/base.json" \
             '$head[0] | to_entries[] | select($base[0][.key] != .value) | .value' > "$RUNNER_TEMP/drvs"
           nix eval --json .#nixosConfigurations.thinkpad.config.nix.settings \
             --apply 's: { substituters = builtins.filter (url: builtins.substring 0 7 url == "http://") s.substituters; inherit (s) trusted-public-keys connect-timeout; }' \
             > "$RUNNER_TEMP/settings.json"
-          echo "$(wc -l < "$RUNNER_TEMP/checks") of $(jq length "$RUNNER_TEMP/head.json") checks to build:"
+          echo "$(wc -l < "$RUNNER_TEMP/checks") of $(jaq length "$RUNNER_TEMP/head.json") checks to build:"
           cat "$RUNNER_TEMP/checks"
       - name: Fetch what the public caches hold
         run: |
           settings=$(nix eval --json .#nixosConfigurations.thinkpad.config.nix.settings \
             --apply 's: { substituters = builtins.filter (url: builtins.substring 0 8 url == "https://") s.substituters; inherit (s) trusted-public-keys; }')
           xargs -r -a "$RUNNER_TEMP/checks" nix build --no-link --keep-going --max-jobs 0 \
-            --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")" \
-            --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")" || true
+            --option substituters "$(jaq -r '.substituters | join(" ")' <<< "$settings")" \
+            --option trusted-public-keys "$(jaq -r '."trusted-public-keys" | join(" ")' <<< "$settings")" || true
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         id: tailnet
         if: >-
@@ -134,9 +143,9 @@ jobs:
         run: |
           settings=$(cat "$RUNNER_TEMP/settings.json")
           options=(
-            --option connect-timeout "$(jq -r '."connect-timeout"' <<< "$settings")"
-            --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")"
-            --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")"
+            --option connect-timeout "$(jaq -r '."connect-timeout"' <<< "$settings")"
+            --option substituters "$(jaq -r '.substituters | join(" ")' <<< "$settings")"
+            --option trusted-public-keys "$(jaq -r '."trusted-public-keys" | join(" ")' <<< "$settings")"
           )
           { xargs -r -a "$RUNNER_TEMP/drvs" nix-store --realise --dry-run "${options[@]}" 2>&1 > /dev/null || true; } |
             { grep '^  /nix/store/' || true; } | { grep -v '\.drv$' || true; } > "$RUNNER_TEMP/fetch"
