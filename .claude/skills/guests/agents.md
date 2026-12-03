@@ -82,8 +82,7 @@ login, so a change to the guest is a change to agents.nix. Agent sessions run un
 `nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) gives the guest's Claude Code
 its plugins, MCP servers and model as managed settings and one generated plugin, so nothing
 depends on the agent's home. The Grafana MCP server is read-only, on `agents/grafana-token`, a
-Viewer service account's token. GitHub goes through `gh`, which reads the fresh App token on every
-call; an MCP server would read it once and lose GitHub within the hour. The forge goes through `tea`,
+Viewer service account's token. The forge goes through `tea`,
 whose wrapper passes `agents/forgejo-token` as `GITEA_TOKEN`, and Git over HTTPS through a
 credential helper that reads the same token as the user `agents`. The guest has no Bash
 sandbox: the guest itself is the boundary. The account's connectors stay out.
@@ -120,7 +119,7 @@ the tailnet's WireGuard.
 Whatever the guest holds, an injected prompt can use or leak. Bastion decrypts the Paseo password,
 the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), the Claude token and pi's three provider keys (from `secrets/shared/agents.yaml`, which the workstations' jail reads too) into the same read-only share as the tailnet key, owned by uid 1000,
 the uid of `marcos` in the guest and on bastion ([agents.nix](../../../modules/agents.nix) pins both), and every shell in the guest exports them; a changed token
-restarts the guest, through `agents-restart`. The GitHub token is minted on bastion, below.
+restarts the guest, through `agents-restart`.
 
 - `agents/claude-token`: the token from `claude setup-token`, exported
   as `CLAUDE_CODE_OAUTH_TOKEN`. It makes model requests only. `/login` instead would hand the
@@ -133,18 +132,6 @@ restarts the guest, through `agents-restart`. The GitHub token is minted on bast
   operator's ChatGPT subscription the operator signs pi in once over SSH (`/login`, provider
   `openai-codex`); the session lands in that file on `home.img`, survives restarts, is usable and
   leakable like the keys above, and is revoked from that account's settings.
-- `github-token`: a one-hour installation token of the operator's GitHub App, which
-  `agents-github-token` on bastion mints from the App's private key (`agents/github-api-key`,
-  never in the guest) when the share starts and every 30 minutes. The guest's `gh` wrapper reads
-  the file on each call and Git goes through `gh`. The App acts as `NAME[bot]`, not as the
-  operator: it holds Contents and Pull requests writes, Issues write for comments in a pull
-  request's conversation, and Actions, Checks and Commit statuses reads, never Workflows or
-  Administration, and is not a ruleset bypass actor, so the rulesets bind it. It still merges
-  whatever the rulesets admit: the changes CLAUDE.md keeps for the operator are a control only
-  where a ruleset requires the operator's approval, and otherwise a rule the agent follows, which
-  an injected session holding the token can ignore. Contents write still lets a pushed branch
-  change the code a pull-request workflow runs, so the App is installed only on repositories
-  whose pull-request workflows hold no secret that such code can reach.
 
 Cursor's CLI holds no secret of the repository: the operator signs it in once over SSH
 (`cursor-agent login`), and the session lands in `marcos`'s home, `/home/marcos` on `home.img`,

@@ -14,8 +14,8 @@ Work the operator wants done. An item leaves this file in the pull request that 
 - **GitHub cutover:** GitHub keeps `main` alone:
   - turn off Issues, Wiki, Projects and Dependabot; never archive, which rejects the mirror's
     pushes;
-  - uninstall the GitHub App and drop `githubAppId`, `gh-token` and the `gh` wrapper from
-    `modules/agents.nix`;
+  - uninstall the GitHub App, then `sops unset` its private key, `agents/github-api-key`, from
+    `secrets/hosts/bastion.yaml`;
   - repoint `acls_external_link` in `opentofu/tailscale/main.tf` if the forge becomes the
     reference; `modules/github-token.nix` stays for the `github:` inputs.
 - **Workstation ricing:** a better look on the workstations.

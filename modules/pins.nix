@@ -49,7 +49,7 @@ _: {
         };
       };
       apps.update-pins = {
-        meta.description = "update-pins: bump each pkgs/NAME.nix in pins, every Caddy plugin, Grafana dashboard, the CrowdSec hub commit, tack's resolver, the GitHub Actions and the OpenTofu providers to the latest upstream, with their hashes";
+        meta.description = "update-pins: bump each pkgs/NAME.nix in pins, every Caddy plugin, Grafana dashboard, the CrowdSec hub commit, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
         program = pkgs.writeShellApplication {
           name = "update-pins";
           excludeShellChecks = [ "SC2016" ];
@@ -61,7 +61,6 @@ _: {
             pkgs.gnused
             pkgs.jaq
             pkgs.opentofu
-            pkgs.pinact
             nix-update
             config.packages.tack
           ];

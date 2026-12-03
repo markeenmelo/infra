@@ -26,8 +26,6 @@ done <<< "$names"
 
 tack init --resolver
 
-GITHUB_TOKEN=$github_token pinact run --update
-
 update_providers() {
   local failed=0 project main lock before saved sources source latest
   for project in opentofu/*/; do
