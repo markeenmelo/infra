@@ -12,8 +12,11 @@ The repositories live in `/srv/forgejo/repositories` on `tank/forgejo`, so a clo
 `tank`'s disks and sanoid takes no hourly snapshot there. Everything else Forgejo writes (the SSH
 host key, attachments, indexes, and the generated `SECRET_KEY`, `INTERNAL_TOKEN` and JWT secrets)
 lives in `/srv/forgejo` on `apps/forgejo`, snapshotted hourly. Both datasets are backup roots, and
-the unit requires both mounts, so a pool that fails to import keeps Forgejo down instead of
-writing to the directory beneath. The `forgejo` uid and gid are pinned. The database is `forgejo` in the
+`forgejo` and `forgejo-secrets` require both mounts, so a pool that fails to import keeps Forgejo
+down instead of writing to the directory beneath. The boot-time tmpfiles pass runs after
+`local-fs.target`, which a `nofail` mount is not ordered before, so `forgejo-secrets` reapplies
+the module's tmpfiles rules under `/srv/forgejo` once both are mounted; that lays out and owns a
+freshly created dataset. The `forgejo` uid and gid are pinned. The database is `forgejo` in the
 shared PostgreSQL, over the socket with peer authentication, and the nightly dump takes it.
 Losing `/srv/forgejo/custom/conf` breaks two-factor secrets and tokens stored encrypted with
 `SECRET_KEY`; restore it with the repositories.
