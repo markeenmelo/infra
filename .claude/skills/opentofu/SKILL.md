@@ -128,7 +128,8 @@ passphrase over SSH from the initrd, where no host firewall runs yet, Tailscale'
 no ICMP at all, so the host finds the path MTU by probing ([host.nix](../../../modules/hosts/edge/host.nix)). Port 22 opens only with `-var install=NAME`, for the
 stock image and the nixos-anywhere installer. The same flag raises that one instance to
 `local.installer_memory`, the only size the installer, which runs from memory, has been through
-an install at; whether the edge's running size would do is untested. A resize reboots an
+an install at; the edge runs at that size, since vulnix (nix skill) peaks near 3 GB building its
+NVD database. A resize reboots an
 instance, which is why the flag names one: any other instance keeps running. The apply after the
 install, without the flag, closes the port and shrinks the instance, which reboots it. A
 precondition refuses a plan whose instances, at those sizes, exceed `local.free`.

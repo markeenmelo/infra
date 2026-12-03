@@ -92,7 +92,7 @@ provider "oci" {
 
 locals {
   instances = {
-    edge = { ocpus = 1, memory = 2 }
+    edge = { ocpus = 1, memory = 6 }
   }
   free             = { ocpus = 2, memory = 12, micros = 2, storage = 200, backups = 5 }
   home             = "in tenancy where request.region = '${var.region}'"

@@ -26,12 +26,14 @@
           ProtectHome = true;
           ProtectSystem = "strict";
           NoNewPrivileges = true;
+          MemoryMax = "4G";
         };
         enableStrictShellChecks = true;
         script = ''
           set -o pipefail
           feeds=$CACHE_DIRECTORY/nvd
           mkdir -p "$feeds"
+          # shortcut: vulnix reads only the last six yearly NVD feeds, so older CVEs never match; merge older years into the oldest served file if that coverage matters
           year=$(date -u +%Y)
           for feed in $(seq $((year - 5)) "$year"); do
             file=$feeds/nvdcve-2.0-$feed.json.gz
