@@ -16,6 +16,25 @@ let
     linux = "check / linux (pull_request)";
     review = "review / claude-code (pull_request)";
   };
+  owned = [
+    ".github/**"
+    ".forgejo/**"
+    "CLAUDE.md"
+    "AGENTS.md"
+    ".claude/{[!s]**,s,s[!k]**,sk,sk[!i]**,ski,ski[!l]**,skil,skil[!l]**,skill,skill[!s]**,skills,skills[!/]**}"
+    ".mcp.json"
+    ".envrc"
+    "flake.nix"
+    "flake.lock"
+    ".tack/**"
+    "pkgs/**"
+    ".sops.yaml"
+    "secrets/**"
+    "opentofu/**"
+    "assets/trust.json"
+    "modules/*trust.*"
+    "modules/{pins,secrets,opentofu,agents,forgejo,forgejo-runner,claude,deploy,install,access,ssh,tailscale,builder,unlock,_operator-key,_guest,hermes,_hermes,base,server,prebuild,niks3,github-token,dev-shell}.nix"
+  ];
   rule =
     branch: overrides:
     lib.mergeAttrsList [
@@ -32,6 +51,7 @@ let
         protected_file_patterns = "";
         push_whitelist_deploy_keys = false;
         push_whitelist_teams = [ ];
+        push_whitelist_usernames = [ ];
         require_signed_commits = false;
         required_approvals = 0;
         status_check_contexts = [ ];
@@ -39,9 +59,8 @@ let
       }
       {
         rule_name = branch;
-        enable_push = true;
-        enable_push_whitelist = true;
-        push_whitelist_usernames = [ operator ];
+        enable_push = false;
+        enable_push_whitelist = false;
         enable_status_check = true;
         block_on_rejected_reviews = true;
         dismiss_stale_approvals = true;
@@ -64,7 +83,7 @@ let
       ];
     };
     dev = rule "dev" {
-      block_on_official_review_requests = true;
+      protected_file_patterns = lib.concatStringsSep ";" owned;
       status_check_contexts = [
         checks.guard
         checks.eval
@@ -140,7 +159,6 @@ in
             SSH_LISTEN_PORT = sshPort;
           };
           service = {
-            REQUIRE_SIGNIN_VIEW = true;
             DISABLE_REGISTRATION = false;
             ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
             SHOW_REGISTRATION_BUTTON = false;
@@ -155,6 +173,10 @@ in
             ENABLE_OPENID_SIGNUP = false;
           };
           session.COOKIE_SECURE = true;
+          "git.config" = {
+            "diff.renames" = false;
+            "merge.renames" = true;
+          };
           mailer.ENABLED = false;
         };
       };
@@ -227,6 +249,9 @@ in
               branch: protection: "protect ${branch} ${lib.escapeShellArg (builtins.toJSON protection)}\n"
             ) protections
           ))
+          ''
+            api -X PATCH "$base/repos/${repository}" --data '{"private":false}' > /dev/null
+          ''
           ''
             api "$base/repos/${repository}/branch_protections" |
               jaq -r --argjson keep '${builtins.toJSON (lib.attrNames protections)}' -f ${pkgs.writeText "undeclared-rules.jq" ".[] | .rule_name | select(. as $name | $keep | index($name) | not)"} |

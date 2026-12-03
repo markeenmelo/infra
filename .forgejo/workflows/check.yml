@@ -1,4 +1,4 @@
-# shortcut: duplicates .github/workflows/check.yml while GitHub stays primary, the GitHub cutover deletes that copy
+# shortcut: duplicates the same file in .github/workflows/ until the GitHub cutover deletes that copy
 name: check
 
 on:

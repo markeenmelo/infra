@@ -18,7 +18,7 @@ project applies, and bastion's sshd forwards no ports, so a policy that loses th
 laptops' grant to the state port is repaired in the admin console (lifting
 `acls_externally_managed_on` first if it blocks the edit), then planned and applied again. The
 `format` check runs `tofu fmt` over the projects ([nix skill](../nix/SKILL.md)); validation needs the providers, so
-[check.yml](../../../.github/workflows/check.yml) runs `tofu validate` on each project against its locked providers.
+[check.yml](../../../.forgejo/workflows/check.yml) runs `tofu validate` on each project against its locked providers.
 
 ```sh
 nix run .#tofu -- tailscale providers lock -platform=linux_amd64 -platform=linux_arm64  # provider change
@@ -68,8 +68,8 @@ all of these; `acls_externally_managed_on` says so.
   operator's merge, and the token of a pull request from a fork is never issued. On the tailnet
   only the output paths niks3 names are substituted, so nothing is evaluated or built there (a
   derivation, even a built-in fetcher, never runs).
-  [CODEOWNERS](../../../.github/CODEOWNERS) holds workflows, the flake's inputs and pins, and this
-  project for the operator's review. The policy lets `tag:ci` reach bastion's binary cache, niks3
+  `owned` in [forgejo.nix](../../../modules/forgejo.nix) holds workflows, the flake's inputs and
+  pins, and this project for the operator's merge. The policy lets `tag:ci` reach bastion's binary cache, niks3
   and the Garage port it redirects downloads to, and nothing else. Both ports also take writes,
   niks3 uploads and Garage's S3 API, each behind a token or key CI does not hold.
   Like the OAuth client, each identity is a trust credential made in the admin console, since the
