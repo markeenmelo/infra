@@ -3,7 +3,7 @@ name: review
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize, edited]
+    types: [opened, reopened, synchronize]
 
 defaults:
   run:
@@ -11,15 +11,9 @@ defaults:
 
 jobs:
   claude-code:
-    if: >-
-      !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository &&
-      (github.event.action != 'edited' || startsWith(github.event.changes.title.from, 'WIP:') ||
-      startsWith(github.event.changes.title.from, '[WIP]'))
+    if: github.event.pull_request.head.repo.full_name == github.repository
     concurrency:
-      group: >-
-        review-claude-${{ github.event.pull_request.number }}-${{
-        (github.event.action != 'edited' || startsWith(github.event.changes.title.from, 'WIP:') ||
-        startsWith(github.event.changes.title.from, '[WIP]')) && 'review' || github.run_id }}
+      group: review-claude-${{ github.event.pull_request.number }}
       cancel-in-progress: true
     runs-on: bastion
     timeout-minutes: 60
@@ -30,6 +24,11 @@ jobs:
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
+      - name: Fail on a draft, so its review check blocks the merge until a push once it is ready
+        if: github.event.pull_request.draft
+        run: |
+          echo "draft: push a commit once the pull request is ready; a re-run replays this draft event" >&2
+          exit 1
       - name: Fetch the base for the reviewer to read and the pull request as data, and skip the review when it changes TODO.md alone
         id: pr
         env:

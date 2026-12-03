@@ -64,7 +64,9 @@ rather than `actions/checkout`, so no third-party action runs on bastion. `revie
 `llm-agents` pin on the runner's path) over the base checkout and the pull request's diff as data,
 with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
 through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` the
-operator sets in the repository's settings. Jobs work under `/var/cache/forgejo-runner`, which
+operator sets in the repository's settings. Forgejo reports a skipped job as `skipped`, which branch protection
+counts as passing, so `review` never skips itself on a pull request that could merge: it fails on
+a draft, whose review runs on the first push after it is marked ready, and runs on every push. Jobs work under `/var/cache/forgejo-runner`, which
 systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists it in `ExecPaths`:
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy.
@@ -121,7 +123,8 @@ sweeps any `config-` token a killed run left, so no admin token is kept. It sets
 [forgejo.nix](../../../modules/forgejo.nix), the agents module's part (`agents` restricted,
 non-admin and unable to create repositories, and every `agents` token older than the one in
 `agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
-`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`.
+`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`. It also keeps `marcos/infra` public, which prebuild reads
+without a token; it is public on GitHub too, and the forge answers only the tailnet and the LAN.
 
 Only the operator pushes to `dev` and `main` directly, which keeps the copies in step while GitHub
 stays primary; `main` merges only by the operator after the operator's approval, with `linux`
