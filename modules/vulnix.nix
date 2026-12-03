@@ -18,7 +18,7 @@
           config.nix.package
           pkgs.curl
           pkgs.gzip
-          pkgs.jq
+          pkgs.jaq
           pkgs.python3
           pkgs.vulnix
         ];
@@ -56,13 +56,13 @@
           rc=0
           vulnix --closure --json --cache-dir "$CACHE_DIRECTORY/db" --mirror http://127.0.0.1:8765/ \
             --whitelist ${../vulnix.toml} /run/current-system > "$report" || rc=$?
-          if [ "$rc" -gt 2 ] || ! jq -e 'type == "array"' "$report" > /dev/null; then
+          if [ "$rc" -gt 2 ] || ! jaq -e 'type == "array"' "$report" > /dev/null; then
             echo "vulnix: scan failed (exit $rc)" >&2
             exit 1
           fi
-          jq -r 'map(select(.affected_by | length > 0) | {n: .name, s: ([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max), c: (.affected_by | join(","))}) | sort_by(-.s)[] | "vulnix: finding package=\(.n) cvss=\(.s) cves=\(.c)"' "$report"
-          all=$(jq '[.[] | select(.affected_by | length > 0)] | length' "$report")
-          critical=$(jq '[.[] | select(.affected_by | length > 0) | select([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max >= 9)] | length' "$report")
+          jaq -r 'map(select(.affected_by | length > 0) | {n: .name, s: ([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max), c: (.affected_by | join(","))}) | sort_by(-.s)[] | "vulnix: finding package=\(.n) cvss=\(.s) cves=\(.c)"' "$report"
+          all=$(jaq '[.[] | select(.affected_by | length > 0)] | length' "$report")
+          critical=$(jaq '[.[] | select(.affected_by | length > 0) | select([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max >= 9)] | length' "$report")
           echo "vulnix: report critical=$critical all=$all"
         '';
       };
