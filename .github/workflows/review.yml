@@ -32,7 +32,7 @@ jobs:
           gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" > .pr/diff.patch
           gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body,files > .pr/view.json
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/files"
-          review=$(jq -Rsc 'split("\n") | map(select(. != "")) | unique != ["TODO.md"]' "$RUNNER_TEMP/files")
+          if [ "$(grep -v '^$' "$RUNNER_TEMP/files" | sort -u)" = TODO.md ]; then review=false; else review=true; fi
           echo "review=$review" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
