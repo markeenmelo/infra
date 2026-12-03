@@ -156,10 +156,8 @@ in
       };
       systemd.services."${name}-config" = {
         description = "Apply Forgejo's branch protection and settings through its API, with a token that lives while this runs";
-        wantedBy = [ "multi-user.target" ];
         requires = [ "${name}.service" ];
         after = [ "${name}.service" ];
-        partOf = [ "${name}.service" ];
         path = [
           cfg.package
           pkgs.curl
@@ -171,7 +169,6 @@ in
         };
         serviceConfig = {
           Type = "oneshot";
-          RemainAfterExit = true;
           User = cfg.user;
           Group = cfg.group;
           RuntimeDirectory = "${name}-config";
@@ -194,6 +191,11 @@ in
               curl -fsS -H @"$RUNTIME_DIRECTORY/auth" -H 'Content-Type: application/json' "$@"
             }
             trap 'api -X DELETE "$base/admin/users/${operator}/tokens/$token_name" > /dev/null || echo "forgejo-config: revoking $token_name failed" >&2' EXIT
+            api "$base/admin/users/${operator}/tokens" |
+              jq -r --arg current "$token_name" '.[] | select((.name | startswith("config-")) and .name != $current) | .id' |
+              while read -r id; do
+                api -X DELETE "$base/admin/users/${operator}/tokens/$id" > /dev/null
+              done
             protect() {
               if api "$base/repos/${repository}/branch_protections/$1" > /dev/null 2>&1; then
                 api -X PATCH "$base/repos/${repository}/branch_protections/$1" --data "$2" > /dev/null
@@ -208,6 +210,13 @@ in
             ) protections
           ))
         ];
+      };
+      systemd.timers."${name}-config" = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnActiveSec = "1min";
+          OnUnitActiveSec = "1h";
+        };
       };
       systemd.services."${name}-secrets".unitConfig.RequiresMountsFor = [
         root

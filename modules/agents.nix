@@ -391,7 +391,7 @@ in
           live=$(tail -c 8 "$CREDENTIALS_DIRECTORY/forgejo-token")
           [ ''${#live} -eq 8 ]
           api "$base/admin/users/agents/tokens" |
-            jq -r --arg live "$live" '.[] | select(.token_last_eight != $live) | .id' |
+            jq -r --arg live "$live" '(map(select(.token_last_eight == $live)) | first | .id) as $keep | .[] | select($keep != null and .id < $keep) | .id' |
             while read -r id; do
               api -X DELETE "$base/admin/users/agents/tokens/$id" > /dev/null
             done
@@ -439,8 +439,8 @@ in
       sops.secrets = lib.mkMerge [
         {
           agents-tailscale-auth-key.key = "agents/tailscale-auth-key";
-          agents-claude-token.restartUnits = [ "forgejo-config.service" ];
-          agents-forgejo-token.restartUnits = [ "forgejo-config.service" ];
+          agents-claude-token.restartUnits = [ "forgejo-config.timer" ];
+          agents-forgejo-token.restartUnits = [ "forgejo-config.timer" ];
           agents-github-app-key.key = "agents/github-api-key";
         }
         (lib.listToAttrs (
