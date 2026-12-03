@@ -229,7 +229,7 @@ in
           ))
           ''
             api "$base/repos/${repository}/branch_protections" |
-              jaq -r --argjson keep '${builtins.toJSON (lib.attrNames protections)}' -f ${pkgs.writeText "undeclared-rules.jq" ''.[] | .rule_name | select(. as $name | $keep | index($name) | not)''} |
+              jaq -r --argjson keep '${builtins.toJSON (lib.attrNames protections)}' -f ${pkgs.writeText "undeclared-rules.jq" ".[] | .rule_name | select(. as $name | $keep | index($name) | not)"} |
               while read -r rule; do
                 api -X DELETE "$base/repos/${repository}/branch_protections/$rule" > /dev/null
               done
