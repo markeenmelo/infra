@@ -124,13 +124,16 @@ and the unit failed, which raises the unit-failure alert.
 
 Only the operator pushes to `dev` and `main` directly, which keeps the copies in step while GitHub
 stays primary; `main` merges only by the operator after the operator's approval, with `linux`
-among its checks, and `dev` takes any writer's merge once `guard`, `eval` and `review` pass and
-every review CODEOWNERS requested is given. The status names are Forgejo's
+among its checks, and `dev` takes any writer's merge once `guard`, `eval` and `review` pass,
+except one that touches a path `.github/CODEOWNERS` owns: `dev`'s `protected_file_patterns`, derived
+from that file in forgejo.nix, refuse such a merge to everyone, and the operator, the instance
+admin, merges it with the override (`force_merge`). A CODEOWNERS review request alone would not
+hold, since the pull request's author may remove it. Approvals on both branches are dismissed by a
+new commit. The status names are Forgejo's
 `WORKFLOW / JOB (EVENT)`.
 
-Forgejo reads CODEOWNERS from the default branch, `main`, not from the pull request's base, and
-takes each pattern as an anchored Go regular expression rather than a glob, so
-[.forgejo/CODEOWNERS](../../../.forgejo/CODEOWNERS) is `.github/CODEOWNERS` translated (`CLAUDE\.md`,
+[.forgejo/CODEOWNERS](../../../.forgejo/CODEOWNERS) only requests the operator's review. Forgejo reads CODEOWNERS from the default branch, `main`, not from the pull request's base, and
+takes each pattern as an anchored Go regular expression rather than a glob, so it is `.github/CODEOWNERS` translated (`CLAUDE\.md`,
 `\.github/.*`, `[^/]*` for `*`) and takes effect once a promotion carries it to `main`. Every
 matching line applies, with no later line unowning a path, so a GitHub line without owners becomes
 a narrower pattern instead.
