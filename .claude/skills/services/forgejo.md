@@ -144,5 +144,7 @@ patterns refuse a direct push changing such a path, admins included. They are Fo
 out of `.claude/` with alternatives. Forgejo lists a pull request's or a push's paths with a plain
 `git diff --name-only`, which names a renamed file only by its new path, so moving an owned file out
 of `owned` would pass; `diff.renames = false` in `[git.config]` makes it name both, and the web
-diff, which passes `-M` itself, still shows renames. Approvals on both branches are dismissed by a new commit. The
+diff, which passes `-M` itself, still shows renames. `merge.renames = true` is pinned beside it,
+since merges otherwise inherit `diff.renames` and a pull request that moves a file edited on `dev`
+would conflict. Approvals on both branches are dismissed by a new commit. The
 status names are Forgejo's `WORKFLOW / JOB (EVENT)`.
