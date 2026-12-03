@@ -10,6 +10,14 @@ let
   admins = "forgejo-admins";
   operator = "marcos";
   repository = "${operator}/infra";
+  mirror = {
+    remote_address = "https://github.com/markeenmelo/infra.git";
+    remote_username = "markeenmelo";
+    interval = "8h";
+    sync_on_commit = true;
+    use_ssh = false;
+    branch_filter = "main";
+  };
   checks = {
     guard = "guard / guard (pull_request_target)";
     eval = "check / eval (pull_request)";
@@ -138,6 +146,10 @@ in
         key = "${name}/oidc-client-secret";
         restartUnits = [ "${name}.service" ];
       };
+      sops.secrets."${name}-github-mirror-token" = {
+        key = "${name}/github-mirror-token";
+        restartUnits = [ "${name}-config.timer" ];
+      };
       services.forgejo = {
         enable = true;
         package = pkgs.forgejo;
@@ -213,6 +225,9 @@ in
           Group = cfg.group;
           RuntimeDirectory = "${name}-config";
           UMask = "0077";
+          LoadCredential = [
+            "github-mirror-token:${config.sops.secrets."${name}-github-mirror-token".path}"
+          ];
         };
         enableStrictShellChecks = true;
         script = lib.mkMerge [
@@ -259,6 +274,26 @@ in
                 api -X DELETE "$base/repos/${repository}/branch_protections/$rule" > /dev/null
               done
           ''
+          (lib.mkOrder 2000 ''
+            settings=${pkgs.writeText "github-mirror.json" (builtins.toJSON mirror)}
+            mirror=$(jaq -c --rawfile token "$CREDENTIALS_DIRECTORY/github-mirror-token" -f ${pkgs.writeText "github-mirror.jq" ''. + {remote_password: ($token | rtrimstr("\n"))}''} "$settings")
+            stamp=${root}/github-mirror.sha256
+            want=$(printf %s "$mirror" | sha256sum | cut -d' ' -f1)
+            mirrors=$(api "$base/repos/${repository}/push_mirrors")
+            have=$(printf %s "$mirrors" |
+              jaq -r --arg url ${lib.escapeShellArg mirror.remote_address} -f ${pkgs.writeText "github-mirrors.jq" ".[] | select(.remote_address == $url) | .remote_name"})
+            drift=$(printf %s "$mirrors" |
+              jaq -r --slurpfile want "$settings" -f ${pkgs.writeText "github-mirror-drift.jq" "$want[0] as $w | [.[] | select(.remote_address == $w.remote_address)] | length != 1 or any(.[]; .branch_filter != $w.branch_filter or .sync_on_commit != $w.sync_on_commit)"})
+            if [ "$drift" = true ] || [ "$(cat "$stamp" 2> /dev/null)" != "$want" ]; then
+              printf %s "$mirror" | api -X POST "$base/repos/${repository}/push_mirrors" --data @- > /dev/null
+              for remote in $have; do
+                api -X DELETE "$base/repos/${repository}/push_mirrors/$remote" > /dev/null
+              done
+              api -X POST "$base/repos/${repository}/push_mirrors-sync" > /dev/null
+              echo "$want" > "$stamp"
+            fi
+            unset mirror
+          '')
         ];
       };
       systemd.timers."${name}-config" = {

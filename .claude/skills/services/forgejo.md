@@ -40,9 +40,15 @@ in the user settings, since an OIDC account has no password.
 
 ## Secrets
 
-`forgejo/oidc-client-secret` and its digest `authelia/forgejo-client-secret-hash` in
-`secrets/hosts/bastion.yaml`. Both must exist before the deploy that adds the module, or
-sops-nix fails the activation.
+`forgejo/oidc-client-secret`, its digest `authelia/forgejo-client-secret-hash` and
+`forgejo/github-mirror-token` in `secrets/hosts/bastion.yaml`. All three must exist before the
+deploy that adds the module, or sops-nix fails the activation. The mirror token is a fine-grained
+GitHub token of the operator's with Contents and Workflows read and write on `markeenmelo/infra`:
+GitHub refuses any push that changes `.github/workflows/` without Workflows, and the cutover
+deletes them. A token without it, or an expired one, fails the sync quietly; Forgejo shows the
+error in the repository's mirror settings. Forgejo writes the token in plaintext into the remote URL
+in `/srv/forgejo/repositories/marcos/infra.git/config`, so it is in `tank/forgejo`'s snapshots and
+every backup, and a rotated token stays readable there until they expire; its expiry bounds that.
 
 ```sh
 f=secrets/hosts/bastion.yaml
@@ -51,6 +57,11 @@ printf %s "$secret" | jaq -R . | sops set --value-stdin $f '["forgejo"]["oidc-cl
 nix run nixpkgs#authelia -- crypto hash generate pbkdf2 --password "$secret" | awk '/Digest:/{print $2}' |
   jaq -R . | sops set --value-stdin $f '["authelia"]["forgejo-client-secret-hash"]'
 unset secret
+read -rs "t?GitHub mirror token: " && echo &&
+  printf %s "$t" | grep -qE '^github_pat_[A-Za-z0-9_]+$' &&
+  printf %s "$t" | jaq -R . | sops set --value-stdin $f '["forgejo"]["github-mirror-token"]' ||
+  echo "not stored: not a fine-grained github_pat_ token" >&2
+unset t
 ```
 
 ## CI runner
@@ -123,7 +134,16 @@ sweeps any `config-` token a killed run left, so no admin token is kept. It sets
 [forgejo.nix](../../../modules/forgejo.nix), the agents module's part (`agents` restricted,
 non-admin and unable to create repositories, and every `agents` token older than the one in
 `agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
-`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`. It also keeps `marcos/infra` public, which prebuild reads
+`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`. It keeps the push mirror that
+copies `main`, and only `main`, to GitHub on every merge and every 8 hours: it recreates the
+mirror (the new one first, then the old ones deleted) and asks for a sync when not exactly one points at GitHub, when that one's branch filter or sync
+on commit differ from the module's, or when the declared settings or `forgejo/github-mirror-token`,
+the operator's fine-grained GitHub token, which Forgejo never returns, change from what
+`/srv/forgejo/github-mirror.sha256` records once Forgejo has accepted that request. The sync itself runs later, so a push
+GitHub refuses is not retried by the next run; its error shows only in the mirror settings. Forgejo pushes it with `git push -f --mirror` and refspecs
+for `main` and tags alone, so a commit made on GitHub's `main` is lost at the next sync, and every
+other GitHub branch, `dev` and Dependabot's included, and every tag the forge lacks are deleted; GitHub's rulesets must let the token's account
+force-push `main` and delete branches, or the sync fails after updating `main`. It also keeps `marcos/infra` public, which prebuild reads
 without a token. That needs `REQUIRE_SIGNIN_VIEW` off, which opens the whole instance to anyone who
 reaches the LAN proxy, the tailnet and every LAN segment that reaches bastion, without signing in:
 the explore pages and the account list, `agents` included, and every public repository with its
