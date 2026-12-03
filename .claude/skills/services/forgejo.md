@@ -56,7 +56,8 @@ unset secret
 ## CI runner
 
 [forgejo-runner.nix](../../../modules/forgejo-runner.nix) runs `forgejo-runner` on bastion as a
-global runner with the `bastion` host label: jobs run as the dynamic `forgejo-runner` user,
+runner scoped to `marcos/infra`, with the `bastion` host label, so a repository anyone else creates
+cannot use it: jobs run as the dynamic `forgejo-runner` user,
 without containers, against bastion's Nix daemon, so a check built once is in the store for the
 next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and the job token
 rather than `actions/checkout`, so no third-party action runs on bastion. Jobs work under `/var/cache/forgejo-runner`, which
@@ -64,11 +65,13 @@ systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists 
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy.
 
-Anyone who can push to the forge runs code on bastion as `forgejo-runner`, and jobs share that
-user, so a job can read the environment of a later one and the runner's own registration token
-under `/run/credentials`, which lets it take jobs for every repository on the forge: an Actions
-secret and the runner itself are in the hands of whoever can push, an accepted risk while only
-admins can sign in. The runner's user is in `allowed-users`, never
+Anyone who can push to `marcos/infra` runs code on bastion as `forgejo-runner`, the agents
+guest's `agents` account included, so an injected prompt in the guest reaches bastion's host,
+its LAN and its tailnet identity, past the guest's own firewall. Jobs share that user, so a job can
+read the environment of a later one and the runner's registration token under
+`/run/credentials`: an Actions secret and the runner itself are in the hands of whoever can push.
+The operator accepted both when choosing a runner on bastion's host over a guest. The runner's user
+is in `allowed-users`, never
 `trusted-users`, so it cannot import unsigned paths or change substituters; what its jobs build
 the daemon builds, and the post-build hook uploads to the binary cache like any build on bastion.
 
