@@ -179,7 +179,7 @@ in
         path = [
           cfg.package
           pkgs.curl
-          pkgs.jq
+          pkgs.jaq
         ];
         environment = {
           FORGEJO_WORK_DIR = cfg.stateDir;
@@ -197,10 +197,10 @@ in
           (lib.mkBefore ''
             base=http://127.0.0.1:${toString port}/api/v1
             for _ in $(seq 60); do
-              curl -fsS "$base/version" > /dev/null 2>&1 && break
+              curl -fsS "http://127.0.0.1:${toString port}/api/healthz" > /dev/null 2>&1 && break
               sleep 2
             done
-            curl -fsS "$base/version" > /dev/null
+            curl -fsS "http://127.0.0.1:${toString port}/api/healthz" > /dev/null
             token_name=config-$(date +%s%N)
             token=$(forgejo admin user generate-access-token --username ${operator} --token-name "$token_name" --scopes write:admin,write:repository --raw)
             printf 'Authorization: token %s\n' "$token" > "$RUNTIME_DIRECTORY/auth"
@@ -210,7 +210,7 @@ in
             }
             trap 'api -X DELETE "$base/admin/users/${operator}/tokens/$token_name" > /dev/null || echo "forgejo-config: revoking $token_name failed" >&2' EXIT
             api "$base/admin/users/${operator}/tokens" |
-              jq -r --arg current "$token_name" '.[] | select((.name | startswith("config-")) and .name != $current) | .id' |
+              jaq -r --arg current "$token_name" -f ${pkgs.writeText "stale-config-tokens.jq" ''.[] | select((.name | startswith("config-")) and .name != $current) | .id''} |
               while read -r id; do
                 api -X DELETE "$base/admin/users/${operator}/tokens/$id" > /dev/null
               done
@@ -229,7 +229,7 @@ in
           ))
           ''
             api "$base/repos/${repository}/branch_protections" |
-              jq -r --argjson keep '${builtins.toJSON (lib.attrNames protections)}' '.[] | .rule_name | select(. as $name | $keep | index($name) | not)' |
+              jaq -r --argjson keep '${builtins.toJSON (lib.attrNames protections)}' -f ${pkgs.writeText "undeclared-rules.jq" ".[] | .rule_name | select(. as $name | $keep | index($name) | not)"} |
               while read -r rule; do
                 api -X DELETE "$base/repos/${repository}/branch_protections/$rule" > /dev/null
               done

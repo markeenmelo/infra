@@ -29,12 +29,16 @@ jobs:
         with:
           persist-credentials: false
       - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
+      - name: Put jaq on the path, built from the flake's nixpkgs for this runner
+        run: |
+          nix build --out-link "$RUNNER_TEMP/jaq" "path:$(nix eval --raw .#nixosConfigurations.bastion.pkgs.path)#jaq"
+          echo "$RUNNER_TEMP/jaq/bin" >> "$GITHUB_PATH"
       - name: List each server with the runner of its architecture
         id: list
         run: |
           matrix=$(nix eval --json .#deploy.nodes --apply 'builtins.mapAttrs (_: node: { inherit (node) groups; inherit (node.profiles.system.path) system; })' |
-            jq -c '{include: [to_entries[] | select(.value.groups | index("servers")) | {host: .key, runner: {"x86_64-linux": "ubuntu-latest", "aarch64-linux": "ubuntu-24.04-arm"}[.value.system]}]}')
-          jq -e '.include | length > 0 and all(.runner != null)' <<< "$matrix" > /dev/null
+            jaq -c '{include: [to_entries[] | select(.value.groups | index("servers")) | {host: .key, runner: {"x86_64-linux": "ubuntu-latest", "aarch64-linux": "ubuntu-24.04-arm"}[.value.system]}]}')
+          jaq -e '.include | length > 0 and all(.runner != null)' <<< "$matrix" > /dev/null
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   scan:
@@ -54,6 +58,10 @@ jobs:
       - name: Let bubblewrap map users for the MicroVM store images instead of copying their closures
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - uses: nixbuild/nix-quick-install-action@e0ea8f6061c766e5c1d927cea8be769a1c5108a9 # v36
+      - name: Put jaq on the path, built from the flake's nixpkgs for this runner
+        run: |
+          nix build --out-link "$RUNNER_TEMP/jaq" "path:$(nix eval --raw .#nixosConfigurations.bastion.pkgs.path)#jaq"
+          echo "$RUNNER_TEMP/jaq/bin" >> "$GITHUB_PATH"
       - name: Build the host from the public caches it trusts
         env:
           HOST: ${{ matrix.host }}
@@ -61,8 +69,8 @@ jobs:
           settings=$(nix eval --json ".#nixosConfigurations.$HOST.config.nix.settings" \
             --apply 's: { substituters = builtins.filter (url: builtins.substring 0 8 url == "https://") s.substituters; inherit (s) trusted-public-keys; }')
           nix build --out-link "$RUNNER_TEMP/system" ".#nixosConfigurations.$HOST.config.system.build.toplevel" \
-            --option substituters "$(jq -r '.substituters | join(" ")' <<< "$settings")" \
-            --option trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$settings")"
+            --option substituters "$(jaq -r '.substituters | join(" ")' <<< "$settings")" \
+            --option trusted-public-keys "$(jaq -r '."trusted-public-keys" | join(" ")' <<< "$settings")"
       - name: Scan its runtime closure
         env:
           HOST: ${{ matrix.host }}
@@ -83,17 +91,17 @@ jobs:
           nixpkgs=$(nix eval --raw ".#nixosConfigurations.$HOST.pkgs.path")
           rc=0
           nix shell "path:$nixpkgs#vulnix" -c vulnix --closure --json --mirror http://127.0.0.1:8765/ --whitelist vulnix.toml "$(readlink "$RUNNER_TEMP/system")" > "$HOST.json" || rc=$?
-          if [ "$rc" -gt 2 ] || ! jq -e 'type == "array"' "$HOST.json" > /dev/null; then
+          if [ "$rc" -gt 2 ] || ! jaq -e 'type == "array"' "$HOST.json" > /dev/null; then
             echo "vulnix failed on $HOST (exit $rc), no report" >&2
             exit 1
           fi
-          count=$(jq '[.[] | select(.affected_by | length > 0)] | length' "$HOST.json")
-          severe=$(jq '[.[] | select(.affected_by | length > 0) | select([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max >= 9)] | length' "$HOST.json")
+          count=$(jaq '[.[] | select(.affected_by | length > 0)] | length' "$HOST.json")
+          severe=$(jaq '[.[] | select(.affected_by | length > 0) | select([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max >= 9)] | length' "$HOST.json")
           {
             echo "### $HOST: $count packages with unwhitelisted CVEs, $severe of them CVSS 9 or higher or unscored"
             echo
             echo "| CVSS | Package | CVEs |"
             echo "|---|---|---|"
-            jq -r 'map(select(.affected_by | length > 0) | {n: .name, s: ([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max), c: (.affected_by | join(" "))}) | sort_by(-.s)[] | "| \(.s) | \(.n) | \(.c) |"' "$HOST.json"
+            jaq -r 'map(select(.affected_by | length > 0) | {n: .name, s: ([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max), c: (.affected_by | join(" "))}) | sort_by(-.s)[] | "| \(.s) | \(.n) | \(.c) |"' "$HOST.json"
             echo
           } >> "$GITHUB_STEP_SUMMARY"

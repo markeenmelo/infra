@@ -391,12 +391,12 @@ in
           live=$(tr -d '\n' < "$CREDENTIALS_DIRECTORY/forgejo-token" | tail -c 8)
           [ ''${#live} -eq 8 ]
           tokens=$(api "$base/admin/users/agents/tokens?limit=50")
-          keep=$(jq -er --arg live "$live" 'map(select(.token_last_eight == $live)) | first | .id' <<< "$tokens")
-          jq -r --argjson keep "$keep" '.[] | select(.id < $keep) | .id' <<< "$tokens" |
+          keep=$(jaq -er --arg live "$live" -f ${pkgs.writeText "live-token.jq" "map(select(.token_last_eight == $live)) | first | .id"} <<< "$tokens")
+          jaq -r --argjson keep "$keep" -f ${pkgs.writeText "older-tokens.jq" ".[] | select(.id < $keep) | .id"} <<< "$tokens" |
             while read -r id; do
               api -X DELETE "$base/admin/users/agents/tokens/$id" > /dev/null
             done
-          jq -n --rawfile value "$CREDENTIALS_DIRECTORY/claude-token" '{data: ($value | rtrimstr("\n"))}' |
+          jaq -n --rawfile value "$CREDENTIALS_DIRECTORY/claude-token" -f ${pkgs.writeText "actions-secret.jq" ''{data: ($value | rtrimstr("\n"))}''} |
             api -X PUT "$base/repos/marcos/infra/actions/secrets/CLAUDE_CODE_OAUTH_TOKEN" --data @- > /dev/null
         '';
       };

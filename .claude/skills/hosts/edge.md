@@ -15,8 +15,8 @@ traffic it carries is what any network on the path sees: addresses, the server n
 handshake, sizes and timing. The encrypted state partition protects those at rest, in
 snapshots and volume backups. Its key derivation is capped in
 [disko.nix](../../../modules/hosts/edge/disko.nix): cryptsetup sizes it to the memory present at
-format time, and the installer runs with more than the host does, so an uncapped volume could
-ask the initrd for more memory than the host has. Once booted the host refuses to load further
+format time, and an installer with more memory than the host would make an uncapped volume ask
+the initrd for more than the host has. Once booted the host refuses to load further
 kernel modules ([host.nix](../../../modules/hosts/edge/host.nix)), so root there cannot add one. It
 also stays off the hypervisor's vsock channel, where systemd would otherwise serve SSH in any VM
 past the firewall: the server role turns that off and the host blacklists the transport. It carries
@@ -73,8 +73,8 @@ A new instance starts from the provider's stock image. `enroll` makes its identi
 `install` takes that directory as ROOT ([operating: deploy](../operating/deploy.md#install)); the border
 admits the installer's port 22, and the instance has the installer's memory, only for that
 apply. disko asks for the passphrase on the terminal, and the host then waits in its initrd for
-`unlock`. The apply that ends the install shrinks the instance again, which reboots it, so it is
-unlocked a second time. For a new host `install` makes the installer boot itself
+`unlock`. The apply that ends the install closes port 22; edge already runs at the installer's size,
+so it neither resizes nor reboots it. For a new host `install` makes the installer boot itself
 through the older kexec syscall: the stock image's kernel refuses the newer one for an image
 this size with `Address not available`, which fits its Kexec HandOver being on by default, and
 the installer's own fallback does not cover that error. A reinstall of a live host goes
@@ -86,7 +86,6 @@ has never sent.
 nix run .#tofu -- oracle apply -var install=edge
 nix run .#install -- edge ubuntu@ADDRESS IDENTITY
 nix run .#unlock -- edge
-nix run .#tofu -- oracle apply      # reboots edge at its running size
-nix run .#unlock -- edge
+nix run .#tofu -- oracle apply      # closes port 22
 rm -rf IDENTITY                     # only once edge answers on the tailnet
 ```
