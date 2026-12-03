@@ -197,10 +197,10 @@ in
           (lib.mkBefore ''
             base=http://127.0.0.1:${toString port}/api/v1
             for _ in $(seq 60); do
-              curl -fsS "$base/version" > /dev/null 2>&1 && break
+              curl -fsS "http://127.0.0.1:${toString port}/api/healthz" > /dev/null 2>&1 && break
               sleep 2
             done
-            curl -fsS "$base/version" > /dev/null
+            curl -fsS "http://127.0.0.1:${toString port}/api/healthz" > /dev/null
             token_name=config-$(date +%s%N)
             token=$(forgejo admin user generate-access-token --username ${operator} --token-name "$token_name" --scopes write:admin,write:repository --raw)
             printf 'Authorization: token %s\n' "$token" > "$RUNTIME_DIRECTORY/auth"
