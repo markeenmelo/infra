@@ -49,9 +49,14 @@
             gzip -t "$file.tmp"
             mv "$file.tmp" "$file"
           done
+          od -An -N16 -tx1 /dev/urandom | tr -d ' \n' > "$feeds/run"
           python3 -m http.server 8765 --bind 127.0.0.1 --directory "$feeds" > /dev/null 2>&1 &
-          trap 'kill $!' EXIT
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8765/
+          server=$!
+          trap 'kill "$server" 2> /dev/null || true' EXIT
+          if [ "$(curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/run)" != "$(cat "$feeds/run")" ]; then
+            echo "vulnix: 127.0.0.1:8765 is not this run's feed server" >&2
+            exit 1
+          fi
           report=$RUNTIME_DIRECTORY/report.json
           rc=0
           vulnix --closure --json --cache-dir "$CACHE_DIRECTORY/db" --mirror http://127.0.0.1:8765/ \
