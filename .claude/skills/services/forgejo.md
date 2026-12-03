@@ -114,8 +114,8 @@ ssh bastion 'cat /dev/shm/agents-token' | tr -d '\n' | grep -E '^[0-9a-f]{40}$' 
 
 ## Protection and settings
 
-`forgejo-config` applies what the forge's own settings would otherwise hold, a minute after each
-activation and hourly from its timer, so a failure raises the unit-failure alert without failing a
+`forgejo-config` applies what the forge's own settings would otherwise hold, a minute after boot or
+after a deploy that changes it or its secrets, and hourly, from its timer, so a failure raises the unit-failure alert without failing a
 deploy: it mints a token for the operator with the CLI, uses it on the API, revokes it on exit, and
 sweeps any `config-` token a killed run left, so no admin token is kept. It sets the branch protection in
 [forgejo.nix](../../../modules/forgejo.nix), the agents module's part (`agents` restricted,
