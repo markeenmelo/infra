@@ -30,8 +30,7 @@ are nixpkgs' `niks3`, which cache.nixos.org serves, so the two can differ by a r
 module passes that the binary lacks stops the unit at start, and the deploy rolls back.
 
 [prebuild.nix](../../../modules/prebuild.nix) fills the cache ahead of a deploy: every ten minutes
-bastion asks the forge for `main`'s commit, anonymously since `marcos/infra` is public there
-([services: forgejo](forgejo.md)), and, when it is new, builds every x86_64 host's system
+bastion asks GitHub for `main`'s commit and, when it is new, builds every x86_64 host's system
 from it as the unprivileged `prebuild` account, evaluating at low CPU and disk priority; the builds themselves run in bastion's daemon at its normal priority. Temporary GC roots
 keep the systems available while the service publishes their closures, including outputs already
 in the store. It reads the existing upload token through a systemd credential. Only an acknowledged
