@@ -31,8 +31,6 @@ let
   guestSecrets = "/run/host-secrets";
   storeImage = "store.img";
   agentUid = 1000;
-  githubAppId = "5897261";
-  githubToken = "github-token";
   sharedKeys = import ./_agent-keys.nix;
   tokenVariables = sharedKeys // {
     paseo-password = "PASEO_PASSWORD";
@@ -48,9 +46,6 @@ let
       ...
     }:
     let
-      gh = pkgs.writeShellScriptBin "gh" ''
-        GH_TOKEN=$(cat ${guestSecrets}/${githubToken}) exec ${lib.getExe pkgs.gh} "$@"
-      '';
       tea = pkgs.writeShellScriptBin "tea" ''
         GITEA_INSTANCE_URL=https://${forge} GITEA_TOKEN=$(cat ${guestSecrets}/forgejo-token) exec ${lib.getExe pkgs.tea} "$@"
       '';
@@ -188,7 +183,6 @@ let
       programs.git = {
         enable = true;
         config.credential = {
-          "https://github.com".helper = "!${lib.getExe gh} auth git-credential";
           "https://${forge}" = {
             username = "agents";
             helper = "!f() { test \"$1\" = get && echo \"password=$(cat ${guestSecrets}/forgejo-token)\"; }; f";
@@ -196,7 +190,6 @@ let
         };
       };
       environment.systemPackages = [
-        gh
         tea
         pkgs.ripgrep
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.cursor-agent
@@ -442,7 +435,6 @@ in
           agents-tailscale-auth-key.key = "agents/tailscale-auth-key";
           agents-claude-token.restartUnits = [ "forgejo-config.timer" ];
           agents-forgejo-token.restartUnits = [ "forgejo-config.timer" ];
-          agents-github-app-key.key = "agents/github-api-key";
         }
         (lib.listToAttrs (
           map (
@@ -485,35 +477,6 @@ in
           name: "${install} -o ${toString agentUid} -m 0400 ${secret name} ${hostSecrets}/${name}"
         ) tokens;
         "microvm@agents".serviceConfig.ExecStartPre = "${lib.getExe' pkgs.coreutils "rm"} -f ${storeImage}";
-        agents-github-token = {
-          description = "Mint the agent guest's one-hour GitHub App installation token";
-          wantedBy = [ "microvm-virtiofsd@agents.service" ];
-          after = [
-            "microvm-virtiofsd@agents.service"
-            "network-online.target"
-          ];
-          wants = [ "network-online.target" ];
-          serviceConfig = {
-            Type = "oneshot";
-            UMask = "0077";
-            Restart = "on-failure";
-            RestartSec = "1min";
-            LoadCredential = "key:${config.sops.secrets.agents-github-app-key.path}";
-          };
-          enableStrictShellChecks = true;
-          script = ''
-            ${lib.getExe pkgs.gh-token} generate --key "$CREDENTIALS_DIRECTORY/key" --app-id ${githubAppId} --token-only > ${hostSecrets}/.${githubToken}
-            chown ${toString agentUid} ${hostSecrets}/.${githubToken}
-            mv ${hostSecrets}/.${githubToken} ${hostSecrets}/${githubToken}
-          '';
-        };
-      };
-      systemd.timers.agents-github-token = {
-        wantedBy = [ "timers.target" ];
-        timerConfig = {
-          OnActiveSec = "1s";
-          OnCalendar = "*:00/30";
-        };
       };
     };
 }
