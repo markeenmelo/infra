@@ -10,25 +10,21 @@ Work the operator wants done. An item leaves this file in the pull request that 
 - **Automatic server deploys:** servers deploy without the operator running the command.
 - **Forgejo on bastion:** the primary forge, reached from the tailnet and the LAN only, with GitHub
   kept as a mirror of `main`. Stacked pull requests:
-  - Branch protection, applied from the module through the API with an admin token in sops, in
-    place of the GitHub rulesets; the OIDC CLI runs only when the source's settings or secret change, narrowing the
-    `shortcut:` in [forgejo.nix](modules/forgejo.nix), since Forgejo has no API for it; the token also reconciles the `agents` account as
-    restricted and non-admin, and revokes the orphaned `agents` token; `main` takes no push,
-    merges only by the operator after the operator's approval, dismisses stale approvals and
-    requires `guard`, `eval`, `linux` and `claude-code`; `dev` takes no push and requires `guard`,
-    `eval` and `claude-code`; both bind admins. Prove that CODEOWNERS requests the operator's
-    review and `block_on_official_review_requests` holds the merge, or fall back to
-    `protected_file_patterns`.
-  - CI: `services.gitea-actions-runner` on bastion's host label, the workflows moved to
-    `.forgejo/workflows/` without the steps a fresh GitHub machine needs (Nix install, KVM rule,
-    tailnet fetch, the base-commit derivation diff), and the review run as `claude -p` posting
-    through the Forgejo reviews API, since claude-code-action is GitHub-only. Anyone who can push
-    runs code on bastion as the runner and can read the secrets of jobs that share it, an accepted
-    risk. Prove `concurrency`, `pull_request_target`, `timeout-minutes` and `needs`/`outputs`;
-    decide vulnix's aarch64 leg.
-  - Primary: the agents guest on a Forgejo token with a tailnet grant to the forge, prebuild
-    reading the forge or folded into a CI job on `main`, and CLAUDE.md, the skills, README and
-    the pull request template rewritten around Forgejo.
+  - The OIDC CLI runs only when the authentication source's settings or secret change, narrowing
+    the `shortcut:` in [forgejo.nix](modules/forgejo.nix), since Forgejo has no API for it; once
+    Forgejo is primary, decide whether the operator keeps pushing `dev` and `main` directly.
+  - vulnix on the forge, with a runner on edge for its aarch64 leg and a tailnet grant from edge
+    to the forge.
+  - Gate owned paths on `dev` when the forge becomes primary and the operator stops pushing
+    there: `protected_file_patterns` derived from CODEOWNERS (`dir/**`, an owner-less subdirectory
+    carved out with `{..,[!x]**}` alternatives, since `unprotected_file_patterns` exempts pushes
+    only), merged by the operator with `force_merge`. Proven on Forgejo 17.0.2: the author can
+    remove a CODEOWNERS request and merge, protected patterns refuse that merge to a non-admin even
+    with `force_merge`, and an instance admin's `force_merge` merges despite `apply_to_admins`;
+    they also refuse any direct push that changes such a path, admins included.
+  - Primary: prebuild reading the forge or folded into a CI job on `main`, the forge's `check`
+    proving a skipped `linux` passes `main`'s protection for a Markdown-only promotion, and
+    CLAUDE.md, the skills, README and the pull request template rewritten around Forgejo and `tea`.
 - **GitHub cutover:** once Forgejo is primary, GitHub keeps `main` alone:
   - a Forgejo push mirror with branch filter `main`, sync on commit, and a fine-grained token
     with Contents write on `infra` alone;

@@ -111,3 +111,28 @@ ssh bastion 'cat /dev/shm/agents-token' | tr -d '\n' | grep -E '^[0-9a-f]{40}$' 
   sops set --value-stdin secrets/hosts/bastion.yaml '["agents"]["forgejo-token"]' &&
   ssh bastion 'rm /dev/shm/agents-token'
 ```
+
+## Protection and settings
+
+`forgejo-config` applies what the forge's own settings would otherwise hold, a minute after boot or
+after a deploy that changes it or its secrets, and hourly, from its timer, so a failure raises the unit-failure alert without failing a
+deploy: it mints a token for the operator with the CLI, uses it on the API, revokes it on exit, and
+sweeps any `config-` token a killed run left, so no admin token is kept. It sets the branch protection in
+[forgejo.nix](../../../modules/forgejo.nix), the agents module's part (`agents` restricted,
+non-admin and unable to create repositories, and every `agents` token older than the one in
+`agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
+`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`.
+
+Only the operator pushes to `dev` and `main` directly, which keeps the copies in step while GitHub
+stays primary; `main` merges only by the operator after the operator's approval, with `linux`
+among its checks, and `dev` takes any writer's merge once `guard`, `eval` and `review` pass and
+no CODEOWNERS review request is open; the pull request's author can remove that request, so
+owned paths are not yet gated on the forge, which is not primary. Approvals on both branches are
+dismissed by a new commit. The status names are Forgejo's
+`WORKFLOW / JOB (EVENT)`.
+
+[.forgejo/CODEOWNERS](../../../.forgejo/CODEOWNERS) only requests the operator's review. Forgejo reads CODEOWNERS from the default branch, `main`, not from the pull request's base, and
+takes each pattern as an anchored Go regular expression rather than a glob, so it is `.github/CODEOWNERS` translated (`CLAUDE\.md`,
+`\.github/.*`, `[^/]*` for `*`) and takes effect once a promotion carries it to `main`. Every
+matching line applies, with no later line unowning a path, so a GitHub line without owners becomes
+a narrower pattern instead.
