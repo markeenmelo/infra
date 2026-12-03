@@ -16,7 +16,10 @@ jobs:
       (github.event.action != 'edited' || startsWith(github.event.changes.title.from, 'WIP:') ||
       startsWith(github.event.changes.title.from, '[WIP]'))
     concurrency:
-      group: review-claude-${{ github.event.pull_request.number }}
+      group: >-
+        review-claude-${{ github.event.pull_request.number }}-${{
+        (github.event.action != 'edited' || startsWith(github.event.changes.title.from, 'WIP:') ||
+        startsWith(github.event.changes.title.from, '[WIP]')) && 'review' || github.run_id }}
       cancel-in-progress: true
     runs-on: bastion
     timeout-minutes: 60
