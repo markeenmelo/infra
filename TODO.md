@@ -12,8 +12,7 @@ Work the operator wants done. An item leaves this file in the pull request that 
   secret change, narrowing the `shortcut:` in [forgejo.nix](modules/forgejo.nix), since Forgejo
   has no API for it.
 - **GitHub cutover:** GitHub keeps `main` alone:
-  - delete `.github/` and CODEOWNERS, moving `actionlint.yaml` into `.forgejo/` for the `format`
-    check, and drop `tag:ci`, its grants and the GitHub trust credentials from the tailscale
+  - drop `tag:ci`, its grants and the GitHub trust credentials from the tailscale
     project and the opentofu skill;
   - turn off Issues, Wiki, Projects and Dependabot; never archive, which rejects the mirror's
     pushes;
