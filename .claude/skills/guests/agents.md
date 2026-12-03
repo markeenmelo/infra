@@ -111,7 +111,14 @@ origin, so a web page elsewhere cannot drive it, and keep the browser tools off,
 live in the desktop app and would browse from the workstation, outside the guest. They also inject
 Paseo's MCP server into every agent, so any session can start, prompt and stop other agents and
 create schedules. The unit writes those settings over `~/.paseo/config.json` at every start, so a
-setting changed in an app lasts until the next restart. Traffic to the daemon is plain HTTP inside
+setting changed in an app lasts until the next restart. Plugins follow it: one installed from an app or with `paseo plugin install` is gone after the next
+restart, so a plugin is a `plugins.ID` directory source in those settings, from a tack pin, with
+`pluginsEnabled`; none is declared. Paseo's built-ins run regardless. Its usage sources (Claude,
+Codex, Z.ai, Kimi, MiniMax, Cursor) feed the Usage card that `daemon.usage.enabled` turns on. Its
+opt-in providers (Hermes, goose, fx, Hoplite) stay off until `agents.providers.ID` names one, and
+Hermes would also need its CLI and credentials in this guest. Its tunnel providers publish nothing:
+the tailnet policy gives no node the `funnel` attribute, and the guest has no `cloudflared`, though an
+agent that installs one could open a quick tunnel from its shell, as it can any outbound connection. Traffic to the daemon is plain HTTP inside
 the tailnet's WireGuard.
 
 ## Credentials

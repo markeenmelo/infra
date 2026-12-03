@@ -56,7 +56,7 @@ printf %s "$secret" | jaq -R . | sops set --value-stdin $f '["forgejo"]["oidc-cl
 nix run nixpkgs#authelia -- crypto hash generate pbkdf2 --password "$secret" | awk '/Digest:/{print $2}' |
   jaq -R . | sops set --value-stdin $f '["authelia"]["forgejo-client-secret-hash"]'
 unset secret
-read -rs "t?GitHub mirror token: " && echo &&
+printf "GitHub mirror token: " >&2; read -rs t && echo &&
   printf %s "$t" | grep -qE '^github_pat_[A-Za-z0-9_]+$' &&
   printf %s "$t" | jaq -R . | sops set --value-stdin $f '["forgejo"]["github-mirror-token"]' ||
   echo "not stored: not a fine-grained github_pat_ token" >&2
@@ -79,7 +79,7 @@ counts as passing, so `review` never skips itself on a pull request that could m
 a draft, whose review runs on the first push after it is marked ready, and runs on every push. Jobs work under `/var/cache/forgejo-runner`, which
 systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists it in `ExecPaths`:
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
-hostname to loopback, so the runner and the jobs reach it through the LAN proxy.
+hostname to loopback, so the runner and the jobs reach it through the LAN proxy. The runner is `PartOf`, `BindsTo` and `WantedBy` `forgejo.service`: it kept polling a restarted Forgejo without picking up jobs, so it stops whenever Forgejo leaves the active state, a crash included, and starts and restarts with it; a job running then is lost.
 
 Anyone who can push to `marcos/infra` runs code on bastion as `forgejo-runner`, the agents
 guest's `agents` account included, so an injected prompt in the guest reaches bastion's host,
@@ -141,8 +141,8 @@ the operator's fine-grained GitHub token, which Forgejo never returns, change fr
 `/srv/forgejo/github-mirror.sha256` records once Forgejo has accepted that request. The sync itself runs later, so a push
 GitHub refuses is not retried by the next run; its error shows only in the mirror settings. Forgejo pushes it with `git push -f --mirror` and refspecs
 for `main` and tags alone, so a commit made on GitHub's `main` is lost at the next sync, and every
-other GitHub branch, `dev` and Dependabot's included, and every tag the forge lacks are deleted; GitHub's rulesets must let the token's account
-force-push `main` and delete branches, or the sync fails after updating `main`. It also keeps `marcos/infra` public, which prebuild reads
+other GitHub branch, `dev` included, and every tag the forge lacks are deleted; GitHub's rulesets must let the token's account
+force-push `main` and delete branches, or the sync fails after updating `main`, and the GitHub repository keeps Actions, Issues, Wiki, Projects and Dependabot off and must never be archived, which refuses every push. It also keeps `marcos/infra` public, which prebuild reads
 without a token. That needs `REQUIRE_SIGNIN_VIEW` off, which opens the whole instance to anyone who
 reaches the LAN proxy, the tailnet and every LAN segment that reaches bastion, without signing in:
 the explore pages and the account list, `agents` included, and every public repository with its

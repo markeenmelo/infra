@@ -49,12 +49,17 @@ in
       };
       systemd.services.forgejo-runner = {
         description = "Forgejo Actions runner for bastion's host jobs";
-        wantedBy = [ "multi-user.target" ];
+        wantedBy = [
+          "multi-user.target"
+          "forgejo.service"
+        ];
         wants = [ "network-online.target" ];
         after = [
           "network-online.target"
           "forgejo.service"
         ];
+        partOf = [ "forgejo.service" ];
+        bindsTo = [ "forgejo.service" ];
         path = [
           config.nix.package
           inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
