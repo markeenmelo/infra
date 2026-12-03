@@ -388,10 +388,11 @@ in
         script = lib.mkAfter ''
           api -X PATCH "$base/admin/users/agents" \
             --data '{"login_name":"agents","source_id":0,"restricted":true,"admin":false,"max_repo_creation":0}' > /dev/null
-          live=$(tail -c 8 "$CREDENTIALS_DIRECTORY/forgejo-token")
+          live=$(tr -d '\n' < "$CREDENTIALS_DIRECTORY/forgejo-token" | tail -c 8)
           [ ''${#live} -eq 8 ]
-          api "$base/admin/users/agents/tokens" |
-            jq -r --arg live "$live" '(map(select(.token_last_eight == $live)) | first | .id) as $keep | .[] | select($keep != null and .id < $keep) | .id' |
+          tokens=$(api "$base/admin/users/agents/tokens?limit=50")
+          keep=$(jq -er --arg live "$live" 'map(select(.token_last_eight == $live)) | first | .id' <<< "$tokens")
+          jq -r --argjson keep "$keep" '.[] | select(.id < $keep) | .id' <<< "$tokens" |
             while read -r id; do
               api -X DELETE "$base/admin/users/agents/tokens/$id" > /dev/null
             done

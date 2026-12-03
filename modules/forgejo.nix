@@ -20,6 +20,24 @@ let
     branch: overrides:
     lib.mergeAttrsList [
       {
+        approvals_whitelist_teams = [ ];
+        approvals_whitelist_username = [ ];
+        block_on_official_review_requests = false;
+        block_on_outdated_branch = false;
+        enable_approvals_whitelist = false;
+        enable_merge_whitelist = false;
+        ignore_stale_approvals = false;
+        merge_whitelist_teams = [ ];
+        merge_whitelist_usernames = [ ];
+        protected_file_patterns = "";
+        push_whitelist_deploy_keys = false;
+        push_whitelist_teams = [ ];
+        require_signed_commits = false;
+        required_approvals = 0;
+        status_check_contexts = [ ];
+        unprotected_file_patterns = "";
+      }
+      {
         rule_name = branch;
         enable_push = true;
         enable_push_whitelist = true;
@@ -209,6 +227,13 @@ in
               branch: protection: "protect ${branch} ${lib.escapeShellArg (builtins.toJSON protection)}\n"
             ) protections
           ))
+          ''
+            api "$base/repos/${repository}/branch_protections" |
+              jq -r --argjson keep '${builtins.toJSON (lib.attrNames protections)}' '.[] | .rule_name | select(. as $name | $keep | index($name) | not)' |
+              while read -r rule; do
+                api -X DELETE "$base/repos/${repository}/branch_protections/$rule" > /dev/null
+              done
+          ''
         ];
       };
       systemd.timers."${name}-config" = {
