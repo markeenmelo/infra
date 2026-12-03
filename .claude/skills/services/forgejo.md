@@ -125,16 +125,13 @@ non-admin and unable to create repositories, and every `agents` token older than
 `agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
 `CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`.
 
-Only the operator pushes to `dev` and `main` directly, which keeps the copies in step while GitHub
-stays primary; `main` merges only by the operator after the operator's approval, with `linux`
-among its checks, and `dev` takes any writer's merge once `guard`, `eval` and `review` pass and
-no CODEOWNERS review request is open; the pull request's author can remove that request, so
-owned paths are not yet gated on the forge, which is not primary. Approvals on both branches are
-dismissed by a new commit. The status names are Forgejo's
-`WORKFLOW / JOB (EVENT)`.
-
-[.forgejo/CODEOWNERS](../../../.forgejo/CODEOWNERS) only requests the operator's review. Forgejo reads CODEOWNERS from the default branch, `main`, not from the pull request's base, and
-takes each pattern as an anchored Go regular expression rather than a glob, so it is `.github/CODEOWNERS` translated (`CLAUDE\.md`,
-`\.github/.*`, `[^/]*` for `*`) and takes effect once a promotion carries it to `main`. Every
-matching line applies, with no later line unowning a path, so a GitHub line without owners becomes
-a narrower pattern instead.
+The forge is primary and nobody pushes `dev` or `main` directly, the operator included: both
+change only by merging a pull request. `main` merges only by the operator after the operator's
+approval, with `linux` among its checks; `dev` takes any writer's merge once `guard`, `eval` and
+`review` pass, unless the pull request changes a path in `owned`, the `protected_file_patterns` of
+`dev`. Forgejo refuses that merge to everyone, and the operator, an instance admin, merges it
+with `force_merge`, which is also how such a pull request is merged from the API. The same
+patterns refuse a direct push changing such a path, admins included. They are Forgejo's globs
+(gobwas, `.` and `/` as separators, matched lowercased), so the unowned `.claude/skills/` is carved
+out of `.claude/` with alternatives. Approvals on both branches are dismissed by a new commit. The
+status names are Forgejo's `WORKFLOW / JOB (EVENT)`.

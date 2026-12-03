@@ -8,26 +8,15 @@ Work the operator wants done. An item leaves this file in the pull request that 
   Dokploy or Coolify.
 - **pr-agent:** run it as a pull request reviewer on the ChatGPT Plus subscription.
 - **Automatic server deploys:** servers deploy without the operator running the command.
-- **Forgejo on bastion:** the primary forge, reached from the tailnet and the LAN only, with GitHub
-  kept as a mirror of `main`. Stacked pull requests:
-  - The OIDC CLI runs only when the authentication source's settings or secret change, narrowing
-    the `shortcut:` in [forgejo.nix](modules/forgejo.nix), since Forgejo has no API for it; once
-    Forgejo is primary, decide whether the operator keeps pushing `dev` and `main` directly.
-  - Gate owned paths on `dev` when the forge becomes primary and the operator stops pushing
-    there: `protected_file_patterns` derived from CODEOWNERS (`dir/**`, an owner-less subdirectory
-    carved out with `{..,[!x]**}` alternatives, since `unprotected_file_patterns` exempts pushes
-    only), merged by the operator with `force_merge`. Proven on Forgejo 17.0.2: the author can
-    remove a CODEOWNERS request and merge, protected patterns refuse that merge to a non-admin even
-    with `force_merge`, and an instance admin's `force_merge` merges despite `apply_to_admins`;
-    they also refuse any direct push that changes such a path, admins included.
-  - Primary: prebuild reading the forge or folded into a CI job on `main`, the forge's `check`
-    proving a skipped `linux` passes `main`'s protection for a Markdown-only promotion, and
-    CLAUDE.md, the skills, README and the pull request template rewritten around Forgejo and `tea`.
-- **GitHub cutover:** once Forgejo is primary, GitHub keeps `main` alone:
-  - a Forgejo push mirror with branch filter `main`, sync on commit, and a fine-grained token
-    with Contents write on `infra` alone;
-  - delete `.github/` and CODEOWNERS (the App's token cannot push workflows; the operator pushes
-    the commit);
+- **Forgejo OIDC source:** the OIDC CLI runs only when the authentication source's settings or
+  secret change, narrowing the `shortcut:` in [forgejo.nix](modules/forgejo.nix), since Forgejo
+  has no API for it.
+- **GitHub cutover:** GitHub keeps `main` alone:
+  - a Forgejo push mirror with branch filter `main`, sync on commit, and the operator's
+    fine-grained token in `forgejo/github-mirror-token`;
+  - delete `.github/` and CODEOWNERS, moving `actionlint.yaml` into `.forgejo/` for the `format`
+    check, and drop `tag:ci`, its grants and the GitHub trust credentials from the tailscale
+    project and the opentofu skill;
   - turn off Actions, Issues, Wiki, Projects and Dependabot; replace the rulesets with one that
     lets only the mirror push `main`; delete `dev`; never archive, which rejects the mirror's
     pushes;
