@@ -3,7 +3,7 @@ name: review
 
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review, synchronize]
+    types: [opened, reopened, synchronize, edited]
 
 defaults:
   run:
@@ -11,7 +11,10 @@ defaults:
 
 jobs:
   claude-code:
-    if: "!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository"
+    if: >-
+      !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'edited' || startsWith(github.event.changes.title.from, 'WIP:') ||
+      startsWith(github.event.changes.title.from, '[WIP]'))
     concurrency:
       group: review-claude-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -42,6 +45,7 @@ jobs:
             jq --rawfile files "$RUNNER_TEMP/files" '{title, body, files: ($files | split("\n") | map(select(. != "")))}' > .pr/view.json
           review=$(jq -c '.files | unique != ["TODO.md"]' .pr/view.json)
           echo "review=$review" >> "$GITHUB_OUTPUT"
+          rm "$RUNNER_TEMP/auth"
       - name: Review with Claude Code, reading only the base and the pull request's data
         if: steps.pr.outputs.review == 'true'
         env:
@@ -64,7 +68,7 @@ jobs:
           claude -p "$prompt" --output-format json \
             --model claude-opus-5-5 --effort medium --permission-mode default \
             --setting-sources '' --strict-mcp-config \
-            --settings '{"permissions":{"deny":["Read(//proc/**)","Read(~/.claude/**)","Read(.git/**)","Read(//var/lib/forgejo-runner/**)","Read(//run/credentials/**)"],"blockReadsOutsideWorkingDirectories":true}}' \
+            --settings '{"permissions":{"deny":["Read(//proc/**)","Read(~/.claude/**)","Read(.git/**)","Read(//var/lib/forgejo-runner/**)","Read(//var/lib/private/forgejo-runner/**)","Read(//run/credentials/**)"],"blockReadsOutsideWorkingDirectories":true}}' \
             --allowedTools Read,Glob,Grep \
             --disallowedTools Agent,Task,Bash,Write,Edit,NotebookEdit,WebFetch,WebSearch \
             --json-schema '{"type":"object","properties":{"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","properties":{"path":{"type":"string"},"line":{"type":"integer"},"body":{"type":"string"}},"required":["path","line","body"]}}},"required":["summary","findings"]}' \
@@ -77,6 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           out=$RUNNER_TEMP/review.json
+          (umask 077; printf 'Authorization: token %s\n' "$TOKEN" > "$RUNNER_TEMP/auth")
           jq -e '.is_error == false and .structured_output.summary != null' "$out" > /dev/null
           text=$(jq -c .structured_output "$out")
           runner_key=$(cat "${CREDENTIALS_DIRECTORY:-/nonexistent}/token" 2>/dev/null || true)
