@@ -134,7 +134,3 @@ Changes reach `main` in two steps on the forge, and nobody pushes `dev` or `main
 merges a pull request from `dev` into `main`, where `linux` builds what changed; `main` is what gets deployed.
 
 Until the GitHub cutover ([TODO](TODO.md)), GitHub keeps a copy of the repository: the operator pushes the forge's `main` there, where its `.github/` workflows and Dependabot still run but gate nothing until the cutover turns them off.
-
-## Security
-
-See [SECURITY.md](SECURITY.md) for what is in scope and how to report a vulnerability.
