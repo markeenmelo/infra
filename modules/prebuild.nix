@@ -1,6 +1,6 @@
 { config, lib, ... }:
 let
-  repository = "github.com/markeenmelo/infra";
+  repository = "git.${config.fleet.domain}/marcos/infra";
   targets = lib.attrNames (
     lib.filterAttrs (_: host: host.system == config.fleet.hosts.bastion.system) config.fleet.hosts
   );
@@ -60,7 +60,7 @@ in
           nix build --out-link "$RUNTIME_DIRECTORY/result" --print-out-paths --keep-going --print-build-logs ${
             lib.concatMapStringsSep " " (
               host:
-              "\"github:${lib.removePrefix "github.com/" repository}/$rev#nixosConfigurations.${host}.config.system.build.toplevel\""
+              "\"git+https://${repository}?rev=$rev#nixosConfigurations.${host}.config.system.build.toplevel\""
             ) targets
           } > "$paths"
           niks3 push --server-url ${lib.escapeShellArg config.services.niks3.cacheUrl} \
