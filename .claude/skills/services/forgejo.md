@@ -44,8 +44,7 @@ in the user settings, since an OIDC account has no password.
 `forgejo/github-mirror-token` in `secrets/hosts/bastion.yaml`. All three must exist before the
 deploy that adds the module, or sops-nix fails the activation. The mirror token is a fine-grained
 GitHub token of the operator's with Contents and Workflows read and write on `markeenmelo/infra`:
-GitHub refuses any push that changes `.github/workflows/` without Workflows, and the cutover
-deletes them. A token without it, or an expired one, fails the sync quietly; Forgejo shows the
+GitHub refuses any push that changes `.github/workflows/` without Workflows. A token without it, or an expired one, fails the sync quietly; Forgejo shows the
 error in the repository's mirror settings. Forgejo writes the token in plaintext into the remote URL
 in `/srv/forgejo/repositories/marcos/infra.git/config`, so it is in `tank/forgejo`'s snapshots and
 every backup, and a rotated token stays readable there until they expire; its expiry bounds that.

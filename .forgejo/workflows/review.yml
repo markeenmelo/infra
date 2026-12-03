@@ -1,4 +1,3 @@
-# shortcut: duplicates the same file in .github/workflows/ until the GitHub cutover deletes that copy
 name: review
 
 on:

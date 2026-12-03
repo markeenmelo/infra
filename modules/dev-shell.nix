@@ -53,24 +53,11 @@
               command = "actionlint";
               options = [
                 "-config-file"
-                ".github/actionlint.yaml"
+                ".forgejo/actionlint.yaml"
               ];
-              includes = [
-                ".github/workflows/*.yml"
-                ".forgejo/workflows/*.yml"
-              ];
+              includes = [ ".forgejo/workflows/*.yml" ];
             };
             zizmor = {
-              command = "zizmor";
-              options = [
-                "--offline"
-                "--quiet"
-                "--config"
-                ".github/zizmor.yml"
-              ];
-              includes = [ ".github/workflows/*.yml" ];
-            };
-            zizmor-forgejo = {
               command = "zizmor";
               options = [
                 "--offline"
