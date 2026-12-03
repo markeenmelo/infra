@@ -141,5 +141,8 @@ skips the whole protection check, required statuses included, so the operator me
 Forgejo checks protection again, without `force_merge`, when it merges. The same
 patterns refuse a direct push changing such a path, admins included. They are Forgejo's globs
 (gobwas, `.` and `/` as separators, matched lowercased), so the unowned `.claude/skills/` is carved
-out of `.claude/` with alternatives. Approvals on both branches are dismissed by a new commit. The
+out of `.claude/` with alternatives. Forgejo lists a pull request's or a push's paths with a plain
+`git diff --name-only`, which names a renamed file only by its new path, so moving an owned file out
+of `owned` would pass; `diff.renames = false` in `[git.config]` makes it name both, and the web
+diff, which passes `-M` itself, still shows renames. Approvals on both branches are dismissed by a new commit. The
 status names are Forgejo's `WORKFLOW / JOB (EVENT)`.

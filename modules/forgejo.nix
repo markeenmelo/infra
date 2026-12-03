@@ -173,6 +173,7 @@ in
             ENABLE_OPENID_SIGNUP = false;
           };
           session.COOKIE_SECURE = true;
+          "git.config"."diff.renames" = false;
           mailer.ENABLED = false;
         };
       };

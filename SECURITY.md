@@ -23,8 +23,8 @@ reproduce it and what it exposes.
 - Secret handling: anything that would put a plaintext secret, password hash or private key in
   Git, the Nix store or logs, or widen who can decrypt a file under `secrets/`
   ([.sops.yaml](.sops.yaml)).
-- The CI workflows under [.github/workflows](.github/workflows), including what pull requests
-  from forks can reach.
+- The CI workflows under [.forgejo/workflows](.forgejo/workflows), which run on bastion's host,
+  and those under [.github/workflows](.github/workflows) until the GitHub cutover deletes them.
 
 ## Out of scope
 
