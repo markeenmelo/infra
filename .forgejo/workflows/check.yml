@@ -1,0 +1,91 @@
+# shortcut: duplicates .github/workflows/check.yml while GitHub stays primary, the GitHub cutover deletes that copy
+name: check
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+env:
+  NIX_CONFIG: accept-flake-config = false
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: check-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    runs-on: bastion
+    permissions:
+      contents: read
+    timeout-minutes: 60
+    outputs:
+      cheap: ${{ steps.scope.outputs.cheap }}
+    steps:
+      - name: Fetch the commit under test and, on a pull request, its base
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          git init -q .
+          git -c "http.extraHeader=Authorization: token $TOKEN" fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            "+$HEAD:refs/test/head" ${BASE:+"+refs/heads/$BASE:refs/test/base"}
+          git checkout -q --detach refs/test/head
+      - name: Tell whether the pull request changes only Markdown, which only the cheap checks read
+        id: scope
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --name-only --no-renames refs/test/base...HEAD | grep -qvE '\.md$'; then echo cheap=false; else echo cheap=true; fi >> "$GITHUB_OUTPUT"
+      - name: Copy the sources every host evaluates into the store, which the read-only evaluation below reads and cannot add
+        if: steps.scope.outputs.cheap != 'true'
+        run: |
+          nix eval --json .#nixosConfigurations --apply 'builtins.mapAttrs (_: host: host.config.system.build.toplevel.drvPath)' > /dev/null
+      - if: steps.scope.outputs.cheap != 'true'
+        run: nix flake check --all-systems --no-build --option allow-import-from-derivation false
+      - name: Build the cheap checks
+        run: nix build --no-link --print-build-logs .#checks.x86_64-linux.format .#checks.x86_64-linux.secrets .#checks.x86_64-linux.links
+      - name: Compare assets/trust.json with what the hosts evaluate to, where no module can replace the comparison
+        if: steps.scope.outputs.cheap != 'true'
+        run: |
+          set -o pipefail
+          nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).hashed" | jq -S . > "$RUNNER_TEMP/trust.json"
+          jq -S . assets/trust.json | diff -u - "$RUNNER_TEMP/trust.json"
+      - name: Validate the OpenTofu projects against their locked providers
+        if: steps.scope.outputs.cheap != 'true'
+        run: |
+          nixpkgs=$(nix eval --raw .#nixosConfigurations.bastion.pkgs.path)
+          for project in opentofu/*/; do
+            nix shell "path:$nixpkgs#opentofu" --command sh -c \
+              'tofu -chdir="$1" init -backend=false -input=false -lockfile=readonly && tofu -chdir="$1" validate' _ "$project"
+          done
+
+  linux:
+    needs: eval
+    if: github.event_name == 'workflow_dispatch' || (github.base_ref == 'main' && needs.eval.outputs.cheap != 'true')
+    runs-on: bastion
+    permissions:
+      contents: read
+    timeout-minutes: 360
+    steps:
+      - name: Fetch the commit under test
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+        run: |
+          git init -q .
+          git -c "http.extraHeader=Authorization: token $TOKEN" fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+$HEAD:refs/test/head"
+          git checkout -q --detach refs/test/head
+      - name: Build the x86_64 checks, leaving out the workstations' system closures, which bastion's prebuild builds when main moves
+        run: |
+          set -o pipefail
+          skip=$(nix eval --json .#deploy.nodes --apply 'builtins.mapAttrs (_: node: node.groups)' |
+            jq -c '[to_entries[] | select(.value | index("workstations")) | .key | "deploy-activate-" + ., "deploy-schema-" + .]')
+          nix eval --json .#checks.x86_64-linux --apply builtins.attrNames |
+            jq -r --argjson skip "$skip" '.[] | select(. as $name | $skip | index($name) | not) | ".#checks.x86_64-linux." + .' |
+            xargs nix build --no-link --keep-going --print-build-logs

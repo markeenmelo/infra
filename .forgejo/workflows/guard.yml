@@ -1,0 +1,56 @@
+# shortcut: duplicates .github/workflows/guard.yml while GitHub stays primary, the GitHub cutover deletes that copy
+name: guard
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    runs-on: bastion
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    steps:
+      - name: Check the base branch and the size
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          MAX_LINES: 400
+        run: |
+          set -euo pipefail
+          fail() {
+            echo "::error::$1"
+            exit 1
+          }
+          case $BASE in
+            main)
+              [ "$HEAD" = dev ] && [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ] ||
+                fail "only dev is promoted to main; open this pull request against dev"
+              exit 0
+              ;;
+            dev)
+              [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ] ||
+                fail "pull requests into dev come from branches of this repository"
+              ;;
+            *) fail "pull requests target dev, not $BASE" ;;
+          esac
+          git init -q .
+          git -c "http.extraHeader=Authorization: token $TOKEN" fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            "+refs/heads/$BASE:refs/guard/base" "+refs/pull/$NUMBER/head:refs/guard/head"
+          lines=$(git diff --numstat --no-renames refs/guard/base...refs/guard/head |
+            awk '$3 !~ /(^|\/)flake\.lock$|^\.tack\/(pins\.lock\.json|default\.nix)$|\.lock\.hcl$/ && $1 != "-" { n += $1 + $2 } END { print n + 0 }')
+          echo "$lines changed lines without lock files (limit $MAX_LINES)"
+          [ "$lines" -le "$MAX_LINES" ] ||
+            fail "$lines changed lines, over the limit of $MAX_LINES: split it, or the operator merges it"

@@ -39,6 +39,7 @@
       radicale
       jobsync
       forgejo
+      forgejo-runner
       dorian
       fwupd
       secure-boot

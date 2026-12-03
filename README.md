@@ -130,6 +130,8 @@ only on the promotion, the pull request from `dev` into `main`, and on a manual 
 the base's, or every check when the base does not evaluate or, on a manual run, there is none. `main` only moves by merging a promotion, so its push runs `eval` alone, and `gh workflow run check.yml --ref main` builds every check of `main` when a promotion merged with a failed or cancelled `linux`. `linux` first fetches what the
 fleet's public caches hold; on the promotion from this repository's `dev` and on a manual run on `main` it then joins the tailnet as `tag:ci` to read bastion's binary cache and leaves before it builds, so nothing CI builds reaches bastion; a manual run on another branch never joins. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds the system itself whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before. Their other checks still build.
 
+While GitHub stays primary, the forge runs the same `check` and `guard` from `.forgejo/workflows/` on bastion's runner ([services: forgejo](.claude/skills/services/forgejo.md#ci-runner)), where `linux` builds every x86_64 check but the workstations' system closures, unchanged ones already in bastion's store.
+
 Changes reach `main` in two steps: agents and the operator open pull requests into `dev`, which
 [guard.yml](.github/workflows/guard.yml), `eval` and the review bot gate, and files in
 [CODEOWNERS](.github/CODEOWNERS) wait for the operator's review; the operator then approves and
