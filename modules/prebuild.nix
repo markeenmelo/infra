@@ -13,7 +13,11 @@ in
       systemd.services.prebuild = {
         description = "Build every host of the main branch, so its builds are in the binary cache before a deploy";
         startAt = "*:0/10";
-        after = [ "network-online.target" ];
+        after = [
+          "network-online.target"
+          "forgejo.service"
+          "caddy.service"
+        ];
         wants = [ "network-online.target" ];
         path = [
           config.nix.package
