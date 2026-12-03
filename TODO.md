@@ -12,14 +12,11 @@ Work the operator wants done. An item leaves this file in the pull request that 
   secret change, narrowing the `shortcut:` in [forgejo.nix](modules/forgejo.nix), since Forgejo
   has no API for it.
 - **GitHub cutover:** GitHub keeps `main` alone:
-  - a Forgejo push mirror with branch filter `main`, sync on commit, and the operator's
-    fine-grained token in `forgejo/github-mirror-token`;
   - delete `.github/` and CODEOWNERS, moving `actionlint.yaml` into `.forgejo/` for the `format`
     check, and drop `tag:ci`, its grants and the GitHub trust credentials from the tailscale
     project and the opentofu skill;
-  - turn off Actions, Issues, Wiki, Projects and Dependabot; replace the rulesets with one that
-    lets only the mirror push `main`; delete `dev`; never archive, which rejects the mirror's
-    pushes;
+  - turn off Issues, Wiki, Projects and Dependabot; replace the rulesets with one that
+    lets only the mirror push `main`; never archive, which rejects the mirror's pushes;
   - uninstall the GitHub App and drop `githubAppId`, `gh-token` and the `gh` wrapper from
     `modules/agents.nix`;
   - repoint `acls_external_link` in `opentofu/tailscale/main.tf` if the forge becomes the
