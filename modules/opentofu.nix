@@ -49,7 +49,6 @@ let
       bans = config.fleet.bansPort;
       paseo = config.fleet.paseoPort;
       agents_grafana = config.fleet.agentsGrafanaPort;
-      llama = config.fleet.llamaPort;
       state = statePort;
       forgejo_ssh =
         config.flake.nixosConfigurations.bastion.config.services.forgejo.settings.server.SSH_PORT;

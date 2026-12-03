@@ -15,7 +15,8 @@ rotating every value its files held.
   [secrets.nix](../../../modules/secrets.nix) reads `/persist/etc/ssh/ssh_host_ed25519_key`
   directly, since activation decrypts before tmpfiles links `/etc/ssh`. A reinstall keeps the key: the
   `install` app carries `/persist/etc/ssh` over ([deploy.md](deploy.md#install)); a new key is a new
-  recipient and `sops updatekeys` on every file whose rule names the host.
+  recipient and `sops updatekeys` on every file whose rule names the host, then `sops rotate -i` on
+  each when the old key may be exposed ([Editing](#editing)).
 
 ## Files
 
@@ -27,8 +28,8 @@ their consumers (`grep -rn sopsFile modules` finds the shared files' readers).
 - `shared/login.yaml`: `marcos`'s password hash for bastion and the workstations. Edge has no
   `marcos` and inspiron keeps its own hash in its host file, so neither holds the hash that opens
   sudo elsewhere.
-- `shared/agents.yaml`: the hosted model credentials the agents guest and the workstations' jail
-  share ([guests: agents](../guests/agents.md#credentials)).
+- `shared/agents.yaml`: the hosted model credentials of the agents guest
+  ([guests: agents](../guests/agents.md#credentials)).
 - `shared/github.yaml`: the workstations' `nix-access-tokens` line
   ([github-token.nix](../../../modules/github-token.nix)); the agent guest does not hold it.
 - `shared/crowdsec.yaml`: the edge bouncer's read-only key ([proxy skill](../proxy/SKILL.md)).
@@ -52,7 +53,13 @@ written by the activation script before any unit starts, so units need no orderi
 ```sh
 sops edit secrets/shared/login.yaml        # change values; keep keys and recipients
 sops updatekeys -y secrets/shared/login.yaml  # after a .sops.yaml rule change
+sops rotate -i secrets/shared/login.yaml      # after updatekeys drops a recipient; then change each value with sops edit
 ```
+
+`updatekeys` rewraps the file's data key for the new recipients and keeps it, so a removed
+recipient whose old stanza is in Git history can still unwrap it and read every value written
+later with `sops edit`; `rotate` gives the file a new data key, and only values changed after it are
+out of that recipient's reach.
 
 Ciphertext edit and consumer declaration land in the same commit. The `secrets` check fails on a
 non-sops file under `secrets/`, a plaintext value inside one, a file whose recipients differ from

@@ -8,7 +8,6 @@ let
   paseoPort = config.fleet.paseoPort;
   grafanaPort = config.fleet.agentsGrafanaPort;
   bastion = config.fleet.hosts.bastion.tailnetAddress;
-  beast = config.fleet.hosts.beast.tailnetAddress;
   inherit (config.fleet) domain;
   grafana = "grafana.${domain}";
   forge = "git.${domain}";
@@ -121,7 +120,6 @@ let
         grafana
         forge
       ];
-      networking.hosts.${beast} = [ "beast" ];
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
         config.services.openssh.ports
         ++ [ paseoPort ];

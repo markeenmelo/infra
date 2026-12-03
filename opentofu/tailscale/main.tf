@@ -48,7 +48,6 @@ variable "fleet" {
       bans           = number
       paseo          = number
       agents_grafana = number
-      llama          = number
       state          = number
       forgejo_ssh    = number
     })
@@ -103,7 +102,6 @@ locals {
       { src = ["tag:admin-client"], dst = ["tag:server", "tag:admin-client", "tag:agent", "tag:kid"], ip = ["tcp:22"] },
       { src = ["tag:admin-client"], dst = ["tag:agent"], ip = ["tcp:${var.fleet.ports.paseo}"] },
       { src = ["tag:agent"], dst = ["bastion"], ip = ["tcp:443", "tcp:${var.fleet.ports.agents_grafana}"] },
-      { src = ["thinkpad", "tag:agent"], dst = ["beast"], ip = ["tcp:${var.fleet.ports.llama}"] },
       { src = ["edge"], dst = ["bastion"], ip = ["tcp:${var.fleet.ports.public}", "tcp:${var.fleet.ports.bans}"] },
       { src = local.operators, dst = ["bastion"], ip = ["tcp:${var.fleet.ports.state}"] },
       { src = local.admin_clients, dst = ["bastion"], ip = ["tcp:${var.fleet.ports.forgejo_ssh}"] },
@@ -123,11 +121,6 @@ locals {
       { src = "group:members", proto = "tcp", accept = ["${var.fleet.game_cache.address}:80", "${var.fleet.game_cache.address}:443"], deny = ["bastion:${var.fleet.ports.forgejo_ssh}", "tag:server:22", "tag:agent:22", "tag:agent:${var.fleet.ports.paseo}", "bastion:${var.fleet.ports.agents_grafana}", "bastion:${var.fleet.ports.state}", "tag:kid:22"] },
       { src = "tag:agent", proto = "tcp", accept = ["bastion:443", "bastion:${var.fleet.ports.agents_grafana}"], deny = ["bastion:${var.fleet.ports.forgejo_ssh}", "tag:server:22", "tag:admin-client:22", "tag:kid:22", "bastion:${var.fleet.ports.public}", "bastion:${var.fleet.ports.bans}", "bastion:53", "bastion:${var.fleet.ports.state}"] },
       { src = "edge", proto = "tcp", accept = ["bastion:${var.fleet.ports.public}", "bastion:${var.fleet.ports.bans}"], deny = ["bastion:${var.fleet.ports.forgejo_ssh}", "bastion:443", "bastion:${var.fleet.ports.agents_grafana}", "bastion:${var.fleet.ports.state}"] },
-      { src = "thinkpad", proto = "tcp", accept = ["beast:${var.fleet.ports.llama}"] },
-      { src = "tag:agent", proto = "tcp", accept = ["beast:${var.fleet.ports.llama}"], deny = ["beast:22", "thinkpad:${var.fleet.ports.llama}"] },
-      { src = "tag:server", proto = "tcp", deny = ["beast:${var.fleet.ports.llama}"] },
-      { src = "tag:kid", proto = "tcp", deny = ["beast:${var.fleet.ports.llama}"] },
-      { src = "group:members", proto = "tcp", deny = ["beast:${var.fleet.ports.llama}"] },
       { src = "beast", proto = "tcp", accept = local.nix_cache },
       { src = "tag:agent", proto = "tcp", deny = local.nix_cache },
       { src = "edge", proto = "tcp", deny = local.nix_cache },

@@ -44,8 +44,6 @@ creation_rules:
       - age:
           - *operator
           - *bastion
-          - *thinkpad
-          - *beast
   - path_regex: ^secrets/shared/github\.yaml$
     key_groups:
       - age:

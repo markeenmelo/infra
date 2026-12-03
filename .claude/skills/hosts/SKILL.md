@@ -1,6 +1,6 @@
 ---
 name: hosts
-description: "Each host's hardware, disks, boot and recovery: bastion (UGREEN NAS, LUKS with TPM2, Limine Secure Boot, the hand-made ZFS pools and declared mounts, snapshots, subnet routes, UPS, firmware), edge (Oracle Cloud Ampere instance, LUKS without TPM unlocked over SSH in the initrd, the unlock, wake and install apps), thinkpad (LUKS with TPM2 and PIN, Secure Boot, remote builds, reinstall), beast (gaming desktop, LUKS with TPM2, Secure Boot, the games drive outside disko, the local model server) and inspiron (kiosk laptop, LUKS with TPM2, Secure Boot). Use before touching modules/hosts/, modules/{unlock,wake,fwupd,secure-boot,llama}.nix, any ZFS pool or dataset, Secure Boot or TPM enrollment, firmware, or rebooting, unlocking or reinstalling a host."
+description: "Each host's hardware, disks, boot and recovery: bastion (UGREEN NAS, LUKS with TPM2, Limine Secure Boot, the hand-made ZFS pools and declared mounts, snapshots, subnet routes, UPS, firmware), edge (Oracle Cloud Ampere instance, LUKS without TPM unlocked over SSH in the initrd, the unlock, wake and install apps), thinkpad (LUKS with TPM2 and PIN, Secure Boot, remote builds, reinstall), beast (gaming desktop, LUKS with TPM2, Secure Boot, the games drive outside disko) and inspiron (kiosk laptop, LUKS with TPM2, Secure Boot). Use before touching modules/hosts/, modules/{unlock,wake,fwupd,secure-boot}.nix, any ZFS pool or dataset, Secure Boot or TPM enrollment, firmware, or rebooting, unlocking or reinstalling a host."
 ---
 
 # Hosts
@@ -13,7 +13,7 @@ The host table and where each builds are in [README.md](../../../README.md#hosts
 | [bastion.md](bastion.md) | Home server: NAS hardware, ZFS pools, TPM2 unlock, UPS | `modules/hosts/bastion/` |
 | [edge.md](edge.md) | Oracle Cloud instance: initrd SSH unlock, wake, install | `modules/hosts/edge/`, `unlock.nix` |
 | [thinkpad.md](thinkpad.md) | Operator laptop: disk, unlock, boot | `modules/hosts/thinkpad/` |
-| [beast.md](beast.md) | Gaming desktop: disks, the games drive, unlock, install, the local model | `modules/hosts/beast/`, `modules/llama.nix` |
+| [beast.md](beast.md) | Gaming desktop: disks, the games drive, unlock, install | `modules/hosts/beast/` |
 | [inspiron.md](inspiron.md) | Ian's Minecraft laptop: disk, kiosk session, Kids network | `modules/hosts/inspiron/`, `kiosk.nix` |
 
 Every host runs `storage` ([storage.nix](../../../modules/storage.nix)), which `base` imports: a btrfs

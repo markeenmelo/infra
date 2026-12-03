@@ -13,7 +13,6 @@
       remote-builds
       github-token
       gaming
-      agent-jail
       telemetry
       fwupd
       secure-boot

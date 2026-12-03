@@ -107,7 +107,7 @@ in
     programs.zen-browser = {
       enable = true;
       inherit policies;
-      profiles.default = { };
+      profiles.default.settings."zen.glance.open-essential-external-links" = false;
     };
     xdg.mimeApps = {
       enable = true;

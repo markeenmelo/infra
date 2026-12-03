@@ -100,10 +100,6 @@ let
     };
   };
   llm = pkgs: inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-  llama = {
-    port = config.fleet.llamaPort;
-    context = config.fleet.llamaContext;
-  };
   rtkHook = pkgs: {
     matcher = "Bash";
     hooks = [
@@ -160,10 +156,6 @@ in
             enableInstallTelemetry = false;
             defaultProvider = "kimi-coding";
             defaultModel = "k3.1-pro";
-          };
-          models.providers.beast = import ./_pi-beast.nix {
-            host = "beast";
-            inherit (llama) port context;
           };
         };
         home.file."${config.programs.pi-coding-agent.configDir}/mcp.json".source =

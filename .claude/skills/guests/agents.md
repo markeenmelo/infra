@@ -58,8 +58,7 @@ except ntfy's `alerts` topic, which needs none ([services: monitoring](../servic
 and the tailnet policy's tests keep the cache, the state database and bastion's DNS out. The
 guest is to leave that port: the LAN proxy also listens on `fleet.agentsGrafanaPort`, where it
 serves `grafana.DOMAIN` and aborts every other name, the tag is granted that port too, and
-bastion's firewall admits it on the tailnet interface alone. The tag also reaches beast's local
-model on `fleet.llamaPort` ([hosts: beast](../hosts/beast.md)), its only way into a workstation. Its key is `agents/tailscale-auth-key` in `secrets/hosts/bastion.yaml`,
+bastion's firewall admits it on the tailnet interface alone. Its key is `agents/tailscale-auth-key` in `secrets/hosts/bastion.yaml`,
 moved from the `enrollment_keys` output like a host's ([operating: tailnet](../operating/tailnet.md)) and
 read once, when `state.img` holds no login, so a refreshed key does not restart the guest.
 
@@ -94,10 +93,7 @@ They, rtk and Paseo come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)
 `paseo` pin's release by an assertion in agents.nix. pi's configuration is `agent-tools` in
 [claude.nix](../../../modules/claude.nix). It gets the same MCP servers as Claude Code, so what a
 pi session reads from Grafana, logs with host names, addresses, user names and request paths
-included, goes to the provider of the model it runs on. Its `beast` provider keeps a session off
-hosted models only once picked with `/model`, answers only while beast is on
-([hosts: beast](../hosts/beast.md)), and shares the compaction settings sized for hosted models,
-so it suits short sessions. pi reads the skills through `.agents/skills` once `/trust` is given.
+included, goes to the provider of the model it runs on. pi reads the skills through `.agents/skills` once `/trust` is given.
 
 The [Paseo](https://paseo.sh) daemon (`services.paseo` in agents.nix) runs any of them for its
 desktop, web and mobile clients, as `marcos` with the same tokens a shell gets. It listens on
@@ -124,7 +120,7 @@ the tailnet's WireGuard.
 ## Credentials
 
 Whatever the guest holds, an injected prompt can use or leak. Bastion decrypts the Paseo password,
-the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), the Claude token and pi's three provider keys (from `secrets/shared/agents.yaml`, which the workstations' jail reads too) into the same read-only share as the tailnet key, owned by uid 1000,
+the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), the Claude token and pi's three provider keys (from `secrets/shared/agents.yaml`) into the same read-only share as the tailnet key, owned by uid 1000,
 the uid of `marcos` in the guest and on bastion ([agents.nix](../../../modules/agents.nix) pins both), and every shell in the guest exports them; a changed token
 restarts the guest, through `agents-restart`.
 

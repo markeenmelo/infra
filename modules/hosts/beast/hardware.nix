@@ -14,11 +14,6 @@
         "nvidia-x11"
         "nvidia-settings"
       ];
-      services.llama-cpp.settings.model = "/games/models/default.gguf";
-      nixpkgs.config = {
-        cudaCapabilities = [ "8.6" ];
-        cudaForwardCompat = false;
-      };
       boot = {
         initrd.availableKernelModules = [
           "xhci_pci"
