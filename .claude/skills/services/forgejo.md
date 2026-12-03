@@ -79,7 +79,7 @@ counts as passing, so `review` never skips itself on a pull request that could m
 a draft, whose review runs on the first push after it is marked ready, and runs on every push. Jobs work under `/var/cache/forgejo-runner`, which
 systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists it in `ExecPaths`:
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
-hostname to loopback, so the runner and the jobs reach it through the LAN proxy.
+hostname to loopback, so the runner and the jobs reach it through the LAN proxy. The runner is `PartOf`, `BindsTo` and `WantedBy` `forgejo.service`: it kept polling a restarted Forgejo without picking up jobs, so it stops whenever Forgejo leaves the active state, a crash included, and starts and restarts with it; a job running then is lost.
 
 Anyone who can push to `marcos/infra` runs code on bastion as `forgejo-runner`, the agents
 guest's `agents` account included, so an injected prompt in the guest reaches bastion's host,
