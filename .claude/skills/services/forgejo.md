@@ -89,14 +89,15 @@ The agents guest works on the forge as `agents`, a restricted, non-admin local u
 random password nobody keeps: it sees only the repositories it is a collaborator on, and signs in
 with `agents/forgejo-token` alone ([guests: agents](../guests/agents.md)). The operator mints that
 token and adds `agents` as a Write collaborator on each repository it works on. From thinkpad, the
-token goes from bastion into sops without being shown. sudo needs the terminal `-t` gives, whose
-output, its prompt included, reaches the pipe, so only a last line that is a 40-hex token is kept;
-the prompt is not shown, so type the password when it pauses:
+token goes from bastion into sops without being shown, in two steps: sudo needs the terminal `-t`
+gives, and a terminal's output, sudo's prompt included, would reach the pipe, so the first writes
+the token to a file in bastion's memory and the second reads and deletes it. A token name can be
+used once; pick a new one to replace a token, then delete the old one.
 
 ```sh
-ssh -t bastion 'f=$(systemctl show -p ExecStart --value forgejo | grep -o "/nix/store/[^ ;]*/bin/forgejo" | head -n1)
+ssh -t bastion 'umask 077; f=$(systemctl show -p ExecStart --value forgejo | grep -o "/nix/store/[^ ;]*/bin/forgejo" | head -n1)
   sudo -u forgejo env FORGEJO_WORK_DIR=/srv/forgejo FORGEJO_CUSTOM=/srv/forgejo/custom "$f" admin user generate-access-token \
-    --username agents --token-name agents --scopes write:repository,write:issue,read:user --raw' |
-  tail -n1 | tr -d '\r\n' | grep -E '^[0-9a-f]{40}$' | tr -d '\n' | jaq -R . |
+    --username agents --token-name NAME --scopes write:repository,write:issue,read:user --raw > /dev/shm/agents-token'
+ssh bastion 'cat /dev/shm/agents-token && rm /dev/shm/agents-token' | tr -d '\n' | jaq -R . |
   sops set --value-stdin secrets/hosts/bastion.yaml '["agents"]["forgejo-token"]'
 ```
