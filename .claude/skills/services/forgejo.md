@@ -92,7 +92,7 @@ token and adds `agents` as a Write collaborator on each repository it works on. 
 token goes from bastion into sops without being shown:
 
 ```sh
-ssh bastion 'f=$(systemctl show -p ExecStart --value forgejo | grep -o -m1 "/nix/store/[^ ;]*/bin/forgejo")
+ssh bastion 'f=$(systemctl show -p ExecStart --value forgejo | grep -o "/nix/store/[^ ;]*/bin/forgejo" | head -n1)
   sudo -u forgejo env FORGEJO_WORK_DIR=/srv/forgejo FORGEJO_CUSTOM=/srv/forgejo/custom "$f" admin user generate-access-token \
     --username agents --token-name agents --scopes write:repository,write:issue,read:user --raw' |
   tr -d '\n' | jaq -R . | sops set --value-stdin secrets/hosts/bastion.yaml '["agents"]["forgejo-token"]'
