@@ -47,10 +47,10 @@ jobs:
             *) fail "pull requests target dev, not $BASE" ;;
           esac
           git init -q .
-          git -c "http.extraHeader=Authorization: token $TOKEN" fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            "+refs/heads/$BASE:refs/guard/base" "+refs/pull/$NUMBER/head:refs/guard/head"
-          lines=$(git diff --numstat --no-renames refs/guard/base...refs/guard/head |
-            awk '$3 !~ /(^|\/)flake\.lock$|^\.tack\/(pins\.lock\.json|default\.nix)$|\.lock\.hcl$/ && $1 != "-" { n += $1 + $2 } END { print n + 0 }')
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_VALUE_0="Authorization: token $TOKEN" \
+            git fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+refs/heads/$BASE:refs/guard/base" "+refs/pull/$NUMBER/head:refs/guard/head"
+          lines=$(git diff --numstat refs/guard/base...refs/guard/head |
+            awk -F '\t' '$3 !~ /(^|\/)flake\.lock$|^\.tack\/(pins\.lock\.json|default\.nix)$|\.lock\.hcl$/ && $1 != "-" { n += $1 + $2 } END { print n + 0 }')
           echo "$lines changed lines without lock files (limit $MAX_LINES)"
           [ "$lines" -le "$MAX_LINES" ] ||
             fail "$lines changed lines, over the limit of $MAX_LINES: split it, or the operator merges it"

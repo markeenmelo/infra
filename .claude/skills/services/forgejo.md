@@ -63,8 +63,10 @@ rather than `actions/checkout`, so no third-party action runs on bastion. Forgej
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy.
 
 Anyone who can push to the forge runs code on bastion as `forgejo-runner`, and jobs share that
-user, so a job can read the environment of a later one: an Actions secret is readable by
-whoever can push, an accepted risk. The runner's user is in `allowed-users`, never
+user, so a job can read the environment of a later one and the runner's own registration token
+under `/run/credentials`, which lets it take jobs for every repository on the forge: an Actions
+secret and the runner itself are in the hands of whoever can push, an accepted risk while only
+admins can sign in. The runner's user is in `allowed-users`, never
 `trusted-users`, so it cannot import unsigned paths or change substituters; what its jobs build
 the daemon builds, and the post-build hook uploads to the binary cache like any build on bastion.
 

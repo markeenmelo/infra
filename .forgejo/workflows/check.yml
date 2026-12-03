@@ -31,12 +31,13 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BASE: ${{ github.base_ref }}
         run: |
           git init -q .
-          git -c "http.extraHeader=Authorization: token $TOKEN" fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            "+$HEAD:refs/test/head" ${BASE:+"+refs/heads/$BASE:refs/test/base"}
-          git checkout -q --detach refs/test/head
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_VALUE_0="Authorization: token $TOKEN" \
+            git fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+$HEAD:refs/test/head" ${BASE:+"+refs/heads/$BASE:refs/test/base"}
+          git checkout -q --detach "$SHA"
       - name: Tell whether the pull request changes only Markdown, which only the cheap checks read
         id: scope
         if: github.event_name == 'pull_request'
@@ -77,10 +78,12 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           git init -q .
-          git -c "http.extraHeader=Authorization: token $TOKEN" fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+$HEAD:refs/test/head"
-          git checkout -q --detach refs/test/head
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_VALUE_0="Authorization: token $TOKEN" \
+            git fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+$HEAD:refs/test/head"
+          git checkout -q --detach "$SHA"
       - name: Build the x86_64 checks, leaving out the workstations' system closures, which bastion's prebuild builds when main moves
         run: |
           set -o pipefail

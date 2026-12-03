@@ -42,7 +42,7 @@ in
       systemd.services.forgejo = {
         serviceConfig.LoadCredential = [ "runner-${name}:${secret}" ];
         preStart = lib.mkAfter ''
-          forgejo forgejo-cli actions register --secret-file "$CREDENTIALS_DIRECTORY/runner-${name}" --name ${name} >/dev/null ||
+          ${lib.getExe config.services.forgejo.package} forgejo-cli actions register --secret-file "$CREDENTIALS_DIRECTORY/runner-${name}" --name ${name} >/dev/null ||
             echo "forgejo: registering the ${name} runner failed" >&2
         '';
       };
