@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   inherit (config.flake.modules.nixos) postgresql;
   inherit (config.fleet) domain;
@@ -8,6 +8,52 @@ let
   root = "/srv/forgejo";
   hostname = "git.${domain}";
   admins = "forgejo-admins";
+  operator = "marcos";
+  repository = "${operator}/infra";
+  checks = {
+    guard = "guard / guard (pull_request_target)";
+    eval = "check / eval (pull_request)";
+    linux = "check / linux (pull_request)";
+    review = "review / claude-code (pull_request)";
+  };
+  rule =
+    branch: overrides:
+    lib.mergeAttrsList [
+      {
+        rule_name = branch;
+        enable_push = true;
+        enable_push_whitelist = true;
+        push_whitelist_usernames = [ operator ];
+        enable_status_check = true;
+        block_on_rejected_reviews = true;
+        apply_to_admins = true;
+      }
+      overrides
+    ];
+  protections = {
+    main = rule "main" {
+      required_approvals = 1;
+      enable_approvals_whitelist = true;
+      approvals_whitelist_username = [ operator ];
+      enable_merge_whitelist = true;
+      merge_whitelist_usernames = [ operator ];
+      dismiss_stale_approvals = true;
+      status_check_contexts = [
+        checks.guard
+        checks.eval
+        checks.linux
+        checks.review
+      ];
+    };
+    dev = rule "dev" {
+      block_on_official_review_requests = true;
+      status_check_contexts = [
+        checks.guard
+        checks.eval
+        checks.review
+      ];
+    };
+  };
 in
 {
   flake.modules.nixos.forgejo =
@@ -107,6 +153,60 @@ in
           RemainAfterExit = true;
           ExecStart = "${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}";
         };
+      };
+      systemd.services."${name}-config" = {
+        description = "Apply Forgejo's branch protection and settings through its API, with a token that lives while this runs";
+        wantedBy = [ "multi-user.target" ];
+        requires = [ "${name}.service" ];
+        after = [ "${name}.service" ];
+        partOf = [ "${name}.service" ];
+        path = [
+          cfg.package
+          pkgs.curl
+          pkgs.jq
+        ];
+        environment = {
+          FORGEJO_WORK_DIR = cfg.stateDir;
+          FORGEJO_CUSTOM = cfg.customDir;
+        };
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          User = cfg.user;
+          Group = cfg.group;
+          RuntimeDirectory = "${name}-config";
+          UMask = "0077";
+        };
+        enableStrictShellChecks = true;
+        script = lib.mkMerge [
+          (lib.mkBefore ''
+            base=http://127.0.0.1:${toString port}/api/v1
+            for _ in $(seq 60); do
+              curl -fsS "$base/version" > /dev/null 2>&1 && break
+              sleep 2
+            done
+            token_name=config-$(date +%s%N)
+            token=$(forgejo admin user generate-access-token --username ${operator} --token-name "$token_name" --scopes write:admin,write:repository --raw)
+            printf 'Authorization: token %s\n' "$token" > "$RUNTIME_DIRECTORY/auth"
+            unset token
+            api() {
+              curl -fsS -H @"$RUNTIME_DIRECTORY/auth" -H 'Content-Type: application/json' "$@"
+            }
+            trap 'api -X DELETE "$base/admin/users/${operator}/tokens/$token_name" > /dev/null || echo "forgejo-config: revoking $token_name failed" >&2' EXIT
+            protect() {
+              if api "$base/repos/${repository}/branch_protections/$1" > /dev/null 2>&1; then
+                api -X PATCH "$base/repos/${repository}/branch_protections/$1" --data "$2" > /dev/null
+              else
+                api -X POST "$base/repos/${repository}/branch_protections" --data "$2" > /dev/null
+              fi
+            }
+          '')
+          (lib.concatStrings (
+            lib.mapAttrsToList (
+              branch: protection: "protect ${branch} ${lib.escapeShellArg (builtins.toJSON protection)}\n"
+            ) protections
+          ))
+        ];
       };
       systemd.services."${name}-secrets".unitConfig.RequiresMountsFor = [
         root

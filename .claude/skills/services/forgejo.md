@@ -111,3 +111,26 @@ ssh bastion 'cat /dev/shm/agents-token' | tr -d '\n' | grep -E '^[0-9a-f]{40}$' 
   sops set --value-stdin secrets/hosts/bastion.yaml '["agents"]["forgejo-token"]' &&
   ssh bastion 'rm /dev/shm/agents-token'
 ```
+
+## Protection and settings
+
+`forgejo-config` applies what the forge's own settings would otherwise hold, on every start of
+Forgejo: it mints a token for the operator with the CLI, uses it on the API, and revokes it on exit,
+so no admin token is stored. It sets the branch protection in
+[forgejo.nix](../../../modules/forgejo.nix), the agents module's part (`agents` restricted,
+non-admin and unable to create repositories, its orphaned first token revoked) and the
+`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`. A failure leaves Forgejo running
+and the unit failed, which raises the unit-failure alert.
+
+Only the operator pushes to `dev` and `main` directly, which keeps the copies in step while GitHub
+stays primary; `main` merges only by the operator after the operator's approval, with `linux`
+among its checks, and `dev` takes any writer's merge once `guard`, `eval` and `review` pass and
+every review CODEOWNERS requested is given. The status names are Forgejo's
+`WORKFLOW / JOB (EVENT)`.
+
+Forgejo reads CODEOWNERS from the default branch, `main`, not from the pull request's base, and
+takes each pattern as an anchored Go regular expression rather than a glob, so
+[.forgejo/CODEOWNERS](../../../.forgejo/CODEOWNERS) is `.github/CODEOWNERS` translated (`CLAUDE\.md`,
+`\.github/.*`, `[^/]*` for `*`) and takes effect once a promotion carries it to `main`. Every
+matching line applies, with no later line unowning a path, so a GitHub line without owners becomes
+a narrower pattern instead.
