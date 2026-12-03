@@ -52,3 +52,30 @@ nix run nixpkgs#authelia -- crypto hash generate pbkdf2 --password "$secret" | a
   jaq -R . | sops set --value-stdin $f '["authelia"]["forgejo-client-secret-hash"]'
 unset secret
 ```
+
+## CI runner
+
+[forgejo-runner.nix](../../../modules/forgejo-runner.nix) runs `forgejo-runner` on bastion as a
+global runner with the `bastion` host label: jobs run as the dynamic `forgejo-runner` user,
+without containers, against bastion's Nix daemon, so a check built once is in the store for the
+next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and the job token
+rather than `actions/checkout`, so no third-party action runs on bastion. Forgejo resolves its own
+hostname to loopback, so the runner and the jobs reach it through the LAN proxy.
+
+Anyone who can push to the forge runs code on bastion as `forgejo-runner`, and jobs share that
+user, so a job can read the environment of a later one and the runner's own registration token
+under `/run/credentials`, which lets it take jobs for every repository on the forge: an Actions
+secret and the runner itself are in the hands of whoever can push, an accepted risk while only
+admins can sign in. The runner's user is in `allowed-users`, never
+`trusted-users`, so it cannot import unsigned paths or change substituters; what its jobs build
+the daemon builds, and the post-build hook uploads to the binary cache like any build on bastion.
+
+The runner is registered declaratively: `forgejo/runner-bastion` in `secrets/hosts/bastion.yaml`
+is a 40-hex secret that Forgejo's `preStart` registers with `forgejo-cli actions register`, and the
+runner connects with the UUID Forgejo derives from its first 16 characters. The secret must be
+exactly 40 characters, without a newline, and must exist before the deploy that adds the runner.
+
+```sh
+openssl rand -hex 20 | tr -d '\n' | jaq -R . |
+  sops set --value-stdin secrets/hosts/bastion.yaml '["forgejo"]["runner-bastion"]'
+```

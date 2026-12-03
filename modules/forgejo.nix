@@ -141,6 +141,7 @@ in
           fi
         '';
       };
+      networking.hosts."127.0.0.1" = [ hostname ];
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
         sshPort
       ];

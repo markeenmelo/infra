@@ -1,4 +1,10 @@
+self-hosted-runner:
+  labels:
+    - bastion
 paths:
   .github/workflows/check.yml:
+    ignore:
+      - "SC2016"
+  .forgejo/workflows/check.yml:
     ignore:
       - "SC2016"

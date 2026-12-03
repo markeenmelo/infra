@@ -55,7 +55,10 @@
                 "-config-file"
                 ".github/actionlint.yaml"
               ];
-              includes = [ ".github/workflows/*.yml" ];
+              includes = [
+                ".github/workflows/*.yml"
+                ".forgejo/workflows/*.yml"
+              ];
             };
             zizmor = {
               command = "zizmor";
@@ -65,7 +68,10 @@
                 "--config"
                 ".github/zizmor.yml"
               ];
-              includes = [ ".github/workflows/*.yml" ];
+              includes = [
+                ".github/workflows/*.yml"
+                ".forgejo/workflows/*.yml"
+              ];
             };
             biome = {
               command = "biome";
