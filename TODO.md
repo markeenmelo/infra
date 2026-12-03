@@ -11,8 +11,9 @@ Work the operator wants done. An item leaves this file in the pull request that 
 - **Forgejo on bastion:** the primary forge, reached from the tailnet and the LAN only, with GitHub
   kept as a mirror of `main`. Stacked pull requests:
   - Branch protection, applied from the module through the API with an admin token in sops, in
-    place of the GitHub rulesets; the same token sets the OIDC client secret, ending the
-    `shortcut:` in [forgejo.nix](modules/forgejo.nix): `main` takes no push,
+    place of the GitHub rulesets; the OIDC CLI runs only when the source's settings or secret change, narrowing the
+    `shortcut:` in [forgejo.nix](modules/forgejo.nix), since Forgejo has no API for it; the token also reconciles the `agents` account as
+    restricted and non-admin, and revokes the orphaned `agents` token; `main` takes no push,
     merges only by the operator after the operator's approval, dismisses stale approvals and
     requires `guard`, `eval`, `linux` and `claude-code`; `dev` takes no push and requires `guard`,
     `eval` and `claude-code`; both bind admins. Prove that CODEOWNERS requests the operator's
