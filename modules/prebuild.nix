@@ -18,7 +18,7 @@ in
         path = [
           config.nix.package
           pkgs.git
-          pkgs.jq
+          pkgs.jaq
           config.services.niks3.package
         ];
         environment.XDG_CACHE_HOME = "%C/prebuild";
@@ -65,7 +65,7 @@ in
           } > "$paths"
           niks3 push --server-url ${lib.escapeShellArg config.services.niks3.cacheUrl} \
             --auth-token-path "$CREDENTIALS_DIRECTORY/upload-token" --stdin < "$paths" > "$RUNTIME_DIRECTORY/receipts"
-          jq -se --rawfile paths "$paths" '
+          jaq -se --rawfile paths "$paths" '
               ($paths | split("\n") | map(select(length > 0)) | unique) as $want |
               ($want != []) and (map(.path) | unique == $want) and
               all(.[]; .status == "ok" and (.skipped == null) and (.other_build == null))

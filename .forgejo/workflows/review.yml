@@ -44,8 +44,8 @@ jobs:
           git diff "$BASE_SHA...$HEAD_SHA" > .pr/diff.patch
           git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/files"
           curl -fsS -H @"$RUNNER_TEMP/auth" "$API/pulls/$NUMBER" |
-            jq --rawfile files "$RUNNER_TEMP/files" '{title, body, files: ($files | split("\n") | map(select(. != "")))}' > .pr/view.json
-          review=$(jq -c '.files | unique != ["TODO.md"]' .pr/view.json)
+            jaq --rawfile files "$RUNNER_TEMP/files" '{title, body, files: ($files | split("\n") | map(select(. != "")))}' > .pr/view.json
+          review=$(jaq -c '.files | unique != ["TODO.md"]' .pr/view.json)
           echo "review=$review" >> "$GITHUB_OUTPUT"
           rm "$RUNNER_TEMP/auth"
       - name: Review with Claude Code, reading only the base and the pull request's data
@@ -84,8 +84,8 @@ jobs:
           set -euo pipefail
           out=$RUNNER_TEMP/review.json
           (umask 077; printf 'Authorization: token %s\n' "$TOKEN" > "$RUNNER_TEMP/auth")
-          jq -e '.is_error == false and .structured_output.summary != null' "$out" > /dev/null
-          text=$(jq -c .structured_output "$out")
+          jaq -e '.is_error == false and .structured_output.summary != null' "$out" > /dev/null
+          text=$(jaq -c .structured_output "$out")
           runner_key=$(cat "${CREDENTIALS_DIRECTORY:-/nonexistent}/token" 2>/dev/null || true)
           for pair in "REVIEW_KEY=${REVIEW_KEY-}" "TOKEN=${TOKEN-}" "RUNNER_KEY=$runner_key"; do
             value=${pair#*=}
@@ -94,7 +94,7 @@ jobs:
               exit 1
             }
           done
-          jq --arg sha "$HEAD_SHA" '{
+          jaq --arg sha "$HEAD_SHA" '{
               commit_id: $sha,
               event: "COMMENT",
               body: ("**claude**\n\n" + .structured_output.summary),
@@ -106,7 +106,7 @@ jobs:
           }
           post "$RUNNER_TEMP/payload.json" || {
             echo "Forgejo rejected a line comment; posting the findings in the review body instead" >&2
-            jq '.body += ([.comments[] | "\n\n---\n`\(.path):\(.new_position)`\n\n\(.body)"] | join("")) | .comments = []' \
+            jaq '.body += ([.comments[] | "\n\n---\n`\(.path):\(.new_position)`\n\n\(.body)"] | join("")) | .comments = []' \
               "$RUNNER_TEMP/payload.json" > "$RUNNER_TEMP/fallback.json"
             post "$RUNNER_TEMP/fallback.json"
           }

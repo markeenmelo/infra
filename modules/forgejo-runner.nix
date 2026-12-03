@@ -67,7 +67,7 @@ in
           pkgs.git
           pkgs.gnugrep
           pkgs.gnused
-          pkgs.jq
+          pkgs.jaq
         ];
         environment.HOME = "/var/lib/forgejo-runner";
         enableStrictShellChecks = true;
