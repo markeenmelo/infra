@@ -21,7 +21,7 @@ let
     ".forgejo/**"
     "CLAUDE.md"
     "AGENTS.md"
-    ".claude/{[!s]**,s,s[!k]**,sk[!i]**,ski[!l]**,skil[!l]**,skill[!s]**,skills[!/]**}"
+    ".claude/{[!s]**,s,s[!k]**,sk,sk[!i]**,ski,ski[!l]**,skil,skil[!l]**,skill,skill[!s]**,skills,skills[!/]**}"
     ".mcp.json"
     ".envrc"
     "flake.nix"
