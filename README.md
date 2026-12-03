@@ -130,7 +130,7 @@ only on the promotion, the pull request from `dev` into `main`, and on a manual 
 
 Changes reach `main` in two steps on the forge, and nobody pushes `dev` or `main` directly: agents and the operator open pull requests into `dev`, which
 [guard.yml](.forgejo/workflows/guard.yml), `eval` and the review bot gate, and one that changes a path in `owned`
-([forgejo.nix](modules/forgejo.nix)) merges only by the operator; the operator then approves and
+([forgejo.nix](modules/forgejo.nix)) merges only by the operator, once the same checks pass; the operator then approves and
 merges a pull request from `dev` into `main`, where `linux` builds what changed; `main` is what gets deployed.
 
 Until the GitHub cutover ([TODO](TODO.md)), GitHub keeps a copy of the repository: the operator pushes the forge's `main` there, and its `.github/` workflows and Dependabot are no longer read.

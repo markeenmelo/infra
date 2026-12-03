@@ -124,14 +124,21 @@ sweeps any `config-` token a killed run left, so no admin token is kept. It sets
 non-admin and unable to create repositories, and every `agents` token older than the one in
 `agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
 `CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`. It also keeps `marcos/infra` public, which prebuild reads
-without a token; it is public on GitHub too, and the forge answers only the tailnet and the LAN.
+without a token. That needs `REQUIRE_SIGNIN_VIEW` off, which opens the whole instance to anyone who
+reaches the LAN proxy, the tailnet and every LAN segment that reaches bastion, without signing in:
+the explore pages and the account list, `agents` included, and every public repository with its
+Actions logs and artifacts. The operator decided that exposure over a read token for prebuild:
+the repository is public on GitHub too, and the forge answers only the tailnet and the LAN.
 
 The forge is primary and nobody pushes `dev` or `main` directly, the operator included: both
 change only by merging a pull request. `main` merges only by the operator after the operator's
 approval, with `linux` among its checks; `dev` takes any writer's merge once `guard`, `eval` and
 `review` pass, unless the pull request changes a path in `owned`, the `protected_file_patterns` of
 `dev`. Forgejo refuses that merge to everyone, and the operator, an instance admin, merges it
-with `force_merge`, which is also how such a pull request is merged from the API. The same
+with `force_merge`, which is also how such a pull request is merged from the API. `force_merge`
+skips the whole protection check, required statuses included, so the operator merges it only once
+`guard`, `eval` and `review` have passed on its head; auto-merge does not bypass the patterns, since
+Forgejo checks protection again, without `force_merge`, when it merges. The same
 patterns refuse a direct push changing such a path, admins included. They are Forgejo's globs
 (gobwas, `.` and `/` as separators, matched lowercased), so the unowned `.claude/skills/` is carved
 out of `.claude/` with alternatives. Approvals on both branches are dismissed by a new commit. The
