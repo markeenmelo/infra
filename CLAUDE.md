@@ -29,7 +29,7 @@ pending.
 **Do without asking:** read files without decrypting secrets; edit non-secret files; run
 formatters, linters, offline tests and `nix flake check` (if Bash cannot run `nix`, prepare the
 exact command and ask for its output); query live state read-only through the
-Grafana and nixos MCP tools and `gh`; commit in small Conventional Commits (`type(scope): summary`,
+Grafana and nixos MCP tools and `tea`; commit in small Conventional Commits (`type(scope): summary`,
 the body saying what changed and why), refactors and features apart; push branches, open pull
 requests into `dev`, answer reviewers and merge a clean round; prepare `deploy HOST` of a
 revision on `main` whose promotion pull request's `check` did not fail (`linux` passed, or was skipped because the promotion changed only Markdown) and whose own `check` run passed (for a host in the `workstations` deploy group, also bastion's `prebuild.service` finished without failing after `main` reached it, since `linux` does not build those systems) and report the command, saying when it changes remote access (SSH, firewall,
@@ -55,7 +55,7 @@ service restarts, `tailscale serve`, file changes).
 
 - One branch per change from `dev`: `feat/TOPIC`, `refactor/TOPIC` or `docs/TOPIC`. A structural
   change (moving a module, renaming an option, changing the layout) gets its own pull request.
-  [guard.yml](.github/workflows/guard.yml) holds the size limit and which branch goes where; a
+  [guard.yml](.forgejo/workflows/guard.yml) holds the size limit and which branch goes where; a
   feature that will pass it is split into stacked pull requests at logical boundaries, proposed
   before the code is written; a stacked part branches from `dev` once the part below it is merged.
 - A change that cannot be run where it is written (a guest, a boot path, a move of live data) is
@@ -66,28 +66,28 @@ service restarts, `tailscale serve`, file changes).
   read their `git log -p` for anything credential-like; a branch that ever held a secret is
   rewritten before its first push. Ask when in doubt, or when the branch changes
   `modules/secrets.nix`. Never force-push a branch someone has reviewed.
-- Open the pull request with the sections in [the template](.github/pull_request_template.md),
-  After deploying only when the operator has something to run. The body stays true as
-  commits land.
-- After each push, wait for `claude-code` to succeed on the head commit with its summary
-  updated after it; read any Codex review too. Codex reviews only pull requests a person opens,
-  so on one the App opened it reviews only when the operator comments `@codex review`. A pull request that changes only `TODO.md` gets no review ([review.yml](.github/workflows/review.yml) passes it unread). Otherwise, a reviewer that failed, was skipped or cut its
+- Pull requests live on the forge (`git.DOMAIN`) and go through `tea`. Open one into `dev` with
+  the sections in [the template](.forgejo/pull_request_template.md)
+  (`tea pr create --base dev --description-file FILE`), After deploying only when the operator
+  has something to run. The body stays true as commits land.
+- After each push, wait for the `review / claude-code (pull_request)` status to succeed on the
+  head commit (`tea api '/repos/{owner}/{repo}/commits/SHA/status'`) with its summary updated
+  after it, and read its review (`/repos/{owner}/{repo}/pulls/N/reviews`). A pull request that changes only `TODO.md` gets no review ([review.yml](.forgejo/workflows/review.yml) passes it unread). Otherwise, a reviewer that failed or cut its
   coverage short is not a clean round: report it. Check every finding against the code, an
   evaluation or an experiment; fix what holds and reply on each with the fixing commit or the
   evidence that nothing needs to change.
 - When a round brings no new finding and every required check passes, squash-merge naming the
-  reviewed commit (`gh pr merge --squash --match-head-commit SHA`) and delete the branch. Builds run
+  reviewed commit and delete the branch
+  (`tea api '/repos/{owner}/{repo}/pulls/N/merge' -f Do=squash -f head_commit_id=SHA -F delete_branch_after_merge=true`). Builds run
   only on the promotion and on a manual run ([CI](README.md#ci)), so a build that breaks there is fixed or
-  reverted on `dev` before the promotion merges; a workstation's system builds only in bastion's prebuild once `main` moves, so its breakage is fixed on `dev` after. A promotion merged with a failed or cancelled `linux` leaves its failure in the baseline the next one diffs against, so `gh workflow run check.yml --ref main` runs before anything on it is deployed. A
-  finding declined rather than fixed, or a file in [CODEOWNERS](.github/CODEOWNERS), waits for
-  the operator. So does a skill edit that removes or loosens a rule instead of describing the
+  reverted on `dev` before the promotion merges; a workstation's system builds only in bastion's prebuild once `main` moves, so its breakage is fixed on `dev` after. A promotion merged with a failed or cancelled `linux` leaves its failure in the baseline the next one diffs against, so a manual `check` on `main` ([CI](README.md#ci)) runs before anything on it is deployed. A
+  finding declined rather than fixed, or a change to a path in `owned` ([forgejo.nix](modules/forgejo.nix)),
+  which the forge refuses to merge for anyone but the operator, waits for the operator. So does a skill edit that removes or loosens a rule instead of describing the
   code it lands with, and a change whose next step needs something only the operator can do or
   see, such as a deploy or a log from a host.
 - `dev` reaches `main` only by a pull request from `dev` that the operator approves and merges.
   Open it when `dev` holds a finished change, listing the pull requests it promotes and what the
   operator deploys after.
-- The App's token cannot push `.github/workflows/`: commit the change and hand the operator the
-  commit to push.
 
 ## Method
 
@@ -125,9 +125,9 @@ service restarts, `tailscale serve`, file changes).
 
 ## Review guidelines
 
-Pull request reviewers (claude-code-action in [review.yml](.github/workflows/review.yml) and
-Codex, which reads this file as `AGENTS.md`) review the whole diff, including cross-file
-interactions; every diff reaches those vendors, accepted for a public repository whose secrets are
+The pull request reviewer (Claude Code headless in [review.yml](.forgejo/workflows/review.yml),
+which reads this file) reviews the whole diff, including cross-file
+interactions; every diff reaches that vendor, accepted for a public repository whose secrets are
 ciphertext. Prioritize correctness, security and trust boundaries, edge cases, concurrency, data
 loss and persistence, error handling, performance regressions, missing tests, and a fix that adds
 code where the Method section calls for a refactor. Give actionable findings with severity,

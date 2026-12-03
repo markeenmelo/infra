@@ -119,25 +119,21 @@ resizes its instance for the install).
 
 A new system is a value in `systems` ([flake-parts.nix](modules/flake-parts.nix)) and in the
 `system` type ([fleet.nix](modules/fleet.nix)). A host whose system bastion cannot build builds
-itself, and CI builds it only once [check.yml](.github/workflows/check.yml) has a runner for it.
+itself, and CI builds it only once [check.yml](.forgejo/workflows/check.yml) has a runner for it.
 
 ## CI
 
-[check.yml](.github/workflows/check.yml) has two jobs. `eval` runs on every pull request, on `main` and on a manual run: every
+[check.yml](.forgejo/workflows/check.yml) runs on bastion's Forgejo runner ([services: forgejo](.claude/skills/services/forgejo.md#ci-runner)) and has two jobs. `eval` runs on every pull request, on `main` and on a manual run: every
 system and check evaluates, the cheap `format`, `secrets` and `links` checks build, the trust snapshot is compared, and the OpenTofu
 projects validate; a pull request that changes only Markdown builds just the cheap checks, evaluating nothing else, and skips `linux`, since only those checks read it. `linux` runs
-only on the promotion, the pull request from `dev` into `main`, and on a manual run, and builds the x86_64 checks whose derivation differs from
-the base's, or every check when the base does not evaluate or, on a manual run, there is none. `main` only moves by merging a promotion, so its push runs `eval` alone, and `gh workflow run check.yml --ref main` builds every check of `main` when a promotion merged with a failed or cancelled `linux`. `linux` first fetches what the
-fleet's public caches hold; on the promotion from this repository's `dev` and on a manual run on `main` it then joins the tailnet as `tag:ci` to read bastion's binary cache and leaves before it builds, so nothing GitHub CI builds reaches bastion; a manual run on another branch never joins. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds the system itself whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before. Their other checks still build.
+only on the promotion, the pull request from `dev` into `main`, and on a manual run, and builds every x86_64 check, the unchanged ones already in bastion's store; what it builds, bastion's daemon builds, and the post-build hook uploads it to the binary cache. `main` only moves by merging a promotion, so its push runs `eval` alone, and a manual run (`tea api '/repos/{owner}/{repo}/actions/workflows/check.yml/dispatches' -f ref=main`) builds every check of `main` when a promotion merged with a failed or cancelled `linux`. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds the system itself whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before. Their other checks still build.
 
-While GitHub stays primary, the forge runs the same `check`, `guard` and `review` from `.forgejo/workflows/` on bastion's runner ([services: forgejo](.claude/skills/services/forgejo.md#ci-runner)), where `linux` builds every x86_64 check but the workstations' system closures, unchanged ones already in bastion's store; what it builds, bastion's daemon builds, and the post-build hook uploads it to the binary cache.
-
-Changes reach `main` in two steps: agents and the operator open pull requests into `dev`, which
-[guard.yml](.github/workflows/guard.yml), `eval` and the review bot gate, and files in
-[CODEOWNERS](.github/CODEOWNERS) wait for the operator's review; the operator then approves and
+Changes reach `main` in two steps on the forge, and nobody pushes `dev` or `main` directly: agents and the operator open pull requests into `dev`, which
+[guard.yml](.forgejo/workflows/guard.yml), `eval` and the review bot gate, and one that changes a path in `owned`
+([forgejo.nix](modules/forgejo.nix)) merges only by the operator, once the same checks pass; the operator then approves and
 merges a pull request from `dev` into `main`, where `linux` builds what changed; `main` is what gets deployed.
 
-[dependabot.yml](.github/dependabot.yml) opens one pull request into `dev` a week bumping the SHA-pinned actions; the review bot skips it (a Dependabot run gets no secrets), so it waits for the operator, who owns `.github/`.
+Until the GitHub cutover ([TODO](TODO.md)), GitHub keeps a copy of the repository: the operator pushes the forge's `main` there, where its `.github/` workflows and Dependabot still run but gate nothing until the cutover turns them off.
 
 ## Security
 
