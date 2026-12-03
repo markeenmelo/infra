@@ -380,11 +380,14 @@ in
     in
     {
       imports = [ box.host ];
-      systemd.services.forgejo.preStart = lib.mkAfter ''
-        if ! ${lib.getExe config.services.forgejo.package} admin user list | while read -r _ user _; do [ "$user" != agents ] || echo found; done | grep -q found; then
-          ${lib.getExe config.services.forgejo.package} admin user create --username agents --email agents@${domain} --random-password --restricted --must-change-password=false >/dev/null
-        fi
-      '';
+      systemd.services.forgejo.preStart = lib.mkIf config.services.forgejo.enable (
+        lib.mkAfter ''
+          if ! ${lib.getExe config.services.forgejo.package} admin user list | while read -r _ user _; do [ "$user" != agents ] || echo found; done | grep -q found; then
+            ${lib.getExe config.services.forgejo.package} admin user create --username agents --email agents@${domain} --random-password --restricted --must-change-password=false >/dev/null ||
+              echo "forgejo: creating the agents user failed" >&2
+          fi
+        ''
+      );
 
       users.users.marcos.uid = agentUid;
 
