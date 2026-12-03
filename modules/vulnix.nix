@@ -65,9 +65,9 @@
             echo "vulnix: scan failed (exit $rc)" >&2
             exit 1
           fi
-          jaq -r 'map(select(.affected_by | length > 0) | {n: .name, s: ([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max), c: (.affected_by | join(","))}) | sort_by(-.s)[] | "vulnix: finding package=\(.n) cvss=\(.s) cves=\(.c)"' "$report"
+          jaq -r -f ${pkgs.writeText "vulnix-findings.jq" ''map(select(.affected_by | length > 0) | {n: .name, s: ([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max), c: (.affected_by | join(","))}) | sort_by(-.s)[] | "vulnix: finding package=\(.n) cvss=\(.s) cves=\(.c)"''} "$report"
           all=$(jaq '[.[] | select(.affected_by | length > 0)] | length' "$report")
-          critical=$(jaq '[.[] | select(.affected_by | length > 0) | select([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max >= 9)] | length' "$report")
+          critical=$(jaq -f ${pkgs.writeText "vulnix-critical.jq" "[.[] | select(.affected_by | length > 0) | select([.cvssv3_basescore as $s | .affected_by[] | $s[.] // 10] | max >= 9)] | length"} "$report")
           echo "vulnix: report critical=$critical all=$all"
         '';
       };
