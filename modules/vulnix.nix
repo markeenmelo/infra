@@ -3,6 +3,12 @@
     { config, pkgs, ... }:
     {
       systemd.timers.vulnix.timerConfig.OnActiveSec = "10min";
+      preservation.preserveAt."/persist".directories = [
+        {
+          directory = "/var/cache/vulnix";
+          mode = "0700";
+        }
+      ];
       systemd.services.vulnix = {
         description = "Scan the deployed system's runtime closure against NIST's CVE feeds";
         startAt = "Mon *-*-* 05:17:00";

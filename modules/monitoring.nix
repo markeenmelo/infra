@@ -641,6 +641,7 @@ in
                       title = "Vulnerability scan stale ${host}";
                       datasource = "loki";
                       expr = "absent_over_time({host=\"${host}\", unit=\"vulnix.service\"} |= \"vulnix: report\" [8d])";
+                      for = "6h";
                       summary = "${host} has logged no vulnix report for 8 days: `journalctl -u vulnix` on it shows why the weekly scan failed";
                     }) scanned
                     ++ [

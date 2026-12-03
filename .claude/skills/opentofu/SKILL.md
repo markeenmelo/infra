@@ -131,7 +131,8 @@ stock image and the nixos-anywhere installer. The same flag raises that one inst
 an install at; the edge runs at that size, since vulnix (nix skill) peaks near 3 GB building its
 NVD database. A resize reboots an
 instance, which is why the flag names one: any other instance keeps running. The apply after the
-install, without the flag, closes the port and shrinks the instance, which reboots it. A
+install, without the flag, closes the port, and shrinks and reboots an instance whose row is
+smaller than the installer's size. A
 precondition refuses a plan whose instances, at those sizes, exceed `local.free`.
 
 An instance launches from the newest Ubuntu image, which admits the deploy account's keys
