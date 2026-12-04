@@ -26,7 +26,6 @@ nix flake check --no-build --all-systems --option allow-import-from-derivation f
                                    # the two lines above: evaluate every host and every check, building nothing
 nix fmt                            # format every file
 nix run .#update                   # move every pin
-nh os switch .                     # switch the laptop you are on to this checkout
 nix run .#deploy -- bastion        # activate the committed checkout on bastion over the tailnet
 nix run .#tofu -- unifi plan       # plan an OpenTofu project
 ```
@@ -77,7 +76,7 @@ nix run .#deploy -- HOST --boot    # set the boot default only; no rollback
 nix run .#reboot -- HOST
 nix run .#deploy -- workstations   # the online hosts of a group: servers, workstations or all
 nix run .#unlock -- edge           # send the disk passphrase to the edge waiting in its initrd
-nh os switch .                     # the laptop switches itself
+nix run .#deploy -- thinkpad       # the laptop deploys itself the same way
 ```
 
 Who builds what, the deploy account and recovery: the [operating skill: deploy](.claude/skills/operating/deploy.md).

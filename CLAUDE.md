@@ -36,14 +36,14 @@ requests into `main` and answer reviewers; prepare `deploy HOST` of a revision o
 Tailscale, users, sudo, deploy config) or data storage and persistence.
 
 **Ask first, naming the exact target and command:** any local activation, reboot, power-off,
-`clean`, `wake` or `unlock`; any partition, format, mount, btrfs subvolume or ZFS operation;
+`wake` or `unlock`; any partition, format, mount, btrfs subvolume or ZFS operation;
 `tofu apply`, state import or migration; editing or decrypting secrets beyond read-only plan and
 show, generating or rotating keys, enrolling devices; state-changing remote commands (`sudo`,
 service restarts, `tailscale serve`, file changes).
 
 **Never:**
 
-- Run `deploy` (any flags), `install`, or the remote `reboot`, `shutdown` and `clean HOST`, or
+- Run `deploy` (any flags), `install`, or the remote `reboot` and `shutdown`, or
   `ssh deploy@HOST`: prepare the command and report it.
 - Put plaintext secrets, password hashes or private keys in Git, Nix, logs or chat.
 - Invent hardware, disks, keys, addresses or UUIDs. Ask.

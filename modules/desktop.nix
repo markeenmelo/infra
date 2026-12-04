@@ -122,7 +122,6 @@ in
         speechd.enable = false;
       };
       xdg.sounds.enable = false;
-      programs.nh.flake = "${config.users.users.marcos.home}/projects/infra";
       preservation.preserveAt."/persist".directories = [
         {
           directory = "/etc/NetworkManager/system-connections";

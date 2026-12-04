@@ -25,19 +25,8 @@ let
         ];
       };
     };
-  nh = {
-    programs.nh = {
-      enable = true;
-      clean = {
-        enable = true;
-        extraArgs = "--keep 2";
-      };
-    };
-  };
 in
 {
-  flake.modules.nixos.desktop = nh;
-
   flake.modules.nixos.base =
     {
       config,
@@ -54,14 +43,13 @@ in
           allowed-users = [ "@wheel" ];
           auto-optimise-store = true;
         };
-        gc = lib.mkIf (!config.programs.nh.enable) {
+        gc = {
           automatic = true;
           dates = "weekly";
         };
       };
       systemd.services.nix-gc.serviceConfig.ExecStartPre =
-        lib.mkIf (!config.programs.nh.enable)
-          "${lib.getExe' config.nix.package "nix-env"} --profile /nix/var/nix/profiles/system --delete-generations +2";
+        "${lib.getExe' config.nix.package "nix-env"} --profile /nix/var/nix/profiles/system --delete-generations +2";
       documentation.enable = false;
       time.timeZone = "America/Toronto";
       boot = {
