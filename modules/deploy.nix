@@ -7,7 +7,6 @@
 let
   inherit (config.fleet) hosts;
   systems = lib.unique (lib.mapAttrsToList (_: host: host.system) hosts);
-  clean = "/run/current-system/sw/bin/clean-generations";
   nodes = config.flake.deploy.nodes;
   deployLib =
     system:
@@ -38,7 +37,6 @@ let
                 "/run/current-system/sw/bin/rm *"
                 "/run/current-system/sw/bin/systemctl reboot"
                 "/run/current-system/sw/bin/systemctl poweroff"
-                ''${clean} ""''
               ];
         }
       ];
@@ -94,7 +92,6 @@ in
                 groups.deploy = { };
               };
               system.extraDependencies = [ activate ];
-              environment.systemPackages = [ (pkgs.writeShellScriptBin "clean-generations" "echo cleaned") ];
               security.sudo-rs.execWheelOnly = true;
             };
             testScript = ''
@@ -110,8 +107,6 @@ in
               machine.fail(f"test -e {canary}")
               assert machine.succeed(deploy("${activate}/activate-rs activate x")).strip() == "0"
               machine.fail(deploy("/run/current-system/sw/bin/systemctl status"))
-              assert machine.succeed(deploy("${clean}")).strip() == "cleaned"
-              machine.fail(deploy("${clean} now"))
               machine.fail(deploy("/run/current-system/sw/bin/systemctl reboot now"))
               machine.fail(deploy("/run/current-system/sw/bin/systemctl poweroff --no-wall"))
               machine.fail(deploy("id"))
@@ -127,24 +122,9 @@ in
     ];
 
     modules.nixos.base =
-      { config, pkgs, ... }:
+      { pkgs, ... }:
       {
         imports = [ sudo ];
-        environment.systemPackages = [
-          (pkgs.writeShellApplication {
-            name = "clean-generations";
-            runtimeInputs = [ config.nix.package ];
-            text =
-              if config.programs.nh.enable then
-                "exec ${lib.getExe config.programs.nh.package} clean all --keep 2 --optimise"
-              else
-                ''
-                  nix-env --profile /nix/var/nix/profiles/system --delete-generations +2
-                  nix-collect-garbage
-                  nix-store --optimise
-                '';
-          })
-        ];
         users = {
           users.deploy = {
             isSystemUser = true;
@@ -156,7 +136,7 @@ in
           };
           groups.deploy = { };
         };
-        system.activationScripts.diff = lib.mkIf (!config.programs.nh.enable) {
+        system.activationScripts.diff = {
           supportsDryActivation = true;
           text = ''
             [ -e /run/current-system ] && ${lib.getExe pkgs.dix} diff /run/current-system "$systemConfig" || true
@@ -244,19 +224,5 @@ in
       apps.shutdown =
         systemctl "shutdown" "poweroff"
           "shutdown HOST: power off a NixOS host over the tailnet as the deploy account, at once and without asking; bastion and beast come back from the UniFi console's Wake-on-LAN, edge through the wake app, where it waits for its disk passphrase";
-      apps.clean = {
-        meta.description = "clean [HOST]: delete every generation but the newest two and optimise the store on HOST over the tailnet as the deploy account, or on this machine without HOST";
-        program = pkgs.writeShellApplication {
-          name = "clean";
-          runtimeInputs = [ pkgs.openssh ];
-          text = ''
-            [ $# -eq 0 ] && exec ${lib.getExe pkgs.nh} clean all --keep 2 --optimise
-            case $1 in
-            ${hostCases}  *) echo "clean: no NixOS host named $1" >&2; exit 1 ;;
-            esac
-            ssh "deploy@$1" sudo ${clean}
-          '';
-        };
-      };
     };
 }

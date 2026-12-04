@@ -240,16 +240,9 @@ in
           "*-*-* 20:00:00"
         ];
       };
-      nix = {
-        settings = {
-          max-jobs = 0;
-          allowed-users = [ "ian" ];
-        };
-        gc = {
-          automatic = true;
-          dates = "weekly";
-          options = "--delete-older-than 14d";
-        };
+      nix.settings = {
+        max-jobs = 0;
+        allowed-users = [ "ian" ];
       };
     };
 }
