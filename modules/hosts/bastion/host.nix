@@ -30,7 +30,6 @@
       builder
       garage
       niks3
-      litellm
       opentofu-state
       vpn-exit
       monitoring
