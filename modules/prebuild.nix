@@ -61,7 +61,7 @@ in
           trap 'echo "$rev" > "$failed"' ERR
           echo "$rev" > "$STATE_DIRECTORY/building"
           paths=$RUNTIME_DIRECTORY/paths
-          nix build --out-link "$RUNTIME_DIRECTORY/toplevel" --print-out-paths --keep-going --print-build-logs ${
+          nix build --out-link "$RUNTIME_DIRECTORY/result" --print-out-paths --keep-going --print-build-logs ${
             lib.concatMapStringsSep " " (
               host:
               "\"git+https://${repository}?rev=$rev#nixosConfigurations.${host}.config.system.build.toplevel\""

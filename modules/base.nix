@@ -37,20 +37,19 @@ in
     {
       imports = [ common ];
       environment.systemPackages = [ pkgs.ghostty.terminfo ];
-      programs.nh = {
-        enable = true;
-        clean = {
-          enable = true;
-          extraArgs = "--keep 2";
-        };
-      };
       nix = {
         channel.enable = false;
         settings = {
           allowed-users = [ "@wheel" ];
           auto-optimise-store = true;
         };
+        gc = {
+          automatic = true;
+          dates = "weekly";
+        };
       };
+      systemd.services.nix-gc.serviceConfig.ExecStartPre =
+        "${lib.getExe' config.nix.package "nix-env"} --profile /nix/var/nix/profiles/system --delete-generations +2";
       documentation.enable = false;
       time.timeZone = "America/Toronto";
       boot = {

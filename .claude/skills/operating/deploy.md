@@ -17,9 +17,9 @@ against a host with IPv6 off waits out a connect timeout that can outlast the ro
 the uplinks refuse IPv6 per link instead. Magic rollback and auto rollback stay on: a profile
 that breaks the SSH path reverts after the confirm timeout. `--boot` is the exception: deploy-rs
 activates it without the confirm step, so a boot that fails is recovered from the Limine menu. `nix flake check` carries the
-deploy-rs schema and activation checks per host (`deploy-schema-HOST`, `deploy-activate-HOST`), so CI rebuilds only the hosts a change touches. A host without nh (bastion, edge) prints dix's
+deploy-rs schema and activation checks per host (`deploy-schema-HOST`, `deploy-activate-HOST`), so CI rebuilds only the hosts a change touches. Every host prints dix's
 package diff between the running and the new system at each activation, `--dry-activate`
-included, as nh does on the workstations. The `deploy` binary and the activator are
+included. The `deploy` binary and the activator are
 nixpkgs' package, taken from the binary cache; the input supplies only its library.
 
 `deploy` builds on the target (`remoteBuild` in [deploy.nix](../../../modules/deploy.nix)) unless the target
@@ -38,7 +38,7 @@ Bitwarden prompt. That is accepted: Nix refuses remote builds from an untrusted 
 an admin client. `cache-client` and `remote-builds` read bastion's niks3 cache, so a cleaned store refills
 from bastion instead of rebuilding.
 Every host keeps its two newest system generations and collects the rest weekly
-([base.nix](../../../modules/base.nix)) through `nh clean`.
+([base.nix](../../../modules/base.nix)) through `nix-gc`, which first deletes the older system generations.
 The binary cache ([services: niks3](../services/niks3.md)) keeps what
 bastion built, since builds are uploaded as they finish.
 
@@ -53,7 +53,7 @@ nix run .#unlock -- HOST            # send the disk passphrase to a host waiting
 ```
 
 The `deploy` app refuses a run that names no host or group, has uncommitted tracked changes, or passes
-any flag outside its allow list, so none can skip the checks, turn a rollback off, stretch the confirm timeout or set SSH options; `nh clean` keeps the newest two generations, so
+any flag outside its allow list, so none can skip the checks, turn a rollback off, stretch the confirm timeout or set SSH options; `nix-gc` keeps the newest two generations, so
 the previous one stays in the Limine menu. Each node carries a deploy-rs group, `servers` for an
 `alwaysOn` host and `workstations` for the rest; a group deploys its online hosts in one run with
 `--groups`, building concurrently and activating one after another, and a failure rolls back the
