@@ -81,6 +81,8 @@ systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists 
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy. The runner is `PartOf`, `BindsTo` and `WantedBy` `forgejo.service`: it kept polling a restarted Forgejo without picking up jobs, so it stops whenever Forgejo leaves the active state, a crash included, and starts and restarts with it; a job running then is lost.
 
+The runner takes up to four jobs at once (`capacity` in [forgejo-runner.nix](../../../modules/forgejo-runner.nix)), which makes `review` wait behind `check` runs less often but not never. Each job evaluates in its own process, so four full checks share bastion's memory uncapped; if the kernel kills one job's process, the runner keeps its other jobs (`OOMPolicy`), but nothing makes a job the kernel's first choice over Forgejo or the daemon's builds.
+
 Anyone who can push to `marcos/infra` runs code on bastion as `forgejo-runner`, the agents
 guest's `agents` account included, so an injected prompt in the guest reaches bastion's host,
 its LAN and its tailnet identity, past the guest's own firewall. Jobs share that user, so a job can

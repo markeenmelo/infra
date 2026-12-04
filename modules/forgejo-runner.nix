@@ -18,7 +18,7 @@ in
         log.level = "info";
         runner = {
           file = "/var/lib/forgejo-runner/.runner";
-          capacity = 2;
+          capacity = 4;
           timeout = "6h";
           labels = [ "${name}:host" ];
         };
@@ -84,6 +84,7 @@ in
           RuntimeDirectory = "forgejo-runner";
           WorkingDirectory = "%S/forgejo-runner";
           ExecPaths = [ "/var/cache/forgejo-runner" ];
+          OOMPolicy = "continue";
           LoadCredential = "token:${secret}";
           ExecStartPre = pkgs.writeShellScript "forgejo-runner-config" ''
             secret=$(${lib.getExe' pkgs.coreutils "cat"} "$CREDENTIALS_DIRECTORY/token")
