@@ -53,6 +53,14 @@ in
         };
         environmentFile = env;
       };
+      # shortcut: upstream's tmpfiles rules make /var/lib/litellm a real directory on the rolled-back root, which DynamicUser cannot move onto the preserved /var/lib/private/litellm, and L+ replaces one a failed start left before the next reboot; drop once nixpkgs stops creating them
+      systemd.tmpfiles.rules = [ "L+ /var/lib/litellm - - - - private/litellm" ];
+      assertions = [
+        {
+          assertion = config.systemd.services.litellm.serviceConfig.DynamicUser or false;
+          message = "litellm no longer runs with DynamicUser, so its state would be in /var/lib/litellm, which the L+ tmpfiles rule in litellm.nix deletes; drop that rule";
+        }
+      ];
       systemd.services.litellm = {
         wants = [ "network-online.target" ];
         after = [ "network-online.target" ];

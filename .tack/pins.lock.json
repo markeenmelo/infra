@@ -190,9 +190,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "luciole",
-    "rev": "1c03b705c0a80a6fb34a35d88a26eb8ba1e08bb3",
-    "narHash": "sha256-/ztYf+HVXoARE3+S+MV8RcDIrBi8s/+v36D6RlytBb8=",
-    "lastModified": 1796337327,
+    "rev": "0c276c85a07aad54c3bae41800bb303b201f97b0",
+    "narHash": "sha256-8qRaWb6zlTNtE8VqUDfF4P7pDaUX28mzwXPzgXFaDt4=",
+    "lastModified": 1796349746,
     "public": true
   },
   "microvm": {
@@ -223,12 +223,12 @@
     "type": "github",
     "owner": "Infinidoge",
     "repo": "nix-minecraft",
-    "rev": "7da5a6ace557751309ea95fae3ac9ed218111036",
-    "narHash": "sha256-GbIsjuSpcFkjBCbw2woJU7nydUffOgS9CTfhPWmQqas=",
-    "lastModified": 1796245949,
+    "rev": "fcb84e73ad9601b13be72a1f0c47b72306b6de29",
+    "narHash": "sha256-uW+OtV7QOlT3lmf2Xz5+PHOG1kE0CfBT8w1fg8rACSI=",
+    "lastModified": 1796345251,
     "archive": {
-      "hash": "sha256-+qzBCf5Stz5jclds4/MdYoCchcDOzaasgWtHvAHIpJQ=",
-      "outHash": "sha256-hXWGWmrZHfeDDsAA6e7LqpHQtF9/gXe8I/EzZyLUTRs="
+      "hash": "sha256-6c5FqrSXXyzttxL9MzhUbE5svryGLoBwfv7KHmeimz0=",
+      "outHash": "sha256-whw9nBf4sMW3WZ9XFOxGnCNDplWlTm6eSaJj6acwAN8="
     },
     "public": true
   },
@@ -254,12 +254,12 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "community-plugins",
-    "rev": "2820fad7a6b178df0141947f24242d94459d36c5",
-    "narHash": "sha256-SWNSPfFITEllUoIogmPmFfig++GuES2tehjq6KICQqk=",
-    "lastModified": 1796323353,
+    "rev": "864aca42e1e38f8b6041f0139455d168049b3ae6",
+    "narHash": "sha256-oF0kdGaqUhd2q4draUFm1BCXARBZWNNba5F6sqTqHio=",
+    "lastModified": 1796347230,
     "archive": {
-      "hash": "sha256-2UWDyqb/JuXjcCzKb683bXMxTIb7JXCvfY6XOPb02tg=",
-      "outHash": "sha256-bW8fowVs2dVhSgWs2NuiAV6X1aD/DRRJWyaj5wczv3Y="
+      "hash": "sha256-DYxl67Nfe1lb0j88PT4KjDdGfCrlDM2xRlsePcjSAk8=",
+      "outHash": "sha256-9/UeP2AL+hgrIfRXv4q7j6t4Qne0ghGzBmt8clqYs/k="
     },
     "public": true
   },
@@ -370,9 +370,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "umbriel",
-    "rev": "b49da869e6c10e1ce561a07ffe8a149a31cc1ab9",
-    "narHash": "sha256-C94ERNU88OdkZ5Cr/sUBw15yuxh0SA2s2VTbGxywqI0=",
-    "lastModified": 1796331422,
+    "rev": "b111b9e3ff631a238193ceaf58a1c461d52f2c15",
+    "narHash": "sha256-rD8tTuxLt7kq/7oP5jGvOIKWfe/NqCBINufRKbXu/ew=",
+    "lastModified": 1796346259,
     "public": true
   },
   "zen-browser": {
