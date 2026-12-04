@@ -37,7 +37,6 @@
       agents
       hermes
       radicale
-      jobsync
       forgejo
       forgejo-runner
       dorian

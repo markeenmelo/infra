@@ -33,7 +33,7 @@ hostname, forwarding to the app's address and port. Anything else on the wildcar
 without a response, so scanners learn nothing. The published apps authenticate natively, since
 their mobile clients cannot pass a forward-auth portal, and so do the apps only bastion's LAN
 proxy serves (Grafana, Sonarr and Radarr through Authelia's OIDC, Prowlarr and SABnzbd with `arr/password`,
-Frigate, JobSync, Forgejo through Authelia's OIDC);
+Frigate, Forgejo through Authelia's OIDC);
 nothing sits behind forward-auth. Authelia's portal is still published, because the apps' single
 sign-on redirects there from wherever the user is.
 
