@@ -1,26 +1,24 @@
 ---
 name: guests
-description: "The MicroVM on bastion: the agents guest where Claude Code and the other coding agents run unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds). Use before touching modules/{agents,claude,_guest}.nix or the microvm and paseo inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
+description: "The MicroVM on bastion: the agents guest where Claude Code and the other coding agents run unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds). Use before touching modules/{agents,claude}.nix or the microvm and paseo inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
 ---
 
 # Guests
 
-Read the file for the guest you touch; each holds what its module cannot say.
+[agents.md](agents.md) holds what the module cannot say.
 
 | File | Guest | Modules |
 |---|---|---|
 | [agents.md](agents.md) | Coding agents, Paseo, the forge token | `agents.nix`, `claude.nix` |
 
-bastion's guest is built from [_guest.nix](../../../modules/_guest.nix): the
-cloud-hypervisor guest, its tap and /24, and the nftables table that confines it. Memory: each
-guest's `mem` is a ceiling, not a reservation: the balloon's free page reporting hands pages the
+Memory: the guest's `mem` is a ceiling, not a reservation: the balloon's free page reporting hands pages the
 guest's allocator frees back to bastion, but not its page cache or its memory-backed root, so after a
-build that reads much of the store a guest can still hold close to `mem`; and
-zram swap compresses the guest's own pages before its kernel kills a process. What each guest
-reaches and holds is in its file.
+build that reads much of the store the guest can still hold close to `mem`; and
+zram swap compresses the guest's own pages before its kernel kills a process. What the guest
+reaches and holds is in agents.md.
 
-A guest's table also logs, once a day for each port, a new connection the guest opens to a port
-other than DNS, the web's, NTP's and Tailscale's, as `NAME-egress:` in bastion's kernel log: a
+The `agents` table also logs, once a day for each port, a new connection the guest opens to a port
+other than DNS, the web's, NTP's and Tailscale's, as `agents-egress:` in bastion's kernel log: a
 probe that drops nothing, there to size an allowlist of ports before one is enforced. A switch
 that changes bastion's ruleset, or a reboot, empties the sets that remember the ports, so each is
 logged again; a set that fills stops logging new ports until its entries expire.
