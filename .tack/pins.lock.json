@@ -1,6 +1,5 @@
 {
   "$declared": {
-    "caveman": "github:JuliusBrussee/caveman",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
@@ -29,24 +28,8 @@
     "sops-nix": "github:Mic92/sops-nix",
     "steam-config-nix": "github:different-name/steam-config-nix",
     "stylix": "github:nix-community/stylix",
-    "trailofbits-skills": "github:trailofbits/skills",
     "umbriel": "github:noctalia-dev/umbriel/cachix",
     "zen-browser": "github:0xc000022070/zen-browser-flake"
-  },
-  "caveman": {
-    "type": "github",
-    "owner": "JuliusBrussee",
-    "repo": "caveman",
-    "rev": "35c0b3066f039a5e49f07faec2585270da15e37f",
-    "narHash": "sha256-T985t1rbKbHstrs1xBmtq82B/BQuDJfwtVyd2DZpQDA=",
-    "lastModified": 1796011257,
-    "archive": {
-      "hash": "sha256-qokJqnaC1rtvM04yVfaLeqNc0yadmk8SVYARusuKhF0=",
-      "outHash": "sha256-R8XG0vGVvhnrsHrPrH9aNOSeS26CKZDbDNmr1aVak3Q="
-    },
-    "public": true,
-    "tag": "v5.1.0",
-    "version": "5.1.0"
   },
   "claude-plugins-official": {
     "type": "github",
@@ -351,19 +334,6 @@
     "rev": "2cb86ec704362b44bac4e3659af05f0b7c875217",
     "narHash": "sha256-EL5vU9eD5SHjqjgd7XnTiAUGw2YQWBXVftq3Q709tFw=",
     "lastModified": 1796333424,
-    "public": true
-  },
-  "trailofbits-skills": {
-    "type": "github",
-    "owner": "trailofbits",
-    "repo": "skills",
-    "rev": "149d7b21f4067765b82e67029730b42d228ef4b4",
-    "narHash": "sha256-8NBnk9sFW1IMkd+qmTvLKweh3CkeJaALEZBLs3GaxlM=",
-    "lastModified": 1794505727,
-    "archive": {
-      "hash": "sha256-C5nlzEoXzjDb6/1dC63NRc3v29wJrQishivwgKmLtpw=",
-      "outHash": "sha256-RU2hQtHKL8b9By1vWxZ3uE+yVmX0iELs4B2ovonKqs4="
-    },
     "public": true
   },
   "umbriel": {

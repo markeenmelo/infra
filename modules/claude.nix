@@ -74,11 +74,6 @@ let
   };
   agentPlugins = [
     "${inputs.ponytail}"
-    "${inputs.caveman}"
-  ]
-  ++ map (plugin: "${inputs.trailofbits-skills}/plugins/${plugin}") [
-    "insecure-defaults"
-    "sharp-edges"
   ]
   ++ map (plugin: "${inputs.claude-plugins-official}/plugins/${plugin}") [
     "skill-creator"
@@ -137,7 +132,6 @@ in
             env = {
               RTK_SUPPRESS_HOOK_WARNING = "1";
               ANTHROPIC_MODEL = "claude-opus-5-5";
-              CAVEMAN_DEFAULT_MODE = "ultracave";
               PONYTAIL_DEFAULT_MODE = "ultra";
               CLAUDE_CODE_PLUGIN_DIRS = lib.concatStringsSep ":" ([ "${plugin}" ] ++ agentPlugins);
             };

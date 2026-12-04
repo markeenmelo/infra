@@ -1,7 +1,3 @@
-[inputs.caveman]
-url = "github:JuliusBrussee/caveman"
-tag = "v{version}"
-type = "fetch"
 
 [inputs.claude-plugins-official]
 url = "github:anthropics/claude-plugins-official"
@@ -88,10 +84,6 @@ follows = { nixpkgs = "nixpkgs" }
 [inputs.stylix]
 url = "github:nix-community/stylix"
 follows = { flake-parts = "flake-parts", nixpkgs = "nixpkgs" }
-
-[inputs.trailofbits-skills]
-url = "github:trailofbits/skills"
-type = "fetch"
 
 [inputs.umbriel]
 url = "github:noctalia-dev/umbriel/cachix"
