@@ -51,11 +51,9 @@
       config,
       lib,
       osConfig,
-      pkgs,
       ...
     }:
     let
-      toml = pkgs.formats.toml { };
       spawn = package: "spawn ${lib.getExe package}";
       noctalia = args: "${spawn config.programs.noctalia.package} msg ${args}";
       panel = action: "${lib.getExe osConfig.programs.umbriel.package} msg output-${action} eDP-1";
@@ -66,12 +64,11 @@
       ];
     in
     {
-      options.programs.umbriel.settings = lib.mkOption {
-        inherit (toml) type;
-        description = "Umbriel configuration layered over its packaged config.toml; tables merge by key and the last file wins.";
-      };
-      config = {
-        programs.umbriel.settings = lib.mkMerge [
+      imports = [ inputs.umbriel.homeModules.default ];
+      programs.umbriel = {
+        enable = true;
+        package = null;
+        settings = lib.mkMerge [
           {
             animation =
               lib.genAttrs
@@ -206,8 +203,6 @@
             };
           }
         ];
-        xdg.configFile."umbriel/config.toml".source =
-          toml.generate "umbriel.toml" config.programs.umbriel.settings;
       };
     };
 }

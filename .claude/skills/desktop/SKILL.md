@@ -129,12 +129,12 @@ and [gaming.nix](../../../modules/gaming.nix) (thinkpad, beast); the kiosk role 
 `steam` module.
 
 - PipeWire's Bluetooth outputs never suspend when idle: waking one drops the first seconds of sound.
-- `programs.umbriel.settings` is layered over Umbriel's packaged `config.toml` (tables merge by
+- `programs.umbriel.settings`, from Umbriel's own Home Manager module (its package stays the NixOS one), is layered over Umbriel's packaged `config.toml` (tables merge by
   key, the last file wins), so only changes to stock are written; `Mod + /` lists the keybinds.
 - Apps Noctalia launches run as their own systemd units, so a shell restart does not take them
   down. The `desktop-config-HOST` check fails on any key Umbriel's or Noctalia's validator rejects or
   warns about.
-- Luciole brings its own Home Manager module, so a Luciole bump can change its options too.
+- Umbriel and Luciole bring their own Home Manager modules, so a bump can change their options too.
 - A game's `performance` hold ends when it exits, and the thinkpad's power-saver hold on battery
   ([hardware.nix](../../../modules/hosts/thinkpad/hardware.nix)) outranks it. The player is in the
   `gamemode` group, which GameMode's polkit rule requires.
