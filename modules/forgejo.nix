@@ -139,6 +139,7 @@ in
             ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
             SHOW_REGISTRATION_BUTTON = false;
             ENABLE_INTERNAL_SIGNIN = false;
+            REQUIRE_SIGNIN_VIEW = true;
           };
           oauth2_client = {
             ENABLE_AUTO_REGISTRATION = true;

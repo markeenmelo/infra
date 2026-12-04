@@ -144,12 +144,8 @@ the operator's fine-grained GitHub token, which Forgejo never returns, change fr
 GitHub refuses is not retried by the next run; its error shows only in the mirror settings. Forgejo pushes it with `git push -f --mirror` and refspecs
 for `main` and tags alone, so a commit made on GitHub's `main` is lost at the next sync, and every
 other GitHub branch and every tag the forge lacks are deleted; GitHub's rulesets must let the token's account
-force-push `main` and delete branches, or the sync fails after updating `main`, and the GitHub repository keeps Actions, Issues, Wiki, Projects and Dependabot off and must never be archived, which refuses every push. It also keeps `marcos/infra` public, which prebuild reads
-without a token. That needs `REQUIRE_SIGNIN_VIEW` off, which opens the whole instance to anyone who
-reaches the LAN proxy, the tailnet and every LAN segment that reaches bastion, without signing in:
-the explore pages and the account list, `agents` included, and every public repository with its
-Actions logs and artifacts. The operator decided that exposure over a read token for prebuild:
-the repository is public on GitHub too, and the forge answers only the tailnet and the LAN.
+force-push `main` and delete branches, or the sync fails after updating `main`, and the GitHub repository keeps Actions, Issues, Wiki, Projects and Dependabot off and must never be archived, which refuses every push. It also keeps `marcos/infra` public, which `REQUIRE_SIGNIN_VIEW` narrows to signed-in accounts:
+without a session or token only the sign-in flow, static assets and `/api/healthz` answer, so every read of a repository, account or Actions log, CI's included, carries one.
 
 The forge is primary and nobody pushes `main` directly, the operator included: it changes only by
 merging a pull request, which only the operator may merge, once `check` and `review` pass on its
