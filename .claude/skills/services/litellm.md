@@ -41,8 +41,8 @@ answer or LiteLLM's error body. LiteLLM fetches the access token only when it lo
 start: if that fetch failed, for a dead sign-in or a network blip at boot or deploy, it drops the
 model and answers `no healthy deployments` while the unit stays active. So on a failed answer
 the probe restarts `litellm` once and asks again; it runs as a dynamic user, and a polkit rule
-lets that user restart `litellm` and nothing else. Each request gets a minute, retries for two.
-It fails only if that second answer fails too, or after 10 minutes, and that raises the unit failure alert: the
-sign-in is dead, and a new one is needed. Nothing starts it during a deploy, because a unit that
+lets that user restart `litellm` and nothing else. Each request gets a minute; it is retried for two minutes only while LiteLLM refuses the connection, so every answer is judged on its own body.
+It fails, raising the unit failure alert, when the second answer is neither 200 nor a usage limit or an outage, or after
+10 minutes: the sign-in is likely dead, and a new one is needed. An answer of 502, 503 or 504, or a 429 that is ChatGPT's own `litellm.RateLimitError`, and in either case not one of the router's `no healthy deployments`, `No deployments available` or `in cooldown` answers, is a usage limit or an outage: the probe logs it and passes, without the restart when it is the first answer. An answer that does not come within the minute is neither: LiteLLM may be hung, so it restarts, and a second one fails. Nothing starts it during a deploy, because a unit that
 fails then fails the activation ([deploy](../operating/deploy.md)). The next hourly run clears
 the alert.

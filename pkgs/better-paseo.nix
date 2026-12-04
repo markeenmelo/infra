@@ -12,6 +12,7 @@ buildNpmPackage (finalAttrs: {
   dontNpmBuild = true;
   installPhase = ''
     runHook preInstall
+    npm prune --omit=dev --no-save
     cp -r . $out
     runHook postInstall
   '';

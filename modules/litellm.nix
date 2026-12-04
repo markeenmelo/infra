@@ -83,7 +83,7 @@ in
         });
       '';
       systemd.services.litellm-probe = {
-        description = "Ask the ChatGPT model through LiteLLM for one word, restarting LiteLLM once, and failing once its sign-in no longer works";
+        description = "Ask the ChatGPT model through LiteLLM for one word, restarting LiteLLM once, and failing once its sign-in no longer works, not on a usage limit or an outage";
         wants = [ "litellm.service" ];
         after = [ "litellm.service" ];
         startAt = "hourly";
@@ -101,24 +101,45 @@ in
         };
         script = ''
           set -o pipefail
+          body=$(mktemp)
           ask() {
-            printf 'Authorization: Bearer %s\n' "$LITELLM_MASTER_KEY" |
-              curl -sS --fail-with-body --max-time 60 --retry 12 --retry-delay 5 --retry-max-time 120 --retry-connrefused -H @- -H 'Content-Type: application/json' \
-                --data '{"model":"${model}","messages":[{"role":"user","content":"Reply with the single word ok."}]}' \
-                http://127.0.0.1:${toString port}/v1/chat/completions
+            for try in $(seq 25); do
+              [ "$try" = 1 ] || sleep 5
+              : > "$body"
+              status=$(printf 'Authorization: Bearer %s\n' "$LITELLM_MASTER_KEY" |
+                curl -sS --max-time 60 -H @- -H 'Content-Type: application/json' \
+                  --data '{"model":"${model}","messages":[{"role":"user","content":"Reply with the single word ok."}]}' \
+                  -o "$body" -w '%{http_code}' http://127.0.0.1:${toString port}/v1/chat/completions) || status="curl exit $?"
+              [ "$status" = "curl exit 7" ] || break
+            done
+            reply=$(cat "$body")
           }
-          if ! reply=$(ask); then
-            printf '%s\nlitellm-probe: restarting litellm, which loads the model and its sign-in only at start\n' "$reply" >&2
+          limited() {
+            router='no healthy deployment|no deployments available|deployments for selected model are in cooldown'
+            if [[ ''${reply,,} =~ $router ]]; then return 1; fi
+            case $status in
+              502 | 503 | 504) ;;
+              429) [[ $reply == *litellm.RateLimitError* ]] ;;
+              *) return 1 ;;
+            esac
+          }
+          ask
+          if [ "$status" != 200 ] && ! limited; then
+            printf '%s\nlitellm-probe: %s; restarting litellm, which loads the model and its sign-in only at start\n' "$reply" "$status" >&2
             systemctl restart litellm.service
-            reply=$(ask) || {
-              printf '%s\n' "$reply" >&2
-              exit 1
-            }
+            ask
           fi
-          jaq -er '"\(.model) answered: \(.choices[0].message.content // error("no answer in \(.)"))"' <<< "$reply"
+          if [ "$status" = 200 ]; then
+            jaq -er '"\(.model) answered: \(.choices[0].message.content // error("no answer in \(.)"))"' <<< "$reply"
+          elif limited; then
+            printf '%s\nlitellm-probe: %s from ChatGPT, a usage limit or an outage, not a dead sign-in\n' "$reply" "$status" >&2
+          else
+            printf '%s\nlitellm-probe: %s\n' "$reply" "$status" >&2
+            exit 1
+          fi
         '';
       };
-      # shortcut: the review job holds the master key, which also opens LiteLLM's admin routes, so a same-repo branch that edits review.yml can take it; give the job a model-only virtual key once LiteLLM has a database
+      # shortcut: the review job holds the master key, which also opens LiteLLM's admin routes and spends the ChatGPT subscription's quota from any job on bastion, so a same-repo branch that edits review.yml can take it; give the job a model-only virtual key once LiteLLM has a database
       systemd.services.forgejo-config = lib.mkIf config.services.forgejo.enable {
         serviceConfig.LoadCredential = [ "litellm-key:${config.sops.secrets.litellm-master-key.path}" ];
         script = lib.mkAfter ''
