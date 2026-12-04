@@ -47,7 +47,7 @@ jobs:
       - if: steps.scope.outputs.cheap != 'true'
         run: nix flake check --all-systems --no-build --option allow-import-from-derivation false
       - name: Build the cheap checks
-        run: nix build --no-link --print-build-logs .#checks.x86_64-linux.format .#checks.x86_64-linux.secrets .#checks.x86_64-linux.links
+        run: nix build --no-link --print-build-logs .#checks.x86_64-linux.format .#checks.x86_64-linux.secrets .#checks.x86_64-linux.links .#checks.x86_64-linux.pre-commit
       - name: Compare assets/trust.json with what the hosts evaluate to, where no module can replace the comparison
         if: steps.scope.outputs.cheap != 'true'
         run: |

@@ -12,9 +12,14 @@ each finished build to a small daemon. It needs ordinary Nix daemon access to re
 before queueing the path on disk. It then uploads the closure asynchronously with the bearer token. That hook is built
 from the pin's source, since the module overrides an argument only upstream's package takes. Every
 host that imports `cache-client`, `remote-builds` or `builder` reads the cache (`niks3-cache`) and trusts
-`bastion-niks3-1`; the tailnet policy grants the cache and Garage
+`bastion-niks3-1`, ahead of cache.nixos.org (priority 30 against its 40), so a path both hold,
+which prebuild's whole-closure pushes make most of nixpkgs', comes from bastion; away from home that
+runs at the home uplink's speed. The tailnet policy grants the cache and Garage
 ports to the admin clients and the kiosk. A builder that uploads is trusted by every host that
-reads, bastion included.
+reads, bastion included, and the priority extends that trust to paths cache.nixos.org and the
+priority-50 caches in [base.nix](../../../modules/base.nix) also hold: a leaked `niks3/api-token`
+or a compromised builder can shadow them, not only fill gaps. That is the price of local speed; a
+priority above 50 narrows it to paths the others miss or cannot serve.
 
 The bucket is private, so hosts read the cache through niks3 (`readProxy`): it answers the
 narinfo itself and redirects each NAR to a Garage URL presigned for 15 minutes, which anyone

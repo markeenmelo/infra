@@ -126,3 +126,20 @@ url = "github:different-name/steam-config-nix"
 [inputs.steam-config-nix.follows]
 nixpkgs = "nixpkgs"
 flake-parts = "flake-parts"
+
+[inputs.git-hooks]
+url = "github:cachix/git-hooks.nix"
+omit_inputs = ["flake-compat"]
+
+[inputs.git-hooks.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.paseo-follow-up]
+url = "github:tomgrin10/paseo-follow-up"
+type = "fetch"
+tag = "v{version}"
+
+[inputs.paseo-kit]
+# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
+url = "github:a31521424/paseo-kit"
+type = "fetch"

@@ -41,8 +41,8 @@ unknown, never below 38%.
 
 beast is wired: [hardware.nix](../../../modules/hosts/beast/hardware.nix) turns the Wi-Fi radio
 off at every boot (the bar turns it back on until the next one), and NetworkManager arms
-magic-packet Wake-on-LAN on the wired connection, so `nix run .#wake -- beast` powers it on from
-the Home VLAN, suspended or off. Waking from off also needs the firmware's PCIe power-on enabled
+magic-packet Wake-on-LAN on the wired connection, so the UniFi console's Wake-on-LAN powers it on,
+suspended or off. Waking from off also needs the firmware's PCIe power-on enabled
 and its ErP / deep sleep disabled.
 
 ## Display

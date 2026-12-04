@@ -89,7 +89,7 @@
                   "windows_resize"
                   "workspaces"
                 ]
-                (event: {
+                (_: {
                   curve = lib.mkDefault "easeOutQuint";
                   duration_ms = lib.mkDefault 300;
                 });

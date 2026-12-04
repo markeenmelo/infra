@@ -88,7 +88,7 @@ in
   config.flake.modules.nixos.niks3-cache = {
     key = "fleet-niks3-cache";
     nix.settings = {
-      substituters = [ "${url}?priority=45" ];
+      substituters = [ "${url}?priority=30" ];
       trusted-public-keys = [ signingKey ];
     };
   };

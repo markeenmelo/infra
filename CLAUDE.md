@@ -42,6 +42,7 @@ show, generating or rotating keys, enrolling devices; state-changing remote comm
 service restarts, `tailscale serve`, file changes).
 
 **Never:**
+
 - Run `deploy` (any flags), `install`, or the remote `reboot`, `shutdown` and `clean HOST`, or
   `ssh deploy@HOST`: prepare the command and report it.
 - Put plaintext secrets, password hashes or private keys in Git, Nix, logs or chat.

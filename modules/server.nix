@@ -1,7 +1,6 @@
 {
   flake.modules.nixos.server =
     {
-      config,
       lib,
       modulesPath,
       pkgs,

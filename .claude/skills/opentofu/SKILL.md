@@ -145,6 +145,7 @@ and a Kids row blocks every external resolver on 53 and 853. A Kids device set t
 not filtered: an accepted gap.
 
 **Provider limits** (filipowm/unifi):
+
 - Ad blocking and the content filter are rules in the Network app's v2 content filtering, which
   the provider does not reach: its `ad_blocked_networks` and `dns_filters` write fields of the
   `ips` setting that this controller no longer has.

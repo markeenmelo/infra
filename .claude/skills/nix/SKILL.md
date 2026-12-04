@@ -27,9 +27,10 @@ Background: [dendritic pattern](https://github.com/mightyiam/dendritic),
 | Cross-concern facts | Typed `fleet.*` options beside their owner; never `specialArgs` or `_module.args` |
 | Package expression or pin set | `pkgs/NAME.nix`, outside `modules/`; other imported Nix is `modules/_NAME.nix`, and data a module reads sits in `assets/` |
 | Apps, tests | Beside the feature they serve |
-| Dev shell | `modules/dev-shell.nix`, plain `mkShellNoCC`; `nix fmt` through treefmt |
+| Dev shell | `modules/dev-shell.nix`, plain `mkShellNoCC`; `nix fmt` through treefmt; git hooks through git-hooks.nix (`pre-commit.settings.hooks`), whose `pre-commit` check runs them on the whole tree |
 
 Rules:
+
 - A concern sets every class it touches (`nixos`, `homeManager`) in one file; a
   directory is organization only. Extend an existing owner before adding a file.
 - Import = enable. No `enable` option, no `mkIf cfg.enable`, no wrapper over an upstream option.
@@ -99,7 +100,7 @@ service goes through [_host-checks.nix](../../../modules/_host-checks.nix) (name
 over `nixosTest`; the VM tests, `storage` in [storage.nix](../../../modules/storage.nix) (`storage-perlless` for the
 edge) and `deploy-sudo` in [deploy.nix](../../../modules/deploy.nix), need KVM, which the linux CI job enables. The `apps` check builds
 every flake app, which is what runs shellcheck on them, and `format` fails on unformatted Nix, OpenTofu, Luau, shell, TOML, JSON or YAML
-([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`, and on a workflow that actionlint (its shell through shellcheck) or zizmor, offline, rejects; their exceptions are in [actionlint.yaml](../../../.forgejo/actionlint.yaml) and [zizmor.yml](../../../.forgejo/zizmor.yml), which also turns off `excessive-permissions`: Forgejo ignores `permissions` and warns on it. `links` fails on a relative Markdown link whose target is missing.
+([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`, and on a workflow that actionlint (its shell through shellcheck) or zizmor, offline, rejects; their exceptions are in [actionlint.yaml](../../../.forgejo/actionlint.yaml) and [zizmor.yml](../../../.forgejo/zizmor.yml), which also turns off `excessive-permissions`: Forgejo ignores `permissions` and warns on it. `links` fails on a relative Markdown link whose target is missing. `pre-commit` runs every git hook in `pre-commit.settings.hooks` ([dev-shell.nix](../../../modules/dev-shell.nix)) over the whole tree in a fresh repository; a failure names the hook, and each hook's exclusions sit beside it there (`secrets/` for all, `.tack/default.nix` for deadnix, `.tack/*` and `repeated_keys` for statix, `assets/trust.json` for ripsecrets). The dev shell installs the hooks per worktree, except in a bare repository or one with `core.worktree`, which `extensions.worktreeConfig` would break (`extensions.worktreeConfig`, a worktree `core.hooksPath` under its git dir, and the shared one pointed at an empty `no-hooks`), so a worktree that never entered it commits without hooks. CI's `pre-commit` check runs only the commit-stage hooks on the tree, not commitizen on commit messages or the branch guard.
 `trust` ([trust.nix](../../../modules/trust.nix)) fails, at evaluation, when [trust.json](../../../assets/trust.json) differs from what [_trust.nix](../../../modules/_trust.nix) reads from every host and each of bastion's guests: one hash per kind of setting that decides who logs in, who becomes root, what the network and the proxy admit and who reads a secret. Those options can be set from any file, so the snapshot turns such a change into an edit of a path that only the operator merges (`owned` in [forgejo.nix](../../../modules/forgejo.nix)). `nix run .#trust` rewrites it (so does `nix run .#update`, as store paths are in the hashes); `nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).clear.HOST.KIND"` shows the value behind a hash. It sees values, not what a unit runs: a changed script passes. A module can replace `checks.trust`, so [check.yml](../../../.forgejo/workflows/check.yml) repeats the comparison itself, with the function read from the file.
 What CI builds when: [README](../../../README.md#ci). A package that filters a source into the store while it is evaluated (a Python workspace read from a filtered copy of its source) cannot be evaluated read-only, so [check.yml](../../../.forgejo/workflows/check.yml) and the README's check commands evaluate every host's system once before `nix flake check --no-build`. Assertions guard
 independently contributed policy, never a value against the expression that produced it.
@@ -124,14 +125,17 @@ hashes, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-upda
 (Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The operator reads the
 diff before committing, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
-Claude Code plugins as `marcos` in the agent guest ([guests: agents](../guests/agents.md));
+Claude Code plugins as `marcos` in the agent guest, and the Paseo plugins (`paseo-follow-up`,
+`paseo-kit`, which follows its branch, and `pkgs/better-paseo.nix`) in that guest's daemon with
+every credential it holds ([guests: agents](../guests/agents.md));
 a provider move needs a `tofu plan` with no changes. Updates take the newest release
 at once, with no release-age cool-down: that read is the only gate. A source tree the fleet
 fetches from a Git forge is a `type = "fetch"` pin, left at the default `fetch_mode`, whose eval
 fetch gives the same store path as `fetchFromGitHub`; a package built from it is a `pkgs/NAME.nix`
 that takes `src` from `inputs`. A release file is a `type = "fixed"` pin with a `tag` template, read
 as `inputs.NAME`, its version from `pins.lock.json`. Only what a pin cannot lock stays in `pins` for
-nix-update: a build with its own dependency hash (Caddy with its plugins). Never hand-edit
+nix-update: a build with its own dependency hash (Caddy with its plugins, Better Paseo with its npm
+dependencies). Never hand-edit
 `pins.lock.json`: the resolver fetches a locked input by `narHash`, so a revision bump without its
 hash keeps the old tree where cached and fails elsewhere; `nix run .#tack -- update PIN` instead. Each pin keeps its
 own version literal so only that line is rewritten.

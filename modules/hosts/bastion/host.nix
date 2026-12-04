@@ -31,6 +31,7 @@
       builder
       garage
       niks3
+      litellm
       prebuild
       opentofu-state
       vpn-exit

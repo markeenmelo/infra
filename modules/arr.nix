@@ -91,7 +91,6 @@ let
         ${bridgeAddress} auth.${domain}
       '';
       secret = name: { _secret = "${secretDir}/${name}"; };
-      appPort = name: config.nixflix.${name}.config.hostConfig.port;
       confined = {
         enable = true;
         vpnNamespace = vpn;

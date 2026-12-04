@@ -214,6 +214,19 @@ let
         hostnames = [ "agents" ];
         settings = {
           version = 1;
+          pluginsEnabled = true;
+          plugins =
+            lib.mapAttrs
+              (_: path: {
+                source = "directory";
+                inherit path;
+                enabled = true;
+              })
+              {
+                better-paseo = "${pkgs.callPackage ../pkgs/better-paseo.nix { }}";
+                follow-up = "${inputs.paseo-follow-up}";
+                host-monitor = "${inputs.paseo-kit}/plugins/host-monitor";
+              };
           daemon = {
             cors.allowedOrigins = [ ];
             relay.enabled = false;

@@ -48,7 +48,7 @@ nix run .#deploy -- HOST --boot     # set the boot default only, no activation
 nix run .#deploy -- servers         # bastion and edge; also workstations, or all
 nix run .#reboot -- HOST            # reboot as deploy, e.g. after --boot
 nix run .#shutdown -- HOST          # power off as deploy
-nix run .#wake -- HOST              # bastion or beast by Wake-on-LAN, from home only (works from the Home VLAN, not over the tailnet); edge through the Oracle API
+nix run .#wake -- edge              # edge through the Oracle API; bastion and beast wake from the UniFi console (unifi.ui.com)
 nix run .#unlock -- HOST            # send the disk passphrase to a host waiting in its initrd (hosts skill, edge.md)
 ```
 

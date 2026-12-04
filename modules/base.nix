@@ -25,17 +25,15 @@ let
         ];
       };
     };
-  nh =
-    { lib, ... }:
-    {
-      programs.nh = {
+  nh = {
+    programs.nh = {
+      enable = true;
+      clean = {
         enable = true;
-        clean = {
-          enable = true;
-          extraArgs = "--keep 2";
-        };
+        extraArgs = "--keep 2";
       };
     };
+  };
 in
 {
   flake.modules.nixos.desktop = nh;

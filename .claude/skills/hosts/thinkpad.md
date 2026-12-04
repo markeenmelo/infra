@@ -17,4 +17,3 @@ locked: PCR 7 alone would hand the key to anyone who boots the genuine signed lo
 
 A reinstall follows [operating: deploy](../operating/deploy.md#install), opening the old LUKS partition
 first; wiping it destroys the old LUKS header and with it everything the old install held.
-

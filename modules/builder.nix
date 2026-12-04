@@ -52,24 +52,22 @@ let
         }) builders;
       };
     };
-  buildHost =
-    { config, ... }:
-    {
-      imports = [
-        niks3-cache
-        niks3-upload
-      ];
-      nix.sshServe = {
-        enable = true;
-        protocol = "ssh-ng";
-        write = true;
-        trusted = true;
-        keys = lib.mapAttrsToList (
-          name: key: ''restrict,from="${hosts.${name}.tailnetAddress}" ${key}''
-        ) builderKeys;
-      };
-      services.openssh.settings.AllowUsers = [ "nix-ssh" ];
+  buildHost = _: {
+    imports = [
+      niks3-cache
+      niks3-upload
+    ];
+    nix.sshServe = {
+      enable = true;
+      protocol = "ssh-ng";
+      write = true;
+      trusted = true;
+      keys = lib.mapAttrsToList (
+        name: key: ''restrict,from="${hosts.${name}.tailnetAddress}" ${key}''
+      ) builderKeys;
     };
+    services.openssh.settings.AllowUsers = [ "nix-ssh" ];
+  };
 in
 {
   config.flake.modules.nixos.builder = {

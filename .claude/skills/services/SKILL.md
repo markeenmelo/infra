@@ -1,6 +1,6 @@
 ---
 name: services
-description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps with their PIA VPN namespace, Frigate cameras, the Dorian bot, the JobSync job search tracker, the Forgejo Git forge and its CI runner, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the game download cache, niks3 and Garage, the binary cache and its object store. Use before touching modules/{authelia,postgresql,opencloud,radicale,immich,jellyfin,nixflix,arr,vpn-watch,frigate,dorian,jobsync,forgejo,forgejo-runner,monitoring,ntfy,lancache,niks3,prebuild,garage}.nix or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, transcoding, downloads, cameras, alerts or notifications."
+description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps with their PIA VPN namespace, Frigate cameras, the Dorian bot, the JobSync job search tracker, the Forgejo Git forge and its CI runner, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the game download cache, niks3 and Garage, the binary cache and its object store, the LiteLLM proxy to the operator's ChatGPT subscription. Use before touching modules/{authelia,postgresql,opencloud,radicale,immich,jellyfin,nixflix,arr,vpn-watch,frigate,dorian,jobsync,forgejo,forgejo-runner,monitoring,ntfy,lancache,niks3,prebuild,garage,litellm}.nix or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, transcoding, downloads, cameras, alerts or notifications."
 ---
 
 # Services
@@ -24,6 +24,7 @@ and the decisions taken against.
 | [lancache.md](lancache.md) | Game and Windows Update download cache | `lancache.nix` |
 | [niks3.md](niks3.md) | niks3, the binary cache in front of Garage, and the builds that fill it | `niks3.nix`, `prebuild.nix` |
 | [garage.md](garage.md) | Garage, the binary cache's object store | `garage.nix` |
+| [litellm.md](litellm.md) | LiteLLM proxy to the operator's ChatGPT subscription | `litellm.nix` |
 
 The rules apps share live elsewhere: reach through the proxies in the
 [proxy skill](../proxy/SKILL.md), sign-in and the shared PostgreSQL in [identity.md](identity.md),

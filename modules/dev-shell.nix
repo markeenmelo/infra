@@ -1,4 +1,7 @@
+{ inputs, ... }:
 {
+  imports = [ inputs.git-hooks.flakeModule ];
+
   perSystem =
     {
       config,
@@ -7,6 +10,68 @@
       ...
     }:
     {
+      pre-commit.settings = {
+        excludes = [ "^secrets/" ];
+        hooks = {
+          treefmt = {
+            enable = true;
+            package = config.formatter;
+          };
+          deadnix = {
+            enable = true;
+            settings.exclude = [ ".tack/default.nix" ];
+          };
+          statix = {
+            enable = true;
+            settings = {
+              ignore = [ ".tack/*" ];
+              config = "${(pkgs.formats.toml { }).generate "statix.toml" { disabled = [ "repeated_keys" ]; }}";
+            };
+          };
+          check-merge-conflicts.enable = true;
+          check-added-large-files.enable = true;
+          check-case-conflicts.enable = true;
+          check-symlinks.enable = true;
+          check-executables-have-shebangs.enable = true;
+          check-shebang-scripts-are-executable.enable = true;
+          detect-private-keys.enable = true;
+          ripsecrets = {
+            enable = true;
+            excludes = [ "^assets/trust\\.json$" ];
+          };
+          trim-trailing-whitespace.enable = true;
+          end-of-file-fixer.enable = true;
+          check-json.enable = true;
+          check-toml.enable = true;
+          check-yaml.enable = true;
+          no-commit-to-branch = {
+            enable = true;
+            settings.branch = [
+              "dev"
+              "main"
+            ];
+          };
+          commitizen.enable = true;
+          tflint.enable = true;
+          action-validator = {
+            enable = true;
+            files = "^\\.forgejo/workflows/";
+          };
+          check-vcs-permalinks.enable = true;
+          nil.enable = true;
+          nixf-diagnose = {
+            enable = true;
+            excludes = [ "^\\.tack/default\\.nix$" ];
+          };
+          rumdl = {
+            enable = true;
+            settings.configuration = {
+              MD013.enabled = false;
+              MD041.enabled = false;
+            };
+          };
+        };
+      };
       formatter = pkgs.nixfmt-tree.override {
         runtimeInputs = [
           pkgs.actionlint
@@ -90,7 +155,25 @@
           pkgs.mkpasswd
           pkgs.openssl
           pkgs.sops
-        ];
+        ]
+        ++ config.pre-commit.settings.enabledPackages;
+        shellHook = ''
+          # 01774bf7…: this repository's root commit
+          if git cat-file -e '01774bf7b9a300bf5e8e739c2da8fc2f44d2de13^{commit}' 2> /dev/null &&
+            [ "$(git config --local --get core.bare)" != true ] && ! git config --local --get core.worktree > /dev/null; then
+            common=$(git rev-parse --path-format=absolute --git-common-dir)
+            hooks=$(git rev-parse --absolute-git-dir)/prek-hooks
+            git config extensions.worktreeConfig true
+            git config --worktree core.hooksPath "$hooks"
+            link=$(git rev-parse --show-toplevel)/.pre-commit-config.yaml
+            [ -e "$hooks/pre-commit" ] || { [ ! -L "$link" ] || rm "$link"; }
+            ${config.pre-commit.installationScript}
+            git config --local core.hooksPath "$common/no-hooks"
+            nix-store --add-root "$(git rev-parse --absolute-git-dir)/prek" --realise ${config.pre-commit.settings.package} > /dev/null
+            grep -qxF /.pre-commit-config.yaml "$common/info/exclude" 2> /dev/null ||
+              echo /.pre-commit-config.yaml >> "$common/info/exclude"
+          fi
+        '';
       };
       checks = {
         dev-shell = config.devShells.default;
@@ -108,7 +191,7 @@
               cp -r ${../.} tree
               chmod -R u+w tree
               cd tree
-              treefmt --ci --tree-root .
+              treefmt --ci --walk filesystem --tree-root .
               touch $out
             '';
         links = pkgs.runCommand "links" { } ''

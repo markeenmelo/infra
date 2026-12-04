@@ -8,7 +8,7 @@ to be read; nothing here is meant to be reused as is.
 
 | Host | System | Role | Builds on |
 |---|---|---|---|
-| `bastion` | x86_64-linux | Home server: LAN and public proxy, identity, apps, the Git forge (Forgejo), storage, monitoring, backups, remote builder, the fleet's binary cache (niks3 on Garage), MicroVMs (agents, hermes) | itself |
+| `bastion` | x86_64-linux | Home server: LAN and public proxy, identity, apps, the Git forge (Forgejo), storage, monitoring, backups, remote builder, the fleet's binary cache (niks3 on Garage), a LiteLLM proxy to ChatGPT, MicroVMs (agents, hermes) | itself |
 | `edge` | aarch64-linux | Public HTTPS edge (Oracle Cloud instance): passes TLS through to bastion unread; encrypted, unlocked over SSH | itself |
 | `thinkpad` | x86_64-linux | Operator laptop | bastion |
 | `beast` | x86_64-linux | Operator gaming desktop | bastion |
@@ -16,7 +16,7 @@ to be read; nothing here is meant to be reused as is.
 
 ## Quick start
 
-The dev shell provides `sops`, `openssl`, `mkpasswd`, `jaq` (jq in Rust) and the formatter. Each task
+The dev shell provides `sops`, `openssl`, `mkpasswd`, `jaq` (jq in Rust), the formatter and the git hooks of [git-hooks.nix](https://github.com/cachix/git-hooks.nix), which it installs in this repository: treefmt, deadnix, statix, checks for merge markers, large files, case conflicts, symlinks, shebangs, private keys and secrets (ripsecrets), valid JSON, TOML and YAML, trailing whitespace and final newlines, Nix diagnostics (nil, nixf-diagnose), OpenTofu lint (tflint), workflow schema (action-validator), Markdown lint (rumdl) and pinned source links (check-vcs-permalinks) on commit, a Conventional Commits message, and no commit straight on `dev` or `main`. Each task
 is a flake app (`nix flake show` lists them with a description) or a Nix command:
 
 ```sh
@@ -124,8 +124,8 @@ itself, and CI builds it only once [check.yml](.forgejo/workflows/check.yml) has
 ## CI
 
 [check.yml](.forgejo/workflows/check.yml) runs on bastion's Forgejo runner ([services: forgejo](.claude/skills/services/forgejo.md#ci-runner)) and has two jobs. `eval` runs on every pull request, on `main` and on a manual run: every
-system and check evaluates, the cheap `format`, `secrets` and `links` checks build, the trust snapshot is compared, and the OpenTofu
-projects validate; a pull request that changes only Markdown builds just the cheap checks, evaluating nothing else, and skips `linux`, since only those checks read it. `linux` runs
+system and check evaluates, the cheap `format`, `secrets`, `links` and `pre-commit` checks build, the trust snapshot is compared, and the OpenTofu
+projects validate; a pull request that changes only Markdown builds just the cheap checks, evaluating nothing else, and skips `linux`, since only those checks read it (`pre-commit` also runs hooks that read no Markdown, but takes seconds, so they come along). `linux` runs
 only on the promotion, the pull request from `dev` into `main`, and on a manual run, and builds every x86_64 check, the unchanged ones already in bastion's store; what it builds, bastion's daemon builds, and the post-build hook uploads it to the binary cache. `main` only moves by merging a promotion, so its push runs `eval` alone, and a manual run (`tea api '/repos/{owner}/{repo}/actions/workflows/check.yml/dispatches' -f ref=main`) builds every check of `main` when a promotion merged with a failed or cancelled `linux`. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds the system itself whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before. Their other checks still build.
 
 Changes reach `main` in two steps on the forge, and nobody pushes `dev` or `main` directly: agents and the operator open pull requests into `dev`, which

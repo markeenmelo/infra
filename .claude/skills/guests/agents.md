@@ -108,8 +108,26 @@ live in the desktop app and would browse from the workstation, outside the guest
 Paseo's MCP server into every agent, so any session can start, prompt and stop other agents and
 create schedules. The unit writes those settings over `~/.paseo/config.json` at every start, so a
 setting changed in an app lasts until the next restart. Plugins follow it: one installed from an app or with `paseo plugin install` is gone after the next
-restart, so a plugin is a `plugins.ID` directory source in those settings, from a tack pin, with
-`pluginsEnabled`; none is declared. Paseo's built-ins run regardless. Its usage sources (Claude,
+restart, so a plugin is a `plugins.ID` directory source in those settings, with `pluginsEnabled`.
+Paseo never runs a directory source's manifest `build` and compiles it in memory, so the source
+is a store path carrying its runtime `node_modules`: [Better Paseo](https://paseo.sh/plugins/roundreddot/better-paseo)
+(a Tasks board for every agent and a compact chat timeline) is `pkgs/better-paseo.nix`, in `pins`
+for its npm hash. It reads the conversations, tool results and the Claude Code and Codex session
+files in the guest, fetches the favicon and title of linked pages, sends conversation excerpts to a
+helper agent to name tasks, and checks GitHub and npm for updates it cannot install; its optional
+translation sends text to a public service or a configured endpoint only on demand.
+[Follow-up](https://paseo.sh/plugins/tomgrin10/follow-up) (an inbox of what every agent needs
+from the operator, and the sidebar that tracks each workspace's pull requests and tasks) and
+[Host monitor](https://paseo.sh/plugins/a31521424/host-monitor) (the guest's CPU, memory, disk and
+network in the sidebar footer, read from `/proc` and `statfs`) need no build, so their sources are
+the `type = "fetch"` pins `paseo-follow-up` and `paseo-kit` (`plugins/host-monitor`). Follow-up
+keeps its state in `~/.paseo/plugin-data/follow-up`, injects agent hooks and an MCP server into
+the sessions, can prompt agents on its own when Auto-send is on (its default, left on because the
+operator relies on it), reads pull requests through `gh` and the GitHub API, and updates itself
+only when installed from npm, so its pin is the only way it moves. `paseo-kit` has no tags, so
+its pin follows the default branch: every update brings whatever was pushed there. All three run
+in the daemon that holds the guest's credentials, so their moves are part of the update read
+([nix](../nix/SKILL.md#package-updates)). Paseo's built-ins run regardless. Its usage sources (Claude,
 Codex, Z.ai, Kimi, MiniMax, Cursor) feed the Usage card that `daemon.usage.enabled` turns on. Its
 opt-in providers (Hermes, goose, fx, Hoplite) stay off until `agents.providers.ID` names one, and
 Hermes would also need its CLI and credentials in this guest. Its tunnel providers publish nothing:

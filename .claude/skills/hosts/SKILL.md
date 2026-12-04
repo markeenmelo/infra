@@ -58,7 +58,8 @@ A firmware update changes PCR 7: reseal with the last command plus `--wipe-slot=
 installer is unsigned, so a reinstall turns Secure Boot off, installs with the carried keys, turns
 it back on and seals the new LUKS header with the last command.
 
-`wake.nix` powers on bastion and beast by Wake-on-LAN, from home only, and edge through the Oracle API; the
+`wake.nix` powers on edge through the Oracle API; bastion and beast wake by Wake-on-LAN from the UniFi
+console (unifi.ui.com), which sends the packet from the gateway and so works away from home; the
 command is in [operating: deploy](../operating/deploy.md).
 
 What runs on a host lives elsewhere: bastion's apps in the [services skill](../services/SKILL.md),
