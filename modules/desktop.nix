@@ -4,17 +4,23 @@ let
   inherit (config.flake.modules.nixos) home-manager;
 in
 {
-  flake.modules.nixos.home-manager = {
-    imports = [ inputs.home-manager.nixosModules.home-manager ];
-    home-manager = {
-      backupFileExtension = "backup";
-      overwriteBackup = true;
-      # shortcut: Home Manager master trails nixpkgs unstable after a branch-off and warns on every evaluation; drop once their versions match again
-      sharedModules = [ { home.enableNixpkgsReleaseCheck = false; } ];
-      useGlobalPkgs = true;
-      useUserPackages = true;
+  flake.modules.nixos.home-manager =
+    { config, lib, ... }:
+    {
+      imports = [ inputs.home-manager.nixosModules.home-manager ];
+      home-manager = {
+        backupFileExtension = "backup";
+        overwriteBackup = true;
+        # shortcut: Home Manager master trails nixpkgs unstable after a branch-off and warns on every evaluation; drop once their versions match again
+        sharedModules = [ { home.enableNixpkgsReleaseCheck = false; } ];
+        useGlobalPkgs = true;
+        useUserPackages = true;
+      };
+      systemd.services.nix-gc.serviceConfig.ExecStartPre = lib.mapAttrsToList (
+        _: user:
+        "-${lib.getExe' config.nix.package "nix-env"} --profile ${user.xdg.stateHome}/nix/profiles/home-manager --delete-generations +2"
+      ) config.home-manager.users;
     };
-  };
 
   flake.modules.nixos.desktop =
     { config, pkgs, ... }:

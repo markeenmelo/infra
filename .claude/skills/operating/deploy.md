@@ -38,7 +38,7 @@ Bitwarden prompt. That is accepted: Nix refuses remote builds from an untrusted 
 an admin client. `cache-client` and `remote-builds` read bastion's niks3 cache, so a cleaned store refills
 from bastion instead of rebuilding.
 Every host keeps its two newest system generations and collects the rest weekly
-([base.nix](../../../modules/base.nix)) through `nix-gc`, which first deletes the older system generations.
+([base.nix](../../../modules/base.nix)) through `nix-gc`, which first deletes the older system generations, and on the desktops the older Home Manager generations ([desktop.nix](../../../modules/desktop.nix)).
 The binary cache ([services: niks3](../services/niks3.md)) keeps what
 bastion built, since builds are uploaded as they finish.
 
