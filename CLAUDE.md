@@ -76,7 +76,8 @@ service restarts, `tailscale serve`, file changes).
   evidence that nothing needs to change.
 - Only the operator merges ([forgejo.nix](modules/forgejo.nix)). When a round brings no new
   finding and every required check passes, report the pull request as ready, naming the reviewed
-  commit and any finding declined rather than fixed.
+  commit and any finding declined rather than fixed, and whether it changes `.forgejo/`, whose
+  own statuses then prove nothing.
 
 ## Method
 

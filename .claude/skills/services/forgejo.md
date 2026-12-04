@@ -75,8 +75,8 @@ rather than `actions/checkout`, so no third-party action runs on bastion. `revie
 with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
 through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` that
 `forgejo-config` sets from `agents/claude-token` (below). Forgejo reports a skipped job as `skipped`, which branch protection
-counts as passing, so `review` never skips itself on a pull request that could merge: it fails on a fork's pull request and on
-a draft, whose review runs on the first push after it is marked ready, and runs on every push. Jobs work under `/var/cache/forgejo-runner`, which
+counts as passing, so `review` never skips itself on a pull request that could merge: it fails on
+a draft, whose review runs on the first push after it is marked ready, and on a fork's pull request (advisory: a fork can drop that step from its copy of the workflow), and runs on every push. Jobs work under `/var/cache/forgejo-runner`, which
 systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists it in `ExecPaths`:
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy. The runner is `PartOf`, `BindsTo` and `WantedBy` `forgejo.service`: it kept polling a restarted Forgejo without picking up jobs, so it stops whenever Forgejo leaves the active state, a crash included, and starts and restarts with it; a job running then is lost.
@@ -152,4 +152,4 @@ the repository is public on GitHub too, and the forge answers only the tailnet a
 The forge is primary and nobody pushes `main` directly, the operator included: it changes only by
 merging a pull request, which only the operator may merge, once `check` and `review` pass on its
 head and its branch is up to date with `main`, so two pull requests cannot break it together. Agents, the `agents` account included, push branches and open pull requests but cannot
-merge. The status names are Forgejo's `WORKFLOW / JOB (EVENT)`.
+merge. Both required checks run from the workflow files at the pull request's head, so on a pull request that changes `.forgejo/` a green status proves nothing: the operator reads those files before merging. The status names are Forgejo's `WORKFLOW / JOB (EVENT)`.
