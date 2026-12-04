@@ -615,15 +615,6 @@ in
                   ];
                 }
               ];
-              # shortcut: Grafana keeps a provisioned rule that leaves the file; drop this once one deploy has deleted them
-              rules.settings.deleteRules = map (title: { uid = ruleUid title; }) [
-                "Vulnerability scan stale bastion"
-                "Vulnerability scan stale edge"
-                "Critical vulnerabilities"
-                "Arr health issue"
-                "Unexpected certificate"
-                "Certificate watch stale"
-              ];
               rules.settings.groups = [
                 {
                   orgId = 1;
