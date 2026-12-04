@@ -75,8 +75,8 @@ rather than `actions/checkout`, so no third-party action runs on bastion. `revie
 with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
 through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` that
 `forgejo-config` sets from `agents/claude-token` (below). Forgejo reports a skipped job as `skipped`, which branch protection
-counts as passing, so `review` never skips itself on a pull request that could merge: it fails on
-a draft, whose review runs on the first push after it is marked ready, and runs on every push. Its second job, `pr-agent`, is not a required check: it skips drafts, so a draft marked ready gets its first `pr-agent` review on the next push, and it runs pr-agent (from [pr-agent.nix](../../../pkgs/pr-agent.nix), on the runner's path) against LiteLLM on `127.0.0.1:4000` ([LiteLLM](litellm.md)) with `LITELLM_KEY`, an Actions secret `forgejo-config` sets from `litellm/master-key`, and posts as the job token; it reads no repository or global settings file, so a pull request cannot change its model, endpoint or limits. Jobs work under `/var/cache/forgejo-runner`, which
+counts as passing, so `review` never skips itself on a pull request that could merge: it fails on a fork's pull request and on
+a draft, whose review runs on the first push after it is marked ready, and runs on every push. Jobs work under `/var/cache/forgejo-runner`, which
 systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists it in `ExecPaths`:
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy. The runner is `PartOf`, `BindsTo` and `WantedBy` `forgejo.service`: it kept polling a restarted Forgejo without picking up jobs, so it stops whenever Forgejo leaves the active state, a crash included, and starts and restarts with it; a job running then is lost.
@@ -133,7 +133,7 @@ sweeps any `config-` token a killed run left, so no admin token is kept. It sets
 [forgejo.nix](../../../modules/forgejo.nix), the agents module's part (`agents` restricted,
 non-admin and unable to create repositories, and every `agents` token older than the one in
 `agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
-`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`, and the LiteLLM module's `LITELLM_KEY` from `litellm/master-key`. It keeps the push mirror that
+`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`. It keeps the push mirror that
 copies `main`, and only `main`, to GitHub on every merge and every 8 hours: it recreates the
 mirror (the new one first, then the old ones deleted) and asks for a sync when not exactly one points at GitHub, when that one's branch filter or sync
 on commit differ from the module's, or when the declared settings or `forgejo/github-mirror-token`,
@@ -141,7 +141,7 @@ the operator's fine-grained GitHub token, which Forgejo never returns, change fr
 `/srv/forgejo/github-mirror.sha256` records once Forgejo has accepted that request. The sync itself runs later, so a push
 GitHub refuses is not retried by the next run; its error shows only in the mirror settings. Forgejo pushes it with `git push -f --mirror` and refspecs
 for `main` and tags alone, so a commit made on GitHub's `main` is lost at the next sync, and every
-other GitHub branch, `dev` included, and every tag the forge lacks are deleted; GitHub's rulesets must let the token's account
+other GitHub branch and every tag the forge lacks are deleted; GitHub's rulesets must let the token's account
 force-push `main` and delete branches, or the sync fails after updating `main`, and the GitHub repository keeps Actions, Issues, Wiki, Projects and Dependabot off and must never be archived, which refuses every push. It also keeps `marcos/infra` public, which prebuild reads
 without a token. That needs `REQUIRE_SIGNIN_VIEW` off, which opens the whole instance to anyone who
 reaches the LAN proxy, the tailnet and every LAN segment that reaches bastion, without signing in:
@@ -149,21 +149,7 @@ the explore pages and the account list, `agents` included, and every public repo
 Actions logs and artifacts. The operator decided that exposure over a read token for prebuild:
 the repository is public on GitHub too, and the forge answers only the tailnet and the LAN.
 
-The forge is primary and nobody pushes `dev` or `main` directly, the operator included: both
-change only by merging a pull request. `main` merges only by the operator after the operator's
-approval, with `linux` among its checks; `dev` takes any writer's merge once `guard`, `eval` and
-`review` pass, unless the pull request changes a path in `owned`, the `protected_file_patterns` of
-`dev`. Forgejo refuses that merge to everyone, and the operator, an instance admin, merges it
-with `force_merge`, which is also how such a pull request is merged from the API. `force_merge`
-skips the whole protection check, required statuses included, so the operator merges it only once
-`guard`, `eval` and `review` have passed on its head; auto-merge does not bypass the patterns, since
-Forgejo checks protection again, without `force_merge`, when it merges. The same
-patterns refuse a direct push changing such a path, admins included. They are Forgejo's globs
-(gobwas, `.` and `/` as separators, matched lowercased), so the unowned `.claude/skills/` is carved
-out of `.claude/` with alternatives. Forgejo lists a pull request's or a push's paths with a plain
-`git diff --name-only`, which names a renamed file only by its new path, so moving an owned file out
-of `owned` would pass; `diff.renames = false` in `[git.config]` makes it name both, and the web
-diff, which passes `-M` itself, still shows renames. `merge.renames = true` is pinned beside it,
-since merges otherwise inherit `diff.renames` and a pull request that moves a file edited on `dev`
-would conflict. Approvals on both branches are dismissed by a new commit. The
-status names are Forgejo's `WORKFLOW / JOB (EVENT)`.
+The forge is primary and nobody pushes `main` directly, the operator included: it changes only by
+merging a pull request, which only the operator may merge, once `check` and `review` pass on its
+head and its branch is up to date with `main`, so two pull requests cannot break it together. Agents, the `agents` account included, push branches and open pull requests but cannot
+merge. The status names are Forgejo's `WORKFLOW / JOB (EVENT)`.

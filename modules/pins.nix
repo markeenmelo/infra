@@ -37,7 +37,7 @@ _: {
         touch $out
       '';
       apps.update = {
-        meta.description = "update: move every tack pin, then run update-pins and trust, each in a fresh evaluation that reads the moved pins";
+        meta.description = "update: move every tack pin, then run update-pins in a fresh evaluation that reads the moved pins";
         program = pkgs.writeShellApplication {
           name = "update";
           runtimeInputs = [ pkgs.git ];
@@ -45,7 +45,6 @@ _: {
             cd "$(git rev-parse --show-toplevel)"
             nix run .#tack -- update
             nix run .#update-pins
-            nix run .#trust
           '';
         };
       };

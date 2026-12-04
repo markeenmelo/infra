@@ -16,7 +16,7 @@ to be read; nothing here is meant to be reused as is.
 
 ## Quick start
 
-The dev shell provides `sops`, `openssl`, `mkpasswd`, `jaq` (jq in Rust), the formatter and the git hooks of [git-hooks.nix](https://github.com/cachix/git-hooks.nix), which it installs in this repository: treefmt, deadnix, statix, checks for merge markers, large files, case conflicts, symlinks, shebangs, private keys and secrets (ripsecrets), valid JSON, TOML and YAML, trailing whitespace and final newlines, Nix diagnostics (nil, nixf-diagnose), OpenTofu lint (tflint), workflow schema (action-validator), Markdown lint (rumdl) and pinned source links (check-vcs-permalinks) on commit, a Conventional Commits message, and no commit straight on `dev` or `main`. Each task
+The dev shell provides `sops`, `openssl`, `mkpasswd`, `jaq` (jq in Rust), the formatter and the git hooks of [git-hooks.nix](https://github.com/cachix/git-hooks.nix), which it installs in this repository: treefmt, deadnix, statix, checks for merge markers, large files, case conflicts, symlinks, shebangs, private keys and secrets (ripsecrets), valid JSON, TOML and YAML, trailing whitespace and final newlines, Nix diagnostics (nil, nixf-diagnose), OpenTofu lint (tflint), workflow schema (action-validator), Markdown lint (rumdl) and pinned source links (check-vcs-permalinks) on commit, a Conventional Commits message, and no commit straight on `main`. Each task
 is a flake app (`nix flake show` lists them with a description) or a Nix command:
 
 ```sh
@@ -25,8 +25,7 @@ nix eval --json .#nixosConfigurations --apply 'builtins.mapAttrs (_: host: host.
 nix flake check --no-build --all-systems --option allow-import-from-derivation false
                                    # the two lines above: evaluate every host and every check, building nothing
 nix fmt                            # format every file
-nix run .#trust                    # rewrite the trust snapshot after changing logins, sudo, a firewall or secrets
-nix run .#update                   # move every pin, then rewrite the trust snapshot
+nix run .#update                   # move every pin
 nh os switch .                     # switch the laptop you are on to this checkout
 nix run .#deploy -- bastion        # activate the committed checkout on bastion over the tailnet
 nix run .#tofu -- unifi plan       # plan an OpenTofu project
@@ -123,14 +122,8 @@ itself, and CI builds it only once [check.yml](.forgejo/workflows/check.yml) has
 
 ## CI
 
-[check.yml](.forgejo/workflows/check.yml) runs on bastion's Forgejo runner ([services: forgejo](.claude/skills/services/forgejo.md#ci-runner)) and has two jobs. `eval` runs on every pull request, on `main` and on a manual run: every
-system and check evaluates, the cheap `format`, `secrets`, `links` and `pre-commit` checks build, the trust snapshot is compared, and the OpenTofu
-projects validate; a pull request that changes only Markdown builds just the cheap checks, evaluating nothing else, and skips `linux`, since only those checks read it (`pre-commit` also runs hooks that read no Markdown, but takes seconds, so they come along). `linux` runs
-only on the promotion, the pull request from `dev` into `main`, and on a manual run, and builds every x86_64 check, the unchanged ones already in bastion's store; what it builds, bastion's daemon builds, and the post-build hook uploads it to the binary cache. `main` only moves by merging a promotion, so its push runs `eval` alone, and a manual run (`tea api '/repos/{owner}/{repo}/actions/workflows/check.yml/dispatches' -f ref=main`) builds every check of `main` when a promotion merged with a failed or cancelled `linux`. The aarch64-linux host `edge` is evaluated, not built. The `workstations` deploy group's system closures (`deploy-activate-HOST` and `deploy-schema-HOST`, which hold it) are left out too: bastion's prebuild builds the system itself whenever `main` moves and a failure raises the unit-failure alert, so a broken workstation build is found on `main`, not before. Their other checks still build.
+[check.yml](.forgejo/workflows/check.yml) runs on bastion's Forgejo runner ([services: forgejo](.claude/skills/services/forgejo.md#ci-runner)) on every pull request, on `main` and on a manual run (`tea api '/repos/{owner}/{repo}/actions/workflows/check.yml/dispatches' -f ref=main`): every system and check evaluates, every x86_64 check builds, the unchanged ones already in bastion's store, and the OpenTofu projects validate. What it builds, bastion's daemon builds, and the post-build hook uploads it to the binary cache. The aarch64-linux host `edge` is evaluated, not built.
 
-Changes reach `main` in two steps on the forge, and nobody pushes `dev` or `main` directly: agents and the operator open pull requests into `dev`, which
-[guard.yml](.forgejo/workflows/guard.yml), `eval` and the review bot gate, and one that changes a path in `owned`
-([forgejo.nix](modules/forgejo.nix)) merges only by the operator, once the same checks pass; the operator then approves and
-merges a pull request from `dev` into `main`, where `linux` builds what changed; `main` is what gets deployed.
+Agents and the operator open pull requests into `main`, which `check` and the review bot gate; only the operator merges, and nobody pushes `main` directly. `main` is what gets deployed.
 
 GitHub keeps a copy of `main` alone, which the forge's push mirror updates on every merge ([services: forgejo](.claude/skills/services/forgejo.md#protection-and-settings)).

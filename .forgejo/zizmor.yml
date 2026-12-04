@@ -1,6 +1,3 @@
 rules:
-  dangerous-triggers:
-    ignore:
-      - guard.yml
   excessive-permissions:
     disable: true

@@ -139,14 +139,6 @@ in
           fi
         '';
       };
-      # shortcut: the review job holds the master key, which also opens LiteLLM's admin routes and spends the ChatGPT subscription's quota from any job on bastion, so a same-repo branch that edits review.yml can take it; give the job a model-only virtual key once LiteLLM has a database
-      systemd.services.forgejo-config = lib.mkIf config.services.forgejo.enable {
-        serviceConfig.LoadCredential = [ "litellm-key:${config.sops.secrets.litellm-master-key.path}" ];
-        script = lib.mkAfter ''
-          jaq -n --rawfile value "$CREDENTIALS_DIRECTORY/litellm-key" -f ${pkgs.writeText "actions-secret.jq" ''{data: ($value | rtrimstr("\n"))}''} |
-            api -X PUT "$base/repos/marcos/infra/actions/secrets/LITELLM_KEY" --data @- > /dev/null
-        '';
-      };
       preservation.preserveAt."/persist".directories = [
         {
           directory = "/var/lib/private/litellm";

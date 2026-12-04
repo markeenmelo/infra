@@ -31,8 +31,8 @@ formatters, linters, offline tests and `nix flake check` (if Bash cannot run `ni
 exact command and ask for its output); query live state read-only through the
 Grafana and nixos MCP tools and `tea`; commit in small Conventional Commits (`type(scope): summary`,
 the body saying what changed and why), refactors and features apart; push branches, open pull
-requests into `dev`, answer reviewers and merge a clean round; prepare `deploy HOST` of a
-revision on `main` whose promotion pull request's `check` did not fail (`linux` passed, or was skipped because the promotion changed only Markdown) and whose own `check` run passed (for a host in the `workstations` deploy group, also bastion's `prebuild.service` finished without failing after `main` reached it, since `linux` does not build those systems) and report the command, saying when it changes remote access (SSH, firewall,
+requests into `main` and answer reviewers; prepare `deploy HOST` of a revision on `main` whose
+`check` run passed and report the command, saying when it changes remote access (SSH, firewall,
 Tailscale, users, sudo, deploy config) or data storage and persistence.
 
 **Ask first, naming the exact target and command:** any local activation, reboot, power-off,
@@ -54,11 +54,8 @@ service restarts, `tailscale serve`, file changes).
 
 ## Branches and pull requests
 
-- One branch per change from `dev`: `feat/TOPIC`, `refactor/TOPIC` or `docs/TOPIC`. A structural
+- One branch per change from `main`: `feat/TOPIC`, `refactor/TOPIC` or `docs/TOPIC`. A structural
   change (moving a module, renaming an option, changing the layout) gets its own pull request.
-  [guard.yml](.forgejo/workflows/guard.yml) holds the size limit and which branch goes where; a
-  feature that will pass it is split into stacked pull requests at logical boundaries, proposed
-  before the code is written; a stacked part branches from `dev` once the part below it is merged.
 - A change that cannot be run where it is written (a guest, a boot path, a move of live data) is
   split so the first pull request proves the unknowns on the host without touching what runs,
   logging what it found, and the second does the move.
@@ -67,9 +64,9 @@ service restarts, `tailscale serve`, file changes).
   read their `git log -p` for anything credential-like; a branch that ever held a secret is
   rewritten before its first push. Ask when in doubt, or when the branch changes
   `modules/secrets.nix`. Never force-push a branch someone has reviewed.
-- Pull requests live on the forge (`git.DOMAIN`) and go through `tea`. Open one into `dev` with
+- Pull requests live on the forge (`git.DOMAIN`) and go through `tea`. Open one into `main` with
   the sections in [the template](.forgejo/pull_request_template.md)
-  (`tea pr create --base dev --description-file FILE`), After deploying only when the operator
+  (`tea pr create --base main --description-file FILE`), After deploying only when the operator
   has something to run. The body stays true as commits land.
 - After each push, wait for the `review / claude-code (pull_request)` status to succeed on the
   head commit (`tea api '/repos/{owner}/{repo}/commits/SHA/status'`) with its summary updated
@@ -77,18 +74,9 @@ service restarts, `tailscale serve`, file changes).
   coverage short is not a clean round: report it. Check every finding against the code, an
   evaluation or an experiment; fix what holds and reply on each with the fixing commit or the
   evidence that nothing needs to change.
-- When a round brings no new finding and every required check passes, squash-merge naming the
-  reviewed commit and delete the branch
-  (`tea api '/repos/{owner}/{repo}/pulls/N/merge' -f Do=squash -f head_commit_id=SHA -F delete_branch_after_merge=true`). Builds run
-  only on the promotion and on a manual run ([CI](README.md#ci)), so a build that breaks there is fixed or
-  reverted on `dev` before the promotion merges; a workstation's system builds only in bastion's prebuild once `main` moves, so its breakage is fixed on `dev` after. A promotion merged with a failed or cancelled `linux` leaves its failure in the baseline the next one diffs against, so a manual `check` on `main` ([CI](README.md#ci)) runs before anything on it is deployed. A
-  finding declined rather than fixed, or a change to a path in `owned` ([forgejo.nix](modules/forgejo.nix)),
-  which the forge refuses to merge for anyone but the operator, waits for the operator. So does a skill edit that removes or loosens a rule instead of describing the
-  code it lands with, and a change whose next step needs something only the operator can do or
-  see, such as a deploy or a log from a host.
-- `dev` reaches `main` only by a pull request from `dev` that the operator approves and merges.
-  Open it when `dev` holds a finished change, listing the pull requests it promotes and what the
-  operator deploys after.
+- Only the operator merges ([forgejo.nix](modules/forgejo.nix)). When a round brings no new
+  finding and every required check passes, report the pull request as ready, naming the reviewed
+  commit and any finding declined rather than fixed.
 
 ## Method
 
@@ -100,7 +88,7 @@ service restarts, `tailscale serve`, file changes).
   (a duplicated path merged, a wrong abstraction replaced, dead code deleted), refactor instead of
   adding a guard, a special case or a workaround beside the code that produced the bug. Adding
   code is right only when the existing structure is sound and the fix belongs in it. A refactor
-  that reaches past the pull request's one concern, or would push it over the size limit, lands
+  that reaches past the pull request's one concern lands
   first as its own `refactor/TOPIC` pull request, and the fix follows on top of it. A fix that
   cannot wait for that refactor may land as a stopgap marked `shortcut:`, naming the refactor as
   its upgrade; a `shortcut:` never stands in for a refactor that fits the pull request.
@@ -117,8 +105,7 @@ service restarts, `tailscale serve`, file changes).
   opening the pull request, `nix flake check` naming every affected x86_64 host; a branch that
   changes only Markdown needs the outPath comparison and the `format`, `secrets` and `links` checks. Where
   the whole check cannot run, evaluate each check on its own, build the ones that can run here and say
-  which were not built: CI builds hosts and VM tests only on the `dev` → `main` pull request, so an
-  unbuilt change reaches `dev` unproven.
+  which were not built; CI then builds every x86_64 check ([CI](README.md#ci)).
 - Report exactly what passed, failed and is unknown, and never report green from a partial run. A
   build proves evaluation and closure, not boot, networking, credentials or backups. End with what was not checked and what the operator
   runs next, as exact commands.
@@ -128,7 +115,7 @@ service restarts, `tailscale serve`, file changes).
 
 The pull request reviewer (Claude Code headless in [review.yml](.forgejo/workflows/review.yml),
 which reads this file) reviews the whole diff, including cross-file
-interactions; every diff reaches that vendor, and OpenAI through the `pr-agent` job beside it, accepted for a public repository whose secrets are
+interactions; every diff reaches that vendor, accepted for a public repository whose secrets are
 ciphertext. Prioritize correctness, security and trust boundaries, edge cases, concurrency, data
 loss and persistence, error handling, performance regressions, missing tests, and a fix that adds
 code where the Method section calls for a refactor. Give actionable findings with severity,

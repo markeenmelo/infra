@@ -33,13 +33,10 @@ SABnzbd log in as `marcos` with `arr/password`, which Sonarr and Radarr keep for
 Authelia down, stop the app, set `AuthenticationMethod` to `Forms` in its `config.xml` and start it.
 The `arr` nftables table drops
 anything forwarded through the namespace's bridge and lets only root and Caddy open new
-connections into the namespace, Seerr only to Sonarr and Radarr, and the `exportarr` user only
-to the three arr apps. It also drops every new connection the namespace
+connections into the namespace, and Seerr only to Sonarr and Radarr. It also drops every new connection the namespace
 opens towards bastion itself except to Caddy on the bridge address, where the LAN proxy aborts any
 host but `auth.` from the namespace, so the apps reach no other listener on bastion; replies to bastion's
-own connections pass. One exportarr exporter per app publishes its
-health checks (indexers, download clients, root folders, remote path mappings), which the `Arr
-health issue` alert reports after an hour.
+own connections pass. Each app's System page shows its failing health checks.
 
 Seerr takes requests at `seerr.DOMAIN`, on the LAN and the tailnet, and runs outside the namespace because it
 needs Jellyfin; its database stays in bastion's shared PostgreSQL ([identity](identity.md)); it signs in to Jellyfin as the declared native admin to set itself up, and its Sonarr and Radarr

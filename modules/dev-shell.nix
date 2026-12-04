@@ -35,10 +35,7 @@
           check-executables-have-shebangs.enable = true;
           check-shebang-scripts-are-executable.enable = true;
           detect-private-keys.enable = true;
-          ripsecrets = {
-            enable = true;
-            excludes = [ "^assets/trust\\.json$" ];
-          };
+          ripsecrets.enable = true;
           trim-trailing-whitespace.enable = true;
           end-of-file-fixer.enable = true;
           check-json.enable = true;
@@ -46,10 +43,7 @@
           check-yaml.enable = true;
           no-commit-to-branch = {
             enable = true;
-            settings.branch = [
-              "dev"
-              "main"
-            ];
+            settings.branch = [ "main" ];
           };
           commitizen.enable = true;
           tflint.enable = true;

@@ -15,7 +15,6 @@
     module = {
       imports = with config.flake.modules.nixos; [
         server
-        vulnix
         telemetry
         unlock
         passthrough

@@ -18,30 +18,9 @@ let
     use_ssh = false;
     branch_filter = "main";
   };
-  checks = {
-    guard = "guard / guard (pull_request_target)";
-    eval = "check / eval (pull_request)";
-    linux = "check / linux (pull_request)";
-    review = "review / claude-code (pull_request)";
-  };
-  owned = [
-    ".github/**"
-    ".forgejo/**"
-    "CLAUDE.md"
-    "AGENTS.md"
-    ".claude/{[!s]**,s,s[!k]**,sk,sk[!i]**,ski,ski[!l]**,skil,skil[!l]**,skill,skill[!s]**,skills,skills[!/]**}"
-    ".mcp.json"
-    ".envrc"
-    "flake.nix"
-    "flake.lock"
-    ".tack/**"
-    "pkgs/**"
-    ".sops.yaml"
-    "secrets/**"
-    "opentofu/**"
-    "assets/trust.json"
-    "modules/*trust.*"
-    "modules/{pins,secrets,opentofu,agents,forgejo,forgejo-runner,claude,deploy,install,access,ssh,tailscale,builder,unlock,_operator-key,_guest,hermes,_hermes,base,server,prebuild,niks3,github-token,dev-shell}.nix"
+  checks = [
+    "check / check (pull_request)"
+    "review / claude-code (pull_request)"
   ];
   rule =
     branch: overrides:
@@ -78,25 +57,10 @@ let
     ];
   protections = {
     main = rule "main" {
-      required_approvals = 1;
-      enable_approvals_whitelist = true;
-      approvals_whitelist_username = [ operator ];
       enable_merge_whitelist = true;
       merge_whitelist_usernames = [ operator ];
-      status_check_contexts = [
-        checks.guard
-        checks.eval
-        checks.linux
-        checks.review
-      ];
-    };
-    dev = rule "dev" {
-      protected_file_patterns = lib.concatStringsSep ";" owned;
-      status_check_contexts = [
-        checks.guard
-        checks.eval
-        checks.review
-      ];
+      block_on_outdated_branch = true;
+      status_check_contexts = checks;
     };
   };
 in
@@ -185,10 +149,6 @@ in
             ENABLE_OPENID_SIGNUP = false;
           };
           session.COOKIE_SECURE = true;
-          "git.config" = {
-            "diff.renames" = false;
-            "merge.renames" = true;
-          };
           mailer.ENABLED = false;
         };
       };

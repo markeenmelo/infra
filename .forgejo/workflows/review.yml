@@ -10,7 +10,6 @@ defaults:
 
 jobs:
   claude-code:
-    if: github.event.pull_request.head.repo.full_name == github.repository
     concurrency:
       group: review-claude-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -23,6 +22,11 @@ jobs:
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
+      - name: Fail on a pull request from a fork, which gets no review
+        if: github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "fork: open the pull request from a branch of this repository" >&2
+          exit 1
       - name: Fail on a draft, so its review check blocks the merge until a push once it is ready
         if: github.event.pull_request.draft
         run: |
@@ -109,33 +113,3 @@ jobs:
               "$RUNNER_TEMP/payload.json" > "$RUNNER_TEMP/fallback.json"
             post "$RUNNER_TEMP/fallback.json"
           }
-
-  pr-agent:
-    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
-    concurrency:
-      group: review-pr-agent-${{ github.event.pull_request.number }}
-      cancel-in-progress: true
-    runs-on: bastion
-    timeout-minutes: 30
-    steps:
-      - name: Review with pr-agent through LiteLLM on the operator's ChatGPT subscription
-        env:
-          CONFIG__GIT_PROVIDER: gitea
-          CONFIG__MODEL: openai/gpt-6.2-astra
-          CONFIG__FALLBACK_MODELS: "[]"
-          CONFIG__NO_TEMPERATURE_MODELS: '["gpt-6.2-astra"]'
-          CONFIG__USE_REPO_SETTINGS_FILE: "false"
-          CONFIG__USE_GLOBAL_SETTINGS_FILE: "false"
-          CONFIG__CUSTOM_MODEL_MAX_TOKENS: "256000"
-          IGNORE__GLOB: '["TODO.md"]'
-          GITEA__URL: ${{ github.server_url }}
-          GITEA__PERSONAL_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          OPENAI__API_BASE: http://127.0.0.1:4000
-          OPENAI__KEY: ${{ secrets.LITELLM_KEY }}
-          LITELLM_LOCAL_MODEL_COST_MAP: "True"
-          PR_URL: ${{ github.server_url }}/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          export HOME="$RUNNER_TEMP/home"
-          mkdir -p "$HOME"
-          pr-agent --pr_url "$PR_URL" review

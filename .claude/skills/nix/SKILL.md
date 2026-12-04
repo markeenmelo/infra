@@ -98,10 +98,9 @@ stay outside Nix.
 one that needs only tools stays in `perSystem`. A check made for every NixOS host that runs a
 service goes through [_host-checks.nix](../../../modules/_host-checks.nix) (name, enabled predicate, derivation). Prefer `runCommand` assertions on generated config
 over `nixosTest`; the VM tests, `storage` in [storage.nix](../../../modules/storage.nix) (`storage-perlless` for the
-edge) and `deploy-sudo` in [deploy.nix](../../../modules/deploy.nix), need KVM, which the linux CI job enables. The `apps` check builds
+edge) and `deploy-sudo` in [deploy.nix](../../../modules/deploy.nix), need KVM, which the CI job enables. The `apps` check builds
 every flake app, which is what runs shellcheck on them, and `format` fails on unformatted Nix, OpenTofu, Luau, shell, TOML, JSON or YAML
-([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`, and on a workflow that actionlint (its shell through shellcheck) or zizmor, offline, rejects; their exceptions are in [actionlint.yaml](../../../.forgejo/actionlint.yaml) and [zizmor.yml](../../../.forgejo/zizmor.yml), which also turns off `excessive-permissions`: Forgejo ignores `permissions` and warns on it. `links` fails on a relative Markdown link whose target is missing. `pre-commit` runs every git hook in `pre-commit.settings.hooks` ([dev-shell.nix](../../../modules/dev-shell.nix)) over the whole tree in a fresh repository; a failure names the hook, and each hook's exclusions sit beside it there (`secrets/` for all, `.tack/default.nix` for deadnix, `.tack/*` and `repeated_keys` for statix, `assets/trust.json` for ripsecrets). The dev shell installs the hooks per worktree, except in a bare repository or one with `core.worktree`, which `extensions.worktreeConfig` would break: prek installs into `prek-hooks` under the worktree's git dir through a worktree `core.hooksPath` set only while it runs, since `git worktree add` copies the worktree config to the new worktree, and the shared `core.hooksPath` points at `prek-dispatch`, which runs the current worktree's hook if it has one. So a worktree that never entered the shell commits without hooks. CI's `pre-commit` check runs only the commit-stage hooks on the tree, not commitizen on commit messages or the branch guard.
-`trust` ([trust.nix](../../../modules/trust.nix)) fails, at evaluation, when [trust.json](../../../assets/trust.json) differs from what [_trust.nix](../../../modules/_trust.nix) reads from every host and each of bastion's guests: one hash per kind of setting that decides who logs in, who becomes root, what the network and the proxy admit and who reads a secret. Those options can be set from any file, so the snapshot turns such a change into an edit of a path that only the operator merges (`owned` in [forgejo.nix](../../../modules/forgejo.nix)). `nix run .#trust` rewrites it (so does `nix run .#update`, as store paths are in the hashes); `nix eval --json .#nixosConfigurations --apply "systems: (($(cat modules/_trust.nix)) systems).clear.HOST.KIND"` shows the value behind a hash. It sees values, not what a unit runs: a changed script passes. A module can replace `checks.trust`, so [check.yml](../../../.forgejo/workflows/check.yml) repeats the comparison itself, with the function read from the file.
+([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`, and on a workflow that actionlint (its shell through shellcheck) or zizmor, offline, rejects; their exceptions are in [actionlint.yaml](../../../.forgejo/actionlint.yaml) and [zizmor.yml](../../../.forgejo/zizmor.yml), which also turns off `excessive-permissions`: Forgejo ignores `permissions` and warns on it. `links` fails on a relative Markdown link whose target is missing. `pre-commit` runs every git hook in `pre-commit.settings.hooks` ([dev-shell.nix](../../../modules/dev-shell.nix)) over the whole tree in a fresh repository; a failure names the hook, and each hook's exclusions sit beside it there (`secrets/` for all, `.tack/default.nix` for deadnix and `.tack/*` and `repeated_keys` for statix). The dev shell installs the hooks per worktree, except in a bare repository or one with `core.worktree`, which `extensions.worktreeConfig` would break: prek installs into `prek-hooks` under the worktree's git dir through a worktree `core.hooksPath` set only while it runs, since `git worktree add` copies the worktree config to the new worktree, and the shared `core.hooksPath` points at `prek-dispatch`, which runs the current worktree's hook if it has one. So a worktree that never entered the shell commits without hooks. CI's `pre-commit` check runs only the commit-stage hooks on the tree, not commitizen on commit messages or the branch guard.
 What CI builds when: [README](../../../README.md#ci). A package that filters a source into the store while it is evaluated (a Python workspace read from a filtered copy of its source) cannot be evaluated read-only, so [check.yml](../../../.forgejo/workflows/check.yml) and the README's check commands evaluate every host's system once before `nix flake check --no-build`. Assertions guard
 independently contributed policy, never a value against the expression that produced it.
 
@@ -120,7 +119,7 @@ repository's. Comments follow [CLAUDE.md](../../../CLAUDE.md).
 
 `nix run .#update` ([pins.nix](../../../modules/pins.nix)) is the only updater: it runs `tack update`, which moves a pin with a `tag` template
 to its newest matching release tag and every other pin to its branch head (on a host with the
-GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, each in a fresh evaluation that reads the moved pins, the `update-pins` app and `trust`. nix-update bumps each `pkgs/NAME.nix` in `pins` with its
+GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. nix-update bumps each `pkgs/NAME.nix` in `pins` with its
 hashes, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
 (Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The operator reads the
@@ -139,16 +138,6 @@ dependencies). Never hand-edit
 `pins.lock.json`: the resolver fetches a locked input by `narHash`, so a revision bump without its
 hash keeps the old tree where cached and fails elsewhere; `nix run .#tack -- update PIN` instead. Each pin keeps its
 own version literal so only that line is rewritten.
-
-[vulnix.nix](../../../modules/vulnix.nix) scans each server's deployed runtime closure (`/run/current-system`) against
-NIST's CVEs, ten minutes after boot and weekly (the servers import it; the workstations
-are not scanned), and logs each finding and a `vulnix: report critical=N all=M` line, which Loki
-holds; Grafana alerts when a report counts packages at CVSS 9 or higher or unscored, and when a host
-has logged none for 8 days. vulnix matches by name and version, so most matches are
-another project with the same name or a CVE nixpkgs already patches. A confirmed false positive
-or an accepted risk goes in [vulnix.toml](../../../vulnix.toml) as a section per package with
-`cve`, `comment` and an `until` date, so it comes back for review; a real one is fixed by the
-update that carries the patch.
 
 ## Refactor check
 

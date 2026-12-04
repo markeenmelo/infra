@@ -3,11 +3,6 @@ let
   inherit (config.flake.modules.nixos) nixflix postgresql;
   inherit (config.fleet) domain;
   secretDir = "/run/arr-secrets";
-  exporterPorts = {
-    sonarr = 19708;
-    radarr = 19709;
-    prowlarr = 19710;
-  };
   seerrApps = [
     "sonarr"
     "radarr"
@@ -306,14 +301,11 @@ let
       ];
       hostUnits = {
         sonarr-api-key = [
-          "prometheus-exportarr-sonarr-exporter"
           "seerr"
         ];
         radarr-api-key = [
-          "prometheus-exportarr-radarr-exporter"
           "seerr"
         ];
-        prowlarr-api-key = [ "prometheus-exportarr-prowlarr-exporter" ];
         seerr-api-key = [ "seerr" ];
       };
       appHeld = [
@@ -403,29 +395,6 @@ let
         ))
       ];
 
-      users.users.exportarr = {
-        isSystemUser = true;
-        uid = 357;
-        group = "exportarr";
-      };
-      users.groups.exportarr.gid = 357;
-      services.prometheus.exporters = lib.listToAttrs (
-        map (
-          name:
-          lib.nameValuePair "exportarr-${name}" {
-            enable = true;
-            url = "http://${namespaceAddress}:${toString (appPort name)}";
-            apiKeyFile = secret "${name}-api-key";
-            environment.INTERFACE = "127.0.0.1";
-            port = exporterPorts.${name};
-            user = "exportarr";
-            group = "exportarr";
-          }
-        ) apps
-      );
-      fleet.scrapeTargets = lib.mapAttrs' (
-        name: port: lib.nameValuePair "exportarr-${name}" port
-      ) exporterPorts;
       fleet.web.apps = lib.mkMerge [
         (lib.genAttrs apps (name: {
           port = appPort name;
@@ -471,7 +440,6 @@ let
           chain output {
             type filter hook output priority -150; policy accept;
             ${toApps seerrApps config.users.users.${config.nixflix.seerr.user}.uid}
-            ${toApps apps config.users.users.exportarr.uid}
             ct state new oifname "${vpn}-br" meta skuid != { ${
               lib.concatMapStringsSep ", " toString (
                 [ 0 ] ++ lib.optional config.services.caddy.enable config.users.users.caddy.uid
@@ -487,9 +455,6 @@ let
         restartTriggers = [ config.systemd.units."${unit}.service".unit ];
       });
       systemd.services = lib.mkMerge [
-        (lib.genAttrs (map (name: "prometheus-exportarr-${name}-exporter") apps) (_: {
-          serviceConfig.DynamicUser = false;
-        }))
         (lib.genAttrs (map (name: "seerr-${name}") seerrApps) (unit: {
           wantedBy = lib.mkForce [ ];
           restartIfChanged = false;

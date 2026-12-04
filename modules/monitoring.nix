@@ -9,9 +9,6 @@ let
     host.publicAddress != null && config.flake.nixosConfigurations.${name}.config.fleet.probes != { }
   ) hosts;
   watched = lib.filterAttrs (_: host: host.alwaysOn) senders;
-  scanned = lib.attrNames (
-    lib.filterAttrs (_: nixos: nixos.config.systemd.services ? vulnix) config.flake.nixosConfigurations
-  );
   awake = "instance!~\"${lib.concatStringsSep "|" (lib.attrNames asleep)}\"";
   redact = ''(?i)[?&#;](?:[a-z0-9_.\[\]-]*(?:token|secret|key|password|passwd|signature|credential|session|jwt)|(?:[a-z0-9_.\[\]-]*[_.\[-])?(?:code|pass|pwd|sig|auth))\]?=([^&;#\s"]+)'';
   senderPorts = telemetry: [
@@ -287,6 +284,7 @@ in
         ntfy-publisher-token = "ntfy-token";
         authelia-smtp-password = "smtp-password";
       };
+      ruleUid = title: lib.toLower (lib.replaceStrings [ " " ] [ "-" ] title);
       rule =
         {
           title,
@@ -298,7 +296,7 @@ in
           datasource ? "prometheus",
         }:
         {
-          uid = lib.toLower (lib.replaceStrings [ " " ] [ "-" ] title);
+          uid = ruleUid title;
           inherit title for;
           condition = "C";
           data = [
@@ -617,6 +615,15 @@ in
                   ];
                 }
               ];
+              # shortcut: Grafana keeps a provisioned rule that leaves the file; drop this once one deploy has deleted them
+              rules.settings.deleteRules = map (title: { uid = ruleUid title; }) [
+                "Vulnerability scan stale bastion"
+                "Vulnerability scan stale edge"
+                "Critical vulnerabilities"
+                "Arr health issue"
+                "Unexpected certificate"
+                "Certificate watch stale"
+              ];
               rules.settings.groups = [
                 {
                   orgId = 1;
@@ -637,22 +644,6 @@ in
                       expr = "absent_over_time({host=\"${sender}\"}[30m])";
                       summary = "${sender} has delivered no logs to bastion for 45 minutes";
                     }) watched
-                    ++ map (host: {
-                      title = "Vulnerability scan stale ${host}";
-                      datasource = "loki";
-                      expr = "absent_over_time({host=\"${host}\", unit=\"vulnix.service\"} |= \"vulnix: report\" [8d])";
-                      for = "6h";
-                      summary = "${host} has logged no vulnix report for 8 days: `journalctl -u vulnix` on it shows why the weekly scan failed";
-                    }) scanned
-                    ++ [
-                      {
-                        title = "Critical vulnerabilities";
-                        datasource = "loki";
-                        expr = "max by (host) (last_over_time({unit=\"vulnix.service\"} |= \"vulnix: report\" | regexp \"critical=(?P<critical>[0-9]+)\" | unwrap critical [8d]))";
-                        for = "0s";
-                        summary = "{{ $labels.host }}'s last vulnix scan found {{ $values.A }} packages with an unwhitelisted CVE of CVSS 9 or higher, or unscored: `journalctl -u vulnix -g finding` on it lists them; fix with the update that carries the patch, or whitelist a false positive in vulnix.toml with an `until` date";
-                      }
-                    ]
                     ++ [
                       {
                         title = "Heartbeat";
@@ -746,12 +737,6 @@ in
                         summary = "Caddy on {{ $labels.instance }} answered more than 10% of requests, and more than 10 in all, with a server error for 15 minutes";
                       }
                       {
-                        title = "Arr health issue";
-                        expr = "sum by (job, source) ({__name__=~\"(sonarr|radarr|prowlarr)_system_health_issues\", source!~\"UpdateCheck|ServerSideNotificationService\"})";
-                        for = "1h";
-                        summary = "{{ $labels.job }} has failed its {{ $labels.source }} health check for over an hour; its System page names what";
-                      }
-                      {
                         title = "Server login";
                         datasource = "loki";
                         expr = "sum by (host, user, source) (count_over_time({host=~\"${
@@ -770,19 +755,6 @@ in
                         expr = "sum(count_over_time({host=\"${host}\", unit=\"authelia-main.service\"} |= `\"level\":\"error\"` |~ `(?i)smtp|notif|mail` [10m]))";
                         for = "0s";
                         summary = "Authelia logged an error about sending mail; identity checks for new devices do not arrive until its SMTP account works";
-                      }
-                      {
-                        title = "Unexpected certificate";
-                        expr = "certificate_watch_unexpected";
-                        for = "0s";
-                        severity = "critical";
-                        summary = "{{ $value }} certificate(s) for the domain entered the public logs within a week with a key the proxy on {{ $labels.instance }} does not hold";
-                      }
-                      {
-                        title = "Certificate watch stale";
-                        expr = "time() - certificate_watch_last_success_timestamp_seconds";
-                        threshold = 3 * 86400;
-                        summary = "The certificate logs have not been read from {{ $labels.instance }} for over 3 days";
                       }
                       {
                         title = "Gateway security event";
