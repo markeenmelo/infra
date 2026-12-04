@@ -76,7 +76,7 @@ with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as 
 through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` that
 `forgejo-config` sets from `agents/claude-token` (below). Forgejo reports a skipped job as `skipped`, which branch protection
 counts as passing, so `review` never skips itself on a pull request that could merge: it fails on
-a draft, whose review runs on the first push after it is marked ready, and runs on every push. Jobs work under `/var/cache/forgejo-runner`, which
+a draft, whose review runs on the first push after it is marked ready, and runs on every push. Its second job, `pr-agent`, is not a required check: it skips drafts, so a draft marked ready gets its first `pr-agent` review on the next push, and it runs pr-agent (from [pr-agent.nix](../../../pkgs/pr-agent.nix), on the runner's path) against LiteLLM on `127.0.0.1:4000` ([LiteLLM](litellm.md)) with `LITELLM_KEY`, an Actions secret `forgejo-config` sets from `litellm/master-key`, and posts as the job token; it reads no repository or global settings file, so a pull request cannot change its model, endpoint or limits. Jobs work under `/var/cache/forgejo-runner`, which
 systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists it in `ExecPaths`:
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy. The runner is `PartOf`, `BindsTo` and `WantedBy` `forgejo.service`: it kept polling a restarted Forgejo without picking up jobs, so it stops whenever Forgejo leaves the active state, a crash included, and starts and restarts with it; a job running then is lost.
@@ -133,7 +133,7 @@ sweeps any `config-` token a killed run left, so no admin token is kept. It sets
 [forgejo.nix](../../../modules/forgejo.nix), the agents module's part (`agents` restricted,
 non-admin and unable to create repositories, and every `agents` token older than the one in
 `agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
-`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`. It keeps the push mirror that
+`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`, and the LiteLLM module's `LITELLM_KEY` from `litellm/master-key`. It keeps the push mirror that
 copies `main`, and only `main`, to GitHub on every merge and every 8 hours: it recreates the
 mirror (the new one first, then the old ones deleted) and asks for a sync when not exactly one points at GitHub, when that one's branch filter or sync
 on commit differ from the module's, or when the declared settings or `forgejo/github-mirror-token`,

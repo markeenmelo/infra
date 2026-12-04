@@ -63,6 +63,7 @@ in
         path = [
           config.nix.package
           inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
+          (pkgs.callPackage ../pkgs/pr-agent.nix { })
           pkgs.bash
           pkgs.coreutils
           pkgs.curl

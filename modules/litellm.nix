@@ -32,7 +32,10 @@ in
             key = "litellm/chatgpt-auth";
             restartUnits = [ "litellm.service" ];
           };
-          litellm-master-key.key = "litellm/master-key";
+          litellm-master-key = {
+            key = "litellm/master-key";
+            restartUnits = [ "forgejo-config.timer" ];
+          };
         };
         templates."litellm.env" = {
           content = "LITELLM_MASTER_KEY=${config.sops.placeholder.litellm-master-key}\n";
@@ -113,6 +116,14 @@ in
             }
           fi
           jaq -er '"\(.model) answered: \(.choices[0].message.content // error("no answer in \(.)"))"' <<< "$reply"
+        '';
+      };
+      # shortcut: the review job holds the master key, which also opens LiteLLM's admin routes, so a same-repo branch that edits review.yml can take it; give the job a model-only virtual key once LiteLLM has a database
+      systemd.services.forgejo-config = lib.mkIf config.services.forgejo.enable {
+        serviceConfig.LoadCredential = [ "litellm-key:${config.sops.secrets.litellm-master-key.path}" ];
+        script = lib.mkAfter ''
+          jaq -n --rawfile value "$CREDENTIALS_DIRECTORY/litellm-key" -f ${pkgs.writeText "actions-secret.jq" ''{data: ($value | rtrimstr("\n"))}''} |
+            api -X PUT "$base/repos/marcos/infra/actions/secrets/LITELLM_KEY" --data @- > /dev/null
         '';
       };
       preservation.preserveAt."/persist".directories = [

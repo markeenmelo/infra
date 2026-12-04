@@ -6,7 +6,6 @@ Work the operator wants done. An item leaves this file in the pull request that 
   sandboxing and a MicroVM.
 - **Personal project deployments:** automated deployment of personal projects, in the manner of
   Dokploy or Coolify.
-- **pr-agent:** run it as a pull request reviewer on the ChatGPT Plus subscription.
 - **Automatic server deploys:** servers deploy without the operator running the command.
 - **Forgejo OIDC source:** the OIDC CLI runs only when the authentication source's settings or
   secret change, narrowing the `shortcut:` in [forgejo.nix](modules/forgejo.nix), since Forgejo

@@ -31,7 +31,7 @@ Two, in `secrets/hosts/bastion.yaml`. A change to either restarts `litellm`.
   This sign-in is LiteLLM's alone: never copy Hermes' or Codex CLI's `auth.json` here, or one
   refresh breaks the other.
 
-- `litellm/master-key`: the key clients send as `Authorization: Bearer`. Generate a new one with
+- `litellm/master-key`: the key clients send as `Authorization: Bearer`. `forgejo-config` also copies it into the `LITELLM_KEY` Actions secret of `marcos/infra` for the `pr-agent` review job ([Forgejo](forgejo.md)), so a change reruns `forgejo-config`. Generate a new one with
   `printf '"sk-%s"' "$(openssl rand -hex 32)" | sops set --value-stdin secrets/hosts/bastion.yaml '["litellm"]["master-key"]'`.
 
 ## Probe

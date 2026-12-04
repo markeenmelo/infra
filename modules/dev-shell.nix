@@ -149,6 +149,12 @@
         };
       };
       devShells.default = pkgs.mkShellNoCC {
+        dispatch = pkgs.writeScript "prek-dispatch" ''
+          #!/bin/sh
+          hook="$(git rev-parse --absolute-git-dir)/prek-hooks/''${0##*/}"
+          [ -x "$hook" ] || exit 0
+          exec "$hook" "$@"
+        '';
         packages = [
           config.formatter
           pkgs.jaq
@@ -163,12 +169,19 @@
             [ "$(git config --local --get core.bare)" != true ] && ! git config --local --get core.worktree > /dev/null; then
             common=$(git rev-parse --path-format=absolute --git-common-dir)
             hooks=$(git rev-parse --absolute-git-dir)/prek-hooks
-            git config extensions.worktreeConfig true
-            git config --worktree core.hooksPath "$hooks"
             link=$(git rev-parse --show-toplevel)/.pre-commit-config.yaml
             [ -e "$hooks/pre-commit" ] || { [ ! -L "$link" ] || rm "$link"; }
-            ${config.pre-commit.installationScript}
-            git config --local core.hooksPath "$common/no-hooks"
+            git config extensions.worktreeConfig true
+            (
+              trap 'git config --worktree --unset-all core.hooksPath' EXIT
+              git config --worktree core.hooksPath "$hooks"
+              ${config.pre-commit.installationScript}
+            )
+            mkdir -p "$common/prek-dispatch"
+            for h in "$hooks"/*; do
+              [ ! -e "$h" ] || install -m 0755 "$dispatch" "$common/prek-dispatch/''${h##*/}"
+            done
+            git config --local core.hooksPath "$common/prek-dispatch"
             nix-store --add-root "$(git rev-parse --absolute-git-dir)/prek" --realise ${config.pre-commit.settings.package} > /dev/null
             grep -qxF /.pre-commit-config.yaml "$common/info/exclude" 2> /dev/null ||
               echo /.pre-commit-config.yaml >> "$common/info/exclude"

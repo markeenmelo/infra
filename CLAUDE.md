@@ -128,7 +128,7 @@ service restarts, `tailscale serve`, file changes).
 
 The pull request reviewer (Claude Code headless in [review.yml](.forgejo/workflows/review.yml),
 which reads this file) reviews the whole diff, including cross-file
-interactions; every diff reaches that vendor, accepted for a public repository whose secrets are
+interactions; every diff reaches that vendor, and OpenAI through the `pr-agent` job beside it, accepted for a public repository whose secrets are
 ciphertext. Prioritize correctness, security and trust boundaries, edge cases, concurrency, data
 loss and persistence, error handling, performance regressions, missing tests, and a fix that adds
 code where the Method section calls for a refactor. Give actionable findings with severity,
