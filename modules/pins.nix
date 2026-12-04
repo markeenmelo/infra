@@ -8,7 +8,6 @@ _: {
     }:
     let
       pins = {
-        better-paseo = [ ];
         caddy = [ "--version=skip" ];
       };
       inherit (pkgs) nix-update;

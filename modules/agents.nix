@@ -223,7 +223,6 @@ let
                 enabled = true;
               })
               {
-                better-paseo = "${pkgs.callPackage ../pkgs/better-paseo.nix { }}";
                 follow-up = "${inputs.paseo-follow-up}";
                 host-monitor = "${inputs.paseo-kit}/plugins/host-monitor";
               };
