@@ -34,12 +34,12 @@
     "type": "github",
     "owner": "anthropics",
     "repo": "claude-plugins-official",
-    "rev": "e599fbcef8b361848e833ec5e3f5de10f450dac7",
-    "narHash": "sha256-76urMvBlI2hip2604+HeX6rhKWESXZ7XYnXPHsWEZNU=",
-    "lastModified": 1796246889,
+    "rev": "48f690aaa6388514b36f28fd241e12d7b13f33c9",
+    "narHash": "sha256-QR71Jpn9IjKw91t2qrwTrUAqGWQVEod+V9VSMhKLKpI=",
+    "lastModified": 1796416292,
     "archive": {
-      "hash": "sha256-XQeW7z754vhQtVMzWBhGvrRIZDAhn30HG+hK939zSIg=",
-      "outHash": "sha256-boeTMSbTUXGUFnG4xD9B6zLI0nYEbpwxZrnKnLN+qjU="
+      "hash": "sha256-et/hlLqA1rFEXZJxl/86uMcUJzWiwFrD6X+oNGu+Cn0=",
+      "outHash": "sha256-+Nn9hhXXp46PLX68S2zEzjBIH4ChRXJjSSDPVDdriZ8="
     },
     "public": true
   },
@@ -111,9 +111,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
-    "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
-    "lastModified": 1796309565,
+    "rev": "d1cf0f656eb69a0d2806b8ca8c58eeaabb71de7c",
+    "narHash": "sha256-glxniXYcE4w6t5i0SSfl2iRT1iNcT6n4J52KEZayFDA=",
+    "lastModified": 1796401240,
     "public": true
   },
   "import-tree": {
@@ -139,12 +139,12 @@
     "type": "github",
     "owner": "Jovian-Experiments",
     "repo": "Jovian-NixOS",
-    "rev": "1b668dd737b867260bd74c8059e18675502231c9",
-    "narHash": "sha256-PwGDOfZ6dsx2fA8iu/ZGabxt3SV0Nt5FP4RnHfeiVAw=",
-    "lastModified": 1796276875,
+    "rev": "ca5ef2b0691b9380448b700b2a75ae153ac729c2",
+    "narHash": "sha256-0mAKSAwsyK1m7c4ommR8h+YGflwYkAydcWBlK+n1iU4=",
+    "lastModified": 1796400907,
     "archive": {
-      "hash": "sha256-Bv3xO3Hw5dfx0PPq9FbCRnorJGQbQ+JvFk6167+MpXc=",
-      "outHash": "sha256-+Njr5LVsZkhP8A9XMWncYTecmsmYFsl+tfWxZ+jDkO0="
+      "hash": "sha256-GtPfZPlDoOK9db8BQmhjdiYRok6jA/eTYfJAqwWRAfk=",
+      "outHash": "sha256-4+en3yErzFViyMwnbW2pEDRF+jtoZJcc27uXtg50NOc="
     },
     "public": true
   },
@@ -161,9 +161,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "luciole",
-    "rev": "0c276c85a07aad54c3bae41800bb303b201f97b0",
-    "narHash": "sha256-8qRaWb6zlTNtE8VqUDfF4P7pDaUX28mzwXPzgXFaDt4=",
-    "lastModified": 1796349746,
+    "rev": "793ec86fee62f35a057785e106a3e7b38516ff5d",
+    "narHash": "sha256-8fSCDJ+CJO0WDLL2DWJpmgWo3XXNoGXAjuxj1AZY77g=",
+    "lastModified": 1796418350,
     "public": true
   },
   "microvm": {
@@ -207,9 +207,9 @@
     "type": "github",
     "owner": "kiriwalawren",
     "repo": "nixflix",
-    "rev": "9fb1627a47f6f2daaa2f33602f53d8a4ab873ea9",
-    "narHash": "sha256-VlJVz/2O3IULxN3exAkd9hk+rXaYjtOoXRfYldXgLQA=",
-    "lastModified": 1796327240,
+    "rev": "25a7853cd401f71718778943cf2546324e873df0",
+    "narHash": "sha256-PPWcGw1rvE6zJIe5RQentGeDhV2EEgl8GnRDsjc7VGQ=",
+    "lastModified": 1796399153,
     "public": true
   },
   "nixpkgs": {
@@ -225,12 +225,12 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "community-plugins",
-    "rev": "864aca42e1e38f8b6041f0139455d168049b3ae6",
-    "narHash": "sha256-oF0kdGaqUhd2q4draUFm1BCXARBZWNNba5F6sqTqHio=",
-    "lastModified": 1796347230,
+    "rev": "cf9da3aa62fbb9bbd02b00809fbdb791ec2ddf0f",
+    "narHash": "sha256-KAm1xVe6O/+mk84RfrNSFdU82GnCBeBOhegiG4gFlmM=",
+    "lastModified": 1796392952,
     "archive": {
-      "hash": "sha256-DYxl67Nfe1lb0j88PT4KjDdGfCrlDM2xRlsePcjSAk8=",
-      "outHash": "sha256-9/UeP2AL+hgrIfRXv4q7j6t4Qne0ghGzBmt8clqYs/k="
+      "hash": "sha256-3h7la9AuDh1wo8Ls9t07+n8idVkudKjMNsUWuhWEMx4=",
+      "outHash": "sha256-XUpdBUOr/7HU6rd+JEdKyfMpRLCiEiyJYbDxDclwZxo="
     },
     "public": true
   },
@@ -328,9 +328,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "umbriel",
-    "rev": "b111b9e3ff631a238193ceaf58a1c461d52f2c15",
-    "narHash": "sha256-rD8tTuxLt7kq/7oP5jGvOIKWfe/NqCBINufRKbXu/ew=",
-    "lastModified": 1796346259,
+    "rev": "331e106c1f878e0f9a15d5f48cdfef922af5ecc7",
+    "narHash": "sha256-KBpL5eA7Xk7DGa4NrMuxtdj12NGco0FwgIdzZC59ZKk=",
+    "lastModified": 1796421734,
     "public": true
   },
   "zen-browser": {
