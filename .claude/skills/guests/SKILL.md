@@ -1,6 +1,6 @@
 ---
 name: guests
-description: "The MicroVMs on bastion: the agents guest where Claude Code and the other coding agents run unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds) and the Hermes guest running Nous Research's Hermes Agent behind a Telegram bot on the operator's ChatGPT subscription. Use before touching modules/{agents,claude,hermes,_guest}.nix or the microvm, paseo and hermes-agent inputs, changing what a guest reaches or holds, or debugging a guest's boot, network, sign-in or bot."
+description: "The MicroVM on bastion: the agents guest where Claude Code and the other coding agents run unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds). Use before touching modules/{agents,claude,_guest}.nix or the microvm and paseo inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
 ---
 
 # Guests
@@ -10,9 +10,8 @@ Read the file for the guest you touch; each holds what its module cannot say.
 | File | Guest | Modules |
 |---|---|---|
 | [agents.md](agents.md) | Coding agents, Paseo, the forge token | `agents.nix`, `claude.nix` |
-| [hermes.md](hermes.md) | Hermes Agent behind Telegram | `hermes.nix`, `_hermes.nix` |
 
-Both of bastion's guests are built from [_guest.nix](../../../modules/_guest.nix): the
+bastion's guest is built from [_guest.nix](../../../modules/_guest.nix): the
 cloud-hypervisor guest, its tap and /24, and the nftables table that confines it. Memory: each
 guest's `mem` is a ceiling, not a reservation: the balloon's free page reporting hands pages the
 guest's allocator frees back to bastion, but not its page cache or its memory-backed root, so after a

@@ -28,7 +28,7 @@ Two, in `secrets/hosts/bastion.yaml`. A change to either restarts `litellm`.
   from the last one it installed. From then on, LiteLLM refreshes the sign-in itself and writes
   the new tokens back to that file. The refresh token works only once, so the stored copy goes
   stale after the first refresh. That is fine until the sign-in dies; then store a new one.
-  This sign-in is LiteLLM's alone: never copy Hermes' or Codex CLI's `auth.json` here, or one
+  This sign-in is LiteLLM's alone: never copy Codex CLI's `auth.json` here, or one
   refresh breaks the other.
 
 - `litellm/master-key`: the key clients send as `Authorization: Bearer`. Generate a new one with

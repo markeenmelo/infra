@@ -23,8 +23,7 @@ The guest's Nix store is a read-only image built with bastion, under a writable 
 that matters is pushed. Three images live there: `store.img` (the overlay, deleted before every
 start because the guest's Nix database starts empty), `state.img` (`/var/lib`: the tailnet node,
 the SSH host key) and `home.img` (`/home`). The root is memory and is lost on restart, and builds write their temporary files there. Evaluating
-the whole flake (the README's check commands) fits in the guest's memory; a large build may not, since building
-bastion's hermes runner here filled that root, so where the whole check cannot run here,
+the whole flake (the README's check commands) fits in the guest's memory; a large build may not, so where the whole check cannot run here,
 [CLAUDE.md](../../../CLAUDE.md#method) says what to run instead.
 
 `home.img` outlives every restart, and everything in it is the agent's to write: Claude Code's
@@ -37,13 +36,11 @@ key, in `state.img`, stay.
 
 ## Network
 
-The guest's network and host wiring come from [_guest.nix](../../../modules/_guest.nix), as for
-the hermes guest ([hermes](hermes.md)). Its tap carries a /24 that only
+The guest's network and host wiring come from [_guest.nix](../../../modules/_guest.nix). Its tap carries a /24 that only
 bastion and the guest sit on. The `agents` nftables table drops everything the guest sends to
 bastion itself, to any private, CGNAT, link-local or multicast address, to the tailnet interface
 and over IPv6, and new connections forwarded towards it, and masquerades the rest to the
-internet. The guest resolves through the tailnet's public resolvers. Unlike the other guests it
-keeps its journal off the console (`services.journald.settings.Journal.ForwardToConsole` is
+internet. The guest resolves through the tailnet's public resolvers. It keeps its journal off the console (`services.journald.settings.Journal.ForwardToConsole` is
 forced off), so nothing a process in it logs lands in bastion's journal. `microvm@agents` requires
 `nftables.service`, so the guest does not run without the ruleset: a firewall that fails to load
 keeps it down, and one that is stopped or restarted takes it along. A switch reloads the ruleset

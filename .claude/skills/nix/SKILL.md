@@ -79,7 +79,7 @@ are empty: read `inputs`. A package nixpkgs ships at the same release comes from
 pin (`tack`, `nix-update`, Noctalia and its greeter). One whose upstream flake is ahead of nixpkgs comes from a pin
 following its release tags, unless nixpkgs is close enough that its cached build beats compiling the pin (just-lsp). Where upstream publishes a binary cache, the pin keeps upstream's
 nixpkgs, since the cache holds a package only as built against it, and tracks the branch upstream's CI caches when that is not a tag:
-`llm-agents` (Claude Code, pi, cursor-agent, rtk, Paseo and Hermes from numtide's cache) and
+`llm-agents` (Claude Code, pi, cursor-agent, rtk and Paseo from numtide's cache) and
 noctalia-dev's pins (Umbriel and Luciole from Noctalia's cache). Otherwise the pin is built against our nixpkgs, unless that build is too large to repeat (Zed, Ghostty)
 or upstream says its flake is not for consumers (Tailscale).
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often

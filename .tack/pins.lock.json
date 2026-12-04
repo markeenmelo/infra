@@ -7,7 +7,6 @@
     "easynews-indexer": "github:Sanket9225/Easynews_as_indexer",
     "flake-parts": "github:hercules-ci/flake-parts",
     "git-hooks": "github:cachix/git-hooks.nix",
-    "hermes-agent": "github:NousResearch/hermes-agent",
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
@@ -107,17 +106,6 @@
     "narHash": "sha256-ddfB/7u6gJk6VjxNOZit/MZssPhnFzC8BI5lfp6TuIk=",
     "lastModified": 1795742716,
     "public": true
-  },
-  "hermes-agent": {
-    "type": "github",
-    "owner": "NousResearch",
-    "repo": "hermes-agent",
-    "rev": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
-    "narHash": "sha256-JBD+DHrGYAkJBwvOeD2qgSGCYfSpTbxHUgYkW1hm+jA=",
-    "lastModified": 1796185231,
-    "public": true,
-    "tag": "v0.23.6",
-    "version": "0.23.6"
   },
   "home-manager": {
     "type": "github",

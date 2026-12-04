@@ -26,12 +26,6 @@ type = "fetch"
 url = "github:hercules-ci/flake-parts"
 follows = { nixpkgs-lib = "nixpkgs" }
 
-[inputs.hermes-agent]
-# shortcut: upstream's older v2026.* date tags outrank v0.x under v{version}, widen the template once it releases past 0.x
-url = "github:NousResearch/hermes-agent"
-tag = "v0.{version}"
-follows = { flake-parts = "flake-parts", home-manager = "home-manager", nixpkgs = "nixpkgs" }
-
 [inputs.home-manager]
 url = "github:nix-community/home-manager"
 follows = { nixpkgs = "nixpkgs" }
