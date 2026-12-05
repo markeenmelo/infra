@@ -141,7 +141,8 @@ restarts the guest, through `agents-restart`.
 
 - `agents/claude-token`: the token from `claude setup-token`, exported
   as `CLAUDE_CODE_OAUTH_TOKEN`. It makes model requests only. `/login` instead would hand the
-  guest Remote Control and the account's connectors.
+  guest Remote Control and the account's connectors. JobOps on bastion runs Claude Code on the same token
+  ([jobops](../services/jobops.md)).
 - `agents/{zai,kimi,minimax}-api-key`: pi's keys for the Z.ai Coding Plan, Kimi For Coding and
   MiniMax, exported as `ZAI_API_KEY`, `KIMI_API_KEY` and `MINIMAX_API_KEY`, which pi's built-in
   `zai`, `kimi-coding` and `minimax` providers read. A `/login` credential pi stored in

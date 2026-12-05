@@ -13,15 +13,29 @@ hub=$(git ls-remote https://github.com/crowdsecurity/hub HEAD | cut -f1)
 sed -i "s/hub_branch = \"[0-9a-f]*\"/hub_branch = \"$hub\"/" modules/crowdsec.nix
 grep -qF "hub_branch = \"$hub\"" modules/crowdsec.nix
 
-jobops=modules/jobops.nix
-image=ghcr.io/dakheera47/job-ops
-tag=$(skopeo list-tags "docker://$image" | jaq -er '.Tags[] | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' | sort -V | tail -n1)
-digest=$(skopeo inspect --raw "docker://$image:$tag" |
-  jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest')
-[[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
-sed -i -e "s|# v[0-9.]*, linux/amd64|# $tag, linux/amd64|" -e "s|$image@sha256:[0-9a-f]*|$image@$digest|" "$jobops"
-grep -qF "$image@$digest" "$jobops"
-grep -qF "# $tag, linux/amd64" "$jobops"
+update_jobops() {
+  local jobops=modules/jobops.nix image=ghcr.io/dakheera47/job-ops tag digest claude current
+  tag=$(skopeo list-tags "docker://$image" | jaq -er '.Tags[] | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' | sort -V | tail -n1) || return 1
+  digest=$(skopeo inspect --raw "docker://$image:$tag" |
+    jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest') || return 1
+  [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
+  claude=$(skopeo inspect --config "docker://$image@$digest" | jaq -r '.history[].created_by' |
+    grep -F 'npm install -g @anthropic-ai/claude-code@' | grep -oP 'CLAUDE_CLI_VERSION=\K[0-9][0-9A-Za-z.-]*' | sort -u) || return 1
+  [[ $claude =~ ^[0-9][0-9A-Za-z.-]*$ ]] || return 1
+  current=$(grep -oP '# v[0-9.]+, linux/amd64, Claude Code \K[0-9][0-9A-Za-z.-]*' "$jobops") || return 1
+  if [ "$claude" != "$current" ]; then
+    echo "update-pins: JobOps $tag bundles Claude Code $claude, not $current; left at its pin until the deny list in $jobops is read against the new CLI's tools (services/jobops.md)" >&2
+    return 1
+  fi
+  sed -i -e "s|# v[0-9.]*, linux/amd64, Claude Code $current|# $tag, linux/amd64, Claude Code $claude|" -e "s|$image@sha256:[0-9a-f]*|$image@$digest|" "$jobops" &&
+    grep -qF "$image@$digest" "$jobops" &&
+    grep -qF "# $tag, linux/amd64, Claude Code $claude" "$jobops"
+}
+jobops_failed=0
+update_jobops || {
+  echo "update-pins: the JobOps image was not bumped" >&2
+  jobops_failed=1
+}
 
 dashboards=assets/grafana-dashboards.json
 names=$(jaq -er 'keys[]' "$dashboards")

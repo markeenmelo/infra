@@ -29,7 +29,8 @@ their consumers (`grep -rn sopsFile modules` finds the shared files' readers).
   `marcos` and inspiron keeps its own hash in its host file, so neither holds the hash that opens
   sudo elsewhere.
 - `shared/agents.yaml`: the hosted model credentials of the agents guest
-  ([guests: agents](../guests/agents.md#credentials)).
+  ([guests: agents](../guests/agents.md#credentials)); JobOps on bastion reads its Claude token too
+  ([jobops](../services/jobops.md)).
 - `shared/github.yaml`: the workstations' `nix-access-tokens` line
   ([github-token.nix](../../../modules/github-token.nix)); the agent guest does not hold it.
 - `shared/crowdsec.yaml`: the edge bouncer's read-only key ([proxy skill](../proxy/SKILL.md)).

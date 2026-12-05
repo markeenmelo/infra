@@ -10,11 +10,60 @@ in
     {
       config,
       lib,
+      pkgs,
       ...
     }:
     let
       vpn = config.nixflix.vpn.namespace;
       inherit (config.vpnNamespaces.${vpn}) namespaceAddress bridgeAddress;
+      claudePolicy = pkgs.writeText "managed-settings.json" (
+        builtins.toJSON {
+          env = {
+            DISABLE_UPDATES = "1";
+            DISABLE_AUTOUPDATER = "1";
+          };
+          allowedMcpServers = [ ];
+          permissions.deny = [
+            "Agent"
+            "Bash"
+            "BashOutput"
+            "CronCreate"
+            "CronDelete"
+            "CronList"
+            "DesignSync"
+            "Edit"
+            "EnterWorktree"
+            "ExitWorktree"
+            "Glob"
+            "Grep"
+            "KillShell"
+            "LSP"
+            "ListAgents"
+            "ListMcpResourcesTool"
+            "LS"
+            "Monitor"
+            "MultiEdit"
+            "NotebookEdit"
+            "NotebookRead"
+            "PushNotification"
+            "Read"
+            "ReadMcpResourceTool"
+            "RemoteTrigger"
+            "ScheduleWakeup"
+            "SendMessage"
+            "Skill"
+            "SlashCommand"
+            "Task"
+            "TaskOutput"
+            "TaskStop"
+            "ToolSearch"
+            "WebFetch"
+            "WebSearch"
+            "Workflow"
+            "Write"
+          ];
+        }
+      );
     in
     {
       assertions = [
@@ -24,7 +73,7 @@ in
         }
       ];
       virtualisation.oci-containers.containers.jobops = {
-        # v0.14.0, linux/amd64
+        # v0.14.0, linux/amd64, Claude Code 2.1.211
         image = "ghcr.io/dakheera47/job-ops@sha256:48b629cd26eb8a6040792f548293e664c5a075908bed858b1c9ba6c89308fa19";
         environment = {
           TZ = config.time.timeZone;
@@ -33,8 +82,15 @@ in
           SSO_OIDC_ISSUER_URL = "https://auth.${domain}";
           SSO_OIDC_CLIENT_ID = "jobops";
           SSO_OIDC_DISPLAY_NAME = "Authelia";
+          LLM_PROVIDER = "claude_cli";
+          DISABLE_UPDATES = "1";
+          DISABLE_AUTOUPDATER = "1";
         };
-        volumes = [ "${root}:/app/data" ];
+        environmentFiles = [ config.sops.templates."jobops.env".path ];
+        volumes = [
+          "${root}:/app/data"
+          "${claudePolicy}:/etc/claude-code/managed-settings.json:ro"
+        ];
         extraOptions = [
           "--network=ns:/run/netns/${vpn}"
           "--security-opt=no-new-privileges"
@@ -55,6 +111,16 @@ in
         user = "root";
         group = "root";
         mode = "0700";
+      };
+      sops = {
+        secrets.jobops-claude-token = {
+          key = "agents/claude-token";
+          sopsFile = ../secrets/shared/agents.yaml;
+        };
+        templates."jobops.env" = {
+          content = "CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.jobops-claude-token}";
+          restartUnits = [ "podman-jobops.service" ];
+        };
       };
       vpnNamespaces.${vpn}.portMappings = [
         {

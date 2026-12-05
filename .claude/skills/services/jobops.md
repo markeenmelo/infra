@@ -12,7 +12,7 @@ digest, which podman pulls when its storage lacks it; that storage lives in the 
 so the first start after each boot pulls it again through the tunnel. It is not a store
 path (`dockerTools.pullImage`): unpacked it is several gigabytes, which every bastion closure, the binary
 cache and each machine evaluating its hash would carry. `nix run .#update` moves it to the newest
-release tag's amd64 digest and names the tag in the comment beside it ([nix skill](../nix/SKILL.md#package-updates)).
+release tag's amd64 digest and names the tag and the Claude Code the image installed (from its build history) in the comment beside it ([nix skill](../nix/SKILL.md#package-updates)). A release that bundles another Claude Code, or a step that fails, is left at its pin with a message, the other updates go on and `update` exits non-zero; that bump is by hand, after the deny list below is read against the new CLI.
 
 The container runs in the arr apps' PIA namespace ([arr](arr.md)), so its scraping leaves only
 through the tunnel and the home address never touches the boards; it needs `arr` on the same host,
@@ -38,8 +38,29 @@ account exists, its setup endpoint makes the owner of whoever calls it, from the
 or the arr namespace, so after a deploy onto an empty `/srv/jobops` finish the wizard as soon as
 the unit is active and check that its user list holds only that account. Seeding the owner from
 `BASIC_AUTH_USER` and `BASIC_AUTH_PASSWORD` would close that window at the cost of a secret, an
-operator's choice not taken. Model keys, Gmail
-tracking and search settings are set in its UI and kept in its SQLite database.
+operator's choice not taken.
+
+Its model provider defaults to the bundled Claude Code CLI (`LLM_PROVIDER=claude_cli`, a default
+only: the provider its settings store in `jobs.db`, from onboarding or the UI, wins), on the
+subscription token the agents guest uses ([guests: agents](../guests/agents.md#credentials)): bastion
+decrypts `agents/claude-token` from `secrets/shared/agents.yaml` into a `sops.templates` file that
+podman reads as the container's env file, `CLAUDE_CODE_OAUTH_TOKEN`, and a changed token restarts
+it. The token makes model requests only, but every process in the container can read it. JobOps
+runs `claude -p` in plan mode with no tool limit of its own, and plan mode still allows read-only
+tools, so a job posting could steer the model to read the token from the environment and fetch a
+URL carrying it. A managed settings file mounted read-only at `/etc/claude-code/managed-settings.json`,
+which no flag or lower settings file overrides, denies by name every tool that reads files, runs
+commands, starts agents or reaches the network; the container configures no MCP server and the policy's empty `allowedMcpServers` admits none, and Claude Code's self-updates are off (`DISABLE_UPDATES`, in the container and the policy's `env`) so the CLI stays the one the list was read against. It cannot deny
+everything with `"*"`: JobOps asks for JSON with `--json-schema`, which Claude Code answers through
+its `StructuredOutput` tool. The list holds bare names only: by Claude Code's changelog, before
+2.1.282 one invalid entry switched a managed `permissions` block off whole, and since 2.1.166 an
+unknown tool name only warns, which holds for the version the image comment names (read from
+the `CLAUDE_CLI_VERSION` the image's build history records for its `npm install`). `update` holds a release that moves that version until the list is read against it; it reads
+nothing else, so a release that starts the CLI another way shows only in the tool-list check after
+deploying, which every deploy of a new image reruns. A leak would reach the agents guest and the CI reviewer, which hold the same token, as the
+operator chose over a JobOps-only `claude setup-token`. Its use counts against the same
+subscription limits as the agents and the reviewer. Gmail tracking and search settings are set in
+its UI and kept in its SQLite database.
 
 Its data (`jobs.db` and the generated PDFs) is `/srv/jobops`, on the `/srv` backup root
 ([backups skill](../backups/SKILL.md)), owned by root since the container runs as root. Tectonic's

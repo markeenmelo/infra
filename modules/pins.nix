@@ -49,7 +49,7 @@ _: {
           text = ''
             ${builtins.readFile ../assets/update-pins.sh}
             GITHUB_TOKEN="$github_token" nix-update --flake --override-filename pkgs/caddy.nix --version=skip ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.caddy"}
-            update_providers
+            update_providers && [ "$jobops_failed" = 0 ]
           '';
         };
       };
