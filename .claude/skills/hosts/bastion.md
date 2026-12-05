@@ -31,8 +31,8 @@ PIN.
 It holds `192.168.2.2` on the homelab LAN and advertises the three LANs to the tailnet; it may
 not open connections into the IoT and kids LANs, and forwards into them only from the tailnet
 ([networking.nix](../../../modules/hosts/bastion/networking.nix)).
-[power.nix](../../../modules/hosts/bastion/power.nix) runs powertop's auto-tune, then puts back the
-SATA link power policy it changed and keeps USB input and storage devices awake.
+[power.nix](../../../modules/hosts/bastion/power.nix) puts every PCI device but the NIC under runtime power management and sets the
+two sysctls powertop would (no NMI watchdog, 15 s writeback); SATA link power comes from `ahci.mobile_lpm_policy`, and USB devices stay awake by default.
 The IT8613 watchdog (out-of-tree `it87`) is armed by systemd, so the firmware watchdog stays off;
 the UPS hooks drop to the power-saver profile on battery and cut UPS output after the pools
 unmount. The front-panel LEDs ([leds.nix](../../../modules/hosts/bastion/leds.nix), out-of-tree
