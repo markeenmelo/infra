@@ -90,7 +90,6 @@ let
         enable = true;
         vpnNamespace = vpn;
       };
-      media = dirOf config.nixflix.mediaDir;
       withoutResponseBody =
         unit: rewrites:
         let
@@ -220,20 +219,6 @@ let
         }))
       ];
       systemd.services = lib.mkMerge [
-        (lib.genAttrs
-          (
-            apps
-            ++ [
-              "sabnzbd"
-            ]
-          )
-          (_: {
-            unitConfig.RequiresMountsFor = [
-              config.nixflix.stateDir
-              media
-            ];
-          })
-        )
         (lib.genAttrs seerrApps (_: {
           serviceConfig.BindReadOnlyPaths = [ "${authHosts}:/etc/hosts" ];
         }))
@@ -287,7 +272,6 @@ let
       config,
       lib,
       options,
-      pkgs,
       ...
     }:
     let
@@ -328,28 +312,6 @@ let
         "drunkenslug-api-key"
       ]
       ++ map (name: "${name}-oidc-client-secret") seerrApps;
-      awaitProfile =
-        name:
-        pkgs.writeShellApplication {
-          name = "await-${name}-profile";
-          excludeShellChecks = [ "SC2016" ];
-          runtimeInputs = [
-            pkgs.curl
-            pkgs.jaq
-          ];
-          text = ''
-            while (( SECONDS < 180 )); do
-              if curl -fsS --max-time 5 -H @<(printf 'X-Api-Key: %s' "$(< ${secret "${name}-api-key"})") \
-                http://${namespaceAddress}:${toString (appPort name)}/api/v3/qualityprofile |
-                jaq -e --arg profile ${lib.escapeShellArg storageProfile} 'any(.[]; .name == $profile)' > /dev/null; then
-                exit 0
-              fi
-              sleep 5
-            done
-            echo "${name} has no profile ${storageProfile} after 3 minutes" >&2
-            exit 1
-          '';
-        };
       toApps =
         names: uid:
         ''ct state new oifname "${vpn}-br" meta skuid ${toString uid} tcp dport { ${
@@ -454,23 +416,17 @@ let
         timerConfig.OnActiveSec = "1min";
         restartTriggers = [ config.systemd.units."${unit}.service".unit ];
       });
-      systemd.services = lib.mkMerge [
-        (lib.genAttrs (map (name: "seerr-${name}") seerrApps) (unit: {
-          wantedBy = lib.mkForce [ ];
-          restartIfChanged = false;
-          startLimitIntervalSec = 3600;
-          startLimitBurst = 15;
-          serviceConfig = {
-            ExecStartPre = lib.getExe (awaitProfile (lib.removePrefix "seerr-" unit));
-            RemainAfterExit = lib.mkForce false;
-            Restart = "on-failure";
-            RestartSec = "30s";
-          };
-        }))
-        {
-          seerr.unitConfig.RequiresMountsFor = [ config.nixflix.stateDir ];
-        }
-      ];
+      systemd.services = lib.genAttrs (map (name: "seerr-${name}") seerrApps) (_: {
+        wantedBy = lib.mkForce [ ];
+        restartIfChanged = false;
+        startLimitIntervalSec = 3600;
+        startLimitBurst = 15;
+        serviceConfig = {
+          RemainAfterExit = lib.mkForce false;
+          Restart = "on-failure";
+          RestartSec = "3min";
+        };
+      });
     };
 in
 {

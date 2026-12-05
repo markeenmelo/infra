@@ -42,7 +42,7 @@ Seerr takes requests at `seerr.DOMAIN`, on the LAN and the tailnet, and runs out
 needs Jellyfin; its database stays in bastion's shared PostgreSQL ([identity](identity.md)); it signs in to Jellyfin as the declared native admin to set itself up, and its Sonarr and Radarr
 setup units start from a timer a minute after boot or a deploy that changes them, outside the
 switch, and retry until
-the request profile exists, giving up after fifteen tries in an hour, since no
+the request profile exists, three minutes apart, giving up after fifteen tries (about 45 minutes), since no
 unit ordering crosses into it. Its login
 takes a Jellyfin password and Seerr has no OIDC, so only accounts with a native Jellyfin password
 (the admin) sign in; people who reach Jellyfin through Authelia have none. Requests go to Sonarr and Radarr on

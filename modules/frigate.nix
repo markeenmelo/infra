@@ -39,21 +39,6 @@ in
           "go2rtc.service"
         ];
       });
-      nixpkgs.overlays = [
-        (_: prev: {
-          # shortcut: pybind11 3.1.0 runs keep_alive before overload matching (pybind11#6183), breaking ov.Tensor(type, shape); drop once nixpkgs ships a fixed pybind11
-          frigate = prev.frigate.overrideAttrs (old: {
-            disabledTests = old.disabledTests ++ [ "test_catastrophic_pattern_is_time_bounded" ];
-            postPatch = old.postPatch + ''
-              substituteInPlace frigate/detectors/detection_runners.py \
-                --replace-fail "ov.Tensor(input_element_type, input_shape)" \
-                  "ov.Tensor(np.zeros(tuple(input_shape), dtype=input_element_type.to_dtype()))" \
-                --replace-fail "ov.Tensor(input_element_type, input_data.shape)" \
-                  "ov.Tensor(np.zeros(input_data.shape, dtype=input_element_type.to_dtype()))"
-            '';
-          });
-        })
-      ];
       fileSystems."/var/cache/frigate" = {
         fsType = "tmpfs";
         options = [
@@ -67,6 +52,17 @@ in
       services = {
         frigate = {
           enable = true;
+          # shortcut: pybind11 3.1.0 runs keep_alive before overload matching (pybind11#6183), breaking ov.Tensor(type, shape); drop once nixpkgs ships a fixed pybind11
+          package = pkgs.frigate.overrideAttrs (old: {
+            disabledTests = old.disabledTests ++ [ "test_catastrophic_pattern_is_time_bounded" ];
+            postPatch = old.postPatch + ''
+              substituteInPlace frigate/detectors/detection_runners.py \
+                --replace-fail "ov.Tensor(input_element_type, input_shape)" \
+                  "ov.Tensor(np.zeros(tuple(input_shape), dtype=input_element_type.to_dtype()))" \
+                --replace-fail "ov.Tensor(input_element_type, input_data.shape)" \
+                  "ov.Tensor(np.zeros(input_data.shape, dtype=input_element_type.to_dtype()))"
+            '';
+          });
           hostname = "frigate.${domain}";
           vaapiDriver = "iHD";
           preCheckConfig = "export FRIGATE_TAPO_MAIN=rtsp://127.0.0.1:554/main FRIGATE_TAPO_SUB=rtsp://127.0.0.1:554/sub";
