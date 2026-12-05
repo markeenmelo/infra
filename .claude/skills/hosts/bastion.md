@@ -17,8 +17,8 @@ restarted on a switch, which would unmount every dataset of the pool; mounts are
 pool that fails to import leaves the host and SSH up. Sanoid snapshots only the datasets it
 names, nonrecursively, and `tank` never hourly so its disks can sleep.
 
-ZFS lags the newest kernel, so [kernel.nix](../../../modules/kernel.nix) boots the newest
-kernel series the ZFS module still supports; a nixpkgs bump moves it when ZFS catches up.
+ZFS lags the newest kernel, so [kernel.nix](../../../modules/kernel.nix) boots nixpkgs' default
+LTS series (`linuxPackages`), which ZFS always supports.
 
 ## Boot
 

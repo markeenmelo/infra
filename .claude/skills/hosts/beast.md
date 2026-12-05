@@ -6,7 +6,7 @@ the `desktop` role ([desktop skill](../desktop/SKILL.md)) and `remote-builds`, w
 `nix-build-ssh-key` and reads bastion's niks3 cache ([builder.nix](../../../modules/builder.nix)). It is an
 operator machine like the thinkpad (`operatorNames` in
 [opentofu.nix](../../../modules/opentofu.nix)), so it reaches the cache and the OpenTofu state.
-The card runs NVIDIA's open kernel module, which can lag the newest kernel as ZFS does on bastion, so [kernel.nix](../../../modules/kernel.nix) boots the newest series that module builds for; VRAM is preserved across suspend, since the idle timer
+The card runs NVIDIA's open kernel module, which can lag the newest kernel as ZFS does on bastion, so [kernel.nix](../../../modules/kernel.nix) boots nixpkgs' default LTS series (`linuxPackages`), which that module builds for; VRAM is preserved across suspend, since the idle timer
 suspends the desktop; Steam comes from the `gaming` module ([gaming.nix](../../../modules/gaming.nix)),
 its state under the preserved home, and the library on `/games` is added once in Steam's storage
 settings.
