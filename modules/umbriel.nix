@@ -51,6 +51,7 @@
       config,
       lib,
       osConfig,
+      pkgs,
       ...
     }:
     let
@@ -59,7 +60,6 @@
       panel = action: "${lib.getExe osConfig.programs.umbriel.package} msg output-${action} eDP-1";
       color = name: "#${config.lib.stylix.colors.${name}}ff";
       translucent = [
-        "^com\\.mitchellh\\.ghostty$"
         "^dev\\.noctalia\\.luciole$"
         "^herdr-app$"
       ];
@@ -157,7 +157,7 @@
             };
             keybinds = {
               "Mod+Return" = {
-                action = spawn config.programs.ghostty.package;
+                action = spawn pkgs.herdr-desktop;
                 repeat = false;
               };
               "Mod+B" = spawn config.programs.zen-browser.package;

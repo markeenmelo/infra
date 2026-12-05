@@ -24,10 +24,10 @@ the rest.
 Only Neovim does (`everforest`, background `medium`, in [neovim.nix](../../../modules/neovim.nix));
 Zed, which ships no Everforest, takes Stylix's.
 
-Terminals and desktop chrome stay on Stylix. Ghostty starts [herdr](../../../modules/herdr.nix), the
-multiplexer, whose `terminal` theme follows Ghostty's Stylix palette; its keys are in herdr.nix.
-The Herdr desktop app beside it takes a `stylix` theme file and its fonts from herdr.nix, merged
-into its own `settings.json` at activation so the app can still write that file. Every host the
+Terminals and desktop chrome stay on Stylix. The terminal is the Herdr desktop app
+([herdr.nix](../../../modules/herdr.nix)), on `Mod + Return`: Stylix has no target for it, so it
+takes a `stylix` theme file and its fonts from herdr.nix, merged into its own `settings.json` at
+activation so the app can still write that file. Every host the
 operator logs in to carries herdr-core and lingers `marcos`, so the app adds it as a machine over
 SSH and its terminals outlive the connection. Zed's settings file is
 immutable; its extensions, language servers and keymaps are declared in zed.nix.
@@ -38,8 +38,8 @@ immutable; its extensions, language servers and keymaps are declared in zed.nix.
   notifications and popups alike; the border color marks focus. Only terminals and the file manager
   let the wallpaper through, barely, and a little less while focused, as Omarchy does
   ([umbriel.nix](../../../modules/umbriel.nix)). The lock screen's blurred wallpaper is the only blur.
-- **Quick terminal:** none: Umbriel has no global-shortcuts portal for Ghostty's own, and
-  its scratchpad is unused, the stock binds parked in [umbriel.nix](../../../modules/umbriel.nix).
+- **Quick terminal:** none: Umbriel's scratchpad is unused, the stock binds parked in
+  [umbriel.nix](../../../modules/umbriel.nix).
 - **Launcher:** `Mod + Space` or the bar's launcher button, on the Linux laptops only; Umbriel's stock tap on `Mod` is parked
   in [umbriel.nix](../../../modules/umbriel.nix) with the scratchpad binds.
 - **Motion:** Omarchy's curves and timings, quick ease-out with no bounce: windows pop in from

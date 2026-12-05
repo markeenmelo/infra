@@ -31,12 +31,10 @@ in
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     {
       imports = [ common ];
-      environment.systemPackages = [ pkgs.ghostty.terminfo ];
       nix = {
         channel.enable = false;
         settings = {
