@@ -187,32 +187,6 @@
         apps = pkgs.runCommand "apps" {
           programs = lib.mapAttrsToList (_: app: app.program) config.apps;
         } "touch $out";
-        format =
-          pkgs.runCommand "format"
-            {
-              nativeBuildInputs = [
-                config.formatter
-              ];
-            }
-            ''
-              cp -r ${../.} tree
-              chmod -R u+w tree
-              cd tree
-              treefmt --ci --walk filesystem --tree-root .
-              touch $out
-            '';
-        links = pkgs.runCommand "links" { } ''
-          cd ${../.}
-          set -f
-          status=0
-          while IFS= read -r -d "" f; do
-            for l in $(grep -oE '\]\([^)#[:space:]]+' "$f" | cut -c3- | grep -vE '^[a-z]+:'); do
-              [ -e "$(dirname "$f")/$l" ] || { echo "$f: broken link $l" >&2; status=1; }
-            done
-          done < <(find . -name '*.md' -print0)
-          [ "$status" -eq 0 ]
-          touch $out
-        '';
       };
     };
 }
