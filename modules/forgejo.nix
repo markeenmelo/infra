@@ -59,7 +59,6 @@ let
     main = rule "main" {
       enable_merge_whitelist = true;
       merge_whitelist_usernames = [ operator ];
-      block_on_outdated_branch = true;
       status_check_contexts = checks;
     };
   };

@@ -154,5 +154,5 @@ without a session or token only the sign-in flow, static assets and `/api/health
 
 The forge is primary and nobody pushes `main` directly, the operator included: it changes only by
 merging a pull request, which only the operator may merge, once `check` and `review` pass on its
-head and its branch is up to date with `main`, so two pull requests cannot break it together. Agents, the `agents` account included, push branches and open pull requests but cannot
+head; its branch need not be up to date with `main`, since `check` runs again on `main` after every merge and only a revision whose run passed is deployed. Agents, the `agents` account included, push branches and open pull requests but cannot
 merge. Both required checks run from the workflow files at the pull request's head, so on a pull request that changes `.forgejo/` a green status proves nothing: the operator reads those files before merging. The status names are Forgejo's `WORKFLOW / JOB (EVENT)`.
