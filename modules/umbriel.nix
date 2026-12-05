@@ -61,6 +61,7 @@
       translucent = [
         "^com\\.mitchellh\\.ghostty$"
         "^dev\\.noctalia\\.luciole$"
+        "^herdr-app$"
       ];
     in
     {
