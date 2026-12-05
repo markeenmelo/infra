@@ -13,6 +13,16 @@ hub=$(git ls-remote https://github.com/crowdsecurity/hub HEAD | cut -f1)
 sed -i "s/hub_branch = \"[0-9a-f]*\"/hub_branch = \"$hub\"/" modules/crowdsec.nix
 grep -qF "hub_branch = \"$hub\"" modules/crowdsec.nix
 
+jobops=modules/jobops.nix
+image=ghcr.io/dakheera47/job-ops
+tag=$(skopeo list-tags "docker://$image" | jaq -er '.Tags[] | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' | sort -V | tail -n1)
+digest=$(skopeo inspect --raw "docker://$image:$tag" |
+  jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest')
+[[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+sed -i -e "s|# v[0-9.]*, linux/amd64|# $tag, linux/amd64|" -e "s|$image@sha256:[0-9a-f]*|$image@$digest|" "$jobops"
+grep -qF "$image@$digest" "$jobops"
+grep -qF "# $tag, linux/amd64" "$jobops"
+
 dashboards=assets/grafana-dashboards.json
 names=$(jaq -er 'keys[]' "$dashboards")
 while read -r name; do

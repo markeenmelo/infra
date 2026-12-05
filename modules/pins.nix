@@ -29,7 +29,7 @@ _: {
         };
       };
       apps.update-pins = {
-        meta.description = "update-pins: bump Caddy and every plugin, Grafana dashboard, the CrowdSec hub commit, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
+        meta.description = "update-pins: bump Caddy and every plugin, Grafana dashboard, the CrowdSec hub commit, the JobOps image digest, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
         program = pkgs.writeShellApplication {
           name = "update-pins";
           excludeShellChecks = [ "SC2016" ];
@@ -39,9 +39,11 @@ _: {
             pkgs.gh
             pkgs.gnugrep
             pkgs.gnused
+            pkgs.coreutils
             pkgs.jaq
             pkgs.opentofu
             pkgs.nix-update
+            pkgs.skopeo
             config.packages.tack
           ];
           text = ''

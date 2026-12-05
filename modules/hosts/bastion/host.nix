@@ -26,6 +26,7 @@
       opencloud
       jellyfin
       arr
+      jobops
       backups
       builder
       garage

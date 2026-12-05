@@ -121,7 +121,7 @@ repository's. Comments follow [CLAUDE.md](../../../CLAUDE.md).
 to its newest matching release tag and every other pin to its branch head (on a host with the
 GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. nix-update bumps `pkgs/caddy.nix` with its
 hashes, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
-(Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, tack's resolver after a tack bump, each OpenTofu
+(Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, the JobOps image digest, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The operator reads the
 diff before committing, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
 Claude Code plugins as `marcos` in the agent guest, and the Paseo plugins (`paseo-follow-up` and
