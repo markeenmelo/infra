@@ -192,11 +192,18 @@ let
 
       nix = {
         channel.enable = false;
-        settings.experimental-features = [
-          "nix-command"
-          "flakes"
-        ];
+        settings = {
+          experimental-features = [
+            "nix-command"
+            "flakes"
+          ];
+          max-jobs = 1;
+          cores = 2;
+          build-dir = "${config.microvm.writableStoreOverlay}/build";
+        };
       };
+      systemd.tmpfiles.rules = [ "d ${config.nix.settings.build-dir} 0755 root root -" ];
+      systemd.services.nix-daemon.serviceConfig.OOMScoreAdjust = 500;
       environment.extraInit = forTokens (variable: value: ''export ${variable}="${value}"'');
       programs.git = {
         enable = true;
