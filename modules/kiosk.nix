@@ -63,17 +63,10 @@ in
         packHash = "sha256-R/x2dCdlT9XjmR9EY4Eb1fXSOALg5TVwhdNAvW/OkME=";
         postInstall = "rm $out/mods/e4mc*";
       };
-      memory = ''
-        MinMemAlloc=4096
-        MaxMemAlloc=6144
-      '';
-      launcher = pkgs.writeText "prismlauncher.cfg" ''
-        [General]
-        Language=en_US
-        ApplicationTheme=system
-        JavaPath=${java}/bin/java
-        ${memory}
-      '';
+      memory = {
+        MinMemAlloc = 4096;
+        MaxMemAlloc = 6144;
+      };
       instance = pkgs.writeText "instance.cfg" ''
         [General]
         InstanceType=OneSix
@@ -81,7 +74,7 @@ in
         OverrideJavaLocation=true
         JavaPath=${java}/bin/java
         OverrideMemory=true
-        ${memory}
+        ${lib.generators.toKeyValue { } memory}
         OverrideJavaArgs=true
         JvmArgs=-XX:+UseZGC -XX:+AlwaysPreTouch -XX:+UseTransparentHugePages -XX:+UseStringDeduplication
         OverrideNativeWorkarounds=true
@@ -118,17 +111,47 @@ in
         user = "ian";
         desktopSession = "plasma";
       };
-      home-manager.users.ian = {
-        imports = [ steamConfig ];
-        home.stateVersion = config.system.stateVersion;
-        programs.steam.config.nonSteamApps.Minecraft = {
-          target = prism;
-          args = [
-            "--launch"
-            "fo"
-          ];
+      home-manager.users.ian =
+        hm:
+        let
+          relative = "PrismLauncher/instances/fo";
+          instanceDir = "${hm.config.xdg.dataHome}/${relative}";
+          game = "${instanceDir}/.minecraft";
+        in
+        {
+          imports = [ steamConfig ];
+          home.stateVersion = config.system.stateVersion;
+          programs.steam.config.nonSteamApps.Minecraft = {
+            target = prism;
+            args = [
+              "--launch"
+              "fo"
+            ];
+          };
+          programs.prismlauncher = {
+            enable = true;
+            package = prism;
+            settings = {
+              Language = "en_US";
+              ApplicationTheme = "system";
+              JavaPath = "${java}/bin/java";
+              inherit (memory) MinMemAlloc MaxMemAlloc;
+            };
+          };
+          xdg.dataFile = {
+            "${relative}/.minecraft/mods".source = "${pack}/mods";
+            "${relative}/.minecraft/resourcepacks".source = "${pack}/resourcepacks";
+          };
+          home.activation.minecraftInstance =
+            hm.lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ]
+              ''
+                mkdir -p ${game}
+                touch ${instanceDir}/instance.cfg
+                ${lib.getExe pkgs.crudini} --ini-options=nospace --merge ${instanceDir}/instance.cfg < ${instance}
+                install -m 644 ${components} ${instanceDir}/mmc-pack.json
+                [ -e ${game}/config ] || { cp -r ${pack}/config ${game}/config; chmod -R u+w ${game}/config; }
+              '';
         };
-      };
       users.users.ian = {
         isNormalUser = true;
         uid = 1001;
@@ -150,35 +173,6 @@ in
         "/var/lib/bluetooth"
         "/var/lib/NetworkManager"
       ];
-      systemd.services.minecraft-instance = {
-        description = "Lay the declared Minecraft instance into Ian's Prism Launcher";
-        wantedBy = [
-          "multi-user.target"
-          "display-manager.service"
-        ];
-        before = [ "display-manager.service" ];
-        path = [ pkgs.crudini ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          User = "ian";
-        };
-        script = ''
-          data=$HOME/.local/share/PrismLauncher
-          game=$data/instances/fo/.minecraft
-          mkdir -p "$game"
-          own() {
-            touch "$2"
-            crudini --ini-options=nospace --merge "$2" < "$1"
-          }
-          own ${launcher} "$data/prismlauncher.cfg"
-          own ${instance} "$data/instances/fo/instance.cfg"
-          install -m 644 ${components} "$data/instances/fo/mmc-pack.json"
-          [ -e "$game/config" ] || { cp -r ${pack}/config "$game/config"; chmod -R u+w "$game/config"; }
-          ln -sfnT ${pack}/mods "$game/mods"
-          ln -sfnT ${pack}/resourcepacks "$game/resourcepacks"
-        '';
-      };
       programs.gamemode.enable = true;
       services.desktopManager.plasma6.enable = true;
       environment.plasma6.excludePackages = with pkgs.kdePackages; [

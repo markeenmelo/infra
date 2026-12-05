@@ -25,7 +25,7 @@ are set.
 The Minecraft Steam shortcut launches the Prism instance `fo`: the Fabulously Optimized modpack, fetched from
 Modrinth and pinned by `packHash` with nix-minecraft's fetcher, minus e4mc, which would open a LAN
 world to the internet. It runs on GraalVM CE with a 4 to 6 GB heap. At every boot and deploy,
-`minecraft-instance` links the pack's mods and resource packs into the instance read-only, writes
+Home Manager (`programs.prismlauncher` and an activation step in [kiosk.nix](../../../modules/kiosk.nix)) links the pack's mods and resource packs into the instance read-only, writes
 `mmc-pack.json` and the settings keys Nix declares into Prism's files while keeping the keys Prism
 adds, and copies the pack's configs only where none exist, since the mods rewrite them. A bump
 therefore moves the mods, game and loader versions together on the next deploy. To bump: set
@@ -49,7 +49,7 @@ Boot > Expert Key Management: custom mode, delete all keys.
 `install` carries only the `fleet.carry` paths (the SSH host key, Tailscale and the Secure Boot
 keys), and no backup holds Ian's home, so it and the Bluetooth pairings are copied off the old
 disk first, into an archive only the operator reads and outside the checkout, since it holds Ian's sign-ins, and the install runs only if the copy reads back; they are unpacked once on the new disk as `marcos`, then copied into place by reflink, which
-shares the data on btrfs instead of doubling it, with the display manager stopped and Ian's session ended, since Jovian logs `ian` straight in, and `minecraft-instance`
+shares the data on btrfs instead of doubling it, with the display manager stopped and Ian's session ended, since Jovian logs `ian` straight in, and `home-manager-ian`
 runs again so the restored instance takes the installed pack; the display manager and bluetooth start again even if a step failed. The local archive goes only once
 all of that succeeded. Boot the installer image with the old disk mounted read-only at `/mnt/old`; ROOT is
 `/mnt/old/persist`:
@@ -63,7 +63,7 @@ ssh marcos@inspiron 'mkdir -m 700 /persist/home/marcos/restore && tar -C /persis
     sudo cp -a --reflink=auto /persist/home/marcos/restore/home/ian/. /persist/home/ian/ &&
     sudo cp -a --reflink=auto /persist/home/marcos/restore/var/lib/bluetooth/. /persist/var/lib/bluetooth/ &&
     sudo chown -R ian:users /persist/home/ian && sudo chown -R root:root /persist/var/lib/bluetooth &&
-    sudo rm -rf /persist/home/marcos/restore && sudo systemctl restart minecraft-instance); s=$?; sudo systemctl start bluetooth display-manager; exit $s' &&
+    sudo rm -rf /persist/home/marcos/restore && sudo systemctl restart home-manager-ian); s=$?; sudo systemctl start bluetooth display-manager; exit $s' &&
   rm ~/inspiron-keep.tar
 ssh -t marcos@inspiron sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-os-state
 ```
