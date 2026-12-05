@@ -65,9 +65,9 @@ unset t
 
 ## CI runner
 
-[forgejo-runner.nix](../../../modules/forgejo-runner.nix) runs `forgejo-runner` on bastion as a
+[forgejo-runner.nix](../../../modules/forgejo-runner.nix) runs nixpkgs' `services.forgejo-runner` instance `bastion` (unit `forgejo-runner-bastion`) as a
 runner scoped to `marcos/infra`, with the `bastion` host label, so a repository anyone else creates
-cannot use it: jobs run as the dynamic `forgejo-runner` user,
+cannot use it: jobs run as its dynamic `forgejo-runner-bastion` user,
 without containers, against bastion's Nix daemon, so a check built once is in the store for the
 next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and the job token
 rather than `actions/checkout`, so no third-party action runs on bastion. `review` runs Claude Code headless (`claude -p`, from the
@@ -83,7 +83,7 @@ hostname to loopback, so the runner and the jobs reach it through the LAN proxy.
 
 The runner takes up to four jobs at once (`capacity` in [forgejo-runner.nix](../../../modules/forgejo-runner.nix)), which makes `review` wait behind `check` runs less often but not never. Each job evaluates in its own process, so four full checks share bastion's memory uncapped; if the kernel kills one job's process, the runner keeps its other jobs (`OOMPolicy`), but nothing makes a job the kernel's first choice over Forgejo or the daemon's builds.
 
-Anyone who can push to `marcos/infra` runs code on bastion as `forgejo-runner`, the agents
+Anyone who can push to `marcos/infra` runs code on bastion as `forgejo-runner-bastion`, the agents
 guest's `agents` account included, so an injected prompt in the guest reaches bastion's host,
 its LAN and its tailnet identity, past the guest's own firewall. Jobs share that user, so a job can
 read the environment of a later one and the runner's registration token under
@@ -95,12 +95,17 @@ the daemon builds, and the post-build hook uploads to the binary cache like any 
 
 The runner is registered declaratively: `forgejo/runner-bastion` in `secrets/hosts/bastion.yaml`
 is a 40-hex secret that Forgejo's `preStart` registers with `forgejo-cli actions register`, and the
-runner connects with the UUID Forgejo derives from its first 16 characters. The secret must be
+runner connects with the UUID Forgejo derives from its first 16 characters, written as `uuid` in [forgejo-runner.nix](../../../modules/forgejo-runner.nix) since the module takes no UUID file; it is public, and the remaining 24 characters stay secret. The secret must be
 exactly 40 characters, without a newline, and must exist before the deploy that adds the runner.
+A rotation sets the secret, then writes the UUID the second command prints into `uuid` in the same
+commit: nothing checks the two against each other, and a stale `uuid` leaves the runner unable to
+connect, which shows only as pull requests whose checks stay pending.
 
 ```sh
 openssl rand -hex 20 | tr -d '\n' | jaq -R . |
   sops set --value-stdin secrets/hosts/bastion.yaml '["forgejo"]["runner-bastion"]'
+sops -d --extract '["forgejo"]["runner-bastion"]' secrets/hosts/bastion.yaml | head -c16 | od -An -tx1 |
+  tr -d ' \n' | sed -E 's/(.{8})(.{4})(.{4})(.{4})(.{12})/\1-\2-\3-\4-\5\n/'   # the uuid
 ```
 
 ## The agents account

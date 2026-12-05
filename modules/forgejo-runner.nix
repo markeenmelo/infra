@@ -3,6 +3,8 @@ let
   inherit (config.fleet) domain;
   name = "bastion";
   repository = "marcos/infra";
+  # derived from the first 16 characters of forgejo/runner-bastion in secrets/hosts/bastion.yaml
+  uuid = "61393039-3962-6333-3832-356361396538";
 in
 {
   flake.modules.nixos.forgejo-runner =
@@ -14,32 +16,17 @@ in
     }:
     let
       secret = config.sops.secrets."forgejo-runner-${name}".path;
-      settings = (pkgs.formats.yaml { }).generate "forgejo-runner.yaml" {
-        log.level = "info";
-        runner = {
-          file = "/var/lib/forgejo-runner/.runner";
-          capacity = 4;
-          timeout = "6h";
-          labels = [ "${name}:host" ];
-        };
-        cache.enabled = false;
-        host.workdir_parent = "/var/cache/forgejo-runner";
-        server.connections.forgejo = {
-          url = "https://git.${domain}/";
-          uuid = "@uuid@";
-          token_url = "file:$CREDENTIALS_DIRECTORY/token";
-        };
-      };
+      unit = "forgejo-runner-${name}";
     in
     {
       sops.secrets."forgejo-runner-${name}" = {
         key = "forgejo/runner-${name}";
         restartUnits = [
           "forgejo.service"
-          "forgejo-runner.service"
+          "${unit}.service"
         ];
       };
-      nix.settings.allowed-users = [ "forgejo-runner" ];
+      nix.settings.allowed-users = [ unit ];
       systemd.services.forgejo = {
         serviceConfig.LoadCredential = [ "runner-${name}:${secret}" ];
         preStart = lib.mkAfter ''
@@ -47,20 +34,24 @@ in
             echo "forgejo: registering the ${name} runner failed" >&2
         '';
       };
-      systemd.services.forgejo-runner = {
-        description = "Forgejo Actions runner for bastion's host jobs";
-        wantedBy = [
-          "multi-user.target"
-          "forgejo.service"
-        ];
-        wants = [ "network-online.target" ];
-        after = [
-          "network-online.target"
-          "forgejo.service"
-        ];
-        partOf = [ "forgejo.service" ];
-        bindsTo = [ "forgejo.service" ];
-        path = [
+      services.forgejo-runner.instances.${name} = {
+        enable = true;
+        settings = {
+          log.level = "info";
+          runner = {
+            capacity = 4;
+            timeout = "6h";
+            labels = [ "${name}:host" ];
+          };
+          cache.enabled = false;
+          host.workdir_parent = "/var/cache/forgejo-runner";
+          server.connections.forgejo = {
+            url = "https://git.${domain}/";
+            inherit uuid;
+          };
+        };
+        secrets.server.connections.forgejo.token_url = secret;
+        hostPackages = [
           config.nix.package
           inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
           pkgs.bash
@@ -74,26 +65,17 @@ in
           pkgs.gnused
           pkgs.jaq
         ];
-        environment.HOME = "/var/lib/forgejo-runner";
-        enableStrictShellChecks = true;
+      };
+      systemd.services.${unit} = {
+        wantedBy = [ "forgejo.service" ];
+        after = [ "forgejo.service" ];
+        partOf = [ "forgejo.service" ];
+        bindsTo = [ "forgejo.service" ];
         serviceConfig = {
-          DynamicUser = true;
-          User = "forgejo-runner";
-          StateDirectory = "forgejo-runner";
           CacheDirectory = "forgejo-runner";
-          RuntimeDirectory = "forgejo-runner";
-          WorkingDirectory = "%S/forgejo-runner";
           ExecPaths = [ "/var/cache/forgejo-runner" ];
           OOMPolicy = "continue";
-          LoadCredential = "token:${secret}";
-          ExecStartPre = pkgs.writeShellScript "forgejo-runner-config" ''
-            secret=$(${lib.getExe' pkgs.coreutils "cat"} "$CREDENTIALS_DIRECTORY/token")
-            hex=$(printf %s "''${secret:0:16}" | ${lib.getExe' pkgs.coreutils "od"} -An -tx1 | ${lib.getExe' pkgs.coreutils "tr"} -d ' \n')
-            ${lib.getExe pkgs.gnused} "s/@uuid@/''${hex:0:8}-''${hex:8:4}-''${hex:12:4}-''${hex:16:4}-''${hex:20:12}/" ${settings} > "$RUNTIME_DIRECTORY/config.yaml"
-          '';
-          ExecStart = "${lib.getExe pkgs.forgejo-runner} daemon --config %t/forgejo-runner/config.yaml";
-          Restart = "on-failure";
-          RestartSec = 30;
+          RestartSec = lib.mkForce 30;
           Nice = 10;
           IOSchedulingClass = "idle";
           PrivateTmp = true;
