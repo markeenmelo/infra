@@ -241,27 +241,15 @@ let
             description = "Easynews search as a Newznab indexer for Prowlarr";
             wantedBy = [ "multi-user.target" ];
             vpnConfinement = confined;
-            enableStrictShellChecks = true;
             serviceConfig = {
               DynamicUser = true;
               Restart = "on-failure";
               RestartSec = "5s";
-              LoadCredential = map (name: "${name}:${secretDir}/${name}") [
-                "newshosting-username"
-                "easynews-password"
-                "easynews-api-key"
-              ];
-            };
-            script = ''
-              EASYNEWS_USER="$(< "$CREDENTIALS_DIRECTORY/newshosting-username")@newshosting.com"
-              EASYNEWS_PASS=$(< "$CREDENTIALS_DIRECTORY/easynews-password")
-              NEWZNAB_APIKEY=$(< "$CREDENTIALS_DIRECTORY/easynews-api-key")
-              export EASYNEWS_USER EASYNEWS_PASS NEWZNAB_APIKEY
-              exec ${
+              EnvironmentFile = config.sops.templates."easynews-indexer.env".path;
+              ExecStart = "${
                 lib.getExe (pkgs.callPackage ../pkgs/easynews-indexer.nix { src = inputs.easynews-indexer; })
-              } \
-                --bind 127.0.0.1:${toString easynewsPort} --threads 4
-            '';
+              } --bind 127.0.0.1:${toString easynewsPort} --threads 4";
+            };
           };
         }
       ];
@@ -324,6 +312,14 @@ let
         postgresql
       ];
 
+      sops.templates."easynews-indexer.env" = {
+        content = ''
+          EASYNEWS_USER='${config.sops.placeholder.arr-newshosting-username}@newshosting.com'
+          EASYNEWS_PASS='${config.sops.placeholder.arr-easynews-password}'
+          NEWZNAB_APIKEY='${config.sops.placeholder.arr-easynews-api-key}'
+        '';
+        restartUnits = [ "easynews-indexer.service" ];
+      };
       sops.secrets = lib.listToAttrs (
         map (
           name:

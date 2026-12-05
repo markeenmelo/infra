@@ -45,7 +45,11 @@ Declare `sops.secrets.NAME` beside its consumer, with `sopsFile` only when it is
 0400, or owned by `marcos` for a tool that account runs (asserted in [secrets.nix](../../../modules/secrets.nix)); a unit reads through
 `LoadCredential` or the upstream module's `*File` option. A unit that needs a file in its own
 format gets a `sops.templates` entry rendered from `sops.placeholder`, so the secrets it
-references stay declared; the template is delivered the same way. Secrets and templates are
+references stay declared; the template is delivered the same way. A program that takes a secret
+only from its environment reads such a template as the unit's `EnvironmentFile`, each value
+single-quoted, which systemd reads before it drops privileges. systemd keeps everything up to the
+closing quote, so a trailing newline stays in the value and a `'` ends it early; such a value needs
+`LoadCredential` and a reader that strips it. Secrets and templates are
 written by the activation script before any unit starts, so units need no ordering on them.
 
 ## Editing

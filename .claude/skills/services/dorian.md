@@ -9,7 +9,7 @@ py-cord from PyPI.
 ## Secrets
 
 `dorian/token` in `secrets/hosts/bastion.yaml` is the Discord bot token (`DORIAN_TOKEN`). The unit
-reads it through `LoadCredential` and restarts when it changes.
+reads it from a `sops.templates` environment file and restarts when it changes.
 
 ```sh
 sops set secrets/hosts/bastion.yaml '["dorian"]["token"]' "\"$DORIAN_TOKEN\""
