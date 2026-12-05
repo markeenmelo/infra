@@ -38,6 +38,9 @@ let
       name = "DrunkenSlug";
       baseUrl = "https://drunkenslug.com";
       priority = 50;
+      "baseSettings.queryLimit" = 25;
+      "baseSettings.grabLimit" = 5;
+      "baseSettings.limitsUnit" = 0;
     }
     {
       name = "Easynews";

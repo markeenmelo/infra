@@ -53,7 +53,8 @@ apps, so it runs in the namespace. Downloads are usenet only: there is no torren
 torrent indexer, so nothing needs a forwarded port.
 
 The usenet indexers take their keys from `arr/INDEXER-api-key` and rank at priority 10; DrunkenSlug
-sits at 50, Prowlarr's lowest, so it answers only what the others miss. Easynews has no Newznab API, so `easynews-indexer` serves one on the namespace's loopback
+sits at 50, Prowlarr's lowest, so it answers only what the others miss, and Prowlarr stops
+querying it at the free tier's 25 queries and 5 grabs a day. Easynews has no Newznab API, so `easynews-indexer` serves one on the namespace's loopback
 for Prowlarr, signing in with the Newshosting username and `arr/easynews-password`; Prowlarr
 reaches it with `arr/easynews-api-key`. SABnzbd downloads from Newshosting, then Tweaknews, both
 on the Newshosting password and with strict certificate checks. Prowlarr's indexer and
