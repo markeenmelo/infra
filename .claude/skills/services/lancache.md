@@ -18,7 +18,10 @@ such as Windows' certificate trust lists or Office's version files, stay current
 every host outside [the names list](../../../modules/_game-cache-names.nix): an HTTP request
 for another host gets 403 and a TLS connection for another name is closed, so the cache is no
 proxy to bastion's loopback services or the LAN. nginx binds only the cache address, which the
-firewall admits only after the redirect. Clients reach it from the LANs and over the tailnet,
+firewall admits only after the redirect. `net.ipv4.ip_nonlocal_bind` lets it bind that address
+before networkd has added it, as on a deploy that changes the uplink, where a failed bind would
+roll the activation back; the setting is host-wide, so any process on bastion may bind an address
+it does not hold. Clients reach it from the LANs and over the tailnet,
 whose workstations reach the Homelab subnet through bastion's route, so the rule matches the
 address, not an interface; UniFi's firewall and the tailnet's grants decide who gets there.
 
