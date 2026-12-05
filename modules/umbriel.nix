@@ -70,28 +70,6 @@
         package = null;
         settings = lib.mkMerge [
           {
-            animation =
-              lib.genAttrs
-                [
-                  "border"
-                  "dialogs"
-                  "dim_unfocused"
-                  "layers"
-                  "overview"
-                  "scratchpad"
-                  "windows_in"
-                  "windows_move"
-                  "windows_opacity"
-                  "windows_out"
-                  "windows_resize"
-                  "workspaces"
-                ]
-                (_: {
-                  curve = lib.mkDefault "easeOutQuint";
-                  duration_ms = lib.mkDefault 300;
-                });
-          }
-          {
             animation = {
               beziers = {
                 easeOutQuint = [
