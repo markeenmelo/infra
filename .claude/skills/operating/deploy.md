@@ -75,7 +75,7 @@ reinstall from the installer image as below.
 
 [install.nix](../../../modules/install.nix) wraps nixos-anywhere for a host booted into an
 installer image with its old disk mounted read-only: it copies the host's `fleet.carry` paths
-(the SSH host key, `/var/lib/tailscale`, and what the host adds, such as bastion's Secure Boot
+(the SSH host key, the sops age key, `/var/lib/tailscale`, and what the host adds, such as bastion's Secure Boot
 keys and ZFS key files) out of the old persist tree into an `--extra-files` tree, both under
 `/persist` and at their live paths, since the installer reads some of them (Limine signs with
 `/var/lib/sbctl`) before Preservation exists; the root copy is gone on first boot. It then
@@ -90,8 +90,8 @@ it is an access change.
 A new host has no old disk to carry from, and its facts need three values before its
 configuration evaluates: the age recipient its secrets file is encrypted to, its tailnet address,
 and the host key its initrd presents. The `enroll` app in install.nix makes that identity on the
-operator's machine and prints the three: it generates the SSH host key and a separate initrd host
-key, then logs a throwaway userspace `tailscaled` into the tailnet under the host's name with
+operator's machine and prints the three: it generates the SSH host key, a separate initrd host
+key and the post-quantum age key whose recipient it prints ([secrets.md](secrets.md#identities)), then logs a throwaway userspace `tailscaled` into the tailnet under the host's name with
 the host's enrollment key ([tailnet.md](tailnet.md)), which spends the key, and stops
 it. The directory it names holds the private halves laid out under `persist/`, so the node key
 and host key never touch the provider's stock image. It sits beside the operator's sops key,
@@ -100,6 +100,9 @@ since it is the only copy until the host has booted. The install takes it as ROO
 in place, since a finished install proves nothing about the first boot; the operator deletes it
 once the host answers on the tailnet. Losing it before then means enrolling again and changing
 the three facts. The recipient also goes into `.sops.yaml` ([secrets.md](secrets.md#new-host)).
+`install` refuses an identity that lacks a `fleet.carry` path, so a directory made before a path joined the
+list gets it by hand first; for the age key, `age-keygen -pq -o IDENTITY/persist/var/lib/sops-nix/key.txt`,
+whose recipient goes into `.sops.yaml`.
 
 ```sh
 nix run .#enroll -- HOST            # after the tailscale project minted HOST's enrollment key

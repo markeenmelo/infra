@@ -15,16 +15,16 @@ in
     { config, pkgs, ... }:
     {
       apps.enroll = {
-        meta.description = "enroll HOST: before a new host's first install, make its identity on this machine: an SSH host key, an initrd SSH host key and a tailnet login under its name, in a private directory beside the operator's sops key that an install takes as extra files; prints the age recipient, the tailnet address and the initrd host key its facts need";
+        meta.description = "enroll HOST: before a new host's first install, make its identity on this machine: an SSH host key, an initrd SSH host key, a post-quantum age key and a tailnet login under its name, in a private directory beside the operator's sops key that an install takes as extra files; prints the age recipient, the tailnet address and the initrd host key its facts need";
         program = pkgs.writeShellApplication {
           name = "enroll";
           excludeShellChecks = [ "SC2016" ];
           runtimeInputs = [
+            pkgs.age
             pkgs.coreutils
             pkgs.git
             pkgs.jaq
             pkgs.openssh
-            pkgs.ssh-to-age
             pkgs.tailscale
           ];
           text = ''
@@ -41,9 +41,10 @@ in
             trap '[ -z "$daemon" ] || kill "$daemon" 2> /dev/null || true; rm -rf "$run" "$identity"' EXIT
             persist=$identity/persist
             install -d -m 755 "$persist" "$persist/etc" "$persist/etc/ssh" "$persist/etc/secrets" "$persist/var" "$persist/var/lib"
-            install -d -m 700 "$persist/etc/secrets/initrd" "$persist/var/lib/tailscale"
+            install -d -m 700 "$persist/etc/secrets/initrd" "$persist/var/lib/tailscale" "$persist/var/lib/sops-nix"
             ssh-keygen -q -t ed25519 -N "" -C "$host" -f "$persist/etc/ssh/ssh_host_ed25519_key"
             ssh-keygen -q -t ed25519 -N "" -C "$host-initrd" -f "$persist/etc/secrets/initrd/ssh_host_ed25519_key"
+            age-keygen -pq -o "$persist/var/lib/sops-nix/key.txt"
             chmod 644 "$persist/etc/ssh/ssh_host_ed25519_key.pub"
             ${config.apps.tofu.program} tailscale output -json enrollment_keys | jaq -er --arg host "$host" '.[$host]' > "$run/key"
             tailscaled --tun=userspace-networking --statedir="$persist/var/lib/tailscale" --socket="$run/tailscaled.sock" 2> "$run/log" &
@@ -64,7 +65,7 @@ in
             wait "$daemon" || true
             rm -rf "$run"
             trap - EXIT
-            echo "age recipient:   $(ssh-to-age < "$persist/etc/ssh/ssh_host_ed25519_key.pub")"
+            echo "age recipient:   $(age-keygen -y "$persist/var/lib/sops-nix/key.txt")"
             echo "tailnet address: $address"
             echo "initrd host key: $(cut -d ' ' -f 1,2 "$persist/etc/secrets/initrd/ssh_host_ed25519_key.pub")"
             echo "identity:        $identity, private keys: install takes it as ROOT; delete it once the host answers on the tailnet"

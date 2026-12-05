@@ -51,7 +51,8 @@ nix run .#tofu -- unifi plan       # plan an OpenTofu project
 ## Secrets
 
 Only ciphertext is committed. The operator decrypts with the age key in
-`~/.config/sops/age/keys.txt`, each host with its SSH host key; `.sops.yaml` has one exact rule per
+`~/.config/sops/age/keys.txt`, each host with its age key or SSH host key under `/persist`
+([operating skill: secrets](.claude/skills/operating/secrets.md#identities)); `.sops.yaml` has one exact rule per
 file.
 
 ```sh

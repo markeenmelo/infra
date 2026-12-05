@@ -7,15 +7,40 @@
     };
 
   flake.modules.nixos.base =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [ inputs.sops-nix.nixosModules.sops ];
       sops = {
         defaultSopsFile = ../secrets/hosts/${config.networking.hostName}.yaml;
-        age.sshKeyPaths = [
-          "/persist/etc/ssh/ssh_host_ed25519_key"
-        ];
+        age = {
+          keyFile = "/persist/var/lib/sops-nix/key.txt";
+          generateKey = true;
+          sshKeyPaths = [
+            "/persist/etc/ssh/ssh_host_ed25519_key"
+          ];
+        };
       };
+      fleet.carry = [ "var/lib/sops-nix/key.txt" ];
+      system.activationScripts.generate-age-key.text = lib.mkForce ''
+        if [ ! -f ${config.sops.age.keyFile} ]; then
+          install -d -m 700 ${dirOf config.sops.age.keyFile}
+          rm -f ${config.sops.age.keyFile}.new
+          ${lib.getExe' pkgs.age "age-keygen"} -pq -o ${config.sops.age.keyFile}.new \
+            && sync ${config.sops.age.keyFile}.new \
+            && mv ${config.sops.age.keyFile}.new ${config.sops.age.keyFile} \
+            && sync ${dirOf config.sops.age.keyFile} \
+            || {
+              rm -f ${config.sops.age.keyFile}.new
+              false
+            }
+        fi
+        echo "sops age recipient: $(${lib.getExe' pkgs.age "age-keygen"} -y ${config.sops.age.keyFile})"
+      '';
       assertions = lib.concatLists (
         lib.mapAttrsToList (
           kind: entries:
@@ -50,7 +75,7 @@
         done < <(find secrets ! -type d ! -path secrets/README.md -print0)
         status=0
         ${lib.getExe pkgs.gnugrep} -rIlE \
-          -e 'AGE-SECRET-KEY-1[0-9A-Z]{58}' \
+          -e 'AGE-SECRET-KEY-(PQ-)?1[0-9A-Z]{58}' \
           -e 'BEGIN( [A-Z]+)* PRIVATE KEY( BLOCK)?-{5}' \
           -e 'gh[pousr]_[A-Za-z0-9]{36}' \
           -e 'github_pat_[A-Za-z0-9_]{22,}' \

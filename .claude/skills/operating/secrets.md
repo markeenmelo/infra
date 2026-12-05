@@ -11,12 +11,15 @@ rotating every value its files held.
 ## Identities
 
 - **Operator**: the age key in `~/.config/sops/age/keys.txt` (`&operator`).
-- **Hosts**: derived from the SSH host key, `ssh-to-age <<< "$(cat /etc/ssh/ssh_host_ed25519_key.pub)"`.
-  [secrets.nix](../../../modules/secrets.nix) reads `/persist/etc/ssh/ssh_host_ed25519_key`
-  directly, since activation decrypts before tmpfiles links `/etc/ssh`. A reinstall keeps the key: the
-  `install` app carries `/persist/etc/ssh` over ([deploy.md](deploy.md#install)); a new key is a new
-  recipient and `sops updatekeys` on every file whose rule names the host, then `sops rotate -i` on
-  each when the old key may be exposed ([Editing](#editing)).
+- **Hosts**: a post-quantum age key at `/persist/var/lib/sops-nix/key.txt`, which `enroll` makes for a
+  new host and the first activation makes where it is missing; every activation prints its
+  `sops age recipient: age1pq1…`, so a deploy shows it ([secrets.nix](../../../modules/secrets.nix)). That module also still reads the SSH host
+  key at `/persist/etc/ssh/ssh_host_ed25519_key`, whose recipient is
+  `ssh-to-age <<< "$(cat /etc/ssh/ssh_host_ed25519_key.pub)"`; both are read from `/persist` directly,
+  since activation decrypts before tmpfiles links `/etc/ssh`. A reinstall keeps both: the `install` app
+  carries them over ([deploy.md](deploy.md#install)). A new key is a new recipient and `sops updatekeys`
+  on every file whose rule names the host, then `sops rotate -i` on each when the old key may be exposed
+  ([Editing](#editing)).
 
 ## Files
 
