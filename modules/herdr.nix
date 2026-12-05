@@ -1,11 +1,4 @@
 {
-  flake.modules.nixos.operator-login =
-    { pkgs, ... }:
-    {
-      environment.systemPackages = [ pkgs.herdr-core ];
-      users.users.marcos.linger = true;
-    };
-
   flake.modules.homeManager.desktop =
     {
       config,

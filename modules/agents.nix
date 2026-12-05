@@ -11,7 +11,7 @@ let
   inherit (config.fleet) domain;
   grafana = "grafana.${domain}";
   forge = "git.${domain}";
-  inherit (config.flake.modules.nixos) claude-agent git;
+  inherit (config.flake.modules.nixos) claude-agent git herdr-core;
   inherit (config.flake.modules.homeManager) agent-tools;
   tap = "vm-agents";
   hostAddress = "10.201.0.1";
@@ -55,6 +55,7 @@ let
         inputs.paseo.nixosModules.paseo
         claude-agent
         git
+        herdr-core
       ];
       system.stateVersion = "26.05";
       microvm = {
@@ -356,6 +357,7 @@ in
       scope = lib.concatStringsSep " " (
         map (builtins.hashFile "sha256") [
           ./agents.nix
+          ./herdr-core.nix
           ./_agent-keys.nix
           ./_operator-key.nix
         ]

@@ -72,6 +72,13 @@ Two limits of filtering by destination address:
 
 `ssh marcos@agents` with the operator's login key; `marcos` has no sudo and the guest has no root
 login, so a change to the guest is a change to agents.nix. Agent sessions run under Paseo (below).
+The guest also carries herdr-core and lingers `marcos` ([herdr-core.nix](../../../modules/herdr-core.nix)),
+so the Herdr app adds it as a machine over that SSH and its terminals, which see every credential
+the guest holds, outlive the connection. Lingering also starts `marcos`'s user manager at every
+boot, so a user unit an agent enables in `~/.config/systemd/user` on `home.img` runs then, with
+those credentials and no session open; that is accepted beside what agents can already write
+that runs again, such as hooks in the mutable `~/.claude/settings.json`. Look there first when
+the guest does something nobody started.
 
 ## Claude
 
