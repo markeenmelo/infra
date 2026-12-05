@@ -29,13 +29,22 @@ Polychrome USB controller, the DRAM, the card and the AIO cooler; its SDK port a
 authentication, so a loopback guard lets only root and `marcos` reach it, and its profiles stay in
 `/var/lib/OpenRGB`.
 
-The power profile is beast's one switch, set from the bar or by GameMode: `beast-mode` follows it,
-running fan2go with the gaming curve and rainbow lighting under `performance`, and turning the
-lights off and stopping fan2go under any other profile. On exit fan2go hands the channels back to
-the firmware's automatic mode, so the firmware's own curve, set to silent, is the quiet mode and
-also runs the fans at boot or whenever fan2go is down. The gaming curve follows the CPU package
-temperature and drives the three connected channels alike, since which header feeds the AIO pump is
-unknown, never below 38%.
+fan2go runs from boot with one curve that follows the CPU package temperature and drives the three
+connected channels alike, since which header feeds the AIO pump is unknown, never below 38%. On exit
+it hands the channels back to the firmware's automatic mode, set to silent, which runs the fans
+whenever fan2go is down. OpenRGB loads its saved profile `off` at start (`startupProfile`), so the
+lights stay off. A missing profile only logs `Profile failed to load` and leaves the lights as they
+were, so the profile is made once in the OpenRGB GUI: every device on mode Off, except the ASUS ROG
+Strix LC cooler, which has no Off mode and goes dark on Direct with colour `000000`. It must end up
+as `/var/lib/OpenRGB/off.orp`; a GUI connected to the server may save it under `~/.config/OpenRGB`
+instead; the copy also replaces an older server copy after a re-save. The check reads only the restarted server's log and waits up to two minutes for device detection:
+
+```sh
+[ ~/.config/OpenRGB/off.orp -nt /var/lib/OpenRGB/off.orp ] && sudo install -m 644 ~/.config/OpenRGB/off.orp /var/lib/OpenRGB/
+sudo systemctl restart openrgb && timeout 120 sh -c 'until journalctl -u openrgb -q \
+  _SYSTEMD_INVOCATION_ID="$(systemctl show -p InvocationID --value openrgb)" |
+  grep -qF "Profile loaded successfully"; do sleep 2; done' && echo loaded
+```
 
 ## Network and wake
 
