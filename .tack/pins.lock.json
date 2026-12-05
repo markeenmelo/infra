@@ -20,7 +20,6 @@
     "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
     "noctalia-plugins": "github:noctalia-dev/community-plugins",
     "paseo": "github:getpaseo/paseo",
-    "paseo-follow-up": "github:tomgrin10/paseo-follow-up",
     "paseo-kit": "github:a31521424/paseo-kit",
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
@@ -244,21 +243,6 @@
     "public": true,
     "tag": "v0.19.1",
     "version": "0.19.1"
-  },
-  "paseo-follow-up": {
-    "type": "github",
-    "owner": "tomgrin10",
-    "repo": "paseo-follow-up",
-    "rev": "0de186c7dfa473c1c12570f0f82acb3830bfa815",
-    "narHash": "sha256-AqcR2dh7f/uPBxbyU8JmxMeIwNS57ZSuAopLoQ3fc3A=",
-    "lastModified": 1796467745,
-    "archive": {
-      "hash": "sha256-oMEsmrxz75pcP1qGV70hPhcrIeedVURdCB4UISk5x6Y=",
-      "outHash": "sha256-HZTbZUUfiQWvwaKMoetBTmU4Ac3CyhfeRQ5KzRq+xiY="
-    },
-    "public": true,
-    "tag": "v2.6.1",
-    "version": "2.6.1"
   },
   "paseo-kit": {
     "type": "github",

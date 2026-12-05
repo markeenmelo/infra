@@ -243,17 +243,11 @@ let
         settings = {
           version = 1;
           pluginsEnabled = true;
-          plugins =
-            lib.mapAttrs
-              (_: path: {
-                source = "directory";
-                inherit path;
-                enabled = true;
-              })
-              {
-                follow-up = "${inputs.paseo-follow-up}";
-                host-monitor = "${inputs.paseo-kit}/plugins/host-monitor";
-              };
+          plugins.host-monitor = {
+            source = "directory";
+            path = "${inputs.paseo-kit}/plugins/host-monitor";
+            enabled = true;
+          };
           daemon = {
             cors.allowedOrigins = [ ];
             relay.enabled = false;

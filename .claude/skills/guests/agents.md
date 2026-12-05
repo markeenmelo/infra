@@ -113,17 +113,11 @@ Paseo's MCP server into every agent, so any session can start, prompt and stop o
 create schedules. The unit writes those settings over `~/.paseo/config.json` at every start, so a
 setting changed in an app lasts until the next restart. Plugins follow it: one installed from an app or with `paseo plugin install` is gone after the next
 restart, so a plugin is a `plugins.ID` directory source in those settings, with `pluginsEnabled`.
-[Follow-up](https://paseo.sh/plugins/tomgrin10/follow-up) (an inbox of what every agent needs
-from the operator, and the sidebar that tracks each workspace's pull requests and tasks) and
 [Host monitor](https://paseo.sh/plugins/a31521424/host-monitor) (the guest's CPU, memory, disk and
-network in the sidebar footer, read from `/proc` and `statfs`) need no build, so their sources are
-the `type = "fetch"` pins `paseo-follow-up` and `paseo-kit` (`plugins/host-monitor`). Follow-up
-keeps its state in `~/.paseo/plugin-data/follow-up`, injects agent hooks and an MCP server into
-the sessions, can prompt agents on its own when Auto-send is on (its default, left on because the
-operator relies on it), reads pull requests through `gh` and the GitHub API, and updates itself
-only when installed from npm, so its pin is the only way it moves. `paseo-kit` has no tags, so
-its pin follows the default branch: every update brings whatever was pushed there. All three run
-in the daemon that holds the guest's credentials, so their moves are part of the update read
+network in the sidebar footer, read from `/proc` and `statfs`) needs no build, so its source is
+the `type = "fetch"` pin `paseo-kit` (`plugins/host-monitor`). `paseo-kit` has no tags, so
+its pin follows the default branch: every update brings whatever was pushed there. It runs
+in the daemon that holds the guest's credentials, so its moves are part of the update read
 ([nix](../nix/SKILL.md#package-updates)). Paseo's built-ins run regardless. Its usage sources (Claude,
 Codex, Z.ai, Kimi, MiniMax, Cursor) feed the Usage card that `daemon.usage.enabled` turns on. Its
 opt-in providers (Hermes, goose, fx, Hoplite) stay off until `agents.providers.ID` names one, and
