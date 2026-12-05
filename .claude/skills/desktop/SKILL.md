@@ -27,7 +27,9 @@ Zed, which ships no Everforest, takes Stylix's.
 Terminals and desktop chrome stay on Stylix. Ghostty starts [herdr](../../../modules/herdr.nix), the
 multiplexer, whose `terminal` theme follows Ghostty's Stylix palette; its keys are in herdr.nix.
 The Herdr desktop app beside it takes a `stylix` theme file and its fonts from herdr.nix, merged
-into its own `settings.json` at activation so the app can still write that file. Zed's settings file is
+into its own `settings.json` at activation so the app can still write that file. Every host the
+operator logs in to carries herdr-core and lingers `marcos`, so the app adds it as a machine over
+SSH and its terminals outlive the connection. Zed's settings file is
 immutable; its extensions, language servers and keymaps are declared in zed.nix.
 
 ## Rules
