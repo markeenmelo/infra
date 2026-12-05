@@ -10,12 +10,14 @@ rotating every value its files held.
 
 ## Identities
 
-- **Operator**: the age key in `~/.config/sops/age/keys.txt` (`&operator`).
+- **Operator**: the post-quantum age identity in `~/.config/sops/age/keys.txt` (`&operator`). That file
+  may itself be passphrase-encrypted with `age -p`; sops then asks for the passphrase, or reads the
+  identities once from `SOPS_AGE_KEY="$(age -d FILE)"`. An encrypted file is one age blob, so adding an
+  identity means decrypting, appending and encrypting again; text appended with `>>` makes it unreadable.
 - **Hosts**: a post-quantum age key at `/persist/var/lib/sops-nix/key.txt`, which `enroll` makes for a
   new host and the first activation makes where it is missing; every activation prints its
   `sops age recipient: age1pq1…`, so a deploy shows it ([secrets.nix](../../../modules/secrets.nix)). That module also still reads the SSH host
-  key at `/persist/etc/ssh/ssh_host_ed25519_key`, whose recipient is
-  `ssh-to-age <<< "$(cat /etc/ssh/ssh_host_ed25519_key.pub)"`; both are read from `/persist` directly,
+  key at `/persist/etc/ssh/ssh_host_ed25519_key`, which no file names as a recipient; both are read from `/persist` directly,
   since activation decrypts before tmpfiles links `/etc/ssh`. A reinstall keeps both: the `install` app
   carries them over ([deploy.md](deploy.md#install)). A new key is a new recipient and `sops updatekeys`
   on every file whose rule names the host, then `sops rotate -i` on each when the old key may be exposed
