@@ -119,7 +119,7 @@ repository's. Comments follow [CLAUDE.md](../../../CLAUDE.md).
 
 `nix run .#update` ([pins.nix](../../../modules/pins.nix)) is the only updater: it runs `tack update`, which moves a pin with a `tag` template
 to its newest matching release tag and every other pin to its branch head (on a host with the
-GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. nix-update bumps each `pkgs/NAME.nix` in `pins` with its
+GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. nix-update bumps `pkgs/caddy.nix` with its
 hashes, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
 (Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The operator reads the
@@ -132,7 +132,7 @@ at once, with no release-age cool-down: that read is the only gate. A source tre
 fetches from a Git forge is a `type = "fetch"` pin, left at the default `fetch_mode`, whose eval
 fetch gives the same store path as `fetchFromGitHub`; a package built from it is a `pkgs/NAME.nix`
 that takes `src` from `inputs`. A release file is a `type = "fixed"` pin with a `tag` template, read
-as `inputs.NAME`, its version from `pins.lock.json`. Only what a pin cannot lock stays in `pins` for
+as `inputs.NAME`, its version from `pins.lock.json`. Only what a pin cannot lock is left to
 nix-update: a build with its own dependency hash (Caddy with its plugins). Never hand-edit
 `pins.lock.json`: the resolver fetches a locked input by `narHash`, so a revision bump without its
 hash keeps the old tree where cached and fails elsewhere; `nix run .#tack -- update PIN` instead. Each pin keeps its

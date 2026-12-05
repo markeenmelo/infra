@@ -1,8 +1,9 @@
 { inputs, ... }:
-let
-  common =
+{
+  flake.modules.nixos.desktop =
     { pkgs, ... }:
     {
+      imports = [ inputs.stylix.nixosModules.stylix ];
       stylix = {
         # shortcut: Stylix master trails nixpkgs unstable after a branch-off and warns on every evaluation; drop once their versions match again
         enableReleaseChecks = false;
@@ -31,18 +32,6 @@ let
             name = "Noto Serif";
           };
         };
-      };
-    };
-in
-{
-  flake.modules.nixos.desktop =
-    { pkgs, ... }:
-    {
-      imports = [
-        inputs.stylix.nixosModules.stylix
-        common
-      ];
-      stylix = {
         targets = {
           plymouth.logoAnimated = false;
           qt.enable = false;

@@ -6,27 +6,8 @@ _: {
       pkgs,
       ...
     }:
-    let
-      pins = {
-        caddy = [ "--version=skip" ];
-      };
-      inherit (pkgs) nix-update;
-      nixUpdate =
-        name: flags:
-        "GITHUB_TOKEN=\"$github_token\" "
-        + lib.escapeShellArgs (
-          [
-            "nix-update"
-            "--flake"
-            "--override-filename"
-            "pkgs/${name}.nix"
-          ]
-          ++ flags
-          ++ [ "legacyPackages.${pkgs.stdenv.hostPlatform.system}.${name}" ]
-        );
-    in
     {
-      legacyPackages = lib.mapAttrs (name: _: pkgs.callPackage ../pkgs/${name}.nix { }) pins;
+      legacyPackages.caddy = pkgs.callPackage ../pkgs/caddy.nix { };
       packages.tack = pkgs.tack;
       checks.tack-resolver = pkgs.runCommand "tack-resolver" { } ''
         cmp ${pkgs.tack.src}/.tack/default.nix ${../.tack/default.nix} || {
@@ -48,7 +29,7 @@ _: {
         };
       };
       apps.update-pins = {
-        meta.description = "update-pins: bump each pkgs/NAME.nix in pins, every Caddy plugin, Grafana dashboard, the CrowdSec hub commit, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
+        meta.description = "update-pins: bump Caddy and every plugin, Grafana dashboard, the CrowdSec hub commit, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
         program = pkgs.writeShellApplication {
           name = "update-pins";
           excludeShellChecks = [ "SC2016" ];
@@ -60,14 +41,14 @@ _: {
             pkgs.gnused
             pkgs.jaq
             pkgs.opentofu
-            nix-update
+            pkgs.nix-update
             config.packages.tack
           ];
-          text = lib.concatLines (
-            [ (builtins.readFile ../assets/update-pins.sh) ]
-            ++ lib.mapAttrsToList nixUpdate pins
-            ++ [ "update_providers" ]
-          );
+          text = ''
+            ${builtins.readFile ../assets/update-pins.sh}
+            GITHUB_TOKEN="$github_token" nix-update --flake --override-filename pkgs/caddy.nix --version=skip ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.caddy"}
+            update_providers
+          '';
         };
       };
     };

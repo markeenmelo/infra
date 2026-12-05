@@ -76,7 +76,7 @@ in
             cfg.settings.metadata_dir
           ];
           serviceConfig = {
-            DynamicUser = lib.mkForce false;
+            DynamicUser = false;
             User = "garage";
             Group = "garage";
             LoadCredential = credentials [

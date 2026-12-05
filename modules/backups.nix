@@ -48,6 +48,7 @@
       dumps = config.services.postgresqlBackup;
       dumpDir = dumps.location;
       databases = config.services.postgresql.ensureDatabases;
+      databaseDumps = map (db: "${dumpDir}/${db}") databases;
       persisted =
         name:
         map (path: "/persist/.${snapOf name}${path}") [
@@ -75,15 +76,6 @@
       restic = lib.getExe pkgs.restic;
     in
     {
-      imports = [
-        {
-          options.fleet.databaseDumps = lib.mkOption {
-            type = lib.types.listOf lib.types.str;
-            description = "PostgreSQL dumps under `/srv`, as paths without `.sql.gz`, that the monthly restore drill reads back from the USB backup.";
-          };
-        }
-      ];
-      fleet.databaseDumps = map (db: "${dumpDir}/${db}") databases;
       sops.secrets = {
         backups-restic-password.key = "backups/restic-password";
         backups-rclone-pcloud.key = "backups/rclone-pcloud";
@@ -197,7 +189,7 @@
               script = ''
                 set -o pipefail
                 ${restic} check --retry-lock 30m --read-data-subset="$(date +%-m)/12"
-                for dump in ${lib.escapeShellArgs (map (inSnapshot "usb" "/srv") config.fleet.databaseDumps)}; do
+                for dump in ${lib.escapeShellArgs (map (inSnapshot "usb" "/srv") databaseDumps)}; do
                   if ! ${restic} ls latest "$dump.sql.gz" 2> /dev/null | grep -cxF "$dump.sql.gz" > /dev/null; then
                     echo "The latest snapshot has no fresh $dump.sql.gz; testing the previous one."
                     dump=$dump.prev
