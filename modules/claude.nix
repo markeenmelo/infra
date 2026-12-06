@@ -72,6 +72,7 @@ let
       extensionToLanguage.".rs" = "rust";
     };
   };
+  typesafeSkill = "${inputs.typesafe-skills}/skills/typesafe-ai";
   agentPlugins = [
     "${inputs.ponytail}"
   ]
@@ -118,6 +119,8 @@ in
           } $out/.claude-plugin/plugin.json
           install -Dm644 ${json.generate "mcp.json" { mcpServers = mcpServers pkgs; }} $out/.mcp.json
           install -Dm644 ${json.generate "lsp.json" (lspServers pkgs)} $out/.lsp.json
+          mkdir $out/skills
+          cp -r ${typesafeSkill} $out/skills/typesafe-ai
         '';
       in
       {
@@ -152,9 +155,12 @@ in
             defaultModel = "k3.1-pro";
           };
         };
-        home.file."${config.programs.pi-coding-agent.configDir}/mcp.json".source =
-          (pkgs.formats.json { }).generate "pi-mcp.json"
-            { mcpServers = mcpServers pkgs; };
+        home.file = {
+          "${config.programs.pi-coding-agent.configDir}/mcp.json".source =
+            (pkgs.formats.json { }).generate "pi-mcp.json"
+              { mcpServers = mcpServers pkgs; };
+          "${config.programs.pi-coding-agent.configDir}/skills/typesafe-ai".source = typesafeSkill;
+        };
       };
   };
 }

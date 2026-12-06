@@ -26,6 +26,7 @@
     "sops-nix": "github:Mic92/sops-nix",
     "steam-config-nix": "github:different-name/steam-config-nix",
     "stylix": "github:nix-community/stylix",
+    "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel/cachix",
     "zen-browser": "github:0xc000022070/zen-browser-flake"
   },
@@ -306,6 +307,19 @@
     "rev": "2cb86ec704362b44bac4e3659af05f0b7c875217",
     "narHash": "sha256-EL5vU9eD5SHjqjgd7XnTiAUGw2YQWBXVftq3Q709tFw=",
     "lastModified": 1796333424,
+    "public": true
+  },
+  "typesafe-skills": {
+    "type": "github",
+    "owner": "typesafe-ai",
+    "repo": "skills",
+    "rev": "302eea662c54bca6730873fe245bec1d69ebc23d",
+    "narHash": "sha256-aQ7HheEFLarcil4jYIKn/FUIVOnw1JCoh0dYXZHTJ0E=",
+    "lastModified": 1792791651,
+    "archive": {
+      "hash": "sha256-nY1CLZ/1EqnL81KMzeqAF3b4EePL7y4a6eDwvcRuObw=",
+      "outHash": "sha256-vdoQRe+HR+qOmQOLhovcb9XdvWp4h+6BXAtHDP6b7U0="
+    },
     "public": true
   },
   "umbriel": {

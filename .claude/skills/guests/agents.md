@@ -98,6 +98,11 @@ They, rtk and Paseo come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)
 [claude.nix](../../../modules/claude.nix). It gets the same MCP servers as Claude Code, so what a
 pi session reads from Grafana, logs with host names, addresses, user names and request paths
 included, goes to the provider of the model it runs on. pi reads the skills through `.agents/skills` once `/trust` is given.
+Both agents get TypeSafe's skill for writing code that calls its Jev API, from the `typesafe-skills`
+pin: Claude Code in the generated plugin (`/hm:typesafe-ai`), pi in its own skills directory. Only the
+skill's directory is copied, never the repository's plugin manifest, so an upstream commit cannot add
+hooks, commands or MCP servers. The pin has no tags, so it follows the default branch; its moves are
+instructions both agents follow, part of the update read.
 
 The [Paseo](https://paseo.sh) daemon (`services.paseo` in agents.nix) runs any of them for its
 desktop, web and mobile clients, as `marcos` with the same tokens a shell gets. It listens on
@@ -132,7 +137,7 @@ the tailnet's WireGuard.
 ## Credentials
 
 Whatever the guest holds, an injected prompt can use or leak. Bastion decrypts the Paseo password,
-the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), the Claude token and pi's three provider keys (from `secrets/shared/agents.yaml`) into the same read-only share as the tailnet key, owned by uid 1000,
+the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), the Claude token, pi's three provider keys and the TypeSafe key (from `secrets/shared/agents.yaml`) into the same read-only share as the tailnet key, owned by uid 1000,
 the uid of `marcos` in the guest and on bastion ([agents.nix](../../../modules/agents.nix) pins both), and every shell in the guest exports them; a changed token
 restarts the guest, through `agents-restart`.
 
@@ -148,6 +153,8 @@ restarts the guest, through `agents-restart`.
   operator's ChatGPT subscription the operator signs pi in once over SSH (`/login`, provider
   `openai-codex`); the session lands in that file on `home.img`, survives restarts, is usable and
   leakable like the keys above, and is revoked from that account's settings.
+- `agents/typesafe-api-key`: the TypeSafe key, exported as `TYPESAFE_API_KEY`, which code the
+  agents write against Jev reads. Every call is billed per token; revoke it in TypeSafe's console.
 
 Cursor's CLI holds no secret of the repository: the operator signs it in once over SSH
 (`cursor-agent login`), and the session lands in `marcos`'s home, `/home/marcos` on `home.img`,

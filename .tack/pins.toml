@@ -124,3 +124,8 @@ nixpkgs = "nixpkgs"
 # shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
 url = "github:a31521424/paseo-kit"
 type = "fetch"
+
+[inputs.typesafe-skills]
+# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
+url = "github:typesafe-ai/skills"
+type = "fetch"
