@@ -129,7 +129,7 @@ launcher, notifications, lock, idle, polkit agent, greeter), [printing.nix](../.
 [odyssey.nix](../../../modules/odyssey.nix) (the desk monitor) and
 [bitwarden.nix](../../../modules/bitwarden.nix) (the SSH agent). A host imports
 [wifi.nix](../../../modules/wifi.nix) beside the role, so a wired desktop holds no Wi-Fi secrets,
-and [gaming.nix](../../../modules/gaming.nix) (thinkpad, beast); the kiosk role imports only its
+and [gaming.nix](../../../modules/gaming.nix) (thinkpad, beast); the `kid-desktop` module (inspiron) imports only its
 `steam` module.
 
 - PipeWire's Bluetooth outputs never suspend when idle: waking one drops the first seconds of sound.

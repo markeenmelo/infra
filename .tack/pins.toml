@@ -102,17 +102,6 @@ url = "github:Mic92/niks3"
 type = "fetch"
 tag = "v{version}"
 
-[inputs.jovian]
-url = "github:Jovian-Experiments/Jovian-NixOS"
-type = "fetch"
-
-[inputs.steam-config-nix]
-url = "github:different-name/steam-config-nix"
-
-[inputs.steam-config-nix.follows]
-nixpkgs = "nixpkgs"
-flake-parts = "flake-parts"
-
 [inputs.git-hooks]
 url = "github:cachix/git-hooks.nix"
 omit_inputs = ["flake-compat"]

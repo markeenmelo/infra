@@ -9,7 +9,7 @@
     };
     module = {
       imports = with config.flake.modules.nixos; [
-        kiosk
+        kid-desktop
         cache-client
         secure-boot
         fwupd

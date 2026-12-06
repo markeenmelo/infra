@@ -5,47 +5,9 @@ let
     operator-login
     steam
     ;
-  gameMode =
-    { lib, ... }:
-    {
-      imports = [ "${inputs.jovian}/modules" ];
-      jovian.steam.enable = true;
-      services.orca.enable = false;
-      security.wrappers.galileo-mura-extractor.enable = false;
-      security.polkit.extraConfig = lib.mkBefore ''
-        polkit.addRule(function (action, subject) {
-          if (action.id.indexOf("org.valve.policykit.") == 0) {
-            return polkit.Result.NO;
-          }
-        });
-      '';
-      services.upower.criticalPowerAction = lib.mkForce "PowerOff";
-      systemd.user.services.gamescope-session = {
-        overrideStrategy = "asDropin";
-        wants = [ "steam-config-patcher.service" ];
-        after = [ "steam-config-patcher.service" ];
-      };
-      nixpkgs.config.allowUnfreePackages = [
-        "steam-jupiter-unwrapped"
-        "steamdeck-hw-theme"
-      ];
-    };
-  steamConfig =
-    { lib, ... }:
-    {
-      imports = [ inputs.steam-config-nix.homeModules.default ];
-      programs.steam.config = {
-        enable = true;
-        onSteamRunning = "skip";
-      };
-      systemd.user.services.steam-config-patcher.Service = {
-        Type = lib.mkForce "oneshot";
-        TimeoutStartSec = "1min";
-      };
-    };
 in
 {
-  flake.modules.nixos.kiosk =
+  flake.modules.nixos.kid-desktop =
     {
       config,
       lib,
@@ -101,15 +63,21 @@ in
     in
     {
       imports = [
-        gameMode
         home-manager
         operator-login
         steam
       ];
-      jovian.steam = {
-        autoStart = true;
-        user = "ian";
-        desktopSession = "plasma";
+      services.displayManager = {
+        sddm = {
+          enable = true;
+          wayland.enable = true;
+          autoLogin.relogin = true;
+        };
+        autoLogin = {
+          enable = true;
+          user = "ian";
+        };
+        defaultSession = "plasma";
       };
       home-manager.users.ian =
         hm:
@@ -119,14 +87,12 @@ in
           game = "${instanceDir}/.minecraft";
         in
         {
-          imports = [ steamConfig ];
           home.stateVersion = config.system.stateVersion;
-          programs.steam.config.nonSteamApps.Minecraft = {
-            target = prism;
-            args = [
-              "--launch"
-              "fo"
-            ];
+          xdg.desktopEntries.minecraft = {
+            name = "Minecraft";
+            exec = "${lib.getExe prism} --launch fo";
+            icon = "org.prismlauncher.PrismLauncher";
+            categories = [ "Game" ];
           };
           programs.prismlauncher = {
             enable = true;
@@ -199,6 +165,7 @@ in
         };
       };
       services.power-profiles-daemon.enable = false;
+      services.upower.criticalPowerAction = "PowerOff";
       environment.etc."xdg/kdeglobals".text = ''
         [KDE Action Restrictions][$i]
         action/lock_screen=false

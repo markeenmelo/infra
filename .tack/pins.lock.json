@@ -10,7 +10,6 @@
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
-    "jovian": "github:Jovian-Experiments/Jovian-NixOS",
     "llm-agents": "github:numtide/llm-agents.nix",
     "luciole": "github:noctalia-dev/luciole/cachix",
     "microvm": "github:microvm-nix/microvm.nix",
@@ -24,7 +23,6 @@
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
     "sops-nix": "github:Mic92/sops-nix",
-    "steam-config-nix": "github:different-name/steam-config-nix",
     "stylix": "github:nix-community/stylix",
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel/cachix",
@@ -135,19 +133,6 @@
     "unpack": "file",
     "tag": "v5.1.1",
     "version": "5.1.1"
-  },
-  "jovian": {
-    "type": "github",
-    "owner": "Jovian-Experiments",
-    "repo": "Jovian-NixOS",
-    "rev": "558ff86ad63378942220ab0bc22b520e31857ee6",
-    "narHash": "sha256-7CM48KpIoCOfzi3/eutcp96hvusEwA3pM/JiD7sOd88=",
-    "lastModified": 1796462561,
-    "archive": {
-      "hash": "sha256-CEOFithpClXBStENrU0FlgptbCuJlTd9Le6ZuaphNDg=",
-      "outHash": "sha256-ysJ+tUYbga5E4VzWOOJGpCYhXCRxXQgSDBgSbYGU3Zs="
-    },
-    "public": true
   },
   "llm-agents": {
     "type": "github",
@@ -290,15 +275,6 @@
     "rev": "d797e27c9d03344ffafabb8552549441517b04df",
     "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
     "lastModified": 1796303628,
-    "public": true
-  },
-  "steam-config-nix": {
-    "type": "github",
-    "owner": "different-name",
-    "repo": "steam-config-nix",
-    "rev": "64ed84993738d84cf10dfe6011bc85177414ac2d",
-    "narHash": "sha256-jdOJvBudkFKI0vY5n7xRk38RMNblvHLMyb7g31fKYNg=",
-    "lastModified": 1792525131,
     "public": true
   },
   "stylix": {

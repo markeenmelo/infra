@@ -15,7 +15,7 @@ host that imports `cache-client`, `remote-builds` or `builder` reads the cache (
 `bastion-niks3-1`, ahead of cache.nixos.org (priority 30 against its 40), so a path both hold
 comes from bastion; away from home that
 runs at the home uplink's speed. The tailnet policy grants the cache and Garage
-ports to the admin clients and the kiosk. A builder that uploads is trusted by every host that
+ports to the admin clients and inspiron. A builder that uploads is trusted by every host that
 reads, bastion included, and the priority extends that trust to paths cache.nixos.org and the
 priority-50 caches in [base.nix](../../../modules/base.nix) also hold: a leaked `niks3/api-token`
 or a compromised builder can shadow them, not only fill gaps. That is the price of local speed; a
