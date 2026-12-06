@@ -89,7 +89,8 @@ the guest does something nobody started.
 `nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) gives the guest's Claude Code
 its plugins, MCP servers and model as managed settings and one generated plugin, so none of that
 depends on the agent's home. The Grafana MCP server is read-only, on `agents/grafana-token`, a
-Viewer service account's token. The forge goes through `tea`,
+Viewer service account's token. The nixos, fetch and OpenTofu registry servers need no credential.
+The forge goes through `tea`,
 whose wrapper passes `agents/forgejo-token` as `GITEA_TOKEN`, and Git over HTTPS through a
 credential helper that reads the same token as the user `agents`. The guest has no Bash
 sandbox: the guest itself is the boundary. The account's connectors stay out.
@@ -152,7 +153,7 @@ the tailnet's WireGuard.
 ## Credentials
 
 Whatever the guest holds, an injected prompt can use or leak. Bastion decrypts the Paseo password,
-the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), the Claude token, pi's three provider keys and the TypeSafe key (from `secrets/shared/agents.yaml`) into the same read-only share as the tailnet key, owned by uid 1000,
+the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), the Claude token, pi's three provider keys, the TypeSafe key and the GitHub token (from `secrets/shared/agents.yaml`) into the same read-only share as the tailnet key, owned by uid 1000,
 the uid of `marcos` in the guest and on bastion ([agents.nix](../../../modules/agents.nix) pins both), and every shell in the guest exports them; a changed token
 restarts the guest, through `agents-restart`.
 
@@ -170,6 +171,9 @@ restarts the guest, through `agents-restart`.
   leakable like the keys above, and is revoked from that account's settings.
 - `agents/typesafe-api-key`: the TypeSafe key, exported as `TYPESAFE_API_KEY`, which code the
   agents write against Jev reads. Every call is billed per token; revoke it in TypeSafe's console.
+- `agents/github-token`: a classic GitHub token with no scopes, so it reads public repositories
+  and nothing else, exported as `GITHUB_PERSONAL_ACCESS_TOKEN` for the GitHub MCP server, which the
+  agents get read-only (context, repos, issues and pull requests). Revoke it in GitHub's settings.
 
 Cursor's CLI holds no secret of the repository: the operator signs it in once over SSH
 (`cursor-agent login`), and the session lands in `marcos`'s home, `/home/marcos` on `home.img`,

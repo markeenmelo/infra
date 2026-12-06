@@ -94,6 +94,25 @@ let
         GRAFANA_SERVICE_ACCOUNT_TOKEN = "\${GRAFANA_SERVICE_ACCOUNT_TOKEN}";
       };
     };
+    fetch = {
+      type = "stdio";
+      command = lib.getExe pkgs.mcp-server-fetch;
+    };
+    opentofu = {
+      type = "stdio";
+      command = lib.getExe pkgs.opentofu-mcp-server;
+    };
+    github = {
+      type = "stdio";
+      command = lib.getExe pkgs.github-mcp-server;
+      args = [
+        "stdio"
+        "--read-only"
+        "--toolsets"
+        "context,repos,issues,pull_requests"
+      ];
+      env.GITHUB_PERSONAL_ACCESS_TOKEN = "\${GITHUB_PERSONAL_ACCESS_TOKEN}";
+    };
   };
   mcpConfig = pkgs: (pkgs.formats.json { }).generate "mcp.json" { mcpServers = mcpServers pkgs; };
   llm = pkgs: inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};

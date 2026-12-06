@@ -33,7 +33,8 @@ their consumers (`grep -rn sopsFile modules` finds the shared files' readers).
 - `shared/login.yaml`: `marcos`'s password hash for bastion and the workstations. Edge has no
   `marcos` and inspiron keeps its own hash in its host file, so neither holds the hash that opens
   sudo elsewhere.
-- `shared/agents.yaml`: the hosted model credentials of the agents guest
+- `shared/agents.yaml`: the hosted model credentials of the agents guest, and its scope-less
+  GitHub token, which reads public repositories alone
   ([guests: agents](../guests/agents.md#credentials)); JobOps on bastion reads its Claude token too
   ([jobops](../services/jobops.md)).
 - `shared/github.yaml`: the workstations' `nix-access-tokens` line
