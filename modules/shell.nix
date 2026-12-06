@@ -16,11 +16,6 @@
         expireDuplicatesFirst = true;
       };
       initContent = ''
-        note() {
-          mkdir -p ~/notes
-          printf -- '- %s %s\n' "$(date '+%F %H:%M')" "$*" >> ~/notes/inbox.md
-        }
-
         sudo-command-line() {
           [[ -z $BUFFER ]] && zle up-history
           if [[ $BUFFER == sudo\ * ]]; then
