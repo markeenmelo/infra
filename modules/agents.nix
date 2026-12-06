@@ -68,8 +68,8 @@ let
             inherit mac;
           }
         ];
-        vcpu = 4;
-        mem = 12288;
+        vcpu = 2;
+        mem = 8192;
         shares = [
           {
             proto = "virtiofs";
@@ -199,12 +199,19 @@ let
             "flakes"
           ];
           max-jobs = 1;
-          cores = 2;
+          cores = 1;
           build-dir = "${config.microvm.writableStoreOverlay}/build";
         };
+        nrBuildUsers = config.nix.settings.max-jobs;
       };
       systemd.tmpfiles.rules = [ "d ${config.nix.settings.build-dir} 0755 root root -" ];
-      systemd.services.nix-daemon.serviceConfig.OOMScoreAdjust = 500;
+      systemd.services.nix-daemon.serviceConfig = {
+        OOMScoreAdjust = 500;
+        MemoryHigh = "60%";
+        MemoryMax = "65%";
+        MemorySwapMax = 0;
+        OOMPolicy = "continue";
+      };
       environment.extraInit = forTokens (variable: value: ''export ${variable}="${value}"'');
       programs.git = {
         enable = true;
@@ -531,6 +538,7 @@ in
           ];
           after = [ "nftables.service" ];
           serviceConfig = {
+            CPUWeight = 50;
             UMask = "0077";
             ExecStartPre = "${lib.getExe' pkgs.coreutils "rm"} -f ${storeImage}";
           };

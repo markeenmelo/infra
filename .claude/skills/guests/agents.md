@@ -22,8 +22,8 @@ The guest's Nix store is a read-only image built with bastion, under a writable 
 ([data.nix](../../../modules/hosts/bastion/data.nix)), neither snapshotted nor backed up: work
 that matters is pushed. Three images live there: `store.img` (the overlay, deleted before every
 start because the guest's Nix database starts empty), `state.img` (`/var/lib`: the tailnet node,
-the SSH host key) and `home.img` (`/home`). The root is memory and is lost on restart; builds write their temporary files to the store overlay's disk instead, run one at a time on two cores, and are the OOM killer's first choice, so a large build fails rather than the agents ([agents.nix](../../../modules/agents.nix)). Evaluating
-the whole flake (the README's check commands) fits in the guest's memory, but not several evaluations at once; a large build may not, so where the whole check cannot run here,
+the SSH host key) and `home.img` (`/home`). The root is memory and is lost on restart; builds write their temporary files to the store overlay's disk instead, are capped in CPU and memory and are the OOM killer's first choice, so a large build fails rather than the agents ([agents.nix](../../../modules/agents.nix)). Evaluating
+the whole flake (the README's check commands) fits in the guest's memory only while no build runs and few agent sessions are busy, and never several evaluations at once; a large build may not, so where the whole check cannot run here,
 [CLAUDE.md](../../../CLAUDE.md#method) says what to run instead.
 
 `home.img` outlives every restart, and everything in it is the agent's to write: Claude Code's

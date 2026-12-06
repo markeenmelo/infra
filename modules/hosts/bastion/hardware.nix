@@ -38,9 +38,23 @@
           "intel_oc_wdt"
         ];
       };
+      nix = {
+        nrBuildUsers = config.nix.settings.max-jobs;
+        settings = {
+          max-jobs = 2;
+          cores = 2;
+        };
+      };
       systemd = {
         settings.Manager.RuntimeWatchdogSec = "30s";
-        services.nix-daemon.serviceConfig.AllowedCPUs = "2-5";
+        services.nix-daemon.serviceConfig = {
+          AllowedCPUs = "2-5";
+          CPUWeight = 20;
+          MemoryHigh = "27%";
+          MemoryMax = "30%";
+          OOMPolicy = "continue";
+          OOMScoreAdjust = 500;
+        };
       };
     };
 }

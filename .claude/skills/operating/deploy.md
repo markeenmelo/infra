@@ -37,6 +37,11 @@ Bitwarden prompt. That is accepted: Nix refuses remote builds from an untrusted 
 (`you are not privileged to build input-addressed derivations`), and the key is readable only by root on
 an admin client. `cache-client` and `remote-builds` read bastion's niks3 cache, so a cleaned store refills
 from bastion instead of rebuilding.
+Bastion's daemon runs every remote build, the agents guest's store image and CI under one CPU share, one
+memory cap and one pool of build users, so only `max-jobs` builds run at once across all clients
+([hardware.nix](../../../modules/hosts/bastion/hardware.nix)): the rest wait for a free build user, and a
+build that, with the other running beside it, outgrows the cap fails on the client as an OOM kill, though
+bastion has free memory.
 Every host keeps its two newest system generations and collects the rest weekly
 ([base.nix](../../../modules/base.nix)) through `nix-gc`, which first deletes the older system generations.
 The binary cache ([services: niks3](../services/niks3.md)) keeps what
