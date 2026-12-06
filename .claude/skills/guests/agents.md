@@ -34,6 +34,10 @@ stopped: the next start makes an empty one, as it does for `store.img`. The chec
 state, the memory and the Cursor and pi sign-ins go with it; the tailnet login and the SSH host
 key, in `state.img`, stay.
 
+Home Manager makes its links again at every restart (pi's settings, skill and `mcp.json`, Cursor's
+`mcp.json`). A file an agent left in one's way is moved aside as `.backup`, so an edit of one lasts
+until then; a link left in the way fails that activation, as it would on a workstation.
+
 ## Network
 
 The guest's tap carries a /24 that only
@@ -103,14 +107,17 @@ declares it. pi's package brings ponytail's six skills too; Cursor gets the hook
 Cursor's CLI (`cursor-agent`) and pi sit beside Claude Code; no other coding agent is installed.
 They, rtk and Paseo come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)), held to the
 `paseo` pin's release by an assertion in agents.nix. pi's configuration is `agent-tools` in
-[claude.nix](../../../modules/claude.nix). It gets the same MCP servers as Claude Code, so what a
-pi session reads from Grafana, logs with host names, addresses, user names and request paths
-included, goes to the provider of the model it runs on. pi reads the skills through `.agents/skills` once `/trust` is given.
-Both agents get TypeSafe's skill for writing code that calls its Jev API, from the `typesafe-skills`
-pin: Claude Code in the generated plugin (`/hm:typesafe-ai`), pi in its own skills directory. Only the
+[claude.nix](../../../modules/claude.nix), which writes the same MCP servers as Claude Code's plugin for pi, in
+its config directory, and for Cursor, in `~/.cursor/mcp.json`: the file `cursor-agent` reads in a terminal and
+under Paseo, where its sessions load it beside the server Paseo hands them. So what a pi or Cursor session reads
+from Grafana, logs with host names, addresses, user names and request paths included, goes to the provider of
+the model it runs on. pi reads the skills through `.agents/skills` once `/trust` is given.
+TypeSafe's skill for writing code that calls its Jev API, from the `typesafe-skills`
+pin, reaches Claude Code through the generated plugin (`/hm:typesafe-ai`) and pi through its own skills directory; Cursor
+gets none. Only the
 skill's directory is copied, never the repository's plugin manifest, so an upstream commit cannot add
 hooks, commands or MCP servers. The pin has no tags, so it follows the default branch; its moves are
-instructions both agents follow, part of the update read.
+instructions those two agents follow, part of the update read.
 
 The [Paseo](https://paseo.sh) daemon (`services.paseo` in agents.nix) runs any of them for its
 desktop, web and mobile clients, as `marcos` with the same tokens a shell gets. It listens on

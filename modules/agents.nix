@@ -181,6 +181,8 @@ let
         openssh.authorizedKeys.keys = [ (import ./_operator-key.nix) ];
       };
       home-manager = {
+        backupFileExtension = "backup";
+        overwriteBackup = true;
         # shortcut: Home Manager master trails nixpkgs unstable after a branch-off and warns on every evaluation; drop once their versions match again
         sharedModules = [ { home.enableNixpkgsReleaseCheck = false; } ];
         useGlobalPkgs = true;

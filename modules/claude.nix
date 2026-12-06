@@ -95,6 +95,7 @@ let
       };
     };
   };
+  mcpConfig = pkgs: (pkgs.formats.json { }).generate "mcp.json" { mcpServers = mcpServers pkgs; };
   llm = pkgs: inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   rtkHook = pkgs: {
     matcher = "Bash";
@@ -117,7 +118,7 @@ in
             # the name Home Manager gave its generated plugin, kept so the tools stay mcp__plugin_hm_*
             json.generate "plugin.json" { name = "hm"; }
           } $out/.claude-plugin/plugin.json
-          install -Dm644 ${json.generate "mcp.json" { mcpServers = mcpServers pkgs; }} $out/.mcp.json
+          install -Dm644 ${mcpConfig pkgs} $out/.mcp.json
           install -Dm644 ${json.generate "lsp.json" (lspServers pkgs)} $out/.lsp.json
           mkdir $out/skills
           cp -r ${typesafeSkill} $out/skills/typesafe-ai
@@ -185,10 +186,9 @@ in
           force = true;
         };
         home.file = {
-          "${config.programs.pi-coding-agent.configDir}/mcp.json".source =
-            (pkgs.formats.json { }).generate "pi-mcp.json"
-              { mcpServers = mcpServers pkgs; };
+          "${config.programs.pi-coding-agent.configDir}/mcp.json".source = mcpConfig pkgs;
           "${config.programs.pi-coding-agent.configDir}/skills/typesafe-ai".source = typesafeSkill;
+          ".cursor/mcp.json".source = mcpConfig pkgs;
         };
       };
   };
