@@ -120,7 +120,8 @@ its pin follows the default branch: every update brings whatever was pushed ther
 in the daemon that holds the guest's credentials, so its moves are part of the update read
 ([nix](../nix/SKILL.md#package-updates)). PDF files open in a panel from upstream's
 `pdf-panel` example, taken from the `paseo` pin itself, so it moves with the daemon; Markdown,
-HTML and images are built in, and Android cannot show a PDF inline. Paseo's built-ins run regardless. Its usage sources (Claude,
+HTML and images are built in, and Android cannot show a PDF inline. Paseo's built-ins run regardless, except voice: dictation
+is turned off, and voice mode stays at its default of off, so the daemon downloads no speech model. Its usage sources (Claude,
 Codex, Z.ai, Kimi, MiniMax, Cursor) feed the Usage card that `daemon.usage.enabled` turns on. Its
 opt-in providers (Hermes, goose, fx, Hoplite) stay off until `agents.providers.ID` names one, and
 Hermes would also need its CLI and credentials in this guest. Its tunnel providers publish nothing:

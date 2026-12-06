@@ -264,6 +264,7 @@ let
             path = "${inputs.paseo}/plugin-examples/pdf-panel";
             enabled = true;
           };
+          features.dictation.enabled = false;
           daemon = {
             cors.allowedOrigins = [ ];
             relay.enabled = false;
