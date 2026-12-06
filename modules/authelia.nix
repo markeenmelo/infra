@@ -244,6 +244,7 @@ in
                   {
                     inherit client_id;
                     authorization_policy = "people";
+                    pre_configured_consent_duration = "1y";
                     require_pkce = true;
                     pkce_challenge_method = "S256";
                     scopes = [
