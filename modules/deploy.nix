@@ -155,9 +155,9 @@ in
     }:
     let
       hostCases = lib.concatMapStrings (name: "  ${name}) ;;\n") (lib.attrNames hosts);
-      deployCases = lib.concatMapStrings (name: "  ${name}) exec \"$deploy\" \".#${name}\" \"$@\" ;;\n") (
-        lib.attrNames hosts
-      );
+      deployCases = lib.concatMapStrings (
+        name: "  ${name}) exec \"$deploy\" --no-demarcate-output \".#${name}\" \"$@\" -- --quiet ;;\n"
+      ) (lib.attrNames hosts);
       members = lib.concatStringsSep "\n" (
         lib.mapAttrsToList (
           name: host: "${name} ${host.tailnetAddress} ${toString nodes.${name}.groups}"
@@ -214,7 +214,7 @@ in
             [ ''${#targets[@]} -gt 0 ] || { echo "deploy: no host in $target is online" >&2; exit 1; }
             groups=()
             [ "$target" = all ] || groups=(--groups "$target")
-            exec "$deploy" --targets "''${targets[@]}" "''${groups[@]}" "$@"
+            exec "$deploy" --no-demarcate-output --targets "''${targets[@]}" "''${groups[@]}" "$@" -- --quiet
           '';
         };
       };
