@@ -20,9 +20,7 @@
         age = {
           keyFile = "/persist/var/lib/sops-nix/key.txt";
           generateKey = true;
-          sshKeyPaths = [
-            "/persist/etc/ssh/ssh_host_ed25519_key"
-          ];
+          sshKeyPaths = [ ];
         };
       };
       fleet.carry = [ "var/lib/sops-nix/key.txt" ];
@@ -34,12 +32,12 @@
             && sync ${config.sops.age.keyFile}.new \
             && mv ${config.sops.age.keyFile}.new ${config.sops.age.keyFile} \
             && sync ${dirOf config.sops.age.keyFile} \
+            && echo "sops age recipient: $(${lib.getExe' pkgs.age "age-keygen"} -y ${config.sops.age.keyFile})" \
             || {
               rm -f ${config.sops.age.keyFile}.new
               false
             }
         fi
-        echo "sops age recipient: $(${lib.getExe' pkgs.age "age-keygen"} -y ${config.sops.age.keyFile})"
       '';
       assertions = lib.concatLists (
         lib.mapAttrsToList (
