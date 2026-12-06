@@ -162,6 +162,7 @@ let
                 log_dir = "${config.nixflix.stateDir}/sabnzbd/logs";
                 unwanted_extensions = "exe, scr, com, bat, cmd, lnk, msi, vbs, ps1";
                 action_on_unwanted_extensions = 2;
+                check_new_rel = false;
               };
               servers = map (server: {
                 inherit (server)
