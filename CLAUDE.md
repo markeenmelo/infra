@@ -103,10 +103,10 @@ service restarts, `tailscale serve`, file changes).
   new-service checklist.
 - Run every shell snippet handed to the operator, or its closest local equivalent, first.
 - Edit, run the narrowest check that can fail on the change, fix, repeat, then commit. Before
-  opening the pull request, `nix flake check` naming every affected x86_64 host; a branch that
-  changes only Markdown needs the outPath comparison and the `pre-commit` and `secrets` checks. Where
-  the whole check cannot run, evaluate each check on its own, build the ones that can run here and say
-  which were not built; CI then builds every x86_64 check ([CI](README.md#ci)).
+  opening the pull request, build the `pre-commit` and `secrets` checks, plus the outPath
+  comparison on a branch that changes only Markdown. The whole `nix flake check` is not needed
+  locally; CI runs it, and builds less than all of it ([what it builds](README.md#ci)). Say which
+  checks were built here and which only CI or nobody builds.
 - Report exactly what passed, failed and is unknown, and never report green from a partial run. A
   build proves evaluation and closure, not boot, networking, credentials or backups. End with what was not checked and what the operator
   runs next, as exact commands.
