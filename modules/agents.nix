@@ -23,6 +23,11 @@ let
   agentUid = 1000;
   sharedKeys = import ./_agent-keys.nix;
   tokenVariables = sharedKeys // {
+    # tack takes its GitHub token from GITHUB_TOKEN
+    github-token = [
+      sharedKeys.github-token
+      "GITHUB_TOKEN"
+    ];
     paseo-password = "PASEO_PASSWORD";
     grafana-token = "GRAFANA_SERVICE_ACCOUNT_TOKEN";
     forgejo-token = "FORGEJO_TOKEN";
@@ -44,7 +49,9 @@ let
         lib.concatStrings (
           lib.mapAttrsToList (file: variable: ''
             if [ -r ${guestSecrets}/${file} ]; then
-              ${line variable "$(cat ${guestSecrets}/${file})"}
+              ${lib.concatMapStringsSep "\n" (name: line name "$(cat ${guestSecrets}/${file})") (
+                lib.toList variable
+              )}
             fi
           '') tokenVariables
         );

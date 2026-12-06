@@ -173,7 +173,9 @@ restarts the guest, through `agents-restart`.
   agents write against Jev reads. Every call is billed per token; revoke it in TypeSafe's console.
 - `agents/github-token`: a classic GitHub token with no scopes, so it reads public repositories
   and nothing else, exported as `GITHUB_PERSONAL_ACCESS_TOKEN` for the GitHub MCP server, which the
-  agents get read-only (context, repos, issues and pull requests). Revoke it in GitHub's settings.
+  agents get read-only (context, repos, issues and pull requests), and as `GITHUB_TOKEN`, which
+  tack, `gh` and `update-pins` read for their GitHub calls. `GITHUB_TOKEN` overrides any stored
+  `gh auth login` session in the guest, which has none. Revoke it in GitHub's settings.
 
 Cursor's CLI holds no secret of the repository: the operator signs it in once over SSH
 (`cursor-agent login`), and the session lands in `marcos`'s home, `/home/marcos` on `home.img`,
