@@ -118,7 +118,9 @@ network in the sidebar footer, read from `/proc` and `statfs`) needs no build, s
 the `type = "fetch"` pin `paseo-kit` (`plugins/host-monitor`). `paseo-kit` has no tags, so
 its pin follows the default branch: every update brings whatever was pushed there. It runs
 in the daemon that holds the guest's credentials, so its moves are part of the update read
-([nix](../nix/SKILL.md#package-updates)). Paseo's built-ins run regardless. Its usage sources (Claude,
+([nix](../nix/SKILL.md#package-updates)). PDF files open in a panel from upstream's
+`pdf-panel` example, taken from the `paseo` pin itself, so it moves with the daemon; Markdown,
+HTML and images are built in, and Android cannot show a PDF inline. Paseo's built-ins run regardless. Its usage sources (Claude,
 Codex, Z.ai, Kimi, MiniMax, Cursor) feed the Usage card that `daemon.usage.enabled` turns on. Its
 opt-in providers (Hermes, goose, fx, Hoplite) stay off until `agents.providers.ID` names one, and
 Hermes would also need its CLI and credentials in this guest. Its tunnel providers publish nothing:

@@ -237,7 +237,11 @@ let
             assertion = llm.paseo.version == module && llm.paseo-desktop.version == module;
             message = "llm-agents has Paseo ${llm.paseo.version} and its desktop app ${llm.paseo-desktop.version}, but the paseo pin, whose NixOS module runs them, is at ${module}; move both to one release";
           }
-        ];
+        ]
+        ++ lib.mapAttrsToList (id: plugin: {
+          assertion = plugin.source != "directory" || builtins.pathExists "${plugin.path}/paseo-plugin.json";
+          message = "Paseo plugin ${id} points at ${plugin.path}, which holds no paseo-plugin.json; its pin moved or dropped it";
+        }) config.services.paseo.settings.plugins;
       services.paseo = {
         enable = true;
         package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo;
@@ -253,6 +257,11 @@ let
           plugins.host-monitor = {
             source = "directory";
             path = "${inputs.paseo-kit}/plugins/host-monitor";
+            enabled = true;
+          };
+          plugins.pdf-panel = {
+            source = "directory";
+            path = "${inputs.paseo}/plugin-examples/pdf-panel";
             enabled = true;
           };
           daemon = {
