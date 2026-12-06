@@ -1,5 +1,6 @@
 {
   flake.modules.homeManager.base.programs = {
+    devenv.enable = true;
     zsh = {
       enable = true;
       autocd = true;
