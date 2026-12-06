@@ -109,7 +109,7 @@ in
 {
   flake.modules = {
     nixos.claude-agent =
-      { pkgs, ... }:
+      { config, pkgs, ... }:
       let
         json = pkgs.formats.json { };
         plugin = pkgs.runCommand "claude-agent-plugin" { } ''
@@ -124,6 +124,14 @@ in
         '';
       in
       {
+        assertions = [
+          {
+            assertion = lib.any (user: user.xdg.configFile ? "ponytail/config.json") (
+              lib.attrValues (config.home-manager.users or { })
+            );
+            message = "claude-agent: no Home Manager user declares ~/.config/ponytail/config.json, which agent-tools does, so Claude Code and Cursor would run ponytail at its own default instead of the fleet's level";
+          }
+        ];
         environment = {
           systemPackages = [
             (llm pkgs).claude-code
@@ -135,10 +143,26 @@ in
             env = {
               RTK_SUPPRESS_HOOK_WARNING = "1";
               ANTHROPIC_MODEL = "claude-opus-5-5";
-              PONYTAIL_DEFAULT_MODE = "ultra";
               CLAUDE_CODE_PLUGIN_DIRS = lib.concatStringsSep ":" ([ "${plugin}" ] ++ agentPlugins);
             };
             hooks.PreToolUse = [ (rtkHook pkgs) ];
+          };
+          etc."cursor/hooks.json".source = json.generate "cursor-hooks.json" {
+            version = 1;
+            hooks = {
+              sessionStart = [
+                {
+                  command = "${lib.getExe pkgs.nodejs} ${inputs.ponytail}/hooks/ponytail-activate.js";
+                  timeout = 15;
+                }
+              ];
+              beforeSubmitPrompt = [
+                {
+                  command = "${lib.getExe pkgs.nodejs} ${inputs.ponytail}/hooks/ponytail-mode-tracker.js";
+                  timeout = 15;
+                }
+              ];
+            };
           };
         };
       };
@@ -153,7 +177,12 @@ in
             enableInstallTelemetry = false;
             defaultProvider = "kimi-coding";
             defaultModel = "k3.1-pro";
+            packages = [ "${inputs.ponytail}" ];
           };
+        };
+        xdg.configFile."ponytail/config.json" = {
+          source = (pkgs.formats.json { }).generate "ponytail-config.json" { defaultMode = "ultra"; };
+          force = true;
         };
         home.file = {
           "${config.programs.pi-coding-agent.configDir}/mcp.json".source =
