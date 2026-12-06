@@ -1,5 +1,16 @@
 { inputs, lib, ... }:
 let
+  mods = [
+    "a6335949-4465-4b71-926c-4a52d34bc9c0" # Better Find Bar
+    "72f8f48d-86b9-4487-acea-eb4977b18f21" # Better CtrlTab Panel
+    "906c6915-5677-48ff-9bfc-096a02a72379" # Floating Status Bar
+    "c6813222-6571-4ba6-8faf-58f3343324f6" # Disable Rounded Corners
+    "f50841b2-5e4a-4534-985d-b7f7b96088c2" # NoHighlightSplit
+  ];
+  withPreferences = builtins.filter (
+    uuid: builtins.pathExists "${themeStore}/themes/${uuid}/preferences.json"
+  ) mods;
+  themeStore = inputs.zen-theme-store;
   locked = lib.mapAttrs (
     _: Value: {
       inherit Value;
@@ -84,9 +95,15 @@ let
         }
       ];
       Default = "Startpage";
+      Remove = [
+        "Google"
+        "Bing"
+      ];
     };
+    TranslateEnabled = false;
     Preferences = locked {
       "browser.urlbar.speculativeConnect.enabled" = false;
+      "layout.spellcheckDefault" = 0;
       "media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled" = true;
       "network.prefetch-next" = false;
     };
@@ -102,20 +119,94 @@ let
   };
 in
 {
-  flake.modules.homeManager.desktop = {
-    imports = [ inputs.zen-browser.homeModules.beta ];
-    programs.zen-browser = {
-      enable = true;
-      inherit policies;
-      profiles.default.settings."zen.glance.open-essential-external-links" = false;
+  flake.modules.homeManager.desktop =
+    {
+      config,
+      pkgs,
+      lib,
+      ...
+    }:
+    let
+      zen = config.programs.zen-browser;
+      profileDir = "${zen.profilesPath}/${zen.profiles.default.path}";
+      json = pkgs.formats.json { };
+      modList = lib.concatStringsSep " " mods;
+      installMod =
+        uuid:
+        ''
+          mkdir -p "$themes/${uuid}"
+          cp -f ${themeStore}/themes/${uuid}/chrome.css "$themes/${uuid}/chrome.css"
+        ''
+        + lib.optionalString (builtins.elem uuid withPreferences) ''
+          cp -f ${themeStore}/themes/${uuid}/preferences.json "$themes/${uuid}/preferences.json"
+        '';
+    in
+    {
+      imports = [ inputs.zen-browser.homeModules.beta ];
+      programs.zen-browser = {
+        enable = true;
+        inherit policies;
+        profiles.default.settings = {
+          "zen.glance.activation-modifiers" = "none";
+          "zen.glance.open-essential-external-links" = false;
+          "zen.little-window.link-activation-method" = "none";
+          "zen.view.compact.hide-tabbar" = true;
+          "zen.view.compact.hide-toolbar" = true;
+          "zen.view.compact.show-sidebar-and-toolbar-on-hover" = false;
+          "zen.view.sidebar-expanded" = false;
+        };
+      };
+      home.activation.zenMods = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+        ''
+          if [[ -v DRY_RUN ]]; then
+            echo "Would install ${toString (builtins.length mods)} Zen mods into ${profileDir}"
+          else
+            themes="${profileDir}/chrome/zen-themes"
+            managed="${profileDir}/zen-mods-nix-managed"
+            jsonFile="${profileDir}/zen-themes.json"
+            mkdir -p "$themes"
+            if [ -f "$managed" ]; then
+              stale=""
+              while read -r uuid; do
+                [ -n "$uuid" ] || continue
+                case " ${modList} " in
+                  *" $uuid "*) ;;
+                  *) stale="$stale $uuid"; rm -rf "$themes/$uuid" ;;
+                esac
+              done < "$managed"
+              if [ -n "$stale" ] && [ -f "$jsonFile" ]; then
+                if ${lib.getExe pkgs.jq} --arg stale "''${stale# }" 'reduce ($stale | split(" ")[]) as $k (. ; del(.[$k]))' "$jsonFile" > "$jsonFile.tmp"; then
+                  mv "$jsonFile.tmp" "$jsonFile"
+                else
+                  rm -f "$jsonFile.tmp"
+                  echo "zen-mods: could not drop stale entries from $jsonFile" >&2
+                fi
+              fi
+            fi
+            ${lib.concatMapStringsSep "\n" installMod mods}
+            printf '%s\n' ${modList} > "$managed"
+          fi
+        ''
+        + lib.hm.generators.mkImpureConfigMerger {
+          inherit pkgs;
+          format = "json";
+          empty = "{}";
+          jqOperation = "$dynamic * $static";
+          path = "${profileDir}/zen-themes.json";
+          staticSettings = json.generate "zen-themes.json" (
+            lib.genAttrs mods (
+              uuid: builtins.fromJSON (builtins.readFile "${themeStore}/themes/${uuid}/theme.json")
+            )
+          );
+        }
+      );
+      xdg.mimeApps = {
+        enable = true;
+        defaultApplications = lib.genAttrs [
+          "text/html"
+          "x-scheme-handler/http"
+          "x-scheme-handler/https"
+        ] (_: "zen-beta.desktop");
+      };
     };
-    xdg.mimeApps = {
-      enable = true;
-      defaultApplications = lib.genAttrs [
-        "text/html"
-        "x-scheme-handler/http"
-        "x-scheme-handler/https"
-      ] (_: "zen-beta.desktop");
-    };
-  };
 }

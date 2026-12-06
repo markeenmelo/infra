@@ -28,7 +28,8 @@
     "stylix": "github:nix-community/stylix",
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel/cachix",
-    "zen-browser": "github:0xc000022070/zen-browser-flake"
+    "zen-browser": "github:0xc000022070/zen-browser-flake",
+    "zen-theme-store": "github:zen-browser/theme-store"
   },
   "claude-plugins-official": {
     "type": "github",
@@ -338,6 +339,19 @@
     "rev": "3fbf7eed3c215aba7a64e37d4e75a28538d080b8",
     "narHash": "sha256-aCCRGQjB/RYgGmHwBznaX4x7Cnrlmt21N9OVcECBipM=",
     "lastModified": 1796508656,
+    "public": true
+  },
+  "zen-theme-store": {
+    "type": "github",
+    "owner": "zen-browser",
+    "repo": "theme-store",
+    "rev": "7173dba5d060417fd65764b706856ae609496e31",
+    "narHash": "sha256-Vq0AboLzase+tTZ1Erf2cKpF55cm3eHNuXmmQuOknvw=",
+    "lastModified": 1773250467,
+    "archive": {
+      "hash": "sha256-KZEHPXcbl8AvfXlzdSrZiyrHny+hgzsGENKKPDC+Bhg=",
+      "outHash": "sha256-Wmv3tJiGLZy/TFedisfBrIAby70R35/MxKqoP51oCJw="
+    },
     "public": true
   }
 }
