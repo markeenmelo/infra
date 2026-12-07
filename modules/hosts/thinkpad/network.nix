@@ -7,7 +7,7 @@
       ...
     }:
     let
-      gpclient = lib.getExe pkgs.gpclient;
+      gpclient = lib.getExe' pkgs.gpclient "gpclient";
     in
     {
       environment.systemPackages = [
