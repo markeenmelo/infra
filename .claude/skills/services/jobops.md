@@ -5,7 +5,7 @@ job search tracker that scrapes the job boards, scores each listing and rewrites
 with a model the user configures, at `jobops.DOMAIN` through the LAN proxy, on the LAN and the
 tailnet ([proxy skill](../proxy/SKILL.md)).
 
-It is the fleet's one container: JobOps has no NixOS module or nixpkgs package, and its image
+JobOps is a container because it has no NixOS module or nixpkgs package, and its image
 bundles a Node monorepo run through tsx, Python jobspy with Playwright's Firefox, Camoufox, Tectonic,
 Typst and the Claude and Codex CLIs. The image is a release's linux/amd64 manifest pinned by
 digest, which podman pulls when its storage lacks it; that storage lives in the rolled-back root,

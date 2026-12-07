@@ -29,7 +29,7 @@ _: {
         };
       };
       apps.update-pins = {
-        meta.description = "update-pins: bump Caddy and every plugin, Grafana dashboard, the CrowdSec hub commit, the JobOps image digest, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
+        meta.description = "update-pins: bump Caddy and every plugin, Grafana dashboard, the CrowdSec hub commit, the JobOps and invidious-companion image digests, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
         program = pkgs.writeShellApplication {
           name = "update-pins";
           excludeShellChecks = [ "SC2016" ];
@@ -43,13 +43,14 @@ _: {
             pkgs.jaq
             pkgs.opentofu
             pkgs.nix-update
+            pkgs.nix-prefetch-docker
             pkgs.skopeo
             config.packages.tack
           ];
           text = ''
             ${builtins.readFile ../assets/update-pins.sh}
             GITHUB_TOKEN="$github_token" nix-update --flake --override-filename pkgs/caddy.nix --version=skip ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.caddy"}
-            update_providers && [ "$jobops_failed" = 0 ]
+            update_providers && [ "$images_failed" = 0 ]
           '';
         };
       };

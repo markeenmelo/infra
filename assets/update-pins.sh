@@ -31,10 +31,30 @@ update_jobops() {
     grep -qF "$image@$digest" "$jobops" &&
     grep -qF "# $tag, linux/amd64, Claude Code $claude" "$jobops"
 }
-jobops_failed=0
+images_failed=0
 update_jobops || {
   echo "update-pins: the JobOps image was not bumped" >&2
-  jobops_failed=1
+  images_failed=1
+}
+
+update_companion() {
+  local invidious=modules/invidious.nix image=quay.io/invidious/invidious-companion digest revision tag hash
+  digest=$(skopeo inspect --raw "docker://$image:latest" |
+    jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest') || return 1
+  [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
+  revision=$(skopeo inspect "docker://$image@$digest" | jaq -er '.Labels."org.opencontainers.image.revision"') || return 1
+  [[ $revision =~ ^[0-9a-f]{40}$ ]] || return 1
+  tag=${revision:0:7}
+  hash=$(nix-prefetch-docker --quiet --json --os linux --arch amd64 --image-name "$image" --image-digest "$digest" --final-image-tag "$tag" | jaq -er .hash) || return 1
+  [[ $hash =~ ^sha256-[A-Za-z0-9+/]{43}=$ ]] || return 1
+  sed -i -e "s|imageDigest = \"sha256:[0-9a-f]*\"|imageDigest = \"$digest\"|" -e "s|hash = \"sha256-[A-Za-z0-9+/=]*\"|hash = \"$hash\"|" -e "s|finalImageTag = \"[0-9a-f]*\"|finalImageTag = \"$tag\"|" "$invidious" &&
+    grep -qF "imageDigest = \"$digest\"" "$invidious" &&
+    grep -qF "hash = \"$hash\"" "$invidious" &&
+    grep -qF "finalImageTag = \"$tag\"" "$invidious"
+}
+update_companion || {
+  echo "update-pins: the invidious-companion image was not bumped" >&2
+  images_failed=1
 }
 
 dashboards=assets/grafana-dashboards.json

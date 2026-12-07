@@ -27,6 +27,7 @@
       jellyfin
       arr
       jobops
+      invidious
       backups
       builder
       garage
