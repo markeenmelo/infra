@@ -33,4 +33,11 @@ extension reads Firefox policies, so each profile sets them once by hand:
 - LibRedirect: Settings → YouTube → frontend Invidious; add `https://youtube.DOMAIN` as a custom
   instance and unselect every public one.
 
+Invidious has no setting to hide Shorts. Its subscription feed takes each upload's length from the
+channel's Videos tab, which leaves Shorts out, so a Short there shows no length badge. The module
+gives uBlock Origin a filter, through Zen's policies, that hides the feed's items without one. Past
+livestreams and premieres that have not aired lack the badge too, so the filter hides them as well. The policy is
+`toOverwrite.filters`, so uBlock's "My filters" is replaced at every start: a filter added in its
+dashboard is lost; declare it in Nix instead, where every module's list merges into one.
+
 On Android, Clipious takes the instance URL and has SponsorBlock built in.

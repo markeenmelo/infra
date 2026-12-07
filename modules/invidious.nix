@@ -5,8 +5,14 @@ let
   port = 3002;
   companionPort = 8282;
   keys = "/var/lib/invidious-companion";
+  hostname = "youtube.${domain}";
 in
 {
+  flake.modules.homeManager.desktop.programs.zen-browser.policies."3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite.filters =
+    [
+      "${hostname}##:matches-path(/feed/subscriptions) .pure-u-md-1-4:has(.bottom-right-overlay):not(:has(p.length))"
+    ];
+
   flake.modules.nixos.invidious =
     { config, pkgs, ... }:
     let
@@ -31,7 +37,7 @@ in
         enable = true;
         inherit port;
         address = "127.0.0.1";
-        domain = "youtube.${domain}";
+        domain = hostname;
         extraSettingsFile = "${keys}/settings.json";
         # shortcut: registration is open to the LAN and the tailnet, set registration_enabled = false once the household's accounts exist
         settings = {
