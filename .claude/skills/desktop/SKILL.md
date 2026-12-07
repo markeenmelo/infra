@@ -1,6 +1,6 @@
 ---
 name: desktop
-description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: Omarchy-style design, Everforest through Stylix, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,wifi,printing,odyssey,bitwarden,stylix,gaming}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
+description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: Omarchy-style design, Everforest through Stylix, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,wifi,printing,odyssey,bitwarden,stylix,gaming,zen,zed,herdr,herdr-core,neovim,shell,home,git}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
 ---
 
 # Desktop
@@ -30,7 +30,11 @@ takes a `stylix` theme file and its fonts from herdr.nix, merged into its own `s
 activation so the app can still write that file. Every host the
 operator logs in to, and the agents guest, carries herdr-core and lingers `marcos`, so the app adds it as a machine over
 SSH and its terminals outlive the connection. Zed's settings file is
-immutable; its extensions, language servers and keymaps are declared in zed.nix.
+immutable; its extensions, language servers and keymaps are declared in zed.nix. The shell, the
+command-line tools, Git, Neovim and Zed are Home Manager's `base` ([shell.nix](../../../modules/shell.nix),
+[home.nix](../../../modules/home.nix), [git.nix](../../../modules/git.nix),
+[neovim.nix](../../../modules/neovim.nix), [zed.nix](../../../modules/zed.nix)), which every
+workstation gets beside the desktop.
 
 ## Rules
 

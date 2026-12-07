@@ -116,9 +116,11 @@ resizes its instance for the install).
 5. Install as in [Bootstrap](#bootstrap), add the host to the table above, and delete the identity
    directory once it answers on the tailnet.
 
-A new system is a value in `systems` ([flake-parts.nix](modules/flake-parts.nix)) and in the
-`system` type ([fleet.nix](modules/fleet.nix)). A host whose system bastion cannot build builds
-itself, and CI builds it only once [check.yml](.forgejo/workflows/check.yml) has a runner for it.
+A new host system is a value in the `system` type ([fleet.nix](modules/fleet.nix)); `systems`
+([flake-parts.nix](modules/flake-parts.nix)) lists where the apps, the dev shell and the tool
+checks build, so it grows only for a machine the operator works from. A host whose system bastion
+cannot build builds itself, and CI builds it only once [check.yml](.forgejo/workflows/check.yml)
+has a runner for it.
 
 ## CI
 
