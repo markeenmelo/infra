@@ -90,6 +90,10 @@ follows = { home-manager = "home-manager", nixpkgs = "nixpkgs" }
 url = "github:noctalia-dev/community-plugins"
 type = "fetch"
 
+[inputs.noctalia-templates]
+url = "github:noctalia-dev/community-templates"
+type = "fetch"
+
 [inputs.jellyfin-sso]
 url = "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip"
 type = "fixed"

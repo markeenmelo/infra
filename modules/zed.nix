@@ -1,4 +1,13 @@
-_: {
+{ inputs, ... }:
+{
+  flake.modules.homeManager.desktop = {
+    stylix.targets.zed.colors.enable = false;
+    programs.zed-editor.userSettings.theme = "Noctalia Dark";
+    programs.noctalia.settings.theme.templates.user.zed = {
+      input_path = "${inputs.noctalia-templates}/zed/zed.json";
+      output_path = "$XDG_CONFIG_HOME/zed/themes/noctalia.json";
+    };
+  };
   flake.modules.homeManager.base =
     { lib, pkgs, ... }:
     let

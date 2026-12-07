@@ -227,5 +227,24 @@
         };
       };
       systemd.user.services.noctalia.Unit.X-RestartIfChanged = false;
+      programs.noctalia.settings.theme.templates = {
+        builtin_ids = [
+          "gtk3"
+          "gtk4"
+        ];
+        enable_community_templates = false;
+      };
+      stylix.targets.gtk.colors.enable = false;
+      gtk = {
+        theme = {
+          package = pkgs.adw-gtk3;
+          name = "adw-gtk3-dark";
+        };
+        gtk3.extraCss = ''@import url("noctalia.css");'';
+        gtk4.extraCss = ''
+          @import url("file://${config.gtk.theme.package}/share/themes/${config.gtk.theme.name}/gtk-4.0/gtk.css");
+          @import url("noctalia.css");
+        '';
+      };
     };
 }

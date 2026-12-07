@@ -18,6 +18,7 @@
     "nixflix": "github:kiriwalawren/nixflix",
     "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
     "noctalia-plugins": "github:noctalia-dev/community-plugins",
+    "noctalia-templates": "github:noctalia-dev/community-templates",
     "paseo": "github:getpaseo/paseo",
     "paseo-kit": "github:a31521424/paseo-kit",
     "ponytail": "github:DietrichGebert/ponytail",
@@ -217,6 +218,19 @@
     "archive": {
       "hash": "sha256-yPZ3Yn99DZ5YCVjfj2gq7xK5GggV0NRP6UvmtDUo8d8=",
       "outHash": "sha256-CWAG0PVNLu/4j1VyFAZGUVQ4JCYg75+Ci1gVMJYIdiw="
+    },
+    "public": true
+  },
+  "noctalia-templates": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "community-templates",
+    "rev": "db1ae4b1fcab96dbe4d54949ea3948a365c75dd5",
+    "narHash": "sha256-paqopGLiYESmgYTRBVwrUYI25Hl6f4kNOuB8nHpAL4E=",
+    "lastModified": 1796436794,
+    "archive": {
+      "hash": "sha256-U9PaqpqvU3S+DgDHLmgxw8Mzl7TZWvaUxvyKqq8HSCs=",
+      "outHash": "sha256-teHtw7ImHSW2ml0nubC/Y9SSiltsOPo5okNAmh0k0FI="
     },
     "public": true
   },

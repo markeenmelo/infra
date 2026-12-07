@@ -58,7 +58,6 @@
       spawn = package: "spawn ${lib.getExe package}";
       noctalia = args: "${spawn config.programs.noctalia.package} msg ${args}";
       panel = action: "${lib.getExe osConfig.programs.umbriel.package} msg output-${action} eDP-1";
-      color = name: "#${config.lib.stylix.colors.${name}}ff";
       translucent = [
         "^dev\\.noctalia\\.luciole$"
         "^herdr-app$"
@@ -113,10 +112,6 @@
               corner_radius = 0;
               shadow.enabled = false;
             };
-            colors.border = {
-              focused = color "base0D";
-              unfocused = color "base02";
-            };
             input = {
               keyboard = {
                 repeat_rate = 40;
@@ -151,6 +146,7 @@
           }
           {
             include.files = [ "${osConfig.programs.umbriel.package}/share/umbriel/config.toml" ];
+            include.optional.files = [ "noctalia.toml" ];
             events = {
               lid_close = panel "disable";
               lid_open = panel "enable";
@@ -168,7 +164,6 @@
               # shortcut: Umbriel cannot unbind a stock key, so the stock bare-Mod launcher and scratchpad binds do nothing through cheatsheet-close; drop when it can
               "Mod" = "cheatsheet-close";
               "Mod+Shift+Space" = "cheatsheet-close";
-              "Mod+Ctrl+Space" = "cheatsheet-close";
               "Mod+Tab" = "cheatsheet-close";
               "Mod+Z" = spawn config.programs.zed-editor.package;
               "Alt+Tab" = noctalia "window-switcher hold";
@@ -176,6 +171,7 @@
               "Mod+Shift+A" = noctalia "screenshot-annotate";
               "Mod+Ctrl+A" = noctalia "annotate";
               "Mod+N" = noctalia "panel-toggle control-center";
+              "Mod+Ctrl+Space" = noctalia "panel-toggle wallpaper";
               "Mod+Shift+L" = noctalia "session lock";
               "Print" = noctalia "screenshot-region";
               "Shift+Print" = noctalia "screenshot-fullscreen";
@@ -183,5 +179,6 @@
           }
         ];
       };
+      programs.noctalia.settings.theme.templates.builtin_ids = [ "umbriel" ];
     };
 }

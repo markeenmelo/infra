@@ -1,33 +1,43 @@
 ---
 name: desktop
-description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: Omarchy-style design, Everforest through Stylix, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,wifi,printing,odyssey,bitwarden,stylix,gaming,zen,zed,herdr,herdr-core,neovim,shell,home,git}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
+description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: Omarchy-style design, the palette Noctalia switches at runtime from Stylix's Everforest, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,wifi,printing,odyssey,bitwarden,stylix,gaming,zen,zed,herdr,herdr-core,neovim,shell,home,git}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
 ---
 
 # Desktop
 
 The workstation runs Umbriel for windows and Noctalia for the bar. The design follows **Omarchy**:
-square, solid and gapped, Everforest throughout, on this stack instead of Hyprland.
+square, solid and gapped, starting from Everforest, on this stack instead of Hyprland.
 
 ## Theming
 
-[stylix.nix](../../../modules/stylix.nix) sets the one scheme, Everforest dark medium (`everforest`,
+[stylix.nix](../../../modules/stylix.nix) sets the starting scheme, Everforest dark medium (`everforest`,
 whose base16 slots hold every role below as shipped, unlike `everforest-dark-medium`, which puts
 the text in `base07`; muted, warm and low in blue, chosen to tire the eyes less), dark polarity, and the fonts;
 every app that Stylix can theme takes its colors and fonts from it. An app is then hand-tuned in its own module to the rules below, reading `config.lib.stylix.colors`
 (base16 names) and `config.stylix.fonts`, never a hex or font literal, so a scheme or font change
 reaches it. An app Stylix cannot theme gets the same treatment by hand.
 
+Noctalia holds the palette at runtime ([noctalia.nix](../../../modules/noctalia.nix)): it starts from
+the one Stylix hands it (`stylix`), and a palette picked in its wallpaper panel
+(`Mod + Ctrl + Space`), built-in, community or generated from the wallpaper, replaces it until
+the next pick, which Noctalia keeps in `~/.local/state/noctalia/settings.toml`. Its templates carry
+the palette to Umbriel ([umbriel.nix](../../../modules/umbriel.nix)), GTK (noctalia.nix), Herdr
+(herdr.nix) and Zed ([zed.nix](../../../modules/zed.nix)): each template writes its own file, which the app's Nix-managed config includes
+(Umbriel's `include.optional`, `gtk.css`, Herdr's `noctalia` theme, Zed's `Noctalia Dark`), so a template's script finds
+the include in place and edits nothing. Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
+community template is read from the `noctalia-templates` pin instead, as a user template. Every
+other app Stylix themes, Zen among them, keeps Everforest through a switch.
+
 An app that ships its own Everforest uses it for syntax instead of Stylix's base16 colors, while
 its fonts still come from Stylix: its target is disabled and the native theme is selected, with its
 background and surfaces overridden from `base00`–`base02` so it sits on the same background as
 the rest.
 Only Neovim does (`everforest`, background `medium`, in [neovim.nix](../../../modules/neovim.nix));
-Zed, which ships no Everforest, takes Stylix's.
+Zed, which ships no Everforest, takes the palette.
 
-Terminals and desktop chrome stay on Stylix. The terminal is the Herdr desktop app
-([herdr.nix](../../../modules/herdr.nix)), on `Mod + Return`: Stylix has no target for it, so it
-takes a `stylix` theme file and its fonts from herdr.nix, merged into its own `settings.json` at
-activation so the app can still write that file. Every host the
+The terminal is the Herdr desktop app ([herdr.nix](../../../modules/herdr.nix)), on
+`Mod + Return`: Stylix has no target for it, so it takes the `noctalia` theme its template writes
+and its fonts from herdr.nix, merged into its own `settings.json` at activation so the app can still write that file. Every host the
 operator logs in to, and the agents guest, carries herdr-core and lingers `marcos`, so the app adds it as a machine over
 SSH and its terminals outlive the connection. Zed's settings file is
 immutable; its extensions, language servers and keymaps are declared in zed.nix. The shell, the
@@ -51,7 +61,8 @@ workstation gets beside the desktop.
   ([umbriel.nix](../../../modules/umbriel.nix)).
 - **Spacing:** 10 px between windows and to the screen edge (the bar's edge counts as the
   screen's). Terminal padding 10 px across, 8 px down.
-- **Borders:** 2 px around windows; `base0D` on the focused one, `base02` on the others. Umbriel
+- **Borders:** 2 px around windows; the palette's primary on the focused one, its surface variant
+  (`base0D` and `base01` under Everforest) on the others, from Noctalia's Umbriel template. Umbriel
   takes one color per border, so focus is a solid accent, not a gradient.
 - **Rounding:** none: windows, bar items, buttons, notifications and popups are square (Noctalia's
   `corner_radius_scale = 0`). Only the lock screen's password field keeps a radius, Noctalia's 6 px `input_radius`, which the scale does not reach.
@@ -76,6 +87,8 @@ workstation gets beside the desktop.
 ## Color roles
 
 One accent: `base0D` (blue) marks focus, selection and the active item, and nothing decorative.
+The base16 names are Everforest's, the starting palette; after a switch each role takes the
+picked palette's matching color.
 
 | Role | base16 |
 |---|---|
@@ -110,14 +123,16 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 - **Icons:** Papirus-Dark through Stylix for GTK apps on the Linux laptops; bar and
   status glyphs stay Nerd Font (see Rules).
 - **Wallpaper:** [wallpaper.jpg](../../../assets/wallpaper.jpg), set as Stylix's `image`, which
-  applies it. It is the only image in the look; nothing else is
-  derived from it, since the colors come from Everforest, not from the picture.
+  applies it, until another is picked in Noctalia's wallpaper panel (`Mod + Ctrl + Space`), which
+  lists `~/Pictures`. Colors come from the picture only when a
+  wallpaper-generated palette is picked there.
 - **Lock screen:** the wallpaper, blurred, with the clock in NotoSans Nerd Font Propo and the password field on a
   square `base01` panel.
 
 ## Toolkits and sound
 
-- **GTK and Qt:** GTK is themed by Stylix (adw-gtk3 dark), never a second theme engine; Stylix's
+- **GTK and Qt:** GTK is adw-gtk3 dark with Noctalia's colors over it
+  ([noctalia.nix](../../../modules/noctalia.nix)), never a second theme engine; Stylix's
   Qt target, which would bring Kvantum, is off; NixOS's `qt` module gives Qt apps the adwaita-dark style instead; dark mode is
   on everywhere it can be asked for.
 - **Sound:** no event or notification sounds; alerts are visual.

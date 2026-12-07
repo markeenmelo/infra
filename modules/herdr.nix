@@ -1,3 +1,4 @@
+{ inputs, ... }:
 {
   flake.modules.homeManager.desktop =
     {
@@ -7,35 +8,14 @@
       ...
     }:
     let
-      c = config.lib.stylix.colors.withHashtag;
       inherit (config.stylix) fonts;
       json = pkgs.formats.json { };
     in
     {
       home.packages = [ pkgs.herdr-desktop ];
-      xdg.configFile."herdr-app/themes/stylix.json".source = json.generate "herdr-stylix.json" {
-        background = c.base00;
-        foreground = c.base05;
-        selection = c.base02;
-        cursor = c.base05;
-        ansi = map (n: c.${n}) [
-          "base00"
-          "base08"
-          "base0B"
-          "base0A"
-          "base0D"
-          "base0E"
-          "base0C"
-          "base05"
-          "base03"
-          "base08"
-          "base0B"
-          "base0A"
-          "base0D"
-          "base0E"
-          "base0C"
-          "base07"
-        ];
+      programs.noctalia.settings.theme.templates.user.herdr = {
+        input_path = "${inputs.noctalia-templates}/herdr-app/noctalia.json";
+        output_path = "$XDG_CONFIG_HOME/herdr-app/themes/noctalia.json";
       };
       home.activation.herdrDesktopSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
         lib.hm.generators.mkImpureConfigMerger {
@@ -45,7 +25,7 @@
           jqOperation = "$dynamic * $static";
           path = "${config.xdg.configHome}/herdr-app/settings.json";
           staticSettings = json.generate "herdr-app-settings.json" {
-            theme = "stylix";
+            theme = "noctalia";
             font = fonts.monospace.name;
             font_size = fonts.sizes.terminal;
             ui_font = fonts.sansSerif.name;
