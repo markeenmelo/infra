@@ -87,14 +87,6 @@ let
     OverridePostUpdatePage = "";
     PasswordManagerEnabled = false;
     SearchEngines = {
-      Add = [
-        {
-          Name = "Startpage";
-          URLTemplate = "https://www.startpage.com/sp/search?query={searchTerms}";
-          Method = "GET";
-        }
-      ];
-      Default = "Startpage";
       Remove = [
         "Google"
         "Bing"

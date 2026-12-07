@@ -2,9 +2,6 @@
 
 Work the operator wants done. An item leaves this file in the pull request that finishes it.
 
-- **SearXNG:** replace Startpage, Zen's default search engine ([zen.nix](modules/zen.nix)), with a
-  SearXNG instance on bastion behind the LAN proxy, to see whether it gives better results; it would
-  also give the agents guest nixpkgs' `mcp-searxng` in place of no web search.
 - **Personal project deployments:** automated deployment of personal projects, in the manner of
   Dokploy or Coolify.
 - **Automatic server deploys:** servers deploy without the operator running the command.

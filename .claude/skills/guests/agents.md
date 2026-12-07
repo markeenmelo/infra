@@ -52,8 +52,8 @@ and leaves the guest alone.
 
 The guest joins the tailnet as `tag:agent`
 ([main.tf](../../../opentofu/tailscale/main.tf)): admin clients reach its port 22 and the Paseo port, and the tag's one
-grant is bastion's port 443, for Grafana and the forge: the guest resolves `grafana.DOMAIN` and
-`git.DOMAIN` to bastion's tailnet address through its hosts file. That port is the LAN proxy, which routes by host name,
+grant is bastion's port 443, for Grafana, the forge and SearXNG: the guest resolves `grafana.DOMAIN`,
+`git.DOMAIN` and `search.DOMAIN` to bastion's tailnet address through its hosts file. That port is the LAN proxy, which routes by host name,
 so the guest reaches the sign-in page of every app it serves; each app's own login is the gate,
 except ntfy's `alerts` topic, which needs none ([services: monitoring](../services/monitoring.md)),
 and the tailnet policy's tests keep the cache, the state database and bastion's DNS out. The
@@ -89,7 +89,7 @@ the guest does something nobody started.
 `nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) gives the guest's Claude Code
 its plugins, MCP servers and model as managed settings and one generated plugin, so none of that
 depends on the agent's home. The Grafana MCP server is read-only, on `agents/grafana-token`, a
-Viewer service account's token. The nixos, fetch and OpenTofu registry servers need no credential.
+Viewer service account's token. The nixos, fetch, SearXNG and OpenTofu registry servers need no credential; SearXNG is bastion's ([services: searxng](../services/searxng.md)).
 The forge goes through `tea`,
 whose wrapper passes `agents/forgejo-token` as `GITEA_TOKEN`, and Git over HTTPS through a
 credential helper that reads the same token as the user `agents`. The guest has no Bash

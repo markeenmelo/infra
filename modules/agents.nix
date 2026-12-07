@@ -11,6 +11,7 @@ let
   inherit (config.fleet) domain;
   grafana = "grafana.${domain}";
   forge = "git.${domain}";
+  search = "search.${domain}";
   inherit (config.flake.modules.nixos) claude-agent git herdr-core;
   inherit (config.flake.modules.homeManager) agent-tools;
   tap = "vm-agents";
@@ -143,10 +144,11 @@ let
         };
       };
       networking.firewall.enable = true;
-      # shortcut: the guest reaches the forge on bastion's 443, move it to the agents port once agentsGrafanaPort is renamed to serve both
+      # shortcut: the guest reaches the forge and SearXNG on bastion's 443, move them to the agents port once agentsGrafanaPort is renamed to serve all three
       networking.hosts.${bastion} = [
         grafana
         forge
+        search
       ];
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
         config.services.openssh.ports

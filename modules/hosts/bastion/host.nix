@@ -29,6 +29,7 @@
       jobops
       invidious
       minuspod
+      searxng
       backups
       builder
       garage

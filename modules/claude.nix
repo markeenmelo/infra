@@ -98,6 +98,11 @@ let
       type = "stdio";
       command = lib.getExe pkgs.mcp-server-fetch;
     };
+    searxng = {
+      type = "stdio";
+      command = lib.getExe pkgs.mcp-searxng;
+      env.SEARXNG_URL = "https://search.${config.fleet.domain}";
+    };
     opentofu = {
       type = "stdio";
       command = lib.getExe pkgs.opentofu-mcp-server;
