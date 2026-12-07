@@ -23,16 +23,19 @@ let
   storeImage = "store.img";
   agentUid = 1000;
   sharedKeys = import ./_agent-keys.nix;
-  tokenVariables = sharedKeys // {
-    # tack takes its GitHub token from GITHUB_TOKEN
-    github-token = [
-      sharedKeys.github-token
-      "GITHUB_TOKEN"
-    ];
-    paseo-password = "PASEO_PASSWORD";
-    grafana-token = "GRAFANA_SERVICE_ACCOUNT_TOKEN";
-    forgejo-token = "FORGEJO_TOKEN";
-  };
+  tokenVariables = lib.mergeAttrsList [
+    sharedKeys
+    {
+      # tack takes its GitHub token from GITHUB_TOKEN
+      github-token = [
+        sharedKeys.github-token
+        "GITHUB_TOKEN"
+      ];
+      paseo-password = "PASEO_PASSWORD";
+      grafana-token = "GRAFANA_SERVICE_ACCOUNT_TOKEN";
+      forgejo-token = "FORGEJO_TOKEN";
+    }
+  ];
 
   guest =
     {
@@ -302,11 +305,11 @@ let
           };
           agents = {
             resumeOnStartup = false;
-            providers =
-              lib.genAttrs [ "muse" "antigravity" "copilot" "opencode" "codex" ] (_: {
+            providers = lib.mergeAttrsList [
+              (lib.genAttrs [ "muse" "antigravity" "copilot" "opencode" "codex" ] (_: {
                 enabled = false;
-              })
-              // {
+              }))
+              {
                 cursor = {
                   extends = "acp";
                   label = "Cursor";
@@ -316,7 +319,8 @@ let
                     "acp"
                   ];
                 };
-              };
+              }
+            ];
           };
         };
       };
@@ -504,11 +508,13 @@ in
           map (
             name:
             lib.nameValuePair "agents-${name}" (
-              {
-                key = "agents/${name}";
-                restartUnits = [ "agents-restart.service" ];
-              }
-              // lib.optionalAttrs (sharedKeys ? ${name}) { sopsFile = ../secrets/shared/agents.yaml; }
+              lib.mkMerge [
+                {
+                  key = "agents/${name}";
+                  restartUnits = [ "agents-restart.service" ];
+                }
+                (lib.mkIf (sharedKeys ? ${name}) { sopsFile = ../secrets/shared/agents.yaml; })
+              ]
             )
           ) tokens
         ))

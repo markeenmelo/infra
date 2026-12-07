@@ -39,7 +39,8 @@ Rules:
   service's module, so dropping the import drops the fact.
 - Name a module for a role or a service a host runs, so `host.nix` lists what the host runs. A
   named module reads its own host as `hosts.${config.networking.hostName}`; other hosts through
-  role flags, never by name.
+  role flags (`alwaysOn`, `telemetry`, `lan`, `unlock`) when several may hold the role, and by name
+  only for a host the fleet has one of, bastion or edge.
 - Ports, mounts, persisted paths and backup paths are declared beside the owning service.
 - No helper library until a third copy of the code exists.
 

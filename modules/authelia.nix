@@ -253,15 +253,13 @@ in
                       "email"
                     ];
                   }
-                  (
-                    if client.public then
-                      {
-                        public = true;
-                        token_endpoint_auth_method = "none";
-                      }
-                    else
-                      { client_secret = ''{{ secret "${credentials}/${client_id}-client-secret-hash" | trim }}''; }
-                  )
+                  (lib.optionalAttrs client.public {
+                    public = true;
+                    token_endpoint_auth_method = "none";
+                  })
+                  (lib.optionalAttrs (!client.public) {
+                    client_secret = ''{{ secret "${credentials}/${client_id}-client-secret-hash" | trim }}'';
+                  })
                   (removeAttrs client [ "public" ])
                 ]
               ) config.fleet.oidc.clients;
