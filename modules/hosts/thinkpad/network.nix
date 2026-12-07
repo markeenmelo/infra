@@ -12,6 +12,7 @@
     {
       environment.systemPackages = [
         pkgs.gpauth
+        pkgs.gpclient
         (pkgs.writeShellApplication {
           name = "seneca-vpn";
           runtimeInputs = [ pkgs.procps ];
