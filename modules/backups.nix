@@ -51,22 +51,21 @@
       databaseDumps = map (db: "${dumpDir}/${db}") databases;
       persisted =
         name:
-        map (path: "/persist/.${snapOf name}${path}") [
-          "/var/log"
-          "/var/cache"
-          "/etc/ssh"
-          "/etc/machine-id"
-          "/var/lib/sbctl"
-          "/var/lib/systemd/random-seed"
-          "/var/lib/tailscale*"
-          "/var/lib/prometheus2"
-          "/var/lib/loki"
-          "/var/lib/alloy"
-          "/zfs"
-          "/home/*/.ssh"
-          "/home/*/.config/sops"
-          "/home/*/.cache"
-        ];
+        map (path: "/persist/.${snapOf name}${path}") (
+          map (path: "/${path}") config.fleet.carry
+          ++ [
+            "/var/log"
+            "/var/cache"
+            "/etc/machine-id"
+            "/var/lib/systemd/random-seed"
+            "/var/lib/prometheus2"
+            "/var/lib/loki"
+            "/var/lib/alloy"
+            "/home/*/.ssh"
+            "/home/*/.config/sops"
+            "/home/*/.cache"
+          ]
+        );
       release = name: ''
         for dataset in ${lib.escapeShellArgs datasets}; do
           zfs destroy "$dataset@${snapOf name}" 2>/dev/null || true

@@ -12,8 +12,9 @@ holds the times, roots, exclusions, retention and the monthly drill. Retention g
 PostgreSQL and snapshots the ZFS roots and `/persist`, and restic reads those snapshots, so each
 dataset is consistent and no app stops. The dumps finish before the snapshots, so an app writing in between
 (an Immich upload) can leave its database and files a moment apart; Immich's own repair jobs
-reconcile that after a restore. Every identity (host and SSH keys, `/persist/zfs`, sbctl,
-tailscale) stays out, so a restore does not bring back a host's keys.
+reconcile that after a restore. Every path the install carries (`fleet.carry`: the SSH host key,
+the sops age key, `/persist/zfs`, sbctl, the tailnet nodes) stays out, so a restore does not bring
+back a host's keys.
 
 The repositories open with `backups/restic-password`. bastion reaches pCloud directly with
 `backups/rclone-pcloud`, a full rclone config, so a compromised bastion can delete the off-site
