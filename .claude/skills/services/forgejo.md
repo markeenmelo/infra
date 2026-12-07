@@ -84,8 +84,20 @@ hostname to loopback, so the runner and the jobs reach it through the LAN proxy.
 The runner takes up to four jobs at once (`capacity` in [forgejo-runner.nix](../../../modules/forgejo-runner.nix)), which makes `review` wait behind `check` runs less often but not never. Each job evaluates in its own process, so four full checks share bastion's memory uncapped; if the kernel kills one job's process, the runner keeps its other jobs (`OOMPolicy`), but nothing makes a job the kernel's first choice over Forgejo or the daemon's builds.
 
 Anyone who can push to `marcos/infra` runs code on bastion as `forgejo-runner-bastion`, the agents
-guest's `agents` account included, so an injected prompt in the guest reaches bastion's host,
-its LAN and its tailnet identity, past the guest's own firewall. Jobs share that user, so a job can
+guest's `agents` account included, so an injected prompt in the guest reaches bastion's host past
+the guest's own firewall. [forgejo-runner.nix](../../../modules/forgejo-runner.nix) keeps its jobs to loopback and public IPv4
+addresses, with no IPv6 but `::1`, on both paths a job has to the network: the unit's
+`IPAddressAllow` and `IPAddressDeny` cover every process the runner starts, and the `build-egress`
+nftables table rejects the same ranges for the `nixbld` group, since a fixed-output build a job asks
+the daemon for runs in the host's network namespace as a build user, outside the unit, and returns
+what it fetched in its log. That holds for every build on bastion, the workstations' remote builds
+included. No LAN, guest or namespace address and no tailnet peer, bastion's own tailnet address
+included, is reached directly. What jobs still reach is the internet, every loopback port that no
+`fleet.loopbackGuards` entry closes to them, the Nix daemon and any Unix socket the user may open:
+the forge and its API through `git.DOMAIN`, which bastion resolves to loopback, DNS through
+resolved's loopback stub, and through the LAN proxy on `127.0.0.1:443` every app in
+`fleet.web.apps`, those in another namespace and the LAN-only ones included, each behind its own
+login, as from the agents guest. Jobs share that user, so a job can
 read the environment of a later one and the runner's registration token under
 `/run/credentials`: an Actions secret and the runner itself are in the hands of whoever can push.
 The operator accepted both when choosing a runner on bastion's host over a guest. The runner's user

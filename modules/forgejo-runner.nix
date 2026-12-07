@@ -17,6 +17,15 @@ in
     let
       secret = config.sops.secrets."forgejo-runner-${name}".path;
       unit = "forgejo-runner-${name}";
+      private = [
+        "0.0.0.0/8"
+        "10.0.0.0/8"
+        "100.64.0.0/10"
+        "169.254.0.0/16"
+        "172.16.0.0/12"
+        "192.168.0.0/16"
+        "224.0.0.0/3"
+      ];
     in
     {
       sops.secrets."forgejo-runner-${name}" = {
@@ -82,7 +91,19 @@ in
           ProtectSystem = "strict";
           ProtectHome = true;
           NoNewPrivileges = true;
+          IPAddressAllow = "localhost";
+          IPAddressDeny = private ++ [ "::/0" ];
         };
+      };
+      networking.nftables.tables.build-egress = {
+        family = "inet";
+        content = ''
+          chain output {
+            type filter hook output priority -150; policy accept;
+            meta skgid ${toString config.users.groups.nixbld.gid} ip daddr { ${lib.concatStringsSep ", " private} } reject
+            meta skgid ${toString config.users.groups.nixbld.gid} meta nfproto ipv6 ip6 daddr != ::1 reject
+          }
+        '';
       };
     };
 }
