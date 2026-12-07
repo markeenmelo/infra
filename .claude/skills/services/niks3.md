@@ -17,7 +17,7 @@ comes from bastion; away from home that
 runs at the home uplink's speed. The tailnet policy grants the cache and Garage
 ports to the admin clients and inspiron. A builder that uploads is trusted by every host that
 reads, bastion included, and the priority extends that trust to paths cache.nixos.org and the
-priority-50 caches in [base.nix](../../../modules/base.nix) also hold: a leaked `niks3/api-token`
+priority-50 caches beside it in [niks3.nix](../../../modules/niks3.nix) also hold: a leaked `niks3/api-token`
 or a compromised builder can shadow them, not only fill gaps. That is the price of local speed; a
 priority above 50 narrows it to paths the others miss or cannot serve.
 

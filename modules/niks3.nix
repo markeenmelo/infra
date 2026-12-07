@@ -85,13 +85,31 @@ in
       '';
     };
 
-  config.flake.modules.nixos.niks3-cache = {
-    key = "fleet-niks3-cache";
-    nix.settings = {
-      substituters = [ "${url}?priority=30" ];
-      trusted-public-keys = [ signingKey ];
+  config.flake.modules.nixos.niks3-cache =
+    { lib, ... }:
+    {
+      key = "fleet-niks3-cache";
+      nix.settings = {
+        substituters = lib.mkMerge [
+          [ "${url}?priority=30" ]
+          (lib.mkAfter [
+            "https://cache.numtide.com?priority=50"
+            "https://nix-community.cachix.org?priority=50"
+            "https://microvm.cachix.org?priority=50"
+            "https://noctalia.cachix.org?priority=50"
+          ])
+        ];
+        trusted-public-keys = lib.mkMerge [
+          [ signingKey ]
+          (lib.mkAfter [
+            "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+            "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+            "microvm.cachix.org-1:oXnBc6hRE3eX5rSYdRyMYXnfzcCxC7yKPTbZXALsqys="
+            "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+          ])
+        ];
+      };
     };
-  };
 
   config.flake.modules.nixos.niks3-upload =
     { config, ... }:

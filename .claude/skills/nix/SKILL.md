@@ -85,10 +85,11 @@ or upstream says its flake is not for consumers (Tailscale).
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
 asleep, so every host gives up on an unreachable one sooner than Nix's defaults
 (`connect-timeout`, `download-attempts` in [base.nix](../../../modules/base.nix)), and `fallback` then
-builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Every host trusts, after bastion's
-cache and cache.nixos.org, the caches the pins' upstreams publish
-([base.nix](../../../modules/base.nix)): numtide's for llm-agents, nix-community's, microvm's,
-and Noctalia's.
+builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Every host that reads
+bastion's cache (`niks3-cache` in [niks3.nix](../../../modules/niks3.nix)) also trusts, after it and
+cache.nixos.org, the caches the pins' upstreams publish: numtide's for llm-agents, nix-community's,
+microvm's, and Noctalia's. Edge builds only nixpkgs and reads neither, so a key it does not need
+cannot sign its paths.
 
 **Apps** — every operator task is a flake app built with `writeShellApplication`; switch to
 `writers.writePython3Bin` past ~100 lines or when it parses data. Only workflow YAML and `.envrc`
