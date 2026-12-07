@@ -28,6 +28,7 @@
       arr
       jobops
       invidious
+      minuspod
       backups
       builder
       garage

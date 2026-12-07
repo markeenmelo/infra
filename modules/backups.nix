@@ -122,6 +122,8 @@
         exclude = [
           (inSnapshot name "/srv/immich" "/srv/immich/library/thumbs")
           (inSnapshot name "/srv/immich" "/srv/immich/library/encoded-video")
+          (inSnapshot name "/srv" "/srv/minuspod/podcasts/*/episodes")
+          (inSnapshot name "/srv" "/srv/minuspod/.cache")
         ]
         ++ persisted name;
         extraBackupArgs = [ "--retry-lock 30m" ];

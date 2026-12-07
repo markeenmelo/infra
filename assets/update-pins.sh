@@ -57,6 +57,21 @@ update_companion || {
   images_failed=1
 }
 
+update_minuspod() {
+  local minuspod=modules/minuspod.nix image=docker.io/ttlequals0/minuspod tag digest
+  tag=$(skopeo list-tags "docker://$image" | jaq -er '.Tags[] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+-cpu$"))' | sort -V | tail -n1) || return 1
+  digest=$(skopeo inspect --raw "docker://$image:$tag" |
+    jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest') || return 1
+  [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
+  sed -i -e "s|# [0-9.]*-cpu, linux/amd64|# $tag, linux/amd64|" -e "s|$image@sha256:[0-9a-f]*|$image@$digest|" "$minuspod" &&
+    grep -qF "$image@$digest" "$minuspod" &&
+    grep -qF "# $tag, linux/amd64" "$minuspod"
+}
+update_minuspod || {
+  echo "update-pins: the MinusPod image was not bumped" >&2
+  images_failed=1
+}
+
 dashboards=assets/grafana-dashboards.json
 names=$(jaq -er 'keys[]' "$dashboards")
 while read -r name; do

@@ -165,7 +165,8 @@ restarts the guest, through `agents-restart`.
   MiniMax, exported as `ZAI_API_KEY`, `KIMI_API_KEY` and `MINIMAX_API_KEY`, which pi's built-in
   `zai`, `kimi-coding` and `minimax` providers read. A `/login` credential pi stored in
   `~/.pi/agent/auth.json` wins over these variables; `pi auth logout PROVIDER` drops it. Each is a subscription key that can spend
-  that plan's quota; revoke it in that provider's console. For the
+  that plan's quota; revoke it in that provider's console. MinusPod on bastion spends the MiniMax plan
+  on the same key ([minuspod](../services/minuspod.md)). For the
   operator's ChatGPT subscription the operator signs pi in once over SSH (`/login`, provider
   `openai-codex`); the session lands in that file on `home.img`, survives restarts, is usable and
   leakable like the keys above, and is revoked from that account's settings.
