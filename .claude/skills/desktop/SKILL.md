@@ -12,8 +12,8 @@ square, solid and gapped, starting from Everforest, on this stack instead of Hyp
 
 [stylix.nix](../../../modules/stylix.nix) sets the starting scheme, Everforest dark medium (`everforest`,
 whose base16 slots hold every role below as shipped, unlike `everforest-dark-medium`, which puts
-the text in `base07`; muted, warm and low in blue, chosen to tire the eyes less), dark polarity, the fonts,
-cursor and icons. Stylix applies only those, the boot screens (Plymouth, Limine, the console) and
+the text in `base07`; muted, warm and low in blue, chosen to tire the eyes less), dark polarity, the fonts
+and cursor. Stylix applies only those, the boot screens (Plymouth, Limine, the console) and
 the starting palette it hands Noctalia: its targets are off unless stylix.nix turns one on, and the
 apps it sets fonts for (GTK, GNOME's dconf keys, Zed, Zen, Vesktop, MangoHud) have their colors off.
 A module that needs a font, or a color at build time, reads `config.stylix.fonts` or
@@ -27,20 +27,23 @@ the next pick, which Noctalia keeps in `~/.local/state/noctalia/settings.toml`. 
 theme-mode-set dark|light|auto`) picks the palette's dark or light variant and the system color
 scheme, which GTK, Qt and Zed follow; the `stylix` palette has only a dark one. Its templates carry
 the palette to Umbriel ([umbriel.nix](../../../modules/umbriel.nix)), GTK and Qt (noctalia.nix), Herdr
-(herdr.nix) and Zed ([zed.nix](../../../modules/zed.nix)): each template writes its own file, which the app's Nix-managed config includes
-(Umbriel's `include.optional`, `gtk.css`, qtct's `color_scheme_path`, Herdr's `noctalia` theme, Zed's `Noctalia Dark` and `Noctalia Light`), so a template's script finds
-the include in place and edits nothing. Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
-community template is read from the `noctalia-templates` pin instead, as a user template. An app
-with no template keeps its own colors (Zen and Vesktop, which follow the system color scheme,
-and MangoHud); fzf, starship and vivid (its `ansi` theme, in [shell.nix](../../../modules/shell.nix)) take the terminal's
+(herdr.nix), Zed ([zed.nix](../../../modules/zed.nix)), Neovim ([neovim.nix](../../../modules/neovim.nix)), Zen ([zen.nix](../../../modules/zen.nix)) and Vesktop
+([desktop.nix](../../../modules/desktop.nix)): each template writes its own file, which the app's Nix-managed config includes
+(Umbriel's `include.optional`, `gtk.css`, qtct's `color_scheme_path`, Herdr's `noctalia` theme, Zed's `Noctalia Dark` and `Noctalia Light`,
+Neovim's `matugen` module, Zen's `userChrome.css` and `userContent.css` imports, Vesktop's `noctalia.css`), so no template script edits an app's config;
+none of the community templates' `apply.sh` runs. Neovim reloads on the template's `SIGUSR1` and falls back to Everforest where no
+template ran; Zen takes a switch on its next start. Vesktop's CSS is Stylix's Discord color theme rendered with Noctalia's
+colors, since the community Discord templates import unpinned CSS from the web. Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
+community template is read from the `noctalia-templates` pin instead, as a user template. MangoHud,
+with no template, keeps its own colors; fzf, starship and vivid (its `ansi` theme, in [shell.nix](../../../modules/shell.nix)) take the terminal's
 ANSI colors, which Herdr gets from Noctalia.
 
 An app that ships its own Everforest uses it for syntax instead of Stylix's base16 colors, while
 its fonts still come from Stylix: its target stays off and the native theme is selected, with its
 background and surfaces overridden from `base00`–`base02` so it sits on the same background as
 the rest.
-Only Neovim does (`everforest`, background `medium`, in [neovim.nix](../../../modules/neovim.nix));
-Zed, which ships no Everforest, takes the palette.
+Only Neovim does (`everforest`, background `medium`, in [neovim.nix](../../../modules/neovim.nix)), and only where
+Noctalia wrote no palette for it; Zed, which ships no Everforest, takes the palette.
 
 The terminal is the Herdr desktop app ([herdr.nix](../../../modules/herdr.nix)), on
 `Mod + Return`: Stylix has no target for it, so it takes the `noctalia` theme its template writes
@@ -127,8 +130,9 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 ## Cursor, icons and wallpaper
 
 - **Cursor:** Bibata Modern Classic, 24 px, through Stylix on the Linux laptops.
-- **Icons:** Papirus-Dark through Stylix for GTK apps on the Linux laptops; bar and
-  status glyphs stay Nerd Font (see Rules).
+- **Icons:** Papirus-Dark, or Papirus in light mode, for GTK and Qt apps on the Linux laptops, switched with
+  Noctalia's mode ([noctalia.nix](../../../modules/noctalia.nix)): its templates write the qtct configs and the icon
+  name, which a hook writes to dconf, so Home Manager sets no icon theme; bar and status glyphs stay Nerd Font (see Rules).
 - **Wallpaper:** [wallpaper.jpg](../../../assets/wallpaper.jpg), set as Stylix's `image`, which
   applies it, until another is picked in Noctalia's wallpaper panel (`Mod + Ctrl + Space`), which
   lists `~/Pictures`. Colors come from the picture only when a

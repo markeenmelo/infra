@@ -86,6 +86,11 @@
       onBattery = "${lib.getExe' osConfig.systemd.package "systemd-ac-power"} ||";
       umbriel = lib.getExe osConfig.programs.umbriel.package;
       building = "${lib.getExe' pkgs.procps "pgrep"} -f 'nix-daemon --[s]tdio' >/dev/null ||";
+      icons = {
+        dark = "Papirus-Dark";
+        light = "Papirus";
+      };
+      iconFile = "${config.xdg.cacheHome}/noctalia/icon-theme";
     in
     {
       programs.noctalia = {
@@ -231,6 +236,7 @@
         };
       };
       systemd.user.services.noctalia.Unit.X-RestartIfChanged = false;
+      home.packages = [ pkgs.papirus-icon-theme ];
       programs.noctalia.settings.theme.templates = {
         builtin_ids = [
           "gtk3"
@@ -238,39 +244,49 @@
           "qt"
         ];
         enable_community_templates = false;
+        user = lib.mkMerge [
+          {
+            icon-theme = {
+              input_path_modes = lib.mapAttrs (mode: pkgs.writeText "icon-theme-${mode}") icons;
+              output_path = iconFile;
+              post_hook = ''${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/icon-theme "'$(cat ${iconFile})'"'';
+            };
+          }
+          (lib.genAttrs [ "qt5ct" "qt6ct" ] (ct: {
+            input_path_modes = lib.mapAttrs (
+              mode: icon:
+              pkgs.writeText "${ct}-${mode}.conf" (
+                lib.generators.toINI { } {
+                  Appearance = {
+                    style = "Fusion";
+                    custom_palette = true;
+                    color_scheme_path = "${config.xdg.configHome}/${ct}/colors/noctalia.conf";
+                    icon_theme = icon;
+                    standard_dialogs = "default";
+                  };
+                  Fonts =
+                    lib.mapAttrs (_: font: ''"${font.name},${toString config.stylix.fonts.sizes.applications}"'')
+                      {
+                        fixed = config.stylix.fonts.monospace;
+                        general = config.stylix.fonts.sansSerif;
+                      };
+                }
+              )
+            ) icons;
+            output_path = "${config.xdg.configHome}/${ct}/${ct}.conf";
+          }))
+        ];
       };
       gtk.theme = {
         package = pkgs.adw-gtk3;
         name = "adw-gtk3";
       };
-      xdg.configFile = lib.mkMerge [
-        {
-          "gtk-3.0/gtk.css".text = ''@import url("noctalia.css");'';
-          "gtk-4.0/gtk.css".text = ''
-            @import url("file://${config.gtk.theme.package}/share/themes/${config.gtk.theme.name}/gtk-4.0/gtk.css");
-            @import url("noctalia.css");
-          '';
-        }
-        (lib.genAttrs' [ "qt5ct" "qt6ct" ] (
-          ct:
-          lib.nameValuePair "${ct}/${ct}.conf" {
-            text = lib.generators.toINI { } {
-              Appearance = {
-                style = "Fusion";
-                custom_palette = true;
-                color_scheme_path = "${config.xdg.configHome}/${ct}/colors/noctalia.conf";
-                icon_theme = config.gtk.iconTheme.name;
-                standard_dialogs = "default";
-              };
-              Fonts =
-                lib.mapAttrs (_: font: ''"${font.name},${toString config.stylix.fonts.sizes.applications}"'')
-                  {
-                    fixed = config.stylix.fonts.monospace;
-                    general = config.stylix.fonts.sansSerif;
-                  };
-            };
-          }
-        ))
-      ];
+      xdg.configFile = {
+        "gtk-3.0/gtk.css".text = ''@import url("noctalia.css");'';
+        "gtk-4.0/gtk.css".text = ''
+          @import url("file://${config.gtk.theme.package}/share/themes/${config.gtk.theme.name}/gtk-4.0/gtk.css");
+          @import url("noctalia.css");
+        '';
+      };
     };
 }

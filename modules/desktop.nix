@@ -151,7 +151,35 @@ in
       ];
       programs = {
         luciole.enable = true;
-        vesktop.enable = true;
+        vesktop = {
+          enable = true;
+          vencord.settings.enabledThemes = [ "noctalia.css" ];
+        };
+        noctalia.settings.theme.templates.user.vesktop = {
+          input_path = pkgs.writeText "vesktop-noctalia.css" (
+            import "${inputs.stylix}/modules/discord/common/color-theme.nix" (
+              lib.mapAttrs (_: role: "{{colors.${role}.default.hex_stripped}}") {
+                base00 = "surface";
+                base01 = "surface_container";
+                base02 = "surface_container_high";
+                base03 = "outline";
+                base04 = "on_surface_variant";
+                base05 = "on_surface";
+                base06 = "on_surface";
+                base07 = "on_background";
+                base08 = "error";
+                base09 = "tertiary";
+                base0A = "secondary";
+                base0B = "primary";
+                base0C = "tertiary_fixed_dim";
+                base0D = "primary_fixed_dim";
+                base0E = "secondary_fixed_dim";
+                base0F = "secondary_fixed";
+              }
+            )
+          );
+          output_path = "$XDG_CONFIG_HOME/vesktop/themes/noctalia.css";
+        };
       };
       xdg = {
         enable = true;

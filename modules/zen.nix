@@ -138,16 +138,28 @@ in
       programs.zen-browser = {
         enable = true;
         inherit policies;
-        profiles.default.settings = {
-          "zen.glance.activation-modifiers" = "none";
-          "zen.glance.open-essential-external-links" = false;
-          "zen.little-window.link-activation-method" = "none";
-          "zen.view.compact.hide-tabbar" = true;
-          "zen.view.compact.hide-toolbar" = true;
-          "zen.view.compact.show-sidebar-and-toolbar-on-hover" = false;
-          "zen.view.sidebar-expanded" = false;
+        profiles.default = {
+          userChrome = ''@import "${config.xdg.cacheHome}/noctalia/zen-browser/userChrome.css";'';
+          userContent = ''@import "${config.xdg.cacheHome}/noctalia/zen-browser/userContent.css";'';
+          settings = {
+            "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
+            "zen.glance.activation-modifiers" = "none";
+            "zen.glance.open-essential-external-links" = false;
+            "zen.little-window.link-activation-method" = "none";
+            "zen.view.compact.hide-tabbar" = true;
+            "zen.view.compact.hide-toolbar" = true;
+            "zen.view.compact.show-sidebar-and-toolbar-on-hover" = false;
+            "zen.view.sidebar-expanded" = false;
+          };
         };
       };
+      programs.noctalia.settings.theme.templates.user = lib.genAttrs' [ "userChrome" "userContent" ] (
+        sheet:
+        lib.nameValuePair "zen-${sheet}" {
+          input_path = "${inputs.noctalia-templates}/zen-browser/zen-${sheet}.css";
+          output_path = "${config.xdg.cacheHome}/noctalia/zen-browser/${sheet}.css";
+        }
+      );
       home.activation.zenMods = lib.hm.dag.entryAfter [ "linkGeneration" ] (
         ''
           if [[ -v DRY_RUN ]]; then

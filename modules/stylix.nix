@@ -48,12 +48,6 @@
           name = "Bibata-Modern-Classic";
           size = 24;
         };
-        icons = {
-          enable = true;
-          package = pkgs.papirus-icon-theme;
-          dark = "Papirus-Dark";
-          light = "Papirus";
-        };
       };
       home-manager.sharedModules = [
         {
