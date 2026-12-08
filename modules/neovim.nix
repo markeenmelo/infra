@@ -1,4 +1,3 @@
-{ inputs, ... }:
 {
   flake.modules.homeManager.base =
     { config, pkgs, ... }:
@@ -39,7 +38,43 @@
     { lib, pkgs, ... }:
     {
       programs.noctalia.settings.theme.templates.user.neovim = {
-        input_path = "${inputs.noctalia-templates}/neovim/matugen-template.lua";
+        input_path = pkgs.writeText "neovim-noctalia.lua" ''
+          local M = {}
+          function M.setup()
+            require('base16-colorscheme').setup({
+          ${
+            lib.concatStrings (
+              lib.mapAttrsToList (slot: role: "    ${slot} = '{{colors.${role}.default.hex}}',\n") {
+                base00 = "surface";
+                base01 = "surface_container";
+                base02 = "surface_container_high";
+                base03 = "outline";
+                base04 = "on_surface_variant";
+                base05 = "on_surface";
+                base06 = "on_surface";
+                base07 = "on_background";
+                base08 = "error";
+                base09 = "tertiary";
+                base0A = "secondary";
+                base0B = "primary";
+                base0C = "tertiary_fixed_dim";
+                base0D = "primary_fixed_dim";
+                base0E = "secondary_fixed_dim";
+                base0F = "secondary_fixed";
+              }
+            )
+          }  })
+          end
+          if _G.noctalia_signal then
+            _G.noctalia_signal:close()
+          end
+          _G.noctalia_signal = vim.uv.new_signal()
+          _G.noctalia_signal:start('sigusr1', vim.schedule_wrap(function()
+            package.loaded.matugen = nil
+            require('matugen').setup()
+          end))
+          return M
+        '';
         output_path = "$XDG_CONFIG_HOME/nvim/lua/matugen.lua";
         post_hook = "${lib.getExe' pkgs.procps "pkill"} -USR1 -x nvim || true";
       };
