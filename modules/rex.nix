@@ -10,6 +10,11 @@
       programs.ssh.extraConfig = lib.mkBefore ''
         Include ${rex}/share/rex/ssh_config.d/50-rex.conf
       '';
+      services.openssh.extraConfig = ''
+        Match User marcos
+          AllowStreamLocalForwarding local
+        Match all
+      '';
       users.users.marcos.linger = true;
       systemd.user.services.rex = {
         description = "Rex server";
