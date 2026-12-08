@@ -19,6 +19,7 @@
     "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
     "noctalia-plugins": "github:noctalia-dev/community-plugins",
     "noctalia-templates": "github:noctalia-dev/community-templates",
+    "nvf": "github:NotAShelf/nvf",
     "paseo": "github:getpaseo/paseo",
     "paseo-kit": "github:a31521424/paseo-kit",
     "ponytail": "github:DietrichGebert/ponytail",
@@ -234,6 +235,17 @@
       "outHash": "sha256-teHtw7ImHSW2ml0nubC/Y9SSiltsOPo5okNAmh0k0FI="
     },
     "public": true
+  },
+  "nvf": {
+    "type": "github",
+    "owner": "NotAShelf",
+    "repo": "nvf",
+    "rev": "3d8c91925ea9b6bb70dcdaa4544cd12a95194fc5",
+    "narHash": "sha256-Y7YR0TMK+34pCV7PJZNVphIckdga4f9dO4+ORfYpNFk=",
+    "lastModified": 1785074026,
+    "public": true,
+    "tag": "v26.07",
+    "version": "26.07"
   },
   "paseo": {
     "type": "github",

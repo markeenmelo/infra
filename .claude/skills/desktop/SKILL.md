@@ -65,7 +65,7 @@ The terminal is the Herdr desktop app ([herdr.nix](../../../modules/herdr.nix)),
 and its fonts from herdr.nix, merged into its own `settings.json` at activation so the app can still write that file. Every host the
 operator logs in to, and the agents guest, carries herdr-core and lingers `marcos`, so the app adds it as a machine over
 SSH and its terminals outlive the connection. Zed's settings file is
-immutable; its extensions, language servers and keymaps are declared in zed.nix. The shell, the
+immutable; its extensions, language servers and keymaps are declared in zed.nix. Neovim is nvf's build (the `nvf` pin), its plugins, language servers and formatters declared in neovim.nix; it formats on save only through conform with the formatter treefmt uses for that language, never a language server's (`lsp_format = 'never'`), and `mkForce` resets nixfmt's and stylua's `args`, which nvf derives from the buffer's indent, to their defaults as treefmt runs them, so a save never fights `nix fmt`. Its app name stays `nvim`, so the user config Noctalia writes into is still `~/.config/nvim`, and its process is the wrapper's `.nvim-wrapped`, which the template's `SIGUSR1` targets. The shell, the
 command-line tools, Git, Neovim and Zed are Home Manager's `base` ([shell.nix](../../../modules/shell.nix),
 [home.nix](../../../modules/home.nix), [git.nix](../../../modules/git.nix),
 [neovim.nix](../../../modules/neovim.nix), [zed.nix](../../../modules/zed.nix)), which every

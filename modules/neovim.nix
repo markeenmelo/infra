@@ -1,36 +1,115 @@
+{ inputs, ... }:
 {
   flake.modules.homeManager.base =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       c = config.lib.stylix.colors.withHashtag;
     in
     {
-      programs.neovim = {
+      imports = [ inputs.nvf.homeManagerModules.default ];
+      programs.nvf = {
         enable = true;
         defaultEditor = true;
-        viAlias = true;
-        vimAlias = true;
-        plugins = [
-          pkgs.vimPlugins.base16-nvim
-          {
-            plugin = pkgs.vimPlugins.everforest;
-            type = "lua";
-            config = ''
-              local noctalia, palette = pcall(require, 'matugen')
-              if noctalia then
-                palette.setup()
-              else
-                vim.g.everforest_background = 'medium'
-                vim.g.everforest_colors_override = {
-                  bg0 = { '${c.base00}', '235' },
-                  bg1 = { '${c.base01}', '236' },
-                  bg3 = { '${c.base02}', '238' },
-                }
-                vim.cmd.colorscheme('everforest')
+        settings.mnw.appName = "nvim";
+        settings.vim = {
+          viAlias = true;
+          vimAlias = true;
+          options = {
+            scrolloff = 8;
+            signcolumn = "yes";
+            undofile = true;
+            ignorecase = true;
+            smartcase = true;
+            shiftwidth = 2;
+            tabstop = 2;
+          };
+          lsp = {
+            enable = true;
+            formatOnSave = true;
+          };
+          formatter.conform-nvim.setupOpts = {
+            format_on_save = lib.generators.mkLuaInline ''
+              function()
+                if not vim.g.formatsave or vim.b.disableFormatSave then
+                  return
+                end
+                return { lsp_format = 'never', timeout_ms = 500 }
               end
             '';
-          }
-        ];
+            format_after_save = null;
+            formatters = {
+              nixfmt.args = lib.mkForce [ ];
+              stylua.args = lib.mkForce [
+                "--stdin-filepath"
+                "$FILENAME"
+                "-"
+              ];
+            };
+          };
+          languages = {
+            enableTreesitter = true;
+            enableExtraDiagnostics = true;
+            nix = {
+              enable = true;
+              lsp.servers = [ "nixd" ];
+              format = {
+                enable = true;
+                type = [ "nixfmt" ];
+              };
+            };
+            terraform = {
+              enable = true;
+              lsp.servers = [ "tofu-ls" ];
+              format.enable = true;
+            };
+            lua = {
+              enable = true;
+              format.enable = true;
+            };
+            toml = {
+              enable = true;
+              format.enable = true;
+            };
+            bash.enable = true;
+            python.enable = true;
+            markdown.enable = true;
+            yaml.enable = true;
+            json.enable = true;
+            just.enable = true;
+          };
+          autocomplete.nvim-cmp.enable = true;
+          autopairs.nvim-autopairs.enable = true;
+          telescope.enable = true;
+          git.gitsigns.enable = true;
+          binds.whichKey.enable = true;
+          statusline.lualine.enable = true;
+          visuals.nvim-web-devicons.enable = true;
+          extraPlugins = {
+            base16-nvim.package = pkgs.vimPlugins.base16-nvim;
+            everforest = {
+              package = pkgs.vimPlugins.everforest;
+              setup = ''
+                local noctalia, palette = pcall(require, 'matugen')
+                if noctalia then
+                  palette.setup()
+                else
+                  vim.g.everforest_background = 'medium'
+                  vim.g.everforest_colors_override = {
+                    bg0 = { '${c.base00}', '235' },
+                    bg1 = { '${c.base01}', '236' },
+                    bg3 = { '${c.base02}', '238' },
+                  }
+                  vim.cmd.colorscheme('everforest')
+                end
+              '';
+            };
+          };
+        };
       };
     };
 
@@ -79,7 +158,7 @@
           '';
         } ''luajit -e "assert(loadfile('$template'))" && cp "$template" "$out"'';
         output_path = "$XDG_CONFIG_HOME/nvim/lua/matugen.lua";
-        post_hook = "${lib.getExe' pkgs.procps "pkill"} -USR1 -x nvim || true";
+        post_hook = "${lib.getExe' pkgs.procps "pkill"} -USR1 -x .nvim-wrapped || true";
       };
     };
 }

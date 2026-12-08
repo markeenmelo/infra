@@ -130,3 +130,9 @@ type = "fetch"
 [inputs.zen-theme-store]
 url = "github:zen-browser/theme-store"
 type = "fetch"
+
+[inputs.nvf]
+url = "github:NotAShelf/nvf"
+tag = "v{version}"
+follows = { nixpkgs = "nixpkgs" }
+omit_inputs = ["flake-compat"]
