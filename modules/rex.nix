@@ -59,6 +59,7 @@ in
       services.openssh.extraConfig = ''
         Match User marcos
           AllowStreamLocalForwarding local
+          AllowTcpForwarding local
         Match all
       '';
     };
