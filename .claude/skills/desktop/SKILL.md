@@ -193,7 +193,7 @@ One file per concern, each setting its NixOS and Home Manager halves:
 [umbriel.nix](../../../modules/umbriel.nix), [noctalia.nix](../../../modules/noctalia.nix) (bar,
 launcher, notifications, lock, idle, polkit agent, greeter), [printing.nix](../../../modules/printing.nix),
 [odyssey.nix](../../../modules/odyssey.nix) (the desk monitor) and
-[bitwarden.nix](../../../modules/bitwarden.nix) (the SSH agent). thinkpad and beast also import `claude` ([claude.nix](../../../modules/claude.nix)): Claude Code in a jail, signed in with the operator's account (`/login`), and the bar's Claude usage item; the module's `shortcut:` comments name what the jail still reaches and the code an agent can plant in its project for the operator's tools to run. A host imports
+[bitwarden.nix](../../../modules/bitwarden.nix) (the SSH agent). thinkpad and beast also import `claude` ([claude.nix](../../../modules/claude.nix)): Claude Code in a jail, signed in with the operator's account (`/login`), the same jail behind Zed's `Claude Code` agent, and the bar's Claude usage item; the module's `shortcut:` comments name what the jail still reaches and the code an agent can plant in its project for the operator's tools to run. A host imports
 [wifi.nix](../../../modules/wifi.nix) beside the role, so a wired desktop holds no Wi-Fi secrets,
 and [gaming.nix](../../../modules/gaming.nix) (thinkpad, beast); the `kid-desktop` module (inspiron) imports only its
 `steam` module.
