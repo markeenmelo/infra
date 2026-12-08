@@ -35,8 +35,8 @@ none of the community templates' `apply.sh` runs. Neovim's template is neovim.ni
 the template's `SIGUSR1` and falls back to Everforest where no template ran; Zen takes a switch on its next start. Vesktop's CSS is Stylix's Discord color theme rendered with Noctalia's
 colors, since the community Discord templates import unpinned CSS from the web. Telegram is the exception to an included file: its pinned template writes `~/.config/telegram-desktop/themes/noctalia.tdesktop-theme`, which Telegram reads only when imported through its theme settings, so a palette switch reaches it on the next import. Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
 community template is read from the `noctalia-templates` pin instead, as a user template. MangoHud,
-with no template, keeps its own colors; fzf, starship and vivid (its `ansi` theme, in [shell.nix](../../../modules/shell.nix)) take the terminal's
-ANSI colors, which Herdr gets from Noctalia. A command-line tool added later takes its `ansi` theme (bat `--theme=ansi`, delta's `syntax-theme = ansi`), never a fixed one.
+with no template, keeps its own colors; the command-line tools in [shell.nix](../../../modules/shell.nix) (fzf, starship, vivid, bat, delta, btop, lazygit, yazi) take the terminal's
+ANSI colors, which Herdr gets from Noctalia, and a tool added later does too, never a fixed palette; yazi's file icons, whose colors are fixed in its preset, take the text color.
 Websites follow only Noctalia's mode: Zen passes the system color scheme to sites with their own dark mode, and Dark Reader
 ([zen.nix](../../../modules/zen.nix)) darkens the rest. It takes no settings from policies, so its Automation is set to the system color
 scheme once by hand, after which it is off in light mode. Nothing recolors pages from the palette: Pywalfox needs Zen's
