@@ -51,9 +51,7 @@ let
       ...
     }:
     let
-      tea = pkgs.writeShellScriptBin "tea" ''
-        GITEA_INSTANCE_URL=https://${forge} GITEA_TOKEN=$(cat ${guestSecrets}/forgejo-token) exec ${lib.getExe pkgs.tea} "$@"
-      '';
+      teaLogin = "tea-login";
       forTokens =
         line:
         lib.concatStrings (
@@ -207,14 +205,38 @@ let
         sharedModules = [ { home.enableNixpkgsReleaseCheck = false; } ];
         useGlobalPkgs = true;
         useUserPackages = true;
-        users.marcos = {
-          imports = [
-            hm.grok
-            hm.pi
-            hm.ponytail
-          ];
-          home.stateVersion = config.system.stateVersion;
+        users.marcos =
+          { config, osConfig, ... }:
+          {
+            imports = [
+              hm.grok
+              hm.pi
+              hm.ponytail
+            ];
+            home.stateVersion = osConfig.system.stateVersion;
+            xdg.configFile."tea/config.yml".source =
+              config.lib.file.mkOutOfStoreSymlink "/run/${teaLogin}/config.yml";
+          };
+      };
+      systemd.services.${teaLogin} = {
+        description = "Write tea's login for the forge from the agents token";
+        wantedBy = [ "multi-user.target" ];
+        unitConfig.RequiresMountsFor = guestSecrets;
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          User = "marcos";
+          RuntimeDirectory = teaLogin;
+          RuntimeDirectoryMode = "0700";
+          UMask = "0077";
         };
+        path = [ pkgs.jaq ];
+        enableStrictShellChecks = true;
+        script = ''
+          jaq -n --rawfile token ${guestSecrets}/forgejo-token --arg url https://${forge} \
+            -f ${pkgs.writeText "tea-login.jq" ''{logins: [{name: "forge", url: $url, token: ($token | rtrimstr("\n")), default: true, user: "agents"}]}''} \
+            > "$RUNTIME_DIRECTORY/config.yml"
+        '';
       };
 
       nix = {
@@ -249,7 +271,7 @@ let
         };
       };
       environment.systemPackages = [
-        tea
+        pkgs.tea
         pkgs.ripgrep
         pkgs.jaq
         (pkgs.runCommand "jq" { } "mkdir -p $out/bin && ln -s ${lib.getExe pkgs.jaq} $out/bin/jq")
@@ -339,8 +361,14 @@ let
         };
       };
       systemd.services.paseo = {
-        wants = [ "network-online.target" ];
-        after = [ "network-online.target" ];
+        wants = [
+          "network-online.target"
+          "${teaLogin}.service"
+        ];
+        after = [
+          "network-online.target"
+          "${teaLogin}.service"
+        ];
         unitConfig.RequiresMountsFor = [
           "/home"
           guestSecrets

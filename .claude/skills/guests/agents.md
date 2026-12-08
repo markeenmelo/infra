@@ -90,8 +90,10 @@ the guest does something nobody started.
 its plugins, MCP servers and model as managed settings and one generated plugin, so none of that
 depends on the agent's home. The MCP servers, the same for all three agents, are in [_mcp.nix](../../../modules/_mcp.nix). The Grafana one is read-only, on `agents/grafana-token`, a
 Viewer service account's token. The nixos, fetch, SearXNG and OpenTofu registry servers need no credential; SearXNG is bastion's ([services: searxng](../services/searxng.md)).
-The forge goes through `tea`,
-whose wrapper passes `agents/forgejo-token` as `GITEA_TOKEN`, and Git over HTTPS through a
+The forge goes through `tea`, whose one login, `forge`, the `tea-login` unit writes at boot from `agents/forgejo-token` to
+`/run/tea-login/config.yml`, a tmpfs that `~/.config/tea/config.yml` links to, so the token never reaches the store or `home.img`.
+Paseo recognizes the forge, and offers its pull requests in the changes tab, only through such a login in `tea login list`:
+it makes no anonymous requests, and a token passed in the environment does not count. Git over HTTPS goes through a
 credential helper that reads the same token as the user `agents`. The guest has no Bash
 sandbox: the guest itself is the boundary. The account's connectors stay out.
 
