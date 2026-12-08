@@ -17,15 +17,7 @@ in
     let
       secret = config.sops.secrets."forgejo-runner-${name}".path;
       unit = "forgejo-runner-${name}";
-      private = [
-        "0.0.0.0/8"
-        "10.0.0.0/8"
-        "100.64.0.0/10"
-        "169.254.0.0/16"
-        "172.16.0.0/12"
-        "192.168.0.0/16"
-        "224.0.0.0/3"
-      ];
+      private = import ./_private-ranges.nix;
     in
     {
       sops.secrets."forgejo-runner-${name}" = {

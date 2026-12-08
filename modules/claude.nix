@@ -87,24 +87,38 @@ let
       }
     ];
   };
+  plugin =
+    pkgs:
+    let
+      json = pkgs.formats.json { };
+    in
+    pkgs.runCommand "claude-agent-plugin" { } ''
+      install -Dm644 ${
+        # the name Home Manager gave its generated plugin, kept so the tools stay mcp__plugin_hm_*
+        json.generate "plugin.json" { name = "hm"; }
+      } $out/.claude-plugin/plugin.json
+      install -Dm644 ${json.generate "mcp.json" (mcp pkgs)} $out/.mcp.json
+      install -Dm644 ${json.generate "lsp.json" (lspServers pkgs)} $out/.lsp.json
+      mkdir $out/skills
+      cp -r ${typesafeSkill} $out/skills/typesafe-ai
+    '';
+  managedSettings =
+    pkgs:
+    builtins.toJSON {
+      inherit attribution;
+      env = {
+        RTK_SUPPRESS_HOOK_WARNING = "1";
+        ANTHROPIC_MODEL = "claude-opus-5-5";
+        CLAUDE_CODE_PLUGIN_DIRS = lib.concatStringsSep ":" ([ "${plugin pkgs}" ] ++ agentPlugins);
+      };
+      hooks.PreToolUse = [ (rtkHook pkgs) ];
+    };
+  inherit (config.flake.modules.homeManager) ponytail;
 in
 {
   flake.modules = {
     nixos.claude-agent =
       { config, pkgs, ... }:
-      let
-        json = pkgs.formats.json { };
-        plugin = pkgs.runCommand "claude-agent-plugin" { } ''
-          install -Dm644 ${
-            # the name Home Manager gave its generated plugin, kept so the tools stay mcp__plugin_hm_*
-            json.generate "plugin.json" { name = "hm"; }
-          } $out/.claude-plugin/plugin.json
-          install -Dm644 ${json.generate "mcp.json" (mcp pkgs)} $out/.mcp.json
-          install -Dm644 ${json.generate "lsp.json" (lspServers pkgs)} $out/.lsp.json
-          mkdir $out/skills
-          cp -r ${typesafeSkill} $out/skills/typesafe-ai
-        '';
-      in
       {
         assertions = [
           {
@@ -120,16 +134,149 @@ in
             pkgs.nodejs
             (llm pkgs).rtk
           ];
-          etc."claude-code/managed-settings.json".text = builtins.toJSON {
-            inherit attribution;
-            env = {
-              RTK_SUPPRESS_HOOK_WARNING = "1";
-              ANTHROPIC_MODEL = "claude-opus-5-5";
-              CLAUDE_CODE_PLUGIN_DIRS = lib.concatStringsSep ":" ([ "${plugin}" ] ++ agentPlugins);
-            };
-            hooks.PreToolUse = [ (rtkHook pkgs) ];
-          };
+          etc."claude-code/managed-settings.json".text = managedSettings pkgs;
         };
       };
+
+    nixos.claude =
+      { pkgs, ... }:
+      let
+        jail = (import inputs.jail-nix { }).init pkgs;
+        jailed = jail "claude" (llm pkgs).claude-code (
+          c:
+          let
+            home = path: c.noescape ''"$HOME/${path}"'';
+          in
+          with c;
+          [
+            (add-runtime ''
+              project() {
+                case $1 in
+                  "$HOME"/.paseo/worktrees/?*) ;;
+                  "$HOME"/.*) return 1 ;;
+                  "$HOME"/?*) ;;
+                  *) return 1 ;;
+                esac
+              }
+              cwd=$(pwd -P)
+              if ! project "$cwd"; then
+                echo "claude: run it in a project directory under your home, not a hidden one; the jail mounts it read-write" >&2
+                exit 1
+              fi
+              if top=$(${lib.getExe pkgs.git} -C "$cwd" rev-parse --show-toplevel 2>/dev/null); then
+                if [ "$top" != "$cwd" ]; then
+                  echo "claude: run it at the repository's root, $top, whose .git the jail needs" >&2
+                  exit 1
+                fi
+                common=$(realpath "$(${lib.getExe pkgs.git} -C "$cwd" rev-parse --git-common-dir)")
+                case $common in
+                  "$cwd"/*) ;;
+                  *)
+                    gitdir=$(realpath "$(${lib.getExe pkgs.git} -C "$cwd" rev-parse --git-dir)")
+                    case $cwd in
+                      "$HOME"/.paseo/worktrees/?*) ;;
+                      *) gitdir= ;;
+                    esac
+                    if [ -z "$gitdir" ] || [ "$(dirname "$gitdir")" != "$common/worktrees" ] ||
+                      [ "$(realpath "$(cat "$gitdir/gitdir" 2>/dev/null)" 2>/dev/null)" != "$cwd/.git" ] ||
+                      ! project "$common"; then
+                      echo "claude: $cwd's git directory, $common, lies outside it and is not the main repository of this Paseo worktree" >&2
+                      exit 1
+                    fi
+                    RUNTIME_ARGS+=(--bind "$common" "$common")
+                    ;;
+                esac
+              elif [ -n "$(${lib.getExe' pkgs.findutils "find"} "$cwd" -mindepth 2 -maxdepth 3 -name .git -print -quit 2>/dev/null)" ]; then
+                echo "claude: $cwd holds repositories; run it in one of them, not the directory that groups them" >&2
+                exit 1
+              fi
+              mkdir -p "$HOME/.claude/themes"
+            '')
+            # shortcut: the agent can plant .git/config, hooks, .envrc or a shellHook that the operator's git, direnv and Nix run unjailed; give it its own clone pushing as the agents' forge account if that matters
+            mount-cwd
+            time-zone
+            (share-ns "net")
+            (runtime-deep-ro-bind "/etc/hosts")
+            (runtime-deep-ro-bind "/etc/nsswitch.conf")
+            (runtime-deep-ro-bind "/etc/ssl")
+            (write-text "/etc/resolv.conf" "nameserver ${dns}\n")
+            (readwrite (home ".claude"))
+            (try-ro-bind (home ".cache/noctalia/claude-code.json") (home ".claude/themes/noctalia.json"))
+            (set-env "CLAUDE_CONFIG_DIR" (home ".claude"))
+            (readonly "/nix/store")
+            (try-readonly (home ".config/git"))
+            (try-readonly (home ".config/ponytail"))
+            (bind-pkg "/etc/claude-code/managed-settings.json" (
+              pkgs.writeText "managed-settings.json" (managedSettings pkgs)
+            ))
+            (try-fwd-env "COLORTERM")
+            (try-fwd-env "GRAFANA_SERVICE_ACCOUNT_TOKEN")
+            (try-fwd-env "GITHUB_PERSONAL_ACCESS_TOKEN")
+            (add-pkg-deps [
+              pkgs.bashInteractive
+              pkgs.curl
+              pkgs.diffutils
+              pkgs.findutils
+              pkgs.gawk
+              pkgs.git
+              pkgs.gnugrep
+              pkgs.gnused
+              pkgs.gnutar
+              pkgs.gzip
+              pkgs.jaq
+              pkgs.less
+              pkgs.nodejs
+              pkgs.ripgrep
+              pkgs.which
+              (llm pkgs).rtk
+            ])
+          ]
+        );
+        bastion = config.fleet.hosts.bastion;
+        dns = "169.254.1.53";
+      in
+      {
+        environment.systemPackages = [
+          (pkgs.writeShellScriptBin "claude" ''
+            exec /run/wrappers/bin/sg claude-jail -c "exec ${lib.getExe' pkgs.passt "pasta"} --config-net --quiet --no-map-gw --dns-forward ${dns} -t none -u none -T none -U none -- ${lib.getExe jailed} ''${1+$(printf '%q ' "$@")}"
+          '')
+        ];
+        users.groups.claude-jail.members = [ "marcos" ];
+        # shortcut: bastion's 443 is its whole LAN proxy, every web app and the admin paths the public one denies, kept for the Grafana and SearXNG MCP servers; narrow it to a port serving those two once one exists
+        networking.nftables.tables.claude-jail = {
+          family = "inet";
+          content = ''
+            chain output {
+              type filter hook output priority -150; policy accept;
+              meta skgid "claude-jail" ip daddr { ${bastion.tailnetAddress}${
+                lib.optionalString (bastion.lan != null) ", ${bastion.lan.address}"
+              } } tcp dport 443 accept
+              meta skgid "claude-jail" ip daddr { ${lib.concatStringsSep ", " (import ./_private-ranges.nix)} } reject
+              meta skgid "claude-jail" oifname "lo" ip daddr 127.0.0.53 meta l4proto { tcp, udp } th dport 53 accept
+              meta skgid "claude-jail" oifname "lo" reject
+              meta skgid "claude-jail" meta nfproto ipv6 reject
+            }
+          '';
+        };
+        networking.nftables.preCheckRuleset = ''
+          sed -i 's/skgid "claude-jail"/skgid nogroup/g' ruleset.conf
+        '';
+        home-manager.users.marcos.imports = [
+          config.flake.modules.homeManager.claude
+          ponytail
+        ];
+      };
+
+    homeManager.claude = {
+      programs.noctalia.settings = {
+        theme.templates.user.claude-code = {
+          input_path = "${inputs.noctalia-templates}/claude-code/claude-code.json";
+          output_path = "$HOME/.cache/noctalia/claude-code.json";
+        };
+        plugins.enabled = [ "jrohland/claudecode" ];
+        bar.default.end = lib.mkBefore [ "claude" ];
+        widget.claude.type = "jrohland/claudecode:pill";
+      };
+    };
   };
 }

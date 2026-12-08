@@ -147,3 +147,8 @@ follows = { nixpkgs = "nixpkgs" }
 url = "github:shuv1337/rex-rune"
 omit_inputs = ["flake-compat"]
 tag = "v{version}"
+
+[inputs.jail-nix]
+# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
+url = "git+https://git.sr.ht/~alexdavid/jail.nix?ref=main"
+type = "fetch"

@@ -1,6 +1,6 @@
 ---
 name: desktop
-description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: Omarchy-style design, the palette Noctalia switches at runtime from Stylix's Everforest, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,wifi,printing,odyssey,bitwarden,stylix,gaming,zen,zed,herdr,herdr-core,rex,neovim,shell,home,git}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
+description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: Omarchy-style design, the palette Noctalia switches at runtime from Stylix's Everforest, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,claude,wifi,printing,odyssey,bitwarden,stylix,gaming,zen,zed,herdr,herdr-core,rex,neovim,shell,home,git}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
 ---
 
 # Desktop
@@ -27,10 +27,10 @@ the next pick, which Noctalia keeps in `~/.local/state/noctalia/settings.toml`. 
 theme-mode-set dark|light|auto`) picks the palette's dark or light variant and the system color
 scheme, which GTK, Qt and Zed follow; the `stylix` palette has only a dark one. Its templates carry
 the palette to Umbriel ([umbriel.nix](../../../modules/umbriel.nix)), GTK and Qt (noctalia.nix), Herdr
-(herdr.nix), Zed ([zed.nix](../../../modules/zed.nix)), Neovim ([neovim.nix](../../../modules/neovim.nix)), Zen ([zen.nix](../../../modules/zen.nix)) and Vesktop
+(herdr.nix), Zed ([zed.nix](../../../modules/zed.nix)), Neovim ([neovim.nix](../../../modules/neovim.nix)), Zen ([zen.nix](../../../modules/zen.nix)), Claude Code ([claude.nix](../../../modules/claude.nix)) and Vesktop
 ([desktop.nix](../../../modules/desktop.nix)): each template writes its own file, which the app's Nix-managed config includes
 (Umbriel's `include.optional`, `gtk.css`, qtct's `color_scheme_path`, Herdr's `noctalia` theme, Zed's `Noctalia Dark` and `Noctalia Light`,
-Neovim's `matugen` module, Zen's `userChrome.css` and `userContent.css` imports, Vesktop's `noctalia.css`), so no template script edits an app's config;
+Neovim's `matugen` module, Claude Code's `Noctalia` theme, picked once in `/theme`, Zen's `userChrome.css` and `userContent.css` imports, Vesktop's `noctalia.css`), so no template script edits an app's config;
 none of the community templates' `apply.sh` runs. Neovim's template is neovim.nix's own, since Neovim runs it as code: no pin supplies code an app runs. It reloads on
 the template's `SIGUSR1` and falls back to Everforest where no template ran; Zen takes a switch on its next start. Vesktop's CSS is Stylix's Discord color theme rendered with Noctalia's
 colors, since the community Discord templates import unpinned CSS from the web. Telegram is the exception to an included file: its pinned template writes `~/.config/telegram-desktop/themes/noctalia.tdesktop-theme`, which Telegram reads only when imported through its theme settings, so a palette switch reaches it on the next import. Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
@@ -103,7 +103,7 @@ workstation gets beside the desktop.
   news (an event within two hours); a steady "all fine" state stays out of the bar and in its
   tooltip; only the CPU load always shows, as Omarchy's monitor does.
 - **Bar items:** on the left the launcher and the workspaces as plain numbers; in the center the
-  clock (`%A %H:%M`), agenda and weather; on the right the tray, tailnet, bluetooth, volume,
+  clock (`%A %H:%M`), agenda and weather; on the right the Claude usage, tray, tailnet, bluetooth, volume,
   network, CPU (as text), battery and notifications. Noctalia holds them
   ([noctalia.nix](../../../modules/noctalia.nix)), the agenda through this repository's own plugin
   ([agenda](../../../assets/noctalia-plugins/agenda/widget.luau)). An item that holds more opens a
@@ -193,7 +193,7 @@ One file per concern, each setting its NixOS and Home Manager halves:
 [umbriel.nix](../../../modules/umbriel.nix), [noctalia.nix](../../../modules/noctalia.nix) (bar,
 launcher, notifications, lock, idle, polkit agent, greeter), [printing.nix](../../../modules/printing.nix),
 [odyssey.nix](../../../modules/odyssey.nix) (the desk monitor) and
-[bitwarden.nix](../../../modules/bitwarden.nix) (the SSH agent). A host imports
+[bitwarden.nix](../../../modules/bitwarden.nix) (the SSH agent). thinkpad and beast also import `claude` ([claude.nix](../../../modules/claude.nix)): Claude Code in a jail, signed in with the operator's account (`/login`), and the bar's Claude usage item; the module's `shortcut:` comments name what the jail still reaches and the code an agent can plant in its project for the operator's tools to run. A host imports
 [wifi.nix](../../../modules/wifi.nix) beside the role, so a wired desktop holds no Wi-Fi secrets,
 and [gaming.nix](../../../modules/gaming.nix) (thinkpad, beast); the `kid-desktop` module (inspiron) imports only its
 `steam` module.

@@ -88,7 +88,7 @@ the guest does something nobody started.
 
 `nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) gives the guest's Claude Code
 its plugins, MCP servers and model as managed settings and one generated plugin, so none of that
-depends on the agent's home. The MCP servers, the same for all three agents, are in [_mcp.nix](../../../modules/_mcp.nix). The Grafana one is read-only, on `agents/grafana-token`, a
+depends on the agent's home. `nixos.claude` in the same file jails the same settings on the workstations ([desktop](../desktop/SKILL.md#the-linux-desktop-role)). The MCP servers, the same for all three agents, are in [_mcp.nix](../../../modules/_mcp.nix). The Grafana one is read-only, on `agents/grafana-token`, a
 Viewer service account's token. The nixos, fetch, SearXNG and OpenTofu registry servers need no credential; SearXNG is bastion's ([services: searxng](../services/searxng.md)).
 The forge goes through `tea`, whose one login, `forge`, the `tea-login` unit writes at boot from `agents/forgejo-token` to
 `/run/tea-login/config.yml`, a tmpfs that `~/.config/tea/config.yml` links to, so the token never reaches the store or `home.img`.

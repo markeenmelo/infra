@@ -9,6 +9,7 @@
   fleet.hosts.beast.module = {
     imports = with config.flake.modules.nixos; [
       desktop
+      claude
       gaming
       remote-builds
       github-token
