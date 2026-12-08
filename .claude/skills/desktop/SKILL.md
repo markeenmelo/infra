@@ -45,7 +45,9 @@ Zen's install and a Zen Boost per visited domain.
 
 Spotify is Spicetify's build of it from the `spicetify-nix` pin ([desktop.nix](../../../modules/desktop.nix)), on Spicetify's default
 theme with this repository's own extension ([spicetify-noctalia.js](../../../assets/spicetify-noctalia.js)), a Noctalia template that
-sets Spicetify's color variables: no pin supplies code that runs in Spotify. The build is in the store, so the extension's file in it is a link to the
+sets Spicetify's color variables. The other extensions come from the pin's own sources, which each
+`spicetify-nix` bump moves, so its diff is read as code that runs in the signed-in page; one that colors
+the interface itself (from the cover, or its own palette) or animates it stays out. The build is in the store, so the extension's file in it is a link to the
 one Noctalia renders under `~/.cache/noctalia/spicetify`, which the extension reads again every few seconds; no
 `spicetify` command runs at runtime. Spotify so runs whatever script that file holds, in its signed-in
 page: anything running as `marcos` can act as the Spotify session, as it already could by reading `~/.config/spotify`; the

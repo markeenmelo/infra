@@ -202,7 +202,13 @@ in
             src = pkgs.writeTextDir "noctalia.js" "";
             name = "noctalia.js";
           }
-        ];
+        ]
+        ++ (with inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system}.extensions; [
+          keyboardShortcut
+          hidePodcasts
+          showQueueDuration
+          fullAlbumDate
+        ]);
         noctalia.settings.theme.templates.user.spicetify = {
           input_path =
             pkgs.runCommand "spicetify-noctalia.js" { nativeBuildInputs = [ pkgs.nodejs ]; }
