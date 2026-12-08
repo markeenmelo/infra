@@ -271,7 +271,7 @@ in
       programs.noctalia.settings = {
         theme.templates.user.claude-code = {
           input_path = "${inputs.noctalia-templates}/claude-code/claude-code.json";
-          output_path = "$HOME/.cache/noctalia/claude-code.json";
+          output_path = "$XDG_CACHE_HOME/noctalia/claude-code.json";
         };
         plugins.enabled = [ "jrohland/claudecode" ];
         bar.default.end = lib.mkBefore [ "claude" ];
