@@ -5,6 +5,7 @@
   ...
 }:
 let
+  theme = hm: "${hm.xdg.cacheHome}/noctalia/claude-code.json";
   mcp = import ./_mcp.nix {
     inherit (config.fleet) domain;
     inherit lib;
@@ -139,7 +140,7 @@ in
       };
 
     nixos.claude =
-      { pkgs, ... }:
+      { pkgs, ... }@nixos:
       let
         jail = (import inputs.jail-nix { }).init pkgs;
         jailed = jail "claude" (llm pkgs).claude-code (
@@ -190,7 +191,7 @@ in
                 echo "claude: $cwd holds repositories; run it in one of them, not the directory that groups them" >&2
                 exit 1
               fi
-              mkdir -p "$HOME/.claude/themes"
+              mkdir -p "$HOME/.claude/themes" "$HOME/.config/ponytail/band"
             '')
             # shortcut: the agent can plant .git/config, hooks, .envrc or a shellHook that the operator's git, direnv and Nix run unjailed; give it its own clone pushing as the agents' forge account if that matters
             mount-cwd
@@ -201,11 +202,13 @@ in
             (runtime-deep-ro-bind "/etc/ssl")
             (write-text "/etc/resolv.conf" "nameserver ${dns}\n")
             (readwrite (home ".claude"))
-            (try-ro-bind (home ".cache/noctalia/claude-code.json") (home ".claude/themes/noctalia.json"))
+            (try-ro-bind (theme nixos.config.home-manager.users.marcos) (home ".claude/themes/noctalia.json"))
             (set-env "CLAUDE_CONFIG_DIR" (home ".claude"))
             (readonly "/nix/store")
             (try-readonly (home ".config/git"))
             (try-readonly (home ".config/ponytail"))
+            # shortcut: the agent can write board.html, the ledger CSVs and symlinks here, safe only while nothing outside the jail opens or reads the band; move it out of the jail if something ever does
+            (readwrite (home ".config/ponytail/band"))
             (bind-pkg "/etc/claude-code/managed-settings.json" (
               pkgs.writeText "managed-settings.json" (managedSettings pkgs)
             ))
@@ -267,11 +270,11 @@ in
         ];
       };
 
-    homeManager.claude = {
+    homeManager.claude = hm: {
       programs.noctalia.settings = {
         theme.templates.user.claude-code = {
           input_path = "${inputs.noctalia-templates}/claude-code/claude-code.json";
-          output_path = "$XDG_CACHE_HOME/noctalia/claude-code.json";
+          output_path = theme hm.config;
         };
         plugins.enabled = [ "jrohland/claudecode" ];
         bar.default.end = lib.mkBefore [ "claude" ];
