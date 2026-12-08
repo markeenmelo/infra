@@ -163,6 +163,11 @@
             capsule_radius = 0;
             shadow = false;
             widget_spacing = 8;
+            dead_zone.actions = {
+              left = "panel-toggle launcher";
+              scroll_up = "workspace-switch prev";
+              scroll_down = "workspace-switch next";
+            };
             start = [
               "launcher"
               "workspaces"

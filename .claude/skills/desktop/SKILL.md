@@ -107,7 +107,8 @@ workstation gets beside the desktop.
   ([noctalia.nix](../../../modules/noctalia.nix)), the agenda through this repository's own plugin
   ([agenda](../../../assets/noctalia-plugins/agenda/widget.luau)). An item that holds more opens a
   `base01` popup next to it on click: the clock lists today's events, volume has a slider, and
-  tailnet lists the exit nodes to switch to.
+  tailnet lists the exit nodes to switch to. The bar between items is a target too: a left click opens the launcher, scrolling
+  steps through the workspaces and a right click opens the control center.
 - **Notifications:** top right, `base01` background, a 2 px `base0D` border, or
   `base08` for critical ones.
 - **Icons:** Nerd Font glyphs in the text color; color only where it carries state.
