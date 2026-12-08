@@ -62,7 +62,10 @@
       nix-direnv.enable = true;
     };
     fzf.enable = true;
-    vivid.enable = true;
+    vivid = {
+      enable = true;
+      activeTheme = "ansi";
+    };
     zoxide.enable = true;
     eza = {
       enable = true;

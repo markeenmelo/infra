@@ -239,10 +239,6 @@
         ];
         enable_community_templates = false;
       };
-      stylix.targets = {
-        gtk.colors.enable = false;
-        gnome.polarity.enable = false;
-      };
       gtk.theme = {
         package = pkgs.adw-gtk3;
         name = "adw-gtk3";

@@ -1,7 +1,6 @@
 { inputs, ... }:
 {
   flake.modules.homeManager.desktop = {
-    stylix.targets.zed.colors.enable = false;
     programs.zed-editor.userSettings.theme = {
       mode = "system";
       light = "Noctalia Light";

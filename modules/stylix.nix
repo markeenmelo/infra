@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
   flake.modules.nixos.desktop =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       imports = [ inputs.stylix.nixosModules.stylix ];
       stylix = {
@@ -32,9 +32,16 @@
             name = "Noto Serif";
           };
         };
+        autoEnable = false;
         targets = {
-          plymouth.logoAnimated = false;
-          qt.enable = false;
+          font-packages.enable = true;
+          fontconfig.enable = true;
+          console.enable = true;
+          limine.enable = true;
+          plymouth = {
+            enable = true;
+            logoAnimated = false;
+          };
         };
         cursor = {
           package = pkgs.bibata-cursors;
@@ -50,9 +57,36 @@
       };
       home-manager.sharedModules = [
         {
-          stylix.targets = {
-            zen-browser.profileNames = [ "default" ];
-            qt.enable = false;
+          stylix = {
+            autoEnable = false;
+            targets = lib.mkMerge [
+              (lib.genAttrs
+                [
+                  "font-packages"
+                  "fontconfig"
+                  "gtk"
+                  "gnome"
+                  "noctalia"
+                  "zed"
+                  "vesktop"
+                  "mangohud"
+                  "zen-browser"
+                ]
+                (_: {
+                  enable = true;
+                })
+              )
+              (lib.genAttrs [ "gtk" "gnome" "zed" "vesktop" "mangohud" ] (_: {
+                colors.enable = false;
+              }))
+              {
+                gnome.polarity.enable = false;
+                zen-browser = {
+                  enableCss = false;
+                  profileNames = [ "default" ];
+                };
+              }
+            ];
           };
         }
       ];
