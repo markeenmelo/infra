@@ -56,13 +56,13 @@ The terminal is the Herdr desktop app ([herdr.nix](../../../modules/herdr.nix)),
 `Mod + Return`: it takes the `noctalia` theme its template writes
 and its fonts from herdr.nix, merged into its own `settings.json` at activation so the app can still write that file. Every host the
 operator logs in to, and the agents guest, carries herdr-core and lingers `marcos`, so the app adds it as a machine over
-SSH and its terminals outlive the connection. Those hosts also run `marcos`'s Rex server, a user unit started at boot because the Rex Rune client, from the `rex-rune` pin, only attaches to a running one, which it reaches over the same SSH by forwarding to its socket; the Rex flake's login server
+SSH and its terminals outlive the connection. Those hosts also run `marcos`'s Rex server, the Rex flake's Home Manager `services.rex` (`homeManager.rex`), started at boot because the Rex Rune client, from the `rex-rune` pin, only attaches to a running one, which it reaches over the same SSH by forwarding to its socket. Its unit gains an `ExecCondition` that skips it while a server answers and unsets the session's `__NIXOS_SET_ENVIRONMENT_DONE` and `__HM_SESS_VARS_SOURCED`, which would keep Rex shells from adding the Home Manager profile to `PATH`; the flake's NixOS `sshGuard` already covers SSH, so the Home Manager one is off. A server keeps only `~/.local/state/rex` (Rex's sessions) of `marcos`'s home across the rollback, a desktop the whole home. The Rex flake's login server
 ([rex.nix](../../../modules/rex.nix)) hands that same server to the operator's untagged tailnet devices (PocketRex's own node on the phone) through Tailscale Serve on `fleet.rexPort`. Zed's settings file is
 immutable; its extensions, language servers and keymaps are declared in zed.nix. Neovim is nvf's build (the `nvf` pin), its plugins, language servers and formatters declared in neovim.nix; it formats on save only through conform with the formatter treefmt uses for that language, never a language server's (`lsp_format = 'never'`), and `mkForce` resets nixfmt's and stylua's `args`, which nvf derives from the buffer's indent, to their defaults as treefmt runs them, so a save never fights `nix fmt`. Its app name stays `nvim`, so the user config Noctalia writes into is still `~/.config/nvim`, and its process is the wrapper's `.nvim-wrapped`, which the template's `SIGUSR1` targets. The shell, the
 command-line tools, Git and Neovim are Home Manager's `base` ([shell.nix](../../../modules/shell.nix),
 [home.nix](../../../modules/home.nix), [git.nix](../../../modules/git.nix),
-[neovim.nix](../../../modules/neovim.nix)), which every
-workstation gets beside the desktop; Zed, a GUI app, is the desktop's ([zed.nix](../../../modules/zed.nix)).
+[neovim.nix](../../../modules/neovim.nix)), which every host `marcos` logs in to gets through
+`operator-login` ([access.nix](../../../modules/access.nix)), with zsh as the login shell; Zed, a GUI app, is the desktop's ([zed.nix](../../../modules/zed.nix)).
 
 ## Rules
 

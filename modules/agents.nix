@@ -212,6 +212,7 @@ let
               hm.grok
               hm.pi
               hm.ponytail
+              hm.rex
             ];
             home.stateVersion = osConfig.system.stateVersion;
             xdg.configFile."tea/config.yml".source =

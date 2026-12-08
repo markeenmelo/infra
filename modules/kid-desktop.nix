@@ -1,7 +1,6 @@
 { config, inputs, ... }:
 let
   inherit (config.flake.modules.nixos)
-    home-manager
     operator-login
     steam
     ;
@@ -63,7 +62,6 @@ in
     in
     {
       imports = [
-        home-manager
         operator-login
         steam
       ];

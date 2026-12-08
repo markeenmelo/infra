@@ -1,7 +1,6 @@
 { config, inputs, ... }:
 let
   inherit (config.flake.modules) homeManager;
-  inherit (config.flake.modules.nixos) home-manager;
 in
 {
   flake.modules.nixos.home-manager = {
@@ -19,16 +18,7 @@ in
   flake.modules.nixos.desktop =
     { config, pkgs, ... }:
     {
-      imports = [ home-manager ];
-      home-manager = {
-        users.marcos = {
-          imports = [
-            homeManager.base
-            homeManager.desktop
-          ];
-          home.stateVersion = config.system.stateVersion;
-        };
-      };
+      home-manager.users.marcos.imports = [ homeManager.desktop ];
       nixpkgs.config.allowUnfreePackages = [ "spotify" ];
       hardware = {
         firmware = [ pkgs.linux-firmware ];
@@ -89,8 +79,6 @@ in
       services.btrfs.autoScrub.interval = "weekly";
       networking.modemmanager.enable = false;
       security.rtkit.enable = true;
-      programs.zsh.enable = true;
-      users.users.marcos.shell = pkgs.zsh;
       services = {
         resolved.enable = true;
         tailscale = {
