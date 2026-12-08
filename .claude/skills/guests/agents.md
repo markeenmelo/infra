@@ -88,7 +88,7 @@ the guest does something nobody started.
 
 `nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) gives the guest's Claude Code
 its plugins, MCP servers and model as managed settings and one generated plugin, so none of that
-depends on the agent's home. The Grafana MCP server is read-only, on `agents/grafana-token`, a
+depends on the agent's home. The MCP servers, the same for all three agents, are in [_mcp.nix](../../../modules/_mcp.nix). The Grafana one is read-only, on `agents/grafana-token`, a
 Viewer service account's token. The nixos, fetch, SearXNG and OpenTofu registry servers need no credential; SearXNG is bastion's ([services: searxng](../services/searxng.md)).
 The forge goes through `tea`,
 whose wrapper passes `agents/forgejo-token` as `GITEA_TOKEN`, and Git over HTTPS through a
@@ -100,15 +100,15 @@ sandbox: the guest itself is the boundary. The account's connectors stay out.
 Claude Code, `cursor-agent` and pi all run under ponytail ([ponytail](https://github.com/DietrichGebert/ponytail), the `ponytail` pin,
 which has a tag template): Claude Code as a plugin, pi as a package in its settings, loaded from the pin's store path, and Cursor
 through the two hooks `/etc/cursor/hooks.json` has `cursor-agent` run, whose output it keeps as system context for the session.
-The level is `~/.config/ponytail/config.json`, a link Home Manager makes and the one place all three read it. `/ponytail lite`,
+The level is `~/.config/ponytail/config.json`, a link the Home Manager module in [ponytail.nix](../../../modules/ponytail.nix) makes and the one place all three read it. `/ponytail lite`,
 `full`, `ultra` or `off` changes it for the session in any of them; `/ponytail default LEVEL` cannot save it through the read-only
 link, and a file an agent puts in its place is replaced at the next activation. `claude-agent` asserts that some Home Manager user
 declares it. pi's package brings ponytail's six skills too; Cursor gets the hooks alone.
 
 Cursor's CLI (`cursor-agent`) and pi sit beside Claude Code; no other coding agent is installed.
 They, rtk and Paseo come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)), held to the
-`paseo` pin's release by an assertion in agents.nix. pi's configuration is `agent-tools` in
-[claude.nix](../../../modules/claude.nix), which writes the same MCP servers as Claude Code's plugin for pi, in
+`paseo` pin's release by an assertion in agents.nix. pi's configuration is [pi.nix](../../../modules/pi.nix) and Cursor's
+[cursor-agent.nix](../../../modules/cursor-agent.nix), which write the same MCP servers as Claude Code's plugin for pi, in
 its config directory, and for Cursor, in `~/.cursor/mcp.json`: the file `cursor-agent` reads in a terminal and
 under Paseo, where its sessions load it beside the server Paseo hands them. So what a pi or Cursor session reads
 from Grafana, logs with host names, addresses, user names and request paths included, goes to the provider of

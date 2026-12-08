@@ -14,11 +14,12 @@ let
   search = "search.${domain}";
   inherit (config.flake.modules.nixos)
     claude-agent
+    cursor-agent
     git
     herdr-core
     rex
     ;
-  inherit (config.flake.modules.homeManager) agent-tools;
+  hm = config.flake.modules.homeManager;
   tap = "vm-agents";
   hostAddress = "10.201.0.1";
   guestAddress = "10.201.0.2";
@@ -70,6 +71,7 @@ let
         inputs.home-manager.nixosModules.home-manager
         inputs.paseo.nixosModules.paseo
         claude-agent
+        cursor-agent
         git
         herdr-core
         rex
@@ -206,7 +208,11 @@ let
         useGlobalPkgs = true;
         useUserPackages = true;
         users.marcos = {
-          imports = [ agent-tools ];
+          imports = [
+            hm.cursor-agent
+            hm.pi
+            hm.ponytail
+          ];
           home.stateVersion = config.system.stateVersion;
         };
       };
@@ -247,7 +253,6 @@ let
         pkgs.ripgrep
         pkgs.jaq
         (pkgs.runCommand "jq" { } "mkdir -p $out/bin && ln -s ${lib.getExe pkgs.jaq} $out/bin/jq")
-        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.cursor-agent
       ];
       assertions =
         let
