@@ -172,6 +172,10 @@ in
           enable = true;
           vencord.settings.enabledThemes = [ "noctalia.css" ];
         };
+        noctalia.settings.theme.templates.user.telegram = {
+          input_path = "${inputs.noctalia-templates}/telegram/telegram.tdesktop-theme";
+          output_path = "$XDG_CONFIG_HOME/telegram-desktop/themes/noctalia.tdesktop-theme";
+        };
         noctalia.settings.theme.templates.user.vesktop = {
           input_path = pkgs.writeText "vesktop-noctalia.css" (
             import "${inputs.stylix}/modules/discord/common/color-theme.nix" (

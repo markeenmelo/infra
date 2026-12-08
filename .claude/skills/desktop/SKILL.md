@@ -33,7 +33,7 @@ the palette to Umbriel ([umbriel.nix](../../../modules/umbriel.nix)), GTK and Qt
 Neovim's `matugen` module, Zen's `userChrome.css` and `userContent.css` imports, Vesktop's `noctalia.css`), so no template script edits an app's config;
 none of the community templates' `apply.sh` runs. Neovim's template is neovim.nix's own, since Neovim runs it as code: no pin supplies code an app runs. It reloads on
 the template's `SIGUSR1` and falls back to Everforest where no template ran; Zen takes a switch on its next start. Vesktop's CSS is Stylix's Discord color theme rendered with Noctalia's
-colors, since the community Discord templates import unpinned CSS from the web. Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
+colors, since the community Discord templates import unpinned CSS from the web. Telegram is the exception to an included file: its pinned template writes `~/.config/telegram-desktop/themes/noctalia.tdesktop-theme`, which Telegram reads only when imported through its theme settings, so a palette switch reaches it on the next import. Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
 community template is read from the `noctalia-templates` pin instead, as a user template. MangoHud,
 with no template, keeps its own colors; fzf, starship and vivid (its `ansi` theme, in [shell.nix](../../../modules/shell.nix)) take the terminal's
 ANSI colors, which Herdr gets from Noctalia. A command-line tool added later takes its `ansi` theme (bat `--theme=ansi`, delta's `syntax-theme = ansi`), never a fixed one.
