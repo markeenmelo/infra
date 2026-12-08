@@ -38,7 +38,8 @@ tag = "v{version}"
 url = "github:numtide/llm-agents.nix"
 
 [inputs.luciole]
-url = "github:noctalia-dev/luciole/cachix"
+url = "github:noctalia-dev/luciole"
+tag = "v{version}"
 
 [inputs.microvm]
 url = "github:microvm-nix/microvm.nix"
@@ -50,8 +51,8 @@ url = "github:Infinidoge/nix-minecraft"
 type = "fetch"
 
 [inputs.nixflix]
-# shortcut: v6.0.0 lacks the arr host config merge fix #302 follows main for, add tag = "v{version}" once a later release carries it
 url = "github:kiriwalawren/nixflix"
+tag = "v{version}"
 follows = { nixpkgs = "nixpkgs" }
 omit_inputs = ["mkdocs-catppuccin", "treefmt-nix"]
 
@@ -80,7 +81,8 @@ url = "github:nix-community/stylix"
 follows = { flake-parts = "flake-parts", nixpkgs = "nixpkgs" }
 
 [inputs.umbriel]
-url = "github:noctalia-dev/umbriel/cachix"
+url = "github:noctalia-dev/umbriel"
+tag = "v{version}"
 
 [inputs.spicetify-nix]
 url = "github:Gerg-L/spicetify-nix"

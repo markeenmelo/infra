@@ -81,7 +81,7 @@ pin (`tack`, `nix-update`, Noctalia and its greeter). One whose upstream flake i
 following its release tags, unless nixpkgs is close enough that its cached build beats compiling the pin (just-lsp). Where upstream publishes a binary cache, the pin keeps upstream's
 nixpkgs, since the cache holds a package only as built against it, and tracks the branch upstream's CI caches when that is not a tag:
 `llm-agents` (Claude Code, pi, cursor-agent, rtk and Paseo from numtide's cache) and
-noctalia-dev's pins (Umbriel and Luciole from Noctalia's cache) and `rex-rune` (from its Cachix cache, which pins each release tag). Otherwise the pin is built against our nixpkgs, unless that build is too large to repeat (Zed)
+noctalia-dev's pins (Umbriel and Luciole from Noctalia's cache, which follow release tags: each tag so far is an ancestor of upstream's `cachix` branch, the commits that cache has built, and a tag missing from it builds on bastion through `fallback`) and `rex-rune` (from its Cachix cache, which pins each release tag). Otherwise the pin is built against our nixpkgs, unless that build is too large to repeat (Zed)
 or upstream says its flake is not for consumers (Tailscale).
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
 asleep, so every host gives up on an unreachable one sooner than Nix's defaults
