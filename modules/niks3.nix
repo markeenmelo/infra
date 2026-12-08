@@ -97,6 +97,7 @@ in
             "https://nix-community.cachix.org?priority=50"
             "https://microvm.cachix.org?priority=50"
             "https://noctalia.cachix.org?priority=50"
+            "https://rex-rune.cachix.org?priority=50"
           ])
         ];
         trusted-public-keys = lib.mkMerge [
@@ -106,6 +107,7 @@ in
             "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
             "microvm.cachix.org-1:oXnBc6hRE3eX5rSYdRyMYXnfzcCxC7yKPTbZXALsqys="
             "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+            "rex-rune.cachix.org-1:a4YAUumUdnqntmKL5x1x7tg5v6JQ7Th2S8oBIZlO71E="
           ])
         ];
       };

@@ -24,6 +24,8 @@
     "paseo-kit": "github:a31521424/paseo-kit",
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
+    "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
+    "rex-rune": "github:shuv1337/rex-rune",
     "sops-nix": "github:Mic92/sops-nix",
     "spicetify-nix": "github:Gerg-L/spicetify-nix",
     "stylix": "github:nix-community/stylix",
@@ -294,6 +296,23 @@
     "narHash": "sha256-s/A2rSO2Ndf8Y5yiouesnI/3Zkn9pmVGF2NxFxOUvx8=",
     "lastModified": 1792953443,
     "public": true
+  },
+  "rex": {
+    "type": "tarball",
+    "url": "https://pkgs.superlogical.com/rex/nix/stable/1.0.1.tar.gz",
+    "narHash": "sha256-XsMHbwTwIsvGv53ffvOh1uXjt6u3FiDJWQxrCCQEXO0=",
+    "lastModified": 1796316660
+  },
+  "rex-rune": {
+    "type": "github",
+    "owner": "shuv1337",
+    "repo": "rex-rune",
+    "rev": "59d37c34ede864c5adce9afb396779a99c30e5fa",
+    "narHash": "sha256-yKBfQYj+rhamv4laZN3ypcFbKARMc3YUq+f3W1hXBPw=",
+    "lastModified": 1796637351,
+    "public": true,
+    "tag": "v0.16.5",
+    "version": "0.16.5"
   },
   "sops-nix": {
     "type": "github",

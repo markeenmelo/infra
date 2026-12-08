@@ -136,3 +136,12 @@ url = "github:NotAShelf/nvf"
 tag = "v{version}"
 follows = { nixpkgs = "nixpkgs" }
 omit_inputs = ["flake-compat"]
+
+[inputs.rex]
+url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.rex-rune]
+url = "github:shuv1337/rex-rune"
+omit_inputs = ["flake-compat"]
+tag = "v{version}"
