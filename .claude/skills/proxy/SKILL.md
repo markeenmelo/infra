@@ -24,18 +24,18 @@ tailnet interface only, and the tailnet policy's test keeps the edge off the LAN
 cache and the state database ([opentofu skill](../opentofu/SKILL.md)). A connection that reaches
 the listener with no header counts as its sender: the edge's own address is outside `countries`
 and is aborted, so a passthrough that stops sending the header fails closed. The loopback
-exemption in `policy` is for the edge's probes of its own port, which arrive with a loopback
+exemption in `policy` is for the edge's probes of its own port, run while an app is published, which arrive with a loopback
 client address; it also covers a local process on bastion, which reaches the apps on loopback
 anyway.
 
 Everything decided per request lives in `policy` in edge.nix: one `handle` per published
 hostname, forwarding to the app's address and port. Anything else on the wildcard is aborted
-without a response, so scanners learn nothing. The published apps authenticate natively, since
-their mobile clients cannot pass a forward-auth portal, and so do the apps only bastion's LAN
-proxy serves (Grafana, Sonarr and Radarr through Authelia's OIDC, Prowlarr and SABnzbd with `arr/password`,
-Frigate, Forgejo through Authelia's OIDC);
-nothing sits behind forward-auth. Authelia's portal is still published, because the apps' single
-sign-on redirects there from wherever the user is.
+without a response, so scanners learn nothing, and with no app `public` the listener aborts every
+request. Every app authenticates natively, since mobile clients cannot pass a forward-auth portal
+(Grafana, Sonarr and Radarr through Authelia's OIDC, Prowlarr and SABnzbd with `arr/password`,
+Frigate, Forgejo through Authelia's OIDC); nothing sits behind forward-auth. Publishing an app
+that signs in through Authelia means publishing `auth.` with it, because the single sign-on
+redirects there from wherever the user is.
 
 Every app is reachable on the LAN and the tailnet, and a `public` one on the WAN as well; there
 is no third tier. That includes ntfy, whose `alerts` topic describes the fleet and is readable
@@ -48,7 +48,7 @@ group and role management) are
 answered 404 by the public listener as defence in depth, each app's own authorization being the primary control:
 administering those apps happens over the LAN or the tailnet, never through the public hostname. Each app's `denied` list says which logins the public hostname still takes; bans there come from CrowdSec, and a per-address `rate_limit` zone answers 429 past a ceiling set above an Immich thumbnail burst.
 
-Requests from outside `countries`, from the `hosting` networks (clouds and server hosts, where scanners run, Canadian addresses included) and from the `crawlers` user agents are aborted without a response before any app sees them, the answer an unpublished name gets, so a refusal reveals nothing; `/robots.txt` disallows everything. A household member abroad, or on a VPN that exits through a hosting network, uses the tailnet. The lookups use the DB-IP
+Requests from outside `countries`, from the `hosting` networks (clouds and server hosts, where scanners run, Canadian addresses included) and from the `crawlers` user agents are aborted without a response before any app sees them, the answer an unpublished name gets, so a refusal reveals nothing; `/robots.txt` on a published name disallows everything. A household member abroad, or on a VPN that exits through a hosting network, uses the tailnet. The lookups use the DB-IP
 country and ASN databases packaged in nixpkgs, so they update with the nixpkgs pin and need no account.
 Tailnet clients never need the edge, even behind a foreign exit node: the split DNS sends the
 domain to bastion directly.
@@ -62,7 +62,7 @@ in Caddy's data and log directories under `/persist`; the log keeps no query str
 credential headers and no share tokens in paths, since the published apps carry credentials in
 all three (the URI filters apply in sequence, so the query strip and every path redaction all
 run), and Caddy rolls the file itself. The `caddyfile-HOST` check validates the generated
-Caddyfile with the pinned Caddy, which also compiles every regex, and asserts on the adapted
+Caddyfile, as configured and with every app forced `public` so the unpublished routes stay tested, with the pinned Caddy, which also compiles every regex, and asserts on the adapted
 config that identity headers are stripped before any proxying route, so a bad matcher, filter
 or directive order fails CI instead of the edge.
 
@@ -77,15 +77,15 @@ on first boot. The engine serves ban decisions on `fleet.bansPort` to the tailne
 backend of every host ([caddy.nix](../../../modules/caddy.nix)), before they cross the tailnet.
 Bastion runs no bouncer of its own, since every public connection reaches it from the edge's
 address. The hub's `whitelists` parser keeps loopback and private sources out of every scenario:
-the edge's own probes reach the listener as 127.0.0.1, and a ban on that address would cut the
+the edge's own probes, while an app is published, reach the listener as 127.0.0.1, and a ban on that address would cut the
 edge off from itself. The bouncer's key is `edge-bouncer-key` in `secrets/shared/crowdsec.yaml`, which both hosts read
 ([operating: secrets](../operating/secrets.md)), and reads decisions only; bastion registers it whenever
 the API does not accept it, so a rotated key needs no command and an unchanged one leaves no
 moment in which the edge is refused. The edge's bouncer restarts on failure, so it comes back by
 itself after bastion was away, and a deploy of the edge does not hinge on bastion answering.
 Bastion is still deployed first, so the key is known when the bouncer first asks. Ban length grows
-with each repeat. A home browser resolving over DNS-over-HTTPS reaches the apps through the edge
-instead of the LAN proxy, and a few admin pages there would ban the household's own address, so
+with each repeat. A home browser resolving over DNS-over-HTTPS reaches a published app through the edge
+instead of the LAN proxy, and an unpublished one not at all, and a few admin pages there would ban the household's own address, so
 Zen's enforced policies ([zen.nix](../../../modules/zen.nix)) turn DNS-over-HTTPS off. The hub is pinned to a commit so `cscli hub update` cannot change what the
 engine runs; moving it is a lock-style bump of that literal. State under `/var/lib/crowdsec`
 (database, hub, API credentials) persists, and the engine runs as a static user so the

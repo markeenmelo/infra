@@ -8,6 +8,11 @@ let
     name: host:
     host.publicAddress != null && config.flake.nixosConfigurations.${name}.config.fleet.probes != { }
   ) hosts;
+  probed =
+    name:
+    lib.removePrefix "https://" (
+      lib.head (lib.attrValues config.flake.nixosConfigurations.${name}.config.fleet.probes)
+    );
   watched = lib.filterAttrs (_: host: host.alwaysOn) senders;
   awake = "instance!~\"${lib.concatStringsSep "|" (lib.attrNames asleep)}\"";
   redact = ''(?i)[?&#;](?:[a-z0-9_.\[\]-]*(?:token|secret|key|password|passwd|signature|credential|session|jwt)|(?:[a-z0-9_.\[\]-]*[_.\[-])?(?:code|pass|pwd|sig|auth))\]?=([^&;#\s"]+)'';
@@ -860,12 +865,17 @@ in
           }
         ''
         + blackbox {
-          modules = ", public: ${httpsProbe ", headers: { Host: auth.${domain} }, tls_config: { server_name: auth.${domain} }"}";
+          modules = lib.concatStrings (
+            lib.mapAttrsToList (
+              name: _:
+              ", public-${name}: ${httpsProbe ", headers: { Host: ${probed name} }, tls_config: { server_name: ${probed name} }"}"
+            ) publishers
+          );
           targets =
             target "lan-proxy" "https://auth.${domain}" "https"
             + lib.concatStrings (
               lib.mapAttrsToList (
-                name: public: target "public-${name}" "https://${public.publicAddress}" "public"
+                name: public: target "public-${name}" "https://${public.publicAddress}" "public-${name}"
               ) publishers
             );
           rules = ''

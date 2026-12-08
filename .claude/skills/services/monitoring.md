@@ -33,7 +33,7 @@ alone.
 
 A host that imports `telemetry` runs Alloy, which scrapes its node metrics and every
 `fleet.scrapeTargets` endpoint, probes every `fleet.probes` URL (the
-public hostnames, which the edge resolves to loopback so its own probes skip the country
+public hostnames, none while no app is `public`, which the edge resolves to loopback so its own probes skip the country
 rule and CrowdSec; they test the passthrough, the tunnel, bastion's public listener and the apps, not reachability from outside), and
 ships the journal, with the value of any URL parameter whose name ends in a credential word, after
 `?`, `&`, `#` or `;`, replaced by `<redacted>` (the Bitwarden desktop app logs its vault token in its
@@ -58,8 +58,8 @@ lines older than 12 h, so a laptop rebooted after more than 12 h away loses the 
 sent. `Logs silent HOST` catches a push that retries forever on a batch Loki keeps refusing.
 Bastion's own Alloy probes `https://auth.DOMAIN` through the gateway's wildcard record, so the
 LAN proxy's certificate and reachability get the same `Public endpoint down` and `Certificate
-expiring` alerts as the edge's. It also probes `auth.DOMAIN` at each `fleet.hosts.HOST.publicAddress`
-from outside, since the edge's own probes skip its firewall, the country check and CrowdSec; neither probe
+expiring` alerts as the edge's. It also probes, from outside, the `fleet.hosts.HOST.publicAddress` of
+each host with `fleet.probes`, asking for the first of those hostnames, since the edge's own probes skip its firewall, the country check and CrowdSec; neither probe
 resolves the public record, and a home WAN outage fires this one too. The `alloy-HOST`
 check runs `alloy fmt` on every host's Alloy configuration, which catches syntax errors (a missing
 trailing comma in a multi-line list) but not unknown arguments or wrong component wiring.

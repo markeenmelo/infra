@@ -6,15 +6,18 @@ let
   bastion = config.fleet.hosts.bastion.tailnetAddress;
   edge = config.fleet.hosts.edge.tailnetAddress;
   port = config.fleet.publicPort;
-  served = lib.filterAttrs (_: app: app.public) declared;
-  hostnames = map (name: "${name}.${domain}") (lib.attrNames served);
+  served = apps: lib.filterAttrs (_: app: app.public) apps;
+  hostnames = apps: map (name: "${name}.${domain}") (lib.attrNames (served apps));
   policy =
     {
       lib,
       pkgs,
       logDir,
+      apps,
     }:
     let
+      published = served apps;
+      names = hostnames apps;
       countries = [ "CA" ];
       hosting = {
         amazon = [
@@ -147,10 +150,12 @@ let
         import porkbun
         import headers
         @crawler header_regexp User-Agent "(?i)(${lib.concatStringsSep "|" crawlers})"
-        @robots {
-          path /robots.txt
-          host ${lib.concatStringsSep " " hostnames}
-        }
+        ${lib.optionalString (names != [ ]) ''
+          @robots {
+            path /robots.txt
+            host ${lib.concatStringsSep " " names}
+          }
+        ''}
         @abroad {
           not remote_ip 127.0.0.0/8 ::1
           not {
@@ -177,10 +182,12 @@ let
           abort @hosting
           log_append @crawler <edge_denied crawler
           abort @crawler
-          respond @robots <<TXT
-            User-agent: *
-            Disallow: /
-            TXT 200
+          ${lib.optionalString (names != [ ]) ''
+            respond @robots <<TXT
+              User-agent: *
+              Disallow: /
+              TXT 200
+          ''}
           rate_limit {
             zone address {
               key {remote_host}
@@ -188,7 +195,7 @@ let
               window 1m
             }
           }
-          ${lib.concatStrings (lib.mapAttrsToList site served)}
+          ${lib.concatStrings (lib.mapAttrsToList site published)}
           handle {
             abort
           }
@@ -213,6 +220,7 @@ in
     let
       rules = policy {
         inherit lib pkgs;
+        apps = config.fleet.web.apps;
         inherit (config.services.caddy) logDir;
       };
     in
@@ -274,8 +282,8 @@ in
         locations."/".return = "308 https://$host$request_uri";
       };
     };
-    fleet.probes = lib.mapAttrs (name: _: "https://${name}.${domain}") served;
-    networking.hosts."127.0.0.1" = hostnames;
+    fleet.probes = lib.mapAttrs (name: _: "https://${name}.${domain}") (served declared);
+    networking.hosts."127.0.0.1" = hostnames declared;
     networking.firewall.allowedTCPPorts = [
       80
       443

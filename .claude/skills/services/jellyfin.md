@@ -8,8 +8,8 @@ already belong to, so a reinstall keeps them.
 Settings, libraries, plugins and users are applied by nixflix's oneshot units through Jellyfin's
 API after every start; configuration lives in Nix, not in the dashboard.
 
-It is public at `jellyfin.` through both proxies ([proxy skill](../proxy/SKILL.md)), with its
-admin API denied at the edge, so administration happens on the LAN or the tailnet. Jellyfin
+It is served at `jellyfin.` by the LAN proxy and is not `public` ([proxy skill](../proxy/SKILL.md));
+its `denied` list keeps the admin API off the public listener should it be published. Jellyfin
 trusts `X-Forwarded-For` only from loopback, where both proxies run.
 
 ## Sign-in
@@ -23,10 +23,10 @@ rewrites admin status from those groups at every login. The login page's button 
 `/sso/OID/start/authelia`. Pushed authorization is off as a `shortcut:` in the module.
 
 `marcos` is also a native admin with a password from sops, since nixflix needs one admin it can
-manage, and the setup units use the API key. The edge denies password sign-in, so from the
-internet the only ways in are Authelia and Quick Connect; native passwords work only on the LAN
-and the tailnet. Each refused attempt is logged as `edge_denied`, so repeated password sign-ins from
-outside earn a CrowdSec ban on every hostname, by design: away from home, use Quick Connect. TV and mobile apps cannot run the browser flow: they sign in with Quick Connect,
+manage, and the setup units use the API key. Published, the public listener would deny password
+sign-in, leaving Authelia and Quick Connect from the internet, and log each refused attempt as
+`edge_denied`, so repeated password sign-ins from outside would earn a CrowdSec ban on every
+hostname. TV and mobile apps cannot run the browser flow: they sign in with Quick Connect,
 approved from a signed-in session.
 
 A child account is a native user declared in `nixflix.jellyfin.users` with `mutable = false` and

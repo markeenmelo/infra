@@ -64,23 +64,32 @@ in
         name: nixos:
         let
           inherit (nixos.config.services) caddy;
+          published = nixos.extendModules {
+            modules = [
+              {
+                fleet.web.apps = lib.mapAttrs (_: _: { public = lib.mkForce true; }) nixos.config.fleet.web.apps;
+              }
+            ];
+          };
         in
         nixos.pkgs.runCommand "caddyfile-${name}" { } ''
-          sed "s|${caddy.logDir}|$TMPDIR|g" ${caddy.configFile} > Caddyfile
-          HOME=$TMPDIR XDG_DATA_HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR \
-            ${caddy.package}/bin/caddy validate --config Caddyfile --adapter caddyfile
-          ${caddy.package}/bin/caddy adapt --config Caddyfile --adapter caddyfile > config.json
-          ${lib.getExe nixos.pkgs.jaq} -e --argjson expected '${builtins.toJSON identityHeaders}' '
-            [ .apps.http.servers[].routes[]
-              | [ .handle[]? | if .handler == "subroute"
-                    then .routes[] | has("match") as $matched | .handle[] | { $matched, handler: . }
-                    else { matched: false, handler: . } end ] as $steps
-              | ($steps | to_entries | map(select(.value.handler | tojson | test("reverse_proxy"))) | map(.key) | min) as $proxy
-              | select($proxy != null)
-              | $expected - [ $steps[:$proxy][] | select(.matched | not) | .handler
-                              | select(.handler == "headers") | .request.delete // [] | .[] ]
-              | length == 0 ]
-            | length > 0 and all' config.json > /dev/null
+          for file in ${caddy.configFile} ${published.config.services.caddy.configFile}; do
+            sed "s|${caddy.logDir}|$TMPDIR|g" "$file" > Caddyfile
+            HOME=$TMPDIR XDG_DATA_HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR \
+              ${caddy.package}/bin/caddy validate --config Caddyfile --adapter caddyfile
+            ${caddy.package}/bin/caddy adapt --config Caddyfile --adapter caddyfile > config.json
+            ${lib.getExe nixos.pkgs.jaq} -e --argjson expected '${builtins.toJSON identityHeaders}' '
+              [ .apps.http.servers[].routes[]
+                | [ .handle[]? | if .handler == "subroute"
+                      then .routes[] | has("match") as $matched | .handle[] | { $matched, handler: . }
+                      else { matched: false, handler: . } end ] as $steps
+                | ($steps | to_entries | map(select(.value.handler | tojson | test("reverse_proxy"))) | map(.key) | min) as $proxy
+                | select($proxy != null)
+                | $expected - [ $steps[:$proxy][] | select(.matched | not) | .handler
+                                | select(.handler == "headers") | .request.delete // [] | .[] ]
+                | length == 0 ]
+              | length > 0 and all' config.json > /dev/null
+          done
           touch $out
         ''
       );

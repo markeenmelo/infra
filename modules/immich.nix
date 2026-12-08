@@ -91,7 +91,6 @@ in
       fleet = {
         web.apps.photos = {
           inherit port;
-          public = true;
           denied = [
             "path /api/admin/* /api/auth/admin-sign-up /api/system-config* /api/system-metadata* /api/jobs* /api/queues* /api/libraries*"
           ];
