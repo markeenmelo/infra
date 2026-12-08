@@ -5,27 +5,9 @@
       config,
       lib,
       osConfig,
+      pkgs,
       ...
     }:
-    {
-      programs.zed-editor.userSettings = {
-        theme = {
-          mode = "system";
-          light = "Noctalia Light";
-          dark = "Noctalia Dark";
-        };
-        buffer_font_family = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
-        buffer_font_size = 14 * 4.0 / 3.0;
-        ui_font_family = config.gtk.font.name;
-        ui_font_size = config.gtk.font.size * 4.0 / 3.0;
-      };
-      programs.noctalia.settings.theme.templates.user.zed = {
-        input_path = "${inputs.noctalia-templates}/zed/zed.json";
-        output_path = "$XDG_CONFIG_HOME/zed/themes/noctalia.json";
-      };
-    };
-  flake.modules.homeManager.base =
-    { lib, pkgs, ... }:
     let
       server = package: args: {
         binary = {
@@ -56,6 +38,15 @@
           }
         ];
         userSettings = {
+          theme = {
+            mode = "system";
+            light = "Noctalia Light";
+            dark = "Noctalia Dark";
+          };
+          buffer_font_family = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
+          buffer_font_size = 14 * 4.0 / 3.0;
+          ui_font_family = config.gtk.font.name;
+          ui_font_size = config.gtk.font.size * 4.0 / 3.0;
           icon_theme = {
             mode = "dark";
             dark = "Material Icon Theme";
@@ -114,6 +105,10 @@
             "!nil"
           ];
         };
+      };
+      programs.noctalia.settings.theme.templates.user.zed = {
+        input_path = "${inputs.noctalia-templates}/zed/zed.json";
+        output_path = "$XDG_CONFIG_HOME/zed/themes/noctalia.json";
       };
     };
 }
