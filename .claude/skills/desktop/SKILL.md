@@ -20,10 +20,12 @@ reaches it. An app Stylix cannot theme gets the same treatment by hand.
 Noctalia holds the palette at runtime ([noctalia.nix](../../../modules/noctalia.nix)): it starts from
 the one Stylix hands it (`stylix`), and a palette picked in its wallpaper panel
 (`Mod + Ctrl + Space`), built-in, community or generated from the wallpaper, replaces it until
-the next pick, which Noctalia keeps in `~/.local/state/noctalia/settings.toml`. Its templates carry
-the palette to Umbriel ([umbriel.nix](../../../modules/umbriel.nix)), GTK (noctalia.nix), Herdr
+the next pick, which Noctalia keeps in `~/.local/state/noctalia/settings.toml`. Its mode (`noctalia msg
+theme-mode-set dark|light|auto`) picks the palette's dark or light variant and the system color
+scheme, which GTK, Qt and Zed follow; the `stylix` palette has only a dark one. Its templates carry
+the palette to Umbriel ([umbriel.nix](../../../modules/umbriel.nix)), GTK and Qt (noctalia.nix), Herdr
 (herdr.nix) and Zed ([zed.nix](../../../modules/zed.nix)): each template writes its own file, which the app's Nix-managed config includes
-(Umbriel's `include.optional`, `gtk.css`, Herdr's `noctalia` theme, Zed's `Noctalia Dark`), so a template's script finds
+(Umbriel's `include.optional`, `gtk.css`, qtct's `color_scheme_path`, Herdr's `noctalia` theme, Zed's `Noctalia Dark` and `Noctalia Light`), so a template's script finds
 the include in place and edits nothing. Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
 community template is read from the `noctalia-templates` pin instead, as a user template. Every
 other app Stylix themes, Zen among them, keeps Everforest through a switch.
@@ -131,10 +133,12 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 
 ## Toolkits and sound
 
-- **GTK and Qt:** GTK is adw-gtk3 dark with Noctalia's colors over it
+- **GTK and Qt:** GTK is adw-gtk3 with Noctalia's colors over it, light or dark with its mode
   ([noctalia.nix](../../../modules/noctalia.nix)), never a second theme engine; Stylix's
-  Qt target, which would bring Kvantum, is off; NixOS's `qt` module gives Qt apps the adwaita-dark style instead; dark mode is
-  on everywhere it can be asked for.
+  Qt target, which would bring Kvantum, is off: Qt apps take qt5ct and qt6ct with the Fusion style
+  and the palette Noctalia's Qt template writes (noctalia.nix), so they switch with it, light or
+  dark. Only Noctalia writes the system color scheme: Stylix's GNOME target keeps its fonts and
+  cursor but not its polarity, so an activation does not put it back to dark.
 - **Sound:** no event or notification sounds; alerts are visual.
 - **System accent:** where the OS has one, it is blue, matching
   `base0D`.

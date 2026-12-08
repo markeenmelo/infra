@@ -17,6 +17,10 @@
         lib.concatStringsSep "; " (lib.mapAttrsToList (name: output: "${name}:${f output}") attrs);
     in
     {
+      qt = {
+        enable = true;
+        platformTheme = "qt5ct";
+      };
       services = {
         displayManager.noctalia-greeter = {
           enable = true;
@@ -231,20 +235,46 @@
         builtin_ids = [
           "gtk3"
           "gtk4"
+          "qt"
         ];
         enable_community_templates = false;
       };
-      stylix.targets.gtk.colors.enable = false;
-      gtk = {
-        theme = {
-          package = pkgs.adw-gtk3;
-          name = "adw-gtk3-dark";
-        };
-        gtk3.extraCss = ''@import url("noctalia.css");'';
-        gtk4.extraCss = ''
-          @import url("file://${config.gtk.theme.package}/share/themes/${config.gtk.theme.name}/gtk-4.0/gtk.css");
-          @import url("noctalia.css");
-        '';
+      stylix.targets = {
+        gtk.colors.enable = false;
+        gnome.polarity.enable = false;
       };
+      gtk.theme = {
+        package = pkgs.adw-gtk3;
+        name = "adw-gtk3";
+      };
+      xdg.configFile = lib.mkMerge [
+        {
+          "gtk-3.0/gtk.css".text = ''@import url("noctalia.css");'';
+          "gtk-4.0/gtk.css".text = ''
+            @import url("file://${config.gtk.theme.package}/share/themes/${config.gtk.theme.name}/gtk-4.0/gtk.css");
+            @import url("noctalia.css");
+          '';
+        }
+        (lib.genAttrs' [ "qt5ct" "qt6ct" ] (
+          ct:
+          lib.nameValuePair "${ct}/${ct}.conf" {
+            text = lib.generators.toINI { } {
+              Appearance = {
+                style = "Fusion";
+                custom_palette = true;
+                color_scheme_path = "${config.xdg.configHome}/${ct}/colors/noctalia.conf";
+                icon_theme = config.gtk.iconTheme.name;
+                standard_dialogs = "default";
+              };
+              Fonts =
+                lib.mapAttrs (_: font: ''"${font.name},${toString config.stylix.fonts.sizes.applications}"'')
+                  {
+                    fixed = config.stylix.fonts.monospace;
+                    general = config.stylix.fonts.sansSerif;
+                  };
+            };
+          }
+        ))
+      ];
     };
 }
