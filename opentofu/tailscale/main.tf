@@ -137,6 +137,7 @@ resource "tailscale_acl" "fleet" {
   acl = jsonencode(local.policy)
 }
 
+# shortcut: HTTPS certificates are switched on in the admin console, since an OAuth client can neither read nor write httpsEnabled (terraform-provider-tailscale#831); declare https_enabled = true once the API allows it
 resource "tailscale_tailnet_settings" "fleet" {
   acls_externally_managed_on                  = true
   acls_external_link                          = "https://github.com/markeenmelo/infra/blob/main/opentofu/tailscale/main.tf"
@@ -147,7 +148,6 @@ resource "tailscale_tailnet_settings" "fleet" {
   users_role_allowed_to_join_external_tailnet = "admin"
   route_selection                             = "active-passive-failover"
   posture_identity_collection_on              = false
-  https_enabled                               = true
   depends_on                                  = [tailscale_acl.fleet]
 }
 
