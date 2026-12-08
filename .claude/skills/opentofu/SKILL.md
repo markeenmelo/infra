@@ -53,6 +53,8 @@ bastion on 443 and 53. Host addresses, telemetry ports, the operator laptops (en
 all of these; `acls_externally_managed_on` says so.
 
 - `grafite` is the operator's phone, an admin client outside the fleet.
+- The operator's untagged devices (`markeenmelo@github`), such as the node PocketRex runs on the phone, reach
+  each Rex host's login server on `fleet.ports.rex` beside what `group:members` grants, and no SSH ([rex.nix](../../../modules/rex.nix)); Serve needs `https_enabled`.
 - `tag:kid` is inspiron, Ian's laptop on the Kids VLAN; its grants and their tests in `main.tf`
   hold what it reaches.
 - Auth keys recreate on apply once invalid; [operating: tailnet](../operating/tailnet.md) moves one

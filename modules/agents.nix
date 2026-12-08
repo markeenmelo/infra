@@ -430,6 +430,7 @@ in
           ./_agent-keys.nix
           ./_operator-key.nix
         ]
+        ++ [ inputs.rex.narHash ]
       );
     in
     {

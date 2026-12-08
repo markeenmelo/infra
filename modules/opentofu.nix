@@ -48,6 +48,7 @@ let
       public = config.fleet.publicPort;
       bans = config.fleet.bansPort;
       paseo = config.fleet.paseoPort;
+      rex = config.fleet.rexPort;
       agents_grafana = config.fleet.agentsGrafanaPort;
       state = statePort;
       forgejo_ssh =
