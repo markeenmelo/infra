@@ -29,7 +29,6 @@
     "rex-rune": "github:shuv1337/rex-rune",
     "sops-nix": "github:Mic92/sops-nix",
     "spicetify-nix": "github:Gerg-L/spicetify-nix",
-    "stylix": "github:nix-community/stylix",
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel",
     "zen-browser": "github:0xc000022070/zen-browser-flake",
@@ -343,15 +342,6 @@
     "rev": "a14e0837b28bfcb8ba2fffde0f8d74a114a54cc9",
     "narHash": "sha256-0k9qDhBBmtW00gO8/4ad3su0YPDkk+fj4J8Dkh0DV+M=",
     "lastModified": 1796562189,
-    "public": true
-  },
-  "stylix": {
-    "type": "github",
-    "owner": "nix-community",
-    "repo": "stylix",
-    "rev": "2cb86ec704362b44bac4e3659af05f0b7c875217",
-    "narHash": "sha256-EL5vU9eD5SHjqjgd7XnTiAUGw2YQWBXVftq3Q709tFw=",
-    "lastModified": 1796333424,
     "public": true
   },
   "typesafe-skills": {

@@ -140,11 +140,15 @@ in
     {
       config,
       lib,
+      osConfig,
       pkgs,
       ...
     }:
     let
       spotifyColors = "${config.xdg.cacheHome}/noctalia/spicetify/noctalia.js";
+      inherit (osConfig.fonts.fontconfig) defaultFonts;
+      sans = lib.head defaultFonts.sansSerif;
+      mono = lib.head defaultFonts.monospace;
     in
     {
       imports = [
@@ -170,35 +174,25 @@ in
         luciole.enable = true;
         vesktop = {
           enable = true;
-          vencord.settings.enabledThemes = [ "noctalia.css" ];
+          vencord = {
+            themes.fonts = ''
+              :root {
+                --font: "${sans}";
+                --font-code: "${mono}";
+              }
+            '';
+            settings.enabledThemes = [
+              "fonts.css"
+              "noctalia.css"
+            ];
+          };
         };
         noctalia.settings.theme.templates.user.telegram = {
           input_path = "${inputs.noctalia-templates}/telegram/telegram.tdesktop-theme";
           output_path = "$XDG_CONFIG_HOME/telegram-desktop/themes/noctalia.tdesktop-theme";
         };
         noctalia.settings.theme.templates.user.vesktop = {
-          input_path = pkgs.writeText "vesktop-noctalia.css" (
-            import "${inputs.stylix}/modules/discord/common/color-theme.nix" (
-              lib.mapAttrs (_: role: "{{colors.${role}.default.hex_stripped}}") {
-                base00 = "surface";
-                base01 = "surface_container";
-                base02 = "surface_container_high";
-                base03 = "outline";
-                base04 = "on_surface_variant";
-                base05 = "on_surface";
-                base06 = "on_surface";
-                base07 = "on_background";
-                base08 = "error";
-                base09 = "tertiary";
-                base0A = "secondary";
-                base0B = "primary";
-                base0C = "tertiary_fixed_dim";
-                base0D = "primary_fixed_dim";
-                base0E = "secondary_fixed_dim";
-                base0F = "secondary_fixed";
-              }
-            )
-          );
+          input_path = ../assets/vesktop-noctalia.css;
           output_path = "$XDG_CONFIG_HOME/vesktop/themes/noctalia.css";
         };
         spicetify.enabledExtensions = [

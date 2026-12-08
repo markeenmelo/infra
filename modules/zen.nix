@@ -122,9 +122,11 @@ in
       config,
       pkgs,
       lib,
+      osConfig,
       ...
     }:
     let
+      inherit (osConfig.fonts.fontconfig) defaultFonts;
       zen = config.programs.zen-browser;
       profileDir = "${zen.profilesPath}/${zen.profiles.default.path}";
       json = pkgs.formats.json { };
@@ -156,6 +158,9 @@ in
             "zen.view.compact.hide-toolbar" = true;
             "zen.view.compact.show-sidebar-and-toolbar-on-hover" = false;
             "zen.view.sidebar-expanded" = false;
+            "font.name.monospace.x-western" = lib.head defaultFonts.monospace;
+            "font.name.sans-serif.x-western" = lib.head defaultFonts.sansSerif;
+            "font.name.serif.x-western" = lib.head defaultFonts.serif;
           };
         };
       };

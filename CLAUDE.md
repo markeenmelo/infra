@@ -8,7 +8,7 @@ Hosts, their roles and where each builds: [README.md](README.md#hosts).
 Stack, decided: flake-parts + import-tree with tack pins, disko, btrfs root rolled back every boot with state under
 `/persist` (Preservation), sops-nix, deploy-rs with magic rollback over Tailscale, nixos-anywhere for
 installs, Caddy (Porkbun DNS-01) with CrowdSec's firewall bouncer, nginx only as the edge's TLS passthrough, Authelia, OpenTofu HCL for
-Tailscale, Porkbun, UniFi and Oracle Cloud, Stylix with Noctalia switching the palette at runtime, OpenCloud, microvm.nix for the guests on bastion, Nix's remote builders with niks3 and Garage on bastion as the one
+Tailscale, Porkbun, UniFi and Oracle Cloud, Noctalia holding the palette at runtime, its templates styling every app, OpenCloud, microvm.nix for the guests on bastion, Nix's remote builders with niks3 and Garage on bastion as the one
 binary cache. No Hydra, Attic, Cachix, containers where a NixOS
 module exists, or dashboards beyond Grafana. Do not reopen these.
 

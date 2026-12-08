@@ -76,10 +76,6 @@ url = "github:nix-community/preservation"
 url = "github:Mic92/sops-nix"
 follows = { nixpkgs = "nixpkgs" }
 
-[inputs.stylix]
-url = "github:nix-community/stylix"
-follows = { flake-parts = "flake-parts", nixpkgs = "nixpkgs" }
-
 [inputs.umbriel]
 url = "github:noctalia-dev/umbriel"
 tag = "v{version}"

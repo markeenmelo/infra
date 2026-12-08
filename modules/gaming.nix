@@ -41,28 +41,56 @@ in
       users.users.marcos.extraGroups = [ "gamemode" ];
     };
 
-  flake.modules.homeManager.gaming = {
-    programs.mangohud = {
-      enable = true;
-      settings = {
-        no_display = true;
-        toggle_hud = "Shift_R+F12";
-        horizontal = true;
-        fps = true;
-        frametime = true;
-        cpu_stats = true;
-        cpu_temp = true;
-        gpu_stats = true;
-        gpu_temp = true;
+  flake.modules.homeManager.gaming =
+    { lib, pkgs, ... }:
+    let
+      color = role: "{{colors.${role}.default.hex_stripped}}";
+    in
+    {
+      programs.mangohud.enable = true;
+      programs.noctalia.settings.theme.templates.user.mangohud = {
+        input_path = pkgs.writeText "MangoHud.conf" (
+          lib.generators.toKeyValue
+            {
+              mkKeyValue = key: value: if value == true then key else "${key}=${toString value}";
+            }
+            {
+              no_display = true;
+              toggle_hud = "Shift_R+F12";
+              horizontal = true;
+              fps = true;
+              frametime = true;
+              cpu_stats = true;
+              cpu_temp = true;
+              gpu_stats = true;
+              gpu_temp = true;
+              font_size = 12;
+              font_size_text = 12;
+              font_scale = "1.33333";
+              background_alpha = "0.92";
+              text_color = color "on_surface";
+              text_outline_color = color "surface";
+              background_color = color "surface";
+              gpu_color = color "primary";
+              cpu_color = color "primary_fixed_dim";
+              vram_color = color "tertiary_fixed_dim";
+              frametime_color = color "primary";
+              engine_color = color "secondary_fixed_dim";
+              wine_color = color "secondary_fixed_dim";
+              io_color = color "secondary";
+              battery_color = color "on_surface_variant";
+              media_player_color = color "on_surface";
+            }
+        );
+        output_path = "$XDG_CONFIG_HOME/MangoHud/MangoHud.conf";
       };
+      programs.umbriel.settings.window_rule = [
+        {
+          match.app_id = "^steam_app_.*$";
+          tearing = true;
+          vrr = "always";
+          confine_pointer = true;
+        }
+      ];
     };
-    programs.umbriel.settings.window_rule = [
-      {
-        match.app_id = "^steam_app_.*$";
-        tearing = true;
-        vrr = "always";
-        confine_pointer = true;
-      }
-    ];
-  };
 }

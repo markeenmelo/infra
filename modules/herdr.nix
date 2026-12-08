@@ -4,11 +4,11 @@
     {
       config,
       lib,
+      osConfig,
       pkgs,
       ...
     }:
     let
-      inherit (config.stylix) fonts;
       json = pkgs.formats.json { };
     in
     {
@@ -26,9 +26,9 @@
           path = "${config.xdg.configHome}/herdr-app/settings.json";
           staticSettings = json.generate "herdr-app-settings.json" {
             theme = "noctalia";
-            font = fonts.monospace.name;
-            font_size = fonts.sizes.terminal;
-            ui_font = fonts.sansSerif.name;
+            font = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
+            font_size = 14;
+            ui_font = config.gtk.font.name;
             telemetry = false;
           };
           mode = "600";

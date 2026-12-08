@@ -29,10 +29,10 @@
             user.default = "marcos";
             appearance = {
               wallpaper = {
-                path = "${config.stylix.image}";
+                path = "${../assets/wallpaper.jpg}";
                 fill_mode = "crop";
               };
-              font_family = config.stylix.fonts.sansSerif.name;
+              font_family = lib.head config.fonts.fontconfig.defaultFonts.sansSerif;
               hide_logo = true;
               scheme_selector_position = "hidden";
             };
@@ -52,7 +52,7 @@
             idle.timeout = 60;
             keyboard.numlock = true;
           };
-          cursorTheme = { inherit (config.stylix.cursor) package name; };
+          cursorTheme = { inherit (config.home-manager.users.marcos.home.pointerCursor) package name; };
           passwordlessSyncUsers = [ "marcos" ];
         };
         oo7.enable = true;
@@ -91,6 +91,7 @@
         light = "Papirus";
       };
       iconFile = "${config.xdg.cacheHome}/noctalia/icon-theme";
+      mono = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
       paletteWallpaper = pkgs.writeShellApplication {
         name = "palette-wallpaper";
         runtimeInputs = [
@@ -146,6 +147,7 @@
             umbriel_overview_type_to_launch_enabled = true;
             umbriel_overview_close_on_launch_enabled = true;
             corner_radius_scale = 0;
+            font_family = config.gtk.font.name;
             panel = {
               open_near_click_control_center = true;
               open_near_click_session = true;
@@ -156,9 +158,9 @@
             margin_ends = 0;
             margin_edge = 0;
             thickness = lib.mkDefault 32;
-            font_family = config.stylix.fonts.monospace.name;
+            font_family = mono;
             font_weight = 600;
-            background_opacity = config.stylix.opacity.desktop;
+            background_opacity = 1.0;
             radius = 0;
             capsule_radius = 0;
             shadow = false;
@@ -272,7 +274,10 @@
       systemd.user.services.noctalia.Unit.X-RestartIfChanged = false;
       programs.noctalia.settings = {
         hooks.colors_changed = [ (lib.getExe paletteWallpaper) ];
+        notification.background_opacity = 0.92;
+        osd.background_opacity = 0.92;
         wallpaper = {
+          default.path = "${../assets/wallpaper.jpg}";
           transition = [ "fade" ];
           transition_duration = 500;
         };
@@ -326,12 +331,10 @@
                     icon_theme = icon;
                     standard_dialogs = "default";
                   };
-                  Fonts =
-                    lib.mapAttrs (_: font: ''"${font.name},${toString config.stylix.fonts.sizes.applications}"'')
-                      {
-                        fixed = config.stylix.fonts.monospace;
-                        general = config.stylix.fonts.sansSerif;
-                      };
+                  Fonts = lib.mapAttrs (_: name: ''"${name},${toString config.gtk.font.size}"'') {
+                    fixed = mono;
+                    general = config.gtk.font.name;
+                  };
                 }
               )
             ) icons;
@@ -339,6 +342,7 @@
           }))
         ];
       };
+      gtk.enable = true;
       gtk.theme = {
         package = pkgs.adw-gtk3;
         name = "adw-gtk3";

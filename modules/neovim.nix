@@ -1,15 +1,7 @@
 { inputs, ... }:
 {
   flake.modules.homeManager.base =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
-    let
-      c = config.lib.stylix.colors.withHashtag;
-    in
+    { lib, pkgs, ... }:
     {
       imports = [ inputs.nvf.homeManagerModules.default ];
       programs.nvf = {
@@ -99,11 +91,6 @@
                   palette.setup()
                 else
                   vim.g.everforest_background = 'medium'
-                  vim.g.everforest_colors_override = {
-                    bg0 = { '${c.base00}', '235' },
-                    bg1 = { '${c.base01}', '236' },
-                    bg3 = { '${c.base02}', '238' },
-                  }
                   vim.cmd.colorscheme('everforest')
                 end
               '';
