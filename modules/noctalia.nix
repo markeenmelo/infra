@@ -91,6 +91,28 @@
         light = "Papirus";
       };
       iconFile = "${config.xdg.cacheHome}/noctalia/icon-theme";
+      paletteWallpaper = pkgs.writeShellApplication {
+        name = "palette-wallpaper";
+        runtimeInputs = [
+          pkgs.coreutils
+          config.programs.noctalia.package
+        ];
+        text = ''
+          read -r source name <<<"$(noctalia msg color-scheme-get)"
+          [[ -n $name ]] || exit 0
+          state="${config.xdg.cacheHome}/noctalia/palette"
+          last=$(cat -- "$state" 2>/dev/null) || last=
+          mkdir -p -- "''${state%/*}"
+          printf '%s\n' "$source $name" >"$state"
+          [[ -n $last && $last != "$source $name" && $source != wallpaper ]] || exit 0
+          dir=$(realpath -m -- "${config.xdg.userDirs.pictures}/wallpapers/$name")
+          [[ $(realpath -m -- "$(noctalia msg wallpaper-get)") != "$dir"/* ]] || exit 0
+          shopt -s nullglob nocaseglob
+          walls=("$dir"/*.{jpg,jpeg,png,webp})
+          (( ''${#walls[@]} )) || exit 0
+          noctalia msg wallpaper-set "''${walls[RANDOM % ''${#walls[@]}]}"
+        '';
+      };
     in
     {
       programs.noctalia = {
@@ -236,6 +258,7 @@
         };
       };
       systemd.user.services.noctalia.Unit.X-RestartIfChanged = false;
+      programs.noctalia.settings.hooks.colors_changed = [ (lib.getExe paletteWallpaper) ];
       home.packages = [ pkgs.papirus-icon-theme ];
       programs.noctalia.settings.theme.templates = {
         builtin_ids = [

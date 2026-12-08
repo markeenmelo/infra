@@ -149,9 +149,23 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
 - **Wallpaper:** [wallpaper.jpg](../../../assets/wallpaper.jpg), set as Stylix's `image`, which
   applies it, until another is picked in Noctalia's wallpaper panel (`Mod + Ctrl + Space`), which
   lists `~/Pictures`. Colors come from the picture only when a
-  wallpaper-generated palette is picked there.
+  wallpaper-generated palette is picked there. Picking any other palette sets a random image from
+  `~/Pictures/wallpapers/NAME/`, NAME being the palette's name as `noctalia msg color-scheme-get` prints it (`Gruvbox`,
+  `Rosé Pine`, `stylix`), through the `colors_changed` hook in noctalia.nix. Noctalia fires that hook at login and on every light or dark switch too, so it acts only when the palette differs from the last one it saw
+  (kept in `~/.cache/noctalia/palette`), and leaves the wallpaper alone when that folder is missing or already holds the current one. The images stay out of this repository
+  and the Nix store (a pin would put them in every closure and the cache); filling the folders is below.
 - **Lock screen:** the wallpaper, blurred, with the clock in NotoSans Nerd Font Propo and the password field on a
   square `base01` panel.
+
+A sparse clone of an unlicensed collection fills the folders, with links where a folder's name differs from the palette's:
+
+```sh
+git clone --filter=blob:none --sparse https://github.com/krishna4a6av/Wallpapers ~/Pictures/wallpapers
+cd ~/Pictures/wallpapers
+git sparse-checkout set Catppuccin Gruvbox Kanagawa Rosepine Everforest
+ln -s Rosepine 'Rosé Pine'
+ln -s Everforest stylix
+```
 
 ## Toolkits and sound
 
