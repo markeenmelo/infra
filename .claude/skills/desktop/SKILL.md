@@ -6,7 +6,7 @@ description: "The Linux desktop role and the workstations' look: the role's modu
 # Desktop
 
 The workstation runs Umbriel for windows and Noctalia for the bar. The design follows **Omarchy**:
-square, solid and gapped, starting from Everforest, on this stack instead of Hyprland.
+square and gapped, starting from Everforest, on this stack instead of Hyprland.
 
 ## Theming
 
@@ -73,10 +73,13 @@ workstation gets beside the desktop.
 
 ## Rules
 
-- **Surfaces:** solid, with no blur and no drop shadow: app windows, the bar, the launcher,
-  notifications and popups alike; the border color marks focus. Only terminals and the file manager
-  let the wallpaper through, barely, and a little less while focused, as Omarchy does
-  ([umbriel.nix](../../../modules/umbriel.nix)). The lock screen's blurred wallpaper is the only blur.
+- **Surfaces:** app windows and the bar are solid; the border color marks focus. Terminals and the
+  file manager let the wallpaper through, barely, and a little less while focused, as Omarchy does,
+  and Umbriel blurs what shows through them ([umbriel.nix](../../../modules/umbriel.nix), its stock blur rules).
+  Notifications and on-screen displays sit at 92% (`stylix.opacity.popups` in
+  [stylix.nix](../../../modules/stylix.nix)) and Noctalia's floating panels on its `soft` transparency, each blurred
+  behind. Floating windows and Noctalia's popups and panels cast Umbriel's and Noctalia's stock drop shadow; the bar,
+  flush with the screen edge, casts none, and tiled windows never shadow each other.
 - **Quick terminal:** none: Umbriel's scratchpad is unused, the stock binds parked in
   [umbriel.nix](../../../modules/umbriel.nix).
 - **Launcher:** `Mod + Space` or the bar's launcher button, on the Linux laptops only; Umbriel's stock tap on `Mod` is parked

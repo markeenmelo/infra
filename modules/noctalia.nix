@@ -138,11 +138,11 @@
             clipboard_enabled = false;
             umbriel_overview_type_to_launch_enabled = true;
             umbriel_overview_close_on_launch_enabled = true;
-            popup_shadows = false;
             corner_radius_scale = 0;
             panel = {
               open_near_click_control_center = true;
               open_near_click_session = true;
+              transparency_mode = "soft";
             };
           };
           bar.default = {

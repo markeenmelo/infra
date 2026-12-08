@@ -12,6 +12,7 @@
         polarity = "dark";
         image = ../assets/wallpaper.jpg;
         overlays.enable = false;
+        opacity.popups = 0.92;
         fonts = {
           sizes = {
             terminal = 14;

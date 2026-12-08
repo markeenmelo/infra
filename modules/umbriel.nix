@@ -108,10 +108,7 @@
               workspaces.enabled = false;
             };
             general.show_cheatsheet = false;
-            appearance = {
-              corner_radius = 0;
-              shadow.enabled = false;
-            };
+            appearance.corner_radius = 0;
             input = {
               keyboard = {
                 repeat_rate = 40;
@@ -129,7 +126,6 @@
               gap = 10;
             };
             window_rule = [
-              { blur = false; }
               {
                 match.app_id = translucent;
                 opacity = 0.96;
@@ -142,7 +138,6 @@
                 opacity = 0.985;
               }
             ];
-            layer_rule = [ { blur = false; } ];
           }
           {
             include.files = [ "${osConfig.programs.umbriel.package}/share/umbriel/config.toml" ];
