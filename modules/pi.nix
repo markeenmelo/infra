@@ -5,7 +5,7 @@
   ...
 }:
 let
-  mcpConfig = import ./_mcp.nix {
+  mcp = import ./_mcp.nix {
     inherit (config.fleet) domain;
     inherit lib;
   };
@@ -25,7 +25,9 @@ in
         };
       };
       home.file = {
-        "${config.programs.pi-coding-agent.configDir}/mcp.json".source = mcpConfig pkgs;
+        "${config.programs.pi-coding-agent.configDir}/mcp.json".source =
+          (pkgs.formats.json { }).generate "mcp.json"
+            (mcp pkgs);
         "${config.programs.pi-coding-agent.configDir}/skills/typesafe-ai".source =
           "${inputs.typesafe-skills}/skills/typesafe-ai";
       };

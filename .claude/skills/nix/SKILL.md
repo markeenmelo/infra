@@ -80,7 +80,7 @@ are empty: read `inputs`. A package nixpkgs ships at the same release comes from
 pin (`tack`, `nix-update`, Noctalia and its greeter). One whose upstream flake is ahead of nixpkgs comes from a pin
 following its release tags, unless nixpkgs is close enough that its cached build beats compiling the pin (just-lsp). Where upstream publishes a binary cache, the pin keeps upstream's
 nixpkgs, since the cache holds a package only as built against it, and tracks the branch upstream's CI caches when that is not a tag:
-`llm-agents` (Claude Code, pi, cursor-agent, rtk and Paseo from numtide's cache) and
+`llm-agents` (Claude Code, pi, Grok, rtk and Paseo from numtide's cache) and
 noctalia-dev's pins (Umbriel and Luciole from Noctalia's cache, which follow release tags: each tag so far is an ancestor of upstream's `cachix` branch, the commits that cache has built, and a tag missing from it builds on bastion through `fallback`) and `rex-rune` (from its Cachix cache, which pins each release tag). Otherwise the pin is built against our nixpkgs, unless that build is too large to repeat (Zed)
 or upstream says its flake is not for consumers (Tailscale).
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
@@ -129,7 +129,7 @@ hashes, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-upda
 (Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, the JobOps, invidious-companion and MinusPod image digests, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The operator reads the
 diff before committing, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
-Claude Code plugins as `marcos` in the agent guest (ponytail's also in pi and Cursor), and the Paseo plugin
+Claude Code plugins as `marcos` in the agent guest (ponytail's also in pi and Grok), and the Paseo plugin
 `paseo-kit`, which follows its branch, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md));
 a provider move needs a `tofu plan` with no changes. Updates take the newest release

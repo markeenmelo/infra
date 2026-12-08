@@ -5,7 +5,7 @@
   ...
 }:
 let
-  mcpConfig = import ./_mcp.nix {
+  mcp = import ./_mcp.nix {
     inherit (config.fleet) domain;
     inherit lib;
   };
@@ -99,7 +99,7 @@ in
             # the name Home Manager gave its generated plugin, kept so the tools stay mcp__plugin_hm_*
             json.generate "plugin.json" { name = "hm"; }
           } $out/.claude-plugin/plugin.json
-          install -Dm644 ${mcpConfig pkgs} $out/.mcp.json
+          install -Dm644 ${json.generate "mcp.json" (mcp pkgs)} $out/.mcp.json
           install -Dm644 ${json.generate "lsp.json" (lspServers pkgs)} $out/.lsp.json
           mkdir $out/skills
           cp -r ${typesafeSkill} $out/skills/typesafe-ai
@@ -111,7 +111,7 @@ in
             assertion = lib.any (user: user.xdg.configFile ? "ponytail/config.json") (
               lib.attrValues (config.home-manager.users or { })
             );
-            message = "claude-agent: no Home Manager user declares ~/.config/ponytail/config.json, which the ponytail Home Manager module does, so Claude Code and Cursor would run ponytail at its own default instead of the fleet's level";
+            message = "claude-agent: no Home Manager user declares ~/.config/ponytail/config.json, which the ponytail Home Manager module does, so Claude Code would run ponytail at its own default instead of the fleet's level";
           }
         ];
         environment = {

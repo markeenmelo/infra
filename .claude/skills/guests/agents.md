@@ -31,11 +31,11 @@ memory, Paseo's schedules, shell startup files, Git hooks, programs under `~/.lo
 checkout. A session steered by something it read can leave any of those behind for the sessions
 after it, and nothing in the guest tells a planted one from a kept one. The reset is deleting `home.img` with the guest
 stopped: the next start makes an empty one, as it does for `store.img`. The checkouts, Paseo's
-state, the memory and the Cursor and pi sign-ins go with it; the tailnet login and the SSH host
+state, the memory and the Grok and pi sign-ins go with it; the tailnet login and the SSH host
 key, in `state.img`, stay.
 
-Home Manager makes its links again at every restart (pi's settings, skill and `mcp.json`, Cursor's
-`mcp.json`). A file an agent left in one's way is moved aside as `.backup`, so an edit of one lasts
+Home Manager makes its links again at every restart (pi's settings, skill and `mcp.json`, Grok's
+ponytail plugin). A file an agent left in one's way is moved aside as `.backup`, so an edit of one lasts
 until then; a link left in the way fails that activation, as it would on a workstation.
 
 ## Network
@@ -97,24 +97,28 @@ sandbox: the guest itself is the boundary. The account's connectors stay out.
 
 ## Paseo and the other agents
 
-Claude Code, `cursor-agent` and pi all run under ponytail ([ponytail](https://github.com/DietrichGebert/ponytail), the `ponytail` pin,
-which has a tag template): Claude Code as a plugin, pi as a package in its settings, loaded from the pin's store path, and Cursor
-through the two hooks `/etc/cursor/hooks.json` has `cursor-agent` run, whose output it keeps as system context for the session.
-The level is `~/.config/ponytail/config.json`, a link the Home Manager module in [ponytail.nix](../../../modules/ponytail.nix) makes and the one place all three read it. `/ponytail lite`,
-`full`, `ultra` or `off` changes it for the session in any of them; `/ponytail default LEVEL` cannot save it through the read-only
+Claude Code and pi run under ponytail ([ponytail](https://github.com/DietrichGebert/ponytail), the `ponytail` pin,
+which has a tag template): Claude Code as a plugin, pi as a package in its settings, both loaded from the pin's store path.
+The level is `~/.config/ponytail/config.json`, a link the Home Manager module in [ponytail.nix](../../../modules/ponytail.nix) makes and the one place both read it. `/ponytail lite`,
+`full`, `ultra` or `off` changes it for the session in either; `/ponytail default LEVEL` cannot save it through the read-only
 link, and a file an agent puts in its place is replaced at the next activation. `claude-agent` asserts that some Home Manager user
-declares it. pi's package brings ponytail's six skills too; Cursor gets the hooks alone.
+declares it. pi's package brings ponytail's six skills too. Grok gets those six skills alone, as upstream ships them for it: the
+pin's `skills` directory linked as the plugin `~/.grok/plugins/ponytail`, which Grok trusts by its location, and enabled in
+`/etc/grok/managed_config.toml`. Grok's hooks cannot inject instructions, so ponytail runs there only when `/ponytail` invokes it
+or Grok picks the skill for a coding task, at the skill's own default level, not the one in `config.json`.
 
-Cursor's CLI (`cursor-agent`) and pi sit beside Claude Code; no other coding agent is installed.
+Grok Build's CLI (`grok`) and pi sit beside Claude Code; no other coding agent is installed.
 They, rtk and Paseo come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)), held to the
-`paseo` pin's release by an assertion in agents.nix. pi's configuration is [pi.nix](../../../modules/pi.nix) and Cursor's
-[cursor-agent.nix](../../../modules/cursor-agent.nix), which write the same MCP servers as Claude Code's plugin for pi, in
-its config directory, and for Cursor, in `~/.cursor/mcp.json`: the file `cursor-agent` reads in a terminal and
-under Paseo, where its sessions load it beside the server Paseo hands them. So what a pi or Cursor session reads
+`paseo` pin's release by an assertion in agents.nix. pi's configuration is [pi.nix](../../../modules/pi.nix) and Grok's
+[grok.nix](../../../modules/grok.nix), which give both the same MCP servers as Claude Code's plugin: pi in its config
+directory, Grok in `/etc/grok/managed_config.toml`, which also turns off Grok's telemetry and self-update; a user's
+`~/.grok/config.toml` overrides it. Paseo runs Grok over ACP (`grok agent stdio`, the `grok` provider in agents.nix), and its
+own built-in Cursor provider is off. So what a pi or Grok session reads
 from Grafana, logs with host names, addresses, user names and request paths included, goes to the provider of
-the model it runs on. pi reads the skills through `.agents/skills` once `/trust` is given.
+the model it runs on. pi reads the skills through `.agents/skills` once `/trust` is given. Grok also loads Claude Code's
+sources by default (hooks in `~/.claude/settings.json`, skills, `CLAUDE.md`), so what an agent leaves there runs in Grok too.
 TypeSafe's skill for writing code that calls its Jev API, from the `typesafe-skills`
-pin, reaches Claude Code through the generated plugin (`/hm:typesafe-ai`) and pi through its own skills directory; Cursor
+pin, reaches Claude Code through the generated plugin (`/hm:typesafe-ai`) and pi through its own skills directory; Grok
 gets none. Only the
 skill's directory is copied, never the repository's plugin manifest, so an upstream commit cannot add
 hooks, commands or MCP servers. The pin has no tags, so it follows the default branch; its moves are
@@ -182,8 +186,8 @@ restarts the guest, through `agents-restart`.
   tack, `gh` and `update-pins` read for their GitHub calls. `GITHUB_TOKEN` overrides any stored
   `gh auth login` session in the guest, which has none. Revoke it in GitHub's settings.
 
-Cursor's CLI holds no secret of the repository: the operator signs it in once over SSH
-(`cursor-agent login`), and the session lands in `marcos`'s home, `/home/marcos` on `home.img`,
+Grok's CLI holds no secret of the repository: the operator signs it in once over SSH
+(`grok login --device-auth`), and the session lands in `~/.grok/auth.json` in `marcos`'s home, `/home/marcos` on `home.img`,
 where it survives restarts and is not backed up. It is a whole-account session for that service,
 usable and leakable like the tokens above; revoke it from the service's own account page.
 

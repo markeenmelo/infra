@@ -9,7 +9,7 @@ let
     url = "https://grafana.${domain}";
   };
 in
-(pkgs.formats.json { }).generate "mcp.json" {
+{
   mcpServers = {
     nixos = {
       type = "stdio";

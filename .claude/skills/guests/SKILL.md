@@ -1,6 +1,6 @@
 ---
 name: guests
-description: "The MicroVM on bastion: the agents guest where Claude Code and the other coding agents run unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds). Use before touching modules/{agents,claude,cursor-agent,pi,ponytail,_mcp}.nix or the microvm and paseo inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
+description: "The MicroVM on bastion: the agents guest where Claude Code and the other coding agents run unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds). Use before touching modules/{agents,claude,grok,pi,ponytail,_mcp}.nix or the microvm and paseo inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
 ---
 
 # Guests
@@ -9,7 +9,7 @@ description: "The MicroVM on bastion: the agents guest where Claude Code and the
 
 | File | Guest | Modules |
 |---|---|---|
-| [agents.md](agents.md) | Coding agents, Paseo, the forge token | `agents.nix`, `claude.nix`, `cursor-agent.nix`, `pi.nix`, `ponytail.nix`, `_mcp.nix` |
+| [agents.md](agents.md) | Coding agents, Paseo, the forge token | `agents.nix`, `claude.nix`, `grok.nix`, `pi.nix`, `ponytail.nix`, `_mcp.nix` |
 
 Memory: the guest's `mem` is a ceiling, not a reservation: the balloon's free page reporting hands pages the
 guest's allocator frees back to bastion, but not its page cache or its memory-backed root, so after a
