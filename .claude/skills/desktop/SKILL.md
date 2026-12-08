@@ -36,7 +36,12 @@ the template's `SIGUSR1` and falls back to Everforest where no template ran; Zen
 colors, since the community Discord templates import unpinned CSS from the web. Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
 community template is read from the `noctalia-templates` pin instead, as a user template. MangoHud,
 with no template, keeps its own colors; fzf, starship and vivid (its `ansi` theme, in [shell.nix](../../../modules/shell.nix)) take the terminal's
-ANSI colors, which Herdr gets from Noctalia.
+ANSI colors, which Herdr gets from Noctalia. A command-line tool added later takes its `ansi` theme (bat `--theme=ansi`, delta's `syntax-theme = ansi`), never a fixed one.
+Websites follow only Noctalia's mode: Zen passes the system color scheme to sites with their own dark mode, and Dark Reader
+([zen.nix](../../../modules/zen.nix)) darkens the rest. It takes no settings from policies, so its Automation is set to the system color
+scheme once by hand, after which it is off in light mode. Nothing recolors pages from the palette: Pywalfox needs Zen's
+Firefox themes, which it ignores by default and which the Zen sheets above override, and zen-wabi needs chrome JavaScript in
+Zen's install and a Zen Boost per visited domain.
 
 Spotify is Spicetify's build of it from the `spicetify-nix` pin ([desktop.nix](../../../modules/desktop.nix)), on Spicetify's default
 theme with this repository's own extension ([spicetify-noctalia.js](../../../assets/spicetify-noctalia.js)), a Noctalia template that

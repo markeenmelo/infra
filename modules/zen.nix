@@ -38,6 +38,12 @@ let
         install_url = "https://addons.mozilla.org/firefox/downloads/latest/sponsorblock/latest.xpi";
         default_area = "menupanel";
       };
+      "addon@darkreader.org" = {
+        installation_mode = "force_installed";
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi";
+        private_browsing = true;
+        default_area = "menupanel";
+      };
       "addon@simplelogin" = {
         installation_mode = "force_installed";
         install_url = "https://addons.mozilla.org/firefox/downloads/latest/simplelogin/latest.xpi";
