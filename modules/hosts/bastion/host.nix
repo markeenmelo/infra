@@ -30,6 +30,7 @@
       invidious
       minuspod
       searxng
+      miniflux
       backups
       builder
       garage
