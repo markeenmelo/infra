@@ -78,7 +78,9 @@ Two limits of filtering by destination address:
 login, so a change to the guest is a change to agents.nix. Agent sessions run under Paseo (below).
 The guest also carries herdr-core and lingers `marcos` ([herdr-core.nix](../../../modules/herdr-core.nix)) and `marcos`'s Rex server, started at boot beside the Rex login server
 ([rex.nix](../../../modules/rex.nix)), so the Herdr and Rex Rune apps add it as a machine over that SSH and their terminals, which see every credential
-the guest holds, outlive the connection. Lingering also starts `marcos`'s user manager at every
+the guest holds, outlive the connection. Zed opens it as a remote project over the same SSH: `~/.zed_server` links the
+remote server of nixpkgs' Zed, the build the desktops run, so client and server versions match and Zed downloads nothing;
+the guest carries the server alone, not the editor. A Zed on the desktops ahead of or behind it finds no matching server. Lingering also starts `marcos`'s user manager at every
 boot, so a user unit an agent enables in `~/.config/systemd/user` on `home.img` runs then, with
 those credentials and no session open; that is accepted beside what agents can already write
 that runs again, such as hooks in the mutable `~/.claude/settings.json`. Look there first when

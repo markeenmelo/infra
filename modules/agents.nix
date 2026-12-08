@@ -206,7 +206,13 @@ let
         useGlobalPkgs = true;
         useUserPackages = true;
         users.marcos =
-          { config, osConfig, ... }:
+          {
+            config,
+            lib,
+            osConfig,
+            pkgs,
+            ...
+          }:
           {
             imports = [
               hm.grok
@@ -215,6 +221,8 @@ let
               hm.rex
             ];
             home.stateVersion = osConfig.system.stateVersion;
+            home.file.".zed_server/${pkgs.zed-editor.remoteServerExecutableName}".source =
+              lib.getExe' pkgs.zed-editor.remote_server pkgs.zed-editor.remoteServerExecutableName;
             xdg.configFile."tea/config.yml".source =
               config.lib.file.mkOutOfStoreSymlink "/run/${teaLogin}/config.yml";
           };
