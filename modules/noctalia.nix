@@ -100,15 +100,22 @@
         text = ''
           read -r source name <<<"$(noctalia msg color-scheme-get)"
           [[ -n $name ]] || exit 0
-          state="${config.xdg.cacheHome}/noctalia/palette"
-          last=$(cat -- "$state" 2>/dev/null) || last=
-          mkdir -p -- "''${state%/*}"
-          printf '%s\n' "$source $name" >"$state"
-          [[ -n $last && $last != "$source $name" && $source != wallpaper ]] || exit 0
           dir=$(realpath -m -- "${config.xdg.userDirs.pictures}/wallpapers/$name")
-          [[ $(realpath -m -- "$(noctalia msg wallpaper-get)") != "$dir"/* ]] || exit 0
+          current=$(realpath -m -- "$(noctalia msg wallpaper-get)") || current=
+          if [[ ''${1-} == rotate ]]; then
+            [[ $source != wallpaper && $current == "$dir"/* ]] || exit 0
+          else
+            state="${config.xdg.cacheHome}/noctalia/palette"
+            last=$(cat -- "$state" 2>/dev/null) || last=
+            mkdir -p -- "''${state%/*}"
+            printf '%s\n' "$source $name" >"$state"
+            [[ -n $last && $last != "$source $name" && $source != wallpaper && $current != "$dir"/* ]] || exit 0
+          fi
           shopt -s nullglob nocaseglob
-          walls=("$dir"/*.{jpg,jpeg,png,webp})
+          walls=()
+          for wall in "$dir"/*.{jpg,jpeg,png,webp}; do
+            [[ $wall == "$current" ]] || walls+=("$wall")
+          done
           (( ''${#walls[@]} )) || exit 0
           noctalia msg wallpaper-set "''${walls[RANDOM % ''${#walls[@]}]}"
         '';
@@ -258,7 +265,34 @@
         };
       };
       systemd.user.services.noctalia.Unit.X-RestartIfChanged = false;
-      programs.noctalia.settings.hooks.colors_changed = [ (lib.getExe paletteWallpaper) ];
+      programs.noctalia.settings = {
+        hooks.colors_changed = [ (lib.getExe paletteWallpaper) ];
+        wallpaper = {
+          transition = [ "fade" ];
+          transition_duration = 500;
+        };
+      };
+      systemd.user = {
+        services.palette-wallpaper = {
+          Unit.Description = "Next wallpaper from the palette's folder";
+          Service = {
+            Type = "oneshot";
+            ExecStart = "${lib.getExe paletteWallpaper} rotate";
+          };
+        };
+        timers.palette-wallpaper = {
+          Unit = {
+            Description = "Rotate the wallpaper within the palette's folder";
+            After = [ "graphical-session.target" ];
+            PartOf = [ "graphical-session.target" ];
+          };
+          Timer = {
+            OnActiveSec = "30min";
+            OnUnitActiveSec = "30min";
+          };
+          Install.WantedBy = [ "graphical-session.target" ];
+        };
+      };
       home.packages = [ pkgs.papirus-icon-theme ];
       programs.noctalia.settings.theme.templates = {
         builtin_ids = [
