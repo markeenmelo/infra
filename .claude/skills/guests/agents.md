@@ -120,6 +120,10 @@ skill's directory is copied, never the repository's plugin manifest, so an upstr
 hooks, commands or MCP servers. The pin has no tags, so it follows the default branch; its moves are
 instructions those two agents follow, part of the update read.
 
+The fleet ships jaq instead of jq ([home.nix](../../../modules/home.nix)), and the guest puts it on the
+PATH as both `jaq` and `jq`, so an agent that reaches for `jq` gets jaq, which rejects some jq filters
+and gives different results for a few others ([jaq's README](https://github.com/01mf02/jaq)).
+
 The [Paseo](https://paseo.sh) daemon (`services.paseo` in agents.nix) runs any of them for its
 desktop, web and mobile clients, as `marcos` with the same tokens a shell gets. It listens on
 `fleet.paseoPort`, which the guest's firewall opens on the tailnet interface only and the tailnet

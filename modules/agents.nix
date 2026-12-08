@@ -239,6 +239,8 @@ let
       environment.systemPackages = [
         tea
         pkgs.ripgrep
+        pkgs.jaq
+        (pkgs.runCommand "jq" { } "mkdir -p $out/bin && ln -s ${lib.getExe pkgs.jaq} $out/bin/jq")
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.cursor-agent
       ];
       assertions =
