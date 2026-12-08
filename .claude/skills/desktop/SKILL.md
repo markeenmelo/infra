@@ -38,6 +38,14 @@ community template is read from the `noctalia-templates` pin instead, as a user 
 with no template, keeps its own colors; fzf, starship and vivid (its `ansi` theme, in [shell.nix](../../../modules/shell.nix)) take the terminal's
 ANSI colors, which Herdr gets from Noctalia.
 
+Spotify is Spicetify's build of it from the `spicetify-nix` pin ([desktop.nix](../../../modules/desktop.nix)), on Spicetify's default
+theme with this repository's own extension ([spicetify-noctalia.js](../../../assets/spicetify-noctalia.js)), a Noctalia template that
+sets Spicetify's color variables: no pin supplies code that runs in Spotify. The build is in the store, so the extension's file in it is a link to the
+one Noctalia renders under `~/.cache/noctalia/spicetify`, which the extension reads again every few seconds; no
+`spicetify` command runs at runtime. Spotify so runs whatever script that file holds, in its signed-in
+page: anything running as `marcos` can act as the Spotify session, as it already could by reading `~/.config/spotify`; the
+extension adds no isolation beyond the user account.
+
 An app that ships its own Everforest uses it for syntax instead of Stylix's base16 colors, while
 its fonts still come from Stylix: its target stays off and the native theme is selected, with its
 background and surfaces overridden from `base00`–`base02` so it sits on the same background as

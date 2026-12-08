@@ -24,6 +24,7 @@
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
     "sops-nix": "github:Mic92/sops-nix",
+    "spicetify-nix": "github:Gerg-L/spicetify-nix",
     "stylix": "github:nix-community/stylix",
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel/cachix",
@@ -289,6 +290,15 @@
     "rev": "c60841d57ffe90c58b845298e873b63cca15afdd",
     "narHash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc=",
     "lastModified": 1796436265,
+    "public": true
+  },
+  "spicetify-nix": {
+    "type": "github",
+    "owner": "Gerg-L",
+    "repo": "spicetify-nix",
+    "rev": "a14e0837b28bfcb8ba2fffde0f8d74a114a54cc9",
+    "narHash": "sha256-0k9qDhBBmtW00gO8/4ad3su0YPDkk+fj4J8Dkh0DV+M=",
+    "lastModified": 1796562189,
     "public": true
   },
   "stylix": {

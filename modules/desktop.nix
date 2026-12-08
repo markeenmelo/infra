@@ -137,15 +137,32 @@ in
     };
 
   flake.modules.homeManager.desktop =
-    { lib, pkgs, ... }:
     {
-      imports = [ inputs.luciole.homeModules.default ];
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      spotifyColors = "${config.xdg.cacheHome}/noctalia/spicetify/noctalia.js";
+    in
+    {
+      imports = [
+        inputs.luciole.homeModules.default
+        inputs.spicetify-nix.homeManagerModules.default
+      ];
       home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [
         pkgs.loupe
         pkgs.papers
         pkgs.telegram-desktop
         pkgs.whatsapp-electron
-        pkgs.spotify
+        (config.programs.spicetify.spicedSpotify.overrideAttrs (old: {
+          postInstall = old.postInstall + ''
+            extension=$out/share/spotify/Apps/xpui/extensions/noctalia.js
+            test -f "$extension"
+            ln -sf ${spotifyColors} "$extension"
+          '';
+        }))
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop
         pkgs.wl-clipboard
       ];
@@ -179,6 +196,16 @@ in
             )
           );
           output_path = "$XDG_CONFIG_HOME/vesktop/themes/noctalia.css";
+        };
+        spicetify.enabledExtensions = [
+          {
+            src = pkgs.writeTextDir "noctalia.js" "";
+            name = "noctalia.js";
+          }
+        ];
+        noctalia.settings.theme.templates.user.spicetify = {
+          input_path = "${../assets/spicetify-noctalia.js}";
+          output_path = spotifyColors;
         };
       };
       xdg = {

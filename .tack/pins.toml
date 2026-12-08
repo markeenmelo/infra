@@ -82,6 +82,10 @@ follows = { flake-parts = "flake-parts", nixpkgs = "nixpkgs" }
 [inputs.umbriel]
 url = "github:noctalia-dev/umbriel/cachix"
 
+[inputs.spicetify-nix]
+url = "github:Gerg-L/spicetify-nix"
+follows = { nixpkgs = "nixpkgs" }
+
 [inputs.zen-browser]
 url = "github:0xc000022070/zen-browser-flake"
 follows = { home-manager = "home-manager", nixpkgs = "nixpkgs" }
