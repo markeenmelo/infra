@@ -16,7 +16,10 @@ sake of deploys: MagicDNS answers with each node's tailnet IPv6 address, and a p
 against a host with IPv6 off waits out a connect timeout that can outlast the rollback confirm;
 the uplinks refuse IPv6 per link instead. Magic rollback and auto rollback stay on: a profile
 that breaks the SSH path reverts after the confirm timeout. `--boot` is the exception: deploy-rs
-activates it without the confirm step, so a boot that fails is recovered from the Limine menu. `nix flake check` carries the
+activates it without the confirm step, so a boot that fails is recovered from the Limine menu. It is also the only way to
+ship a change that drops or narrows a preserved path still in use, such as a home a lingering user's processes hold: the
+switch cannot stop the busy bind mount (`Failed to stop home-marcos.mount`), exits 4, and magic rollback then fails the same
+way on the new mount, so deploy it with `--boot` and reboot. `nix flake check` carries the
 deploy-rs schema and activation checks per host (`deploy-schema-HOST`, `deploy-activate-HOST`), so CI rebuilds only the hosts a change touches. Every host prints dix's
 package diff between the running and the new system at each activation, `--dry-activate`
 included. The `deploy` binary and the activator are
