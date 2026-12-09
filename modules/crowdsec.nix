@@ -51,7 +51,7 @@ let
               online_client.credentials_path = "/var/lib/crowdsec/online_api_credentials.yaml";
             };
             cscli = {
-              hub_branch = "6d40b5a07df05b971f9678fdbca63c2ac4432109";
+              hub_branch = "76e7b63c4c0d221735594daf6e7d73d73a27ba7a";
               __hub_url_template__ = "https://raw.githubusercontent.com/crowdsecurity/hub/%s/%s";
             };
           };
