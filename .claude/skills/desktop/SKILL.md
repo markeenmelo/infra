@@ -1,6 +1,6 @@
 ---
 name: desktop
-description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: Omarchy-style design, the palette Noctalia holds at runtime, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,claude,wifi,printing,odyssey,bitwarden,theme,gaming,zen,zed,herdr,herdr-core,rex,neovim,shell,home,git}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
+description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: Omarchy-style design, the palette Noctalia holds at runtime, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,claude,wifi,printing,odyssey,bitwarden,theme,gaming,zen,zed,ghostty,zellij,rex,neovim,shell,home,git}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
 ---
 
 # Desktop
@@ -26,16 +26,16 @@ its own default, and a palette picked in its wallpaper panel
 the next pick, which Noctalia keeps in `~/.local/state/noctalia/settings.toml`. Its mode (`noctalia msg
 theme-mode-set dark|light|auto`) picks the palette's dark or light variant and the system color
 scheme, which GTK, Qt, Zed and Zen follow. Its templates carry
-the palette to Umbriel ([umbriel.nix](../../../modules/umbriel.nix)), GTK and Qt (noctalia.nix), Herdr
-(herdr.nix), Zed ([zed.nix](../../../modules/zed.nix)), Neovim ([neovim.nix](../../../modules/neovim.nix)), Zen ([zen.nix](../../../modules/zen.nix)), Claude Code ([claude.nix](../../../modules/claude.nix)), Vesktop
+the palette to Umbriel ([umbriel.nix](../../../modules/umbriel.nix)), GTK and Qt (noctalia.nix), Ghostty ([ghostty.nix](../../../modules/ghostty.nix)),
+Zellij ([zellij.nix](../../../modules/zellij.nix)), Zed ([zed.nix](../../../modules/zed.nix)), Neovim ([neovim.nix](../../../modules/neovim.nix)), Zen ([zen.nix](../../../modules/zen.nix)), Claude Code ([claude.nix](../../../modules/claude.nix)), Vesktop
 ([desktop.nix](../../../modules/desktop.nix)) and MangoHud ([gaming.nix](../../../modules/gaming.nix)): each template writes its own file, which the app's Nix-managed config includes
-(Umbriel's `include.optional`, `gtk.css`, qtct's `color_scheme_path`, Herdr's `noctalia` theme, Zed's `Noctalia Dark` and `Noctalia Light`,
+(Umbriel's `include.optional`, `gtk.css`, qtct's `color_scheme_path`, Ghostty's and Zellij's `noctalia` themes, Zed's `Noctalia Dark` and `Noctalia Light`,
 Neovim's `matugen` module, Claude Code's `Noctalia` theme, picked once in `/theme`, Zen's `userChrome.css` and `userContent.css` imports, Vesktop's `noctalia.css`), so no template script edits an app's config, except MangoHud's, which reads one file with no include, so its template writes that whole file from gaming.nix's settings;
 none of the community templates' `apply.sh` runs. Neovim's template is neovim.nix's own, since Neovim runs it as code: no pin supplies code an app runs. It reloads on
 the template's `SIGUSR1` and falls back to its own Everforest where no template ran; Zen and MangoHud take a switch on their next start, and Vesktop at once, since Vencord reloads a theme file that changes. Vesktop's template ([vesktop-noctalia.css](../../../assets/vesktop-noctalia.css)) is Stylix's Discord color theme with Noctalia's
 color placeholders, kept with its license, since the community Discord templates import unpinned CSS from the web into the signed-in page. Telegram is the exception to an included file: its pinned template writes `~/.config/telegram-desktop/themes/noctalia.tdesktop-theme`, which Telegram reads only when imported through its theme settings, so a palette switch reaches it on the next import. Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
 community template is read from the `noctalia-templates` pin instead, as a user template. The command-line tools in [shell.nix](../../../modules/shell.nix) (fzf, starship, vivid, bat, delta, btop, lazygit, yazi) take the terminal's
-ANSI colors, which Herdr gets from Noctalia, and a tool added later does too, never a fixed palette; yazi's file icons, whose colors are fixed in its preset, take the text color.
+ANSI colors, which Ghostty and Rex Rune get from Noctalia, and a tool added later does too, never a fixed palette; yazi's file icons, whose colors are fixed in its preset, take the text color.
 Websites follow only Noctalia's mode: Zen passes the system color scheme to sites with their own dark mode, and Dark Reader
 ([zen.nix](../../../modules/zen.nix)) darkens the rest. It takes no settings from policies, so its Automation is set to the system color
 scheme once by hand, after which it is off in light mode. Nothing recolors pages from the palette: Pywalfox needs Zen's
@@ -52,11 +52,13 @@ one Noctalia renders under `~/.cache/noctalia/spicetify`, which the extension re
 page: anything running as `marcos` can act as the Spotify session, as it already could by reading `~/.config/spotify`; the
 extension adds no isolation beyond the user account.
 
-The terminal is the Herdr desktop app ([herdr.nix](../../../modules/herdr.nix)), on
-`Mod + Return`: it takes the `noctalia` theme its template writes
-and its fonts from herdr.nix, merged into its own `settings.json` at activation so the app can still write that file. Every host the
-operator logs in to, and the agents guest, carries herdr-core and lingers `marcos`, so the app adds it as a machine over
-SSH and its terminals outlive the connection. Those hosts also run `marcos`'s Rex server, the Rex flake's Home Manager `services.rex` (`homeManager.rex`), started at boot because the Rex Rune client, from the `rex-rune` pin, only attaches to a running one, which it reaches over the same SSH by forwarding to its socket. Its unit gains an `ExecCondition` that skips it while a server answers and unsets the session's `__NIXOS_SET_ENVIRONMENT_DONE` and `__HM_SESS_VARS_SOURCED`, which would keep Rex shells from adding the Home Manager profile to `PATH`; the flake's NixOS `sshGuard` already covers SSH, so the Home Manager one is off. A server keeps only `~/.local/state/rex` (Rex's sessions) of `marcos`'s home across the rollback, a desktop the whole home. The Rex flake's login server
+`Mod + Return` opens Rex Rune, the Rex client from the `rex-rune` pin, whose `Noctalia` theme ([rex.nix](../../../modules/rex.nix)) its template writes to `themes/` and is picked once in its theme settings, so a palette switch reaches it when the picker is reopened or the app restarts; Ghostty ([ghostty.nix](../../../modules/ghostty.nix)) is the
+plain terminal, from the launcher, with Zellij ([zellij.nix](../../../modules/zellij.nix)) for panes, which never starts on its own
+(`enableZshIntegration` off). Ghostty includes the colors its template writes as an optional `config-file`, so a missing file
+before the first palette pick fails neither Home Manager's `+validate-config` nor Ghostty's start; the template is the
+repository's own since Noctalia's built-in one appends to Ghostty's config, and Ghostty reloads it on the template's `SIGUSR2`; Zellij takes the `noctalia`
+theme the pinned community template writes, which a new session reads. Every host the operator logs in to, and the agents
+guest, lingers `marcos` ([rex.nix](../../../modules/rex.nix)) and runs `marcos`'s Rex server, the Rex flake's Home Manager `services.rex` (`homeManager.rex`), started at boot because the Rex Rune client, from the `rex-rune` pin, only attaches to a running one, which it reaches over the same SSH by forwarding to its socket. Its unit gains an `ExecCondition` that skips it while a server answers and unsets the session's `__NIXOS_SET_ENVIRONMENT_DONE` and `__HM_SESS_VARS_SOURCED`, which would keep Rex shells from adding the Home Manager profile to `PATH`; the flake's NixOS `sshGuard` already covers SSH, so the Home Manager one is off. A server keeps only `~/.local/state/rex` (Rex's sessions) of `marcos`'s home across the rollback, a desktop the whole home. The Rex flake's login server
 ([rex.nix](../../../modules/rex.nix)) hands that same server to the operator's untagged tailnet devices (PocketRex's own node on the phone) through Tailscale Serve on `fleet.rexPort`. Zed's settings file is
 immutable; its extensions, language servers and keymaps are declared in zed.nix. Neovim is nvf's build (the `nvf` pin), its plugins, language servers and formatters declared in neovim.nix; it formats on save only through conform with the formatter treefmt uses for that language, never a language server's (`lsp_format = 'never'`), and `mkForce` resets nixfmt's and stylua's `args`, which nvf derives from the buffer's indent, to their defaults as treefmt runs them, so a save never fights `nix fmt`. Its app name stays `nvim`, so the user config Noctalia writes into is still `~/.config/nvim`, and its process is the wrapper's `.nvim-wrapped`, which the template's `SIGUSR1` targets. Home Manager's `base`
 holds zsh, the prompt and the everyday command-line tools ([shell.nix](../../../modules/shell.nix),
@@ -76,6 +78,8 @@ Rex or SSH session names the kind of machine it is on; Zed, a GUI app, is the de
   Notifications and on-screen displays sit at 92% ([noctalia.nix](../../../modules/noctalia.nix)) and Noctalia's floating panels on its `soft` transparency, each blurred
   behind. Floating windows and Noctalia's popups and panels cast Umbriel's and Noctalia's stock drop shadow; the bar,
   flush with the screen edge, casts none, and tiled windows never shadow each other.
+- **Floating:** Bitwarden and the Zen Bitwarden extension's popped-out window open floating; every other window
+  tiles ([umbriel.nix](../../../modules/umbriel.nix)).
 - **Quick terminal:** none: Umbriel's scratchpad is unused, the stock binds parked in
   [umbriel.nix](../../../modules/umbriel.nix).
 - **Launcher:** `Mod + Space` or the bar's launcher button, on the Linux laptops only; Umbriel's stock tap on `Mod` is parked

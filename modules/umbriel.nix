@@ -60,7 +60,8 @@
       panel = action: "${lib.getExe osConfig.programs.umbriel.package} msg output-${action} eDP-1";
       translucent = [
         "^dev\\.noctalia\\.luciole$"
-        "^herdr-app$"
+        "^dev\\.shuv\\.rex-rune$"
+        "^com\\.mitchellh\\.ghostty$"
       ];
     in
     {
@@ -137,6 +138,17 @@
                 };
                 opacity = 0.985;
               }
+              {
+                match.app_id = "^[Bb]itwarden$";
+                default_floating = true;
+              }
+              {
+                match = {
+                  app_id = "^zen";
+                  title = "^Extension: \\(Bitwarden";
+                };
+                default_floating = true;
+              }
             ];
           }
           {
@@ -148,7 +160,7 @@
             };
             keybinds = {
               "Mod+Return" = {
-                action = spawn pkgs.herdr-desktop;
+                action = spawn inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.default;
                 repeat = false;
               };
               "Mod+B" = spawn config.programs.zen-browser.package;

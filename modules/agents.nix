@@ -16,7 +16,6 @@ let
     claude-agent
     grok
     git
-    herdr-core
     home-manager
     rex
     ;
@@ -72,7 +71,6 @@ let
         claude-agent
         grok
         git
-        herdr-core
         rex
       ];
       system.stateVersion = "26.05";
@@ -431,7 +429,6 @@ in
       scope = lib.concatStringsSep " " (
         map (builtins.hashFile "sha256") [
           ./agents.nix
-          ./herdr-core.nix
           ./rex.nix
           ./_agent-keys.nix
           ./_operator-key.nix

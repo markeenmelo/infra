@@ -17,6 +17,7 @@ in
 
   config.flake.modules.nixos.rex = {
     imports = [ inputs.rex.nixosModules.default ];
+    users.users.marcos.linger = true;
     services.rex.loginServer = {
       enable = true;
       accounts.marcos.principals = [ operator ];
@@ -72,8 +73,45 @@ in
   config.flake.modules.homeManager.base.imports = [ config.flake.modules.homeManager.rex ];
 
   config.flake.modules.homeManager.desktop =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
+    let
+      color = role: ''"{{colors.${role}.default.hex}}"'';
+      ansi =
+        lib.concatMap
+          (
+            tone:
+            map (hue: color "terminal_${tone}_${hue}") [
+              "black"
+              "red"
+              "green"
+              "yellow"
+              "blue"
+              "magenta"
+              "cyan"
+              "white"
+            ]
+          )
+          [
+            "normal"
+            "bright"
+          ];
+    in
     {
       home.packages = [ inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+      programs.noctalia.settings.theme.templates.user.rex-rune = {
+        input_path = pkgs.writeText "rex-rune-noctalia" ''
+          name = "Noctalia"
+          ground = ${color "terminal_background"}
+          ink = ${color "terminal_foreground"}
+          accent = ${color "primary"}
+          danger = ${color "error"}
+          terminal_selection = ${color "terminal_selection_bg"}
+
+          [terminal]
+          cursor = ${color "terminal_cursor"}
+          ansi = [${lib.concatStringsSep ", " ansi}]
+        '';
+        output_path = "$XDG_CONFIG_HOME/rex-rune/themes/noctalia.toml";
+      };
     };
 }
