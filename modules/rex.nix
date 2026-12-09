@@ -98,6 +98,43 @@ in
     in
     {
       home.packages = [ inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+      xdg.configFile."rex-rune/shortcuts.json".text =
+        let
+          bind =
+            keys: action: args:
+            {
+              keys = "ctrl+a>${keys}";
+              inherit action;
+            }
+            // lib.optionalAttrs (args != null) { inherit args; };
+          directions = {
+            h = "left";
+            j = "down";
+            k = "up";
+            l = "right";
+          };
+        in
+        builtins.toJSON {
+          shortcuts = [
+            (bind "ctrl+a" "pane.send_key" { key = "ctrl+a"; })
+            (bind "v" "pane.split" { direction = "right"; })
+            (bind "[Minus]" "pane.split" { direction = "down"; })
+            (bind "c" "client.tab.new" null)
+            (bind "n" "client.tab.next" null)
+            (bind "p" "client.tab.previous" null)
+            (bind "[Comma]" "client.tab.rename" null)
+            (bind "o" "pane.focus_next" null)
+            (bind "x" "pane.close" null)
+            (bind "z" "pane.zoom" null)
+            (bind "[BracketLeft]" "pane.copy_mode" null)
+            (bind "s" "session.switch" null)
+          ]
+          ++ lib.mapAttrsToList (key: direction: bind key "pane.focus" { inherit direction; }) directions
+          ++ lib.mapAttrsToList (
+            key: direction: bind "shift+${key}" "pane.resize" { inherit direction; }
+          ) directions
+          ++ map (index: bind (toString index) "client.tab.goto" { inherit index; }) (lib.range 1 9);
+        };
       programs.noctalia.settings.theme.templates.user.rex-rune = {
         input_path = pkgs.writeText "rex-rune-noctalia" ''
           name = "Noctalia"
