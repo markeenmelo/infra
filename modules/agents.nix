@@ -17,6 +17,7 @@ let
     grok
     git
     herdr-core
+    home-manager
     rex
     ;
   hm = config.flake.modules.homeManager;
@@ -66,7 +67,7 @@ let
     in
     {
       imports = [
-        inputs.home-manager.nixosModules.home-manager
+        home-manager
         inputs.paseo.nixosModules.paseo
         claude-agent
         grok
@@ -201,12 +202,6 @@ let
         openssh.authorizedKeys.keys = [ (import ./_operator-key.nix) ];
       };
       home-manager = {
-        backupFileExtension = "backup";
-        overwriteBackup = true;
-        # shortcut: Home Manager master trails nixpkgs unstable after a branch-off and warns on every evaluation; drop once their versions match again
-        sharedModules = [ { home.enableNixpkgsReleaseCheck = false; } ];
-        useGlobalPkgs = true;
-        useUserPackages = true;
         users.marcos =
           {
             config,
