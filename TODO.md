@@ -13,10 +13,11 @@ Work the operator wants done. An item leaves this file in the pull request that 
 - **Cleanup:** simplify the code for clarity and reuse.
 - **Agents guest without Perl activation:** the guest moves to the `/etc` overlay and userborn,
   as `storage` gives the hosts.
-- **nixos-init:** after userborn, `system.nixos-init.enable` replaces activation scripts, which it
-  ignores. First move `generate-age-key` ([secrets.nix](modules/secrets.nix)) and the `dix` diff
-  ([deploy.nix](modules/deploy.nix)) into systemd units, and settle microvm.nix's
-  `microvm-update-check` on bastion.
+- **nixos-init:** boot the `nixos-init` entry on thinkpad and inspiron
+  ([nixos-init.nix](modules/nixos-init.nix)), then decide. Adopting it means moving
+  `generate-age-key` ([secrets.nix](modules/secrets.nix)) and the `dix` diff
+  ([deploy.nix](modules/deploy.nix)) into systemd units, since it ignores activation scripts, and
+  settling microvm.nix's `microvm-update-check` on bastion.
 - **rustic:** evaluate replacing restic once a NixOS module for it exists ([NixOS/nixpkgs#373042](https://github.com/NixOS/nixpkgs/pull/373042)); it is no drop-in package for `services.restic` (no `unlock`, `--files-from`, `--exclude-file` or `--retry-lock`, and it reads `RUSTIC_*`, not `RESTIC_*`), and upstream ships no flake.
 - **evix and cade:** evaluate each.
 - **Stable servers:** once NixOS 26.11 is released and Home Manager has a `release-26.11` branch, bastion and edge follow a `nixpkgs-stable` pin on `nixos-26.11`, their guests and Home Manager with them, while the workstations and inspiron stay on unstable; the nix skill's one-nixpkgs rule changes with it.
