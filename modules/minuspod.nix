@@ -16,8 +16,8 @@ in
       };
       users.groups.minuspod.gid = uid;
       virtualisation.oci-containers.containers.minuspod = {
-        # 2.104.13-cpu, linux/amd64
-        image = "docker.io/ttlequals0/minuspod@sha256:7760269fc921803527465769dcb146241a3f12d7a70307df8d361bf908571b16";
+        # 2.104.14-cpu, linux/amd64
+        image = "docker.io/ttlequals0/minuspod@sha256:575ae0feeb71ed1eb5234289de34cfa4662aae091d013aea70b1214cddd5c250";
         user = "${toString uid}:${toString uid}";
         environment = {
           TZ = config.time.timeZone;
