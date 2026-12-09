@@ -74,8 +74,11 @@ in
           "dev.tty.ldisc_autoload" = 0;
           "dev.tty.legacy_tiocsti" = 0;
           "net.ipv4.tcp_rfc1337" = 1;
+          "vm.swappiness" = 180;
+          "vm.page-cluster" = 0;
         };
       };
+      zramSwap.enable = true;
       security.protectKernelImage = true;
       systemd.coredump.settings.Coredump.Storage = "none";
       environment = {

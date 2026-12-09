@@ -56,7 +56,7 @@
       };
       systemd.tmpfiles.settings.journal."/persist/var/log/journal".R = { };
       security.lockKernelModules = true;
-      # shortcut: the modules edge's firewall, Tailscale and the CrowdSec bouncer load at runtime, add one here and deploy with --boot then reboot when a unit fails on a module that cannot load, since the lock holds until reboot
+      # shortcut: the modules edge's firewall, Tailscale, the CrowdSec bouncer and zram load at runtime, add one here and deploy with --boot then reboot when a unit fails on a module that cannot load, since the lock holds until reboot
       boot.kernelModules = [
         "nft_chain_nat"
         "nft_compat"
@@ -69,6 +69,7 @@
         "xt_tcpudp"
         "tcp_diag"
         "udp_diag"
+        "zram"
       ];
       system.stateVersion = "26.11";
     };

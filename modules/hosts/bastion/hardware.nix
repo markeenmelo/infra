@@ -60,6 +60,7 @@
           CPUWeight = 20;
           MemoryHigh = "27%";
           MemoryMax = "30%";
+          MemorySwapMax = 0;
           OOMPolicy = "continue";
           OOMScoreAdjust = 500;
         };
