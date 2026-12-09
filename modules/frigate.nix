@@ -30,6 +30,32 @@ in
       ) secrets;
     in
     {
+      nixpkgs.overlays = [
+        (_: prev: {
+          frigate =
+            let
+              # shortcut: grain's test_execution_summary_with_logging fails at the pinned nixpkgs, leaving keras (tensorflow.keras) uncached; drop once cache.nixos.org has grain
+              python313Packages = prev.python313Packages.overrideScope (
+                _: super: {
+                  grain = super.grain.overridePythonAttrs (old: {
+                    disabledTests = old.disabledTests ++ [ "test_execution_summary_with_logging" ];
+                  });
+                }
+              );
+            in
+            # shortcut: pybind11 3.1.0 runs keep_alive before overload matching (pybind11#6183), breaking ov.Tensor(type, shape); drop once nixpkgs ships a fixed pybind11
+            (prev.frigate.override { inherit python313Packages; }).overrideAttrs (old: {
+              disabledTests = old.disabledTests ++ [ "test_catastrophic_pattern_is_time_bounded" ];
+              postPatch = old.postPatch + ''
+                substituteInPlace frigate/detectors/detection_runners.py \
+                  --replace-fail "ov.Tensor(input_element_type, input_shape)" \
+                    "ov.Tensor(np.zeros(tuple(input_shape), dtype=input_element_type.to_dtype()))" \
+                  --replace-fail "ov.Tensor(input_element_type, input_data.shape)" \
+                    "ov.Tensor(np.zeros(input_data.shape, dtype=input_element_type.to_dtype()))"
+              '';
+            });
+        })
+      ];
       # the ids that own scratch/frigate, allocated by the old generation
       users.users.frigate.uid = 968;
       users.groups.frigate.gid = 964;
@@ -52,17 +78,6 @@ in
       services = {
         frigate = {
           enable = true;
-          # shortcut: pybind11 3.1.0 runs keep_alive before overload matching (pybind11#6183), breaking ov.Tensor(type, shape); drop once nixpkgs ships a fixed pybind11
-          package = pkgs.frigate.overrideAttrs (old: {
-            disabledTests = old.disabledTests ++ [ "test_catastrophic_pattern_is_time_bounded" ];
-            postPatch = old.postPatch + ''
-              substituteInPlace frigate/detectors/detection_runners.py \
-                --replace-fail "ov.Tensor(input_element_type, input_shape)" \
-                  "ov.Tensor(np.zeros(tuple(input_shape), dtype=input_element_type.to_dtype()))" \
-                --replace-fail "ov.Tensor(input_element_type, input_data.shape)" \
-                  "ov.Tensor(np.zeros(input_data.shape, dtype=input_element_type.to_dtype()))"
-            '';
-          });
           hostname = "frigate.${domain}";
           vaapiDriver = "iHD";
           preCheckConfig = "export FRIGATE_TAPO_MAIN=rtsp://127.0.0.1:554/main FRIGATE_TAPO_SUB=rtsp://127.0.0.1:554/sub";

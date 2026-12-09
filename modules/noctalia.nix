@@ -98,8 +98,7 @@
           name = "${prefix}-${name}";
           path = "${dir}/${name}";
         }) (builtins.readDir dir);
-      dirs =
-        dir: lib.attrNames (lib.filterAttrs (_: type: type == "directory") (builtins.readDir dir));
+      dirs = dir: lib.attrNames (lib.filterAttrs (_: type: type == "directory") (builtins.readDir dir));
       wallpapersDir = "${config.xdg.userDirs.pictures}/wallpapers";
       link =
         source: palettes:

@@ -33,7 +33,7 @@ not open connections into the IoT and kids LANs, and forwards into them only fro
 ([networking.nix](../../../modules/hosts/bastion/networking.nix)).
 [power.nix](../../../modules/hosts/bastion/power.nix) puts every PCI device but the NIC under runtime power management and sets the
 two sysctls powertop would (no NMI watchdog, 15 s writeback); SATA link power comes from `ahci.mobile_lpm_policy`, and USB devices stay awake by default.
-The IT8613 watchdog (out-of-tree `it87`) is armed by systemd, so the firmware watchdog stays off;
+The IT8613's sensors come from the out-of-tree `it87` ([hardware.nix](../../../modules/hosts/bastion/hardware.nix)); its watchdog (in-tree `it87_wdt`) is armed by systemd, so the firmware watchdog stays off;
 the UPS hooks drop to the power-saver profile on battery and cut UPS output after the pools
 unmount. The front-panel LEDs ([leds.nix](../../../modules/hosts/bastion/leds.nix), out-of-tree
 `led-ugreen` on the SMBus) show power, uplink and disk presence only, never activity: each blink
