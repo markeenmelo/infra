@@ -39,7 +39,10 @@ in
         openssh.authorizedKeys.keys = [ (import ./_operator-key.nix) ];
       };
       home-manager.users.marcos = {
-        imports = [ homeManager.base ];
+        imports = [
+          homeManager.dev
+          homeManager.base
+        ];
         home.stateVersion = config.system.stateVersion;
       };
       services.openssh.settings.AllowUsers = [ "marcos" ];

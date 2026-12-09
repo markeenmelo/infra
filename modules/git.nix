@@ -9,7 +9,7 @@ in
     enable = true;
     config = { inherit user; };
   };
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.dev =
     { pkgs, ... }:
     {
       home.packages = [ pkgs.tea ];

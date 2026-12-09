@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.dev =
     { lib, pkgs, ... }:
     {
       imports = [ inputs.nvf.homeManagerModules.default ];

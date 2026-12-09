@@ -1,6 +1,6 @@
 { inputs, self, ... }:
 {
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.dev =
     { config, ... }:
     {
       home.sessionVariables.SOPS_AGE_KEY_FILE = "${config.xdg.configHome}/sops/age/keys.txt";
