@@ -17,7 +17,13 @@ The host table and where each builds are in [README.md](../../../README.md#hosts
 | [inspiron.md](inspiron.md) | Ian's Minecraft laptop: disk, Plasma session, Kids network | `modules/hosts/inspiron/`, `kid-desktop.nix` |
 
 Every host runs `storage` ([storage.nix](../../../modules/storage.nix)), which `base` imports: a btrfs
-root on LUKS, rolled back at every boot, with state preserved under `/persist`.
+root on LUKS, rolled back at every boot, with state preserved under `/persist`. Activation runs no
+Perl: `/etc` is an overlay and userborn makes the accounts, their files under the preserved
+`/var/lib/nixos`. A host still on Perl activation moves with `deploy HOST --boot` and a reboot:
+a live switch would mount the overlay over the running `/etc` and hide what Preservation binds
+there, the SSH host key and machine-id among them, so storage's `etc-overlay` pre-switch check
+refuses `switch` and `test` until `/etc` is an overlay. The `storage-userborn-migration` check
+proves the refusal and that account ids survive the move.
 
 [fwupd.nix](../../../modules/fwupd.nix) runs fwupd on bastion, thinkpad, beast and inspiron, not edge, whose firmware is
 Oracle's. Bastion, thinkpad, beast and inspiron boot Limine with their own Secure Boot keys (the `secure-boot` module, [secure-boot.nix](../../../modules/secure-boot.nix): signing on, sbctl, `/var/lib/sbctl` carried and preserved), so nixpkgs' Limine module signs fwupd's EFI

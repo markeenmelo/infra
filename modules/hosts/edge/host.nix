@@ -36,7 +36,6 @@
                 iifname "${config.services.tailscale.interfaceName}" icmp type echo-request accept
               '';
             };
-            services.userborn.passwordFilesLocation = "/var/lib/nixos";
           }
         )
       ];

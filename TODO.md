@@ -13,11 +13,8 @@ Work the operator wants done. An item leaves this file in the pull request that 
 - **Cleanup:** simplify the code for clarity and reuse.
 - **MongoDB environment:** a devenv/tack environment with MongoDB.
 - **nixos-core:** re-evaluate adopting it; it cannot run beside the etc overlay and userborn.
-- **Activation without Perl:** once the `storage-userborn-migration` check passes, `storage` turns
-  on the `/etc` overlay and userborn for every host, replacing edge's own lines. Each host moves
-  with `deploy HOST --boot` and a reboot, never a live switch, in the order inspiron, thinkpad,
-  beast, bastion; after each, a password login and `sudo` are checked. The agents guest follows
-  later.
+- **Agents guest without Perl activation:** the guest moves to the `/etc` overlay and userborn,
+  as `storage` gives the hosts.
 - **nixos-init:** after userborn, `system.nixos-init.enable` replaces activation scripts, which it
   ignores. First move `generate-age-key` ([secrets.nix](modules/secrets.nix)) and the `dix` diff
   ([deploy.nix](modules/deploy.nix)) into systemd units, and settle microvm.nix's

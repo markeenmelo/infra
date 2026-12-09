@@ -24,9 +24,9 @@ the initrd for more than the host has. Once booted the host refuses to load furt
 kernel modules ([host.nix](../../../modules/hosts/edge/host.nix)), so root there cannot add one. It
 also stays off the hypervisor's vsock channel, where systemd would otherwise serve SSH in any VM
 past the firewall: the server role turns that off and the host blacklists the transport. It carries
-no Perl: `/etc` is an overlay and userborn makes the accounts, their files under the preserved
-`/var/lib/nixos`, a layout the `storage-perlless` check boots; bastion cannot follow, since sanoid
-and Immich's ExifTool are Perl. It keeps no log on disk either: the journal lives in memory and Loki on
+no Perl at all: nixpkgs' perlless profile fails the build on any Perl in its closure, a layout the
+`storage-perlless` check boots. The other hosts share only its Perl-free activation, since Steam,
+the desktops' xdg-utils, sanoid and Immich's ExifTool pull Perl in. It keeps no log on disk either: the journal lives in memory and Loki on
 bastion is the record ([services: monitoring](../services/monitoring.md)), so what was not shipped before a
 reboot is lost and a failed boot is read from the provider's console history.
 

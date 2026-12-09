@@ -63,7 +63,6 @@ let
         enable = true;
         efiInstallAsRemovable = true;
       };
-      services.userborn.passwordFilesLocation = "/var/lib/nixos";
       users = {
         users.probe = {
           isSystemUser = true;
@@ -105,12 +104,9 @@ let
           retired = lib.mkIf (!config.isSpecialisation) { };
         };
       };
+      system.etc.overlay.enable = lib.mkIf (!config.isSpecialisation) (lib.mkForce false);
+      services.userborn.enable = lib.mkIf (!config.isSpecialisation) (lib.mkForce false);
       specialisation.userborn.configuration = {
-        system.etc.overlay.enable = true;
-        services.userborn = {
-          enable = true;
-          passwordFilesLocation = "/var/lib/nixos";
-        };
         users = {
           users.fresh = {
             isSystemUser = true;
@@ -184,6 +180,9 @@ in
         machine.succeed("install -d -o probe -g probe /var/lib/probe/owned")
         machine.succeed("echo kept > /etc/probe/connection")
         machine_id = machine.succeed("cat /etc/machine-id")
+        status, output = machine.execute("$(readlink -f /run/current-system/specialisation/userborn)/bin/switch-to-configuration test 2>&1")
+        assert status != 0 and "/etc is not an overlay yet" in output, f"the etc-overlay check did not refuse a live switch: {output}"
+        machine.fail("findmnt --types overlay /etc")
         machine.succeed(
           "$(readlink -f /run/current-system/specialisation/userborn)/bin/switch-to-configuration boot"
         )
@@ -211,6 +210,7 @@ in
     {
       config,
       lib,
+      pkgs,
       utils,
       ...
     }:
@@ -235,6 +235,21 @@ in
       config = {
         disko.devices.disk.os.content = layout lib btrfs;
         fileSystems."/persist".neededForBoot = true;
+        system.etc.overlay.enable = true;
+        system.preSwitchChecks.etc-overlay = lib.mkIf config.system.etc.overlay.enable ''
+          case "$2" in
+            switch | test)
+              ${lib.getExe' pkgs.util-linux "findmnt"} --types overlay /etc > /dev/null || {
+                echo "/etc is not an overlay yet: deploy this host with --boot, then reboot" >&2
+                exit 1
+              }
+              ;;
+          esac
+        '';
+        services.userborn = {
+          enable = true;
+          passwordFilesLocation = "/var/lib/nixos";
+        };
         services.btrfs.autoScrub = {
           enable = true;
           fileSystems = [ "/persist" ];
