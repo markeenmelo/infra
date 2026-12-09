@@ -27,6 +27,10 @@
       };
       services = {
         hardware.bolt.enable = true;
+        fprintd = {
+          enable = true;
+          enablePam = false;
+        };
         udev = {
           extraHwdb = ''
             battery:BAT0:*:dmi:*
@@ -106,6 +110,10 @@
       preservation.preserveAt."/persist".directories = [
         "/var/lib/boltd"
         "/var/lib/power-profile-ac"
+        {
+          directory = "/var/lib/fprint";
+          mode = "0700";
+        }
       ];
       home-manager.users.marcos.programs.umbriel.settings.output =
         let

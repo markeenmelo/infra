@@ -26,3 +26,11 @@ the tailnet exit node, whose policy route outranks the tunnel's, and signs in th
 `seneca-vpn down` disconnects; it and a failed `up` rerun `tailscale-exit-node`. A restart of
 `tailscaled-set`, as a switch does, also reruns it under a live tunnel; clear the exit node again with
 `tailscale set --exit-node=`.
+
+## Fingerprint
+
+fprintd runs with its PAM module off ([hardware.nix](../../../modules/hosts/thinkpad/hardware.nix)): Noctalia's lock screen
+reads the reader itself over D-Bus and checks the password through the `login` PAM service, so `pam_fprintd` in that
+service would hold every password unlock until its timeout (Noctalia issue 3277). The greeter, sudo and polkit stay
+password-only. Prints live in `/var/lib/fprint`, persisted; `fprintd-enroll` as `marcos` adds one, and
+`fprintd-list marcos` shows them.
