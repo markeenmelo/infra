@@ -18,6 +18,7 @@
     "nix-minecraft": "github:Infinidoge/nix-minecraft",
     "nixflix": "github:kiriwalawren/nixflix",
     "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "noctalia": "github:noctalia-dev/noctalia",
     "noctalia-plugins": "github:noctalia-dev/community-plugins",
     "noctalia-templates": "github:noctalia-dev/community-templates",
     "nvf": "github:NotAShelf/nvf",
@@ -223,6 +224,17 @@
     "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
     "lastModified": 1796087880,
     "public": true
+  },
+  "noctalia": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "noctalia",
+    "rev": "e0a4374110154eda3c0d012f70a4e375f0f33a27",
+    "narHash": "sha256-cYii5OGvs1KscSM72T1zr0BuTxSM6OyaRiGtIzCTwxs=",
+    "lastModified": 1796736917,
+    "public": true,
+    "tag": "v5.7.0",
+    "version": "5.7.0"
   },
   "noctalia-plugins": {
     "type": "github",

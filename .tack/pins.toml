@@ -80,6 +80,10 @@ follows = { nixpkgs = "nixpkgs" }
 url = "github:noctalia-dev/umbriel"
 tag = "v{version}"
 
+[inputs.noctalia]
+url = "github:noctalia-dev/noctalia"
+tag = "v{version}"
+
 [inputs.spicetify-nix]
 url = "github:Gerg-L/spicetify-nix"
 follows = { nixpkgs = "nixpkgs" }
