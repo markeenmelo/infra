@@ -65,7 +65,7 @@ locals {
   }, var.fleet.hosts)
   admin_clients = concat(var.fleet.operators, ["grafite"])
   nix_cache     = ["bastion:${var.fleet.ports.nix_cache}", "bastion:${var.fleet.ports.garage}"]
-  rex           = [for dst in ["bastion", "tag:admin-client", "tag:kid", "tag:agent"] : "${dst}:${var.fleet.ports.rex}"]
+  rex           = [for dst in ["bastion", "edge", "tag:admin-client", "tag:kid", "tag:agent"] : "${dst}:${var.fleet.ports.rex}"]
   operators     = var.fleet.operators
   enrollment = merge({ for host in var.fleet.operators : host => ["tag:admin-client"] }, {
     edge     = ["tag:server"]
@@ -103,7 +103,7 @@ locals {
     grants = concat([for host, ports in local.telemetry : { src = [host], dst = ["bastion"], ip = [for port in ports : "tcp:${port}"] }], [
       { src = ["tag:admin-client"], dst = ["tag:server", "tag:admin-client", "tag:agent", "tag:kid"], ip = ["tcp:22"] },
       { src = ["tag:admin-client"], dst = ["tag:agent"], ip = ["tcp:${var.fleet.ports.paseo}"] },
-      { src = ["markeenmelo@github"], dst = ["bastion", "tag:admin-client", "tag:kid", "tag:agent"], ip = ["tcp:${var.fleet.ports.rex}"] },
+      { src = ["markeenmelo@github"], dst = ["bastion", "edge", "tag:admin-client", "tag:kid", "tag:agent"], ip = ["tcp:${var.fleet.ports.rex}"] },
       { src = ["tag:agent"], dst = ["bastion"], ip = ["tcp:443", "tcp:${var.fleet.ports.agents_grafana}"] },
       { src = ["edge"], dst = ["bastion"], ip = ["tcp:${var.fleet.ports.public}", "tcp:${var.fleet.ports.bans}"] },
       { src = local.operators, dst = ["bastion"], ip = ["tcp:${var.fleet.ports.state}"] },

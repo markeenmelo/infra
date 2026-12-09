@@ -15,6 +15,7 @@
     module = {
       imports = with config.flake.modules.nixos; [
         server
+        operator-login
         telemetry
         unlock
         passthrough

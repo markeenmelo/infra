@@ -10,7 +10,11 @@ deploy, which is nearly all substitution from cache.nixos.org.
 The provider runs the hypervisor and can read the instance's memory, so no disk encryption hides
 a running host from it. The design answer is that nothing worth reading lives here: the host
 holds its SSH host key, its tailnet node key, the initrd host key, the sops age key and the key that reads ban
-decisions, and each only reaches what the tailnet policy grants the host. What it can see of the
+decisions, and each only reaches what the tailnet policy grants the host. `marcos` logs in too (`operator-login`, the light shell and a
+Rex server) with a password of edge's own ([login.nix](../../../modules/hosts/edge/login.nix)), so the hash here opens sudo nowhere
+else; what he types or runs in a Rex session on edge is as readable to the provider as the rest of its memory. Two ways
+lead in: SSH from `tag:admin-client` with the login key, and the Rex login server, which hands a `marcos` shell to any of the
+operator's untagged devices (the phone's PocketRex node) without that key, as on bastion; sudo still needs edge's password. What it can see of the
 traffic it carries is what any network on the path sees: addresses, the server name in the TLS
 handshake, sizes and timing. The encrypted state partition protects those at rest, in
 snapshots and volume backups. Its key derivation is capped in

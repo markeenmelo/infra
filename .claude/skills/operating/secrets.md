@@ -30,9 +30,10 @@ their consumers (`grep -rn sopsFile modules` finds the shared files' readers).
 
 - `hosts/HOST.yaml`: what only that host reads, its `tailscale-auth-key` ([tailnet.md](tailnet.md))
   first; on bastion also every app's and guest's credentials.
-- `shared/login.yaml`: `marcos`'s password hash for bastion and the workstations. Edge has no
-  `marcos` and inspiron keeps its own hash in its host file, so neither holds the hash that opens
-  sudo elsewhere.
+- `shared/login.yaml`: `marcos`'s password hash for bastion and the workstations. Edge and inspiron
+  keep their own hash, of a password of their own, in their host files
+  ([edge](../../../modules/hosts/edge/login.nix), [inspiron](../../../modules/hosts/inspiron/login.nix)),
+  so neither holds the hash that opens sudo elsewhere.
 - `shared/agents.yaml`: the hosted model credentials of the agents guest, and its scope-less
   GitHub token, which reads public repositories alone
   ([guests: agents](../guests/agents.md#credentials)); JobOps on bastion reads its Claude token too
