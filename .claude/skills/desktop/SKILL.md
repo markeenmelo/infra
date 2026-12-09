@@ -164,19 +164,10 @@ No other families. Glyph icons come from the Nerd Font, never from a second icon
   wallpaper-generated palette is picked there. Picking any other palette sets a random image from
   `~/Pictures/wallpapers/NAME/`, NAME being the palette's name as `noctalia msg color-scheme-get` prints it (`Gruvbox`,
   `Rosé Pine`), through the `colors_changed` hook in noctalia.nix. Noctalia fires that hook at login and on every light or dark switch too, so it acts only when the palette differs from the last one it saw
-  (kept in `~/.cache/noctalia/palette`), and leaves the wallpaper alone when that folder is missing or already holds the current one. Every 30 minutes a user timer (`palette-wallpaper`) moves to another image of the same folder, only while the current wallpaper is from it, so a hand-picked one stays; Noctalia fades between wallpapers in 500 ms. The images stay out of this repository
-  and the Nix store (a pin would put them in every closure and the cache); filling the folders is below.
+  (kept in `~/.cache/noctalia/palette`), and leaves the wallpaper alone when that folder is missing or already holds the current one. Every 30 minutes a user timer (`palette-wallpaper`) moves to another image of the same folder, only while the current wallpaper is from it, so a hand-picked one stays; Noctalia fades between wallpapers in 500 ms. The images come
+  from the `wallpapers` pins, about 2 GB in every desktop closure and in the cache. The Ayu and Eldritch sources have no license, and the main collection's MIT license is the repository's, not the artists'. noctalia.nix links each folder into `~/Pictures/wallpapers/NAME` (the palette-to-folder mapping is there, with Omarchy's stills merged in), so that directory is Home Manager's and holds no clone of its own. The hook sets paths under that directory, never the store's, so a pin bump leaves the saved wallpaper valid, and it matches the resolved current wallpaper against the resolved images of the palette's folder, so it holds whether Noctalia keeps the link path or resolves it, and for a linkFarm folder. The pins form the frozen tack group `palette-wallpapers`, so `nix run .#update` leaves them be; `nix run .#tack -- update palette-wallpapers` moves them.
 - **Lock screen:** the wallpaper, blurred, with the clock in NotoSans Nerd Font Propo and the password field on a
   square `base01` panel.
-
-A sparse clone of an unlicensed collection fills the folders, with links where a folder's name differs from the palette's:
-
-```sh
-git clone --filter=blob:none --sparse https://github.com/krishna4a6av/Wallpapers ~/Pictures/wallpapers
-cd ~/Pictures/wallpapers
-git sparse-checkout set Catppuccin Gruvbox Kanagawa Rosepine Everforest
-ln -s Rosepine 'Rosé Pine'
-```
 
 ## Toolkits and sound
 

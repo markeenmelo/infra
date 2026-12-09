@@ -152,3 +152,45 @@ tag = "v{version}"
 # shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
 url = "git+https://git.sr.ht/~alexdavid/jail.nix?ref=main"
 type = "fetch"
+
+[inputs.wallpapers]
+url = "github:Gandharikos/wallpapers"
+type = "fetch"
+group = "palette-wallpapers"
+frozen = "bd57b7ab983c2bb5b812e9a29c45502d5fa836ee"
+
+[inputs.eldritch-wallpapers]
+url = "github:eldritch-theme/wallpapers"
+type = "fetch"
+group = "palette-wallpapers"
+frozen = "9d414208030f83155c17fff9db5c22ad773caf5f"
+
+[inputs.eldritch-omarchy]
+url = "github:eldritch-theme/omarchy"
+type = "fetch"
+group = "palette-wallpapers"
+frozen = "714ed4420c6bc72f46b8dfc023980847169f59fe"
+
+[inputs.ayu-wallpapers]
+url = "github:Themectl/ayu"
+type = "fetch"
+group = "palette-wallpapers"
+frozen = "bdd9ff661f48fb33c0fe05dfba2cce80f96e8f40"
+
+[inputs.omarchy-ayu-dark]
+url = "github:fdidron/omarchy-ayu-dark-theme"
+type = "fetch"
+group = "palette-wallpapers"
+frozen = "419ee27040f330f74e7487f391ecca65975bac26"
+
+[inputs.omarchy-ayu-light]
+url = "github:fdidron/omarchy-ayu-light-theme"
+type = "fetch"
+group = "palette-wallpapers"
+frozen = "fca0566c4e34c750fa4c09174927d4fae17a9785"
+
+[inputs.omarchy-backgrounds]
+url = "github:omacom/omarchy-themes-backgrounds"
+type = "fetch"
+group = "palette-wallpapers"
+frozen = "9296ce85bd77913e15ec20176d72e6d57d698295"

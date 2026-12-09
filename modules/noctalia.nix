@@ -92,6 +92,66 @@
       };
       iconFile = "${config.xdg.cacheHome}/noctalia/icon-theme";
       mono = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
+      walls =
+        prefix: dir:
+        lib.mapAttrsToList (name: _: {
+          name = "${prefix}-${name}";
+          path = "${dir}/${name}";
+        }) (builtins.readDir dir);
+      dirs =
+        dir: lib.attrNames (lib.filterAttrs (_: type: type == "directory") (builtins.readDir dir));
+      wallpapersDir = "${config.xdg.userDirs.pictures}/wallpapers";
+      link =
+        source: palettes:
+        map (palette: {
+          name = "${lib.removePrefix "${config.home.homeDirectory}/" wallpapersDir}/${palette}";
+          value = { inherit source; };
+        }) palettes;
+      omarchyThemes = {
+        catppuccin = [
+          "catppuccin"
+          "catppuccin-latte"
+        ];
+        everforest = [ "everforest" ];
+        gruvbox = [ "gruvbox" ];
+        kanagawa = [ "kanagawa" ];
+        nordic = [ "nord" ];
+        rosepine = [ "rose-pine" ];
+        tokyonight = [ "tokyo-night" ];
+      };
+      family =
+        folder:
+        pkgs.linkFarm "wallpapers-${folder}" (
+          walls "collection" "${inputs.wallpapers}/wallpapers/${folder}"
+          ++ lib.concatMap (
+            theme:
+            lib.filter (wall: !lib.hasSuffix "omarchy.webp" wall.name) (
+              walls "omarchy-${theme}" "${inputs.omarchy-backgrounds}/${theme}"
+            )
+          ) (omarchyThemes.${folder} or [ ])
+        );
+      ayuWalls = pkgs.linkFarm "ayu-wallpapers" (
+        walls "themectl-dark" "${inputs.ayu-wallpapers}/wallpaper/dark"
+        ++ walls "themectl-light" "${inputs.ayu-wallpapers}/wallpaper/light"
+        ++ walls "omarchy-dark" "${inputs.omarchy-ayu-dark}/backgrounds"
+        ++ walls "omarchy-light" "${inputs.omarchy-ayu-light}/backgrounds"
+      );
+      eldritchWalls = pkgs.linkFarm "eldritch-wallpapers" (
+        lib.concatMap (
+          set:
+          lib.concatMap (
+            name:
+            let
+              path = "${inputs.eldritch-wallpapers}/wallpaper/${set}/${name}/3840x2160.png";
+            in
+            lib.optional (builtins.pathExists path) {
+              name = "${set}-${name}.png";
+              inherit path;
+            }
+          ) (dirs "${inputs.eldritch-wallpapers}/wallpaper/${set}")
+        ) (dirs "${inputs.eldritch-wallpapers}/wallpaper")
+        ++ walls "omarchy" "${inputs.eldritch-omarchy}/backgrounds"
+      );
       paletteWallpaper = pkgs.writeShellApplication {
         name = "palette-wallpaper";
         runtimeInputs = [
@@ -101,21 +161,38 @@
         text = ''
           read -r source name <<<"$(noctalia msg color-scheme-get)"
           [[ -n $name ]] || exit 0
-          dir=$(realpath -m -- "${config.xdg.userDirs.pictures}/wallpapers/$name")
-          current=$(realpath -m -- "$(noctalia msg wallpaper-get)") || current=
+          dir="${config.xdg.userDirs.pictures}/wallpapers/$name"
+          cur=$(noctalia msg wallpaper-get) || cur=
+          shopt -s nullglob nocaseglob
+          files=("$dir"/*.{jpg,jpeg,png,webp})
+          inside=
+          same=
+          if [[ -n $cur ]] && (( ''${#files[@]} )); then
+            curreal=$(realpath -m -- "$cur")
+            mapfile -t reals < <(realpath -m -- "''${files[@]}")
+            for i in "''${!files[@]}"; do
+              if [[ ''${reals[i]} == "$curreal" ]]; then
+                inside=1
+                same=''${files[i]}
+                break
+              fi
+            done
+          fi
+          if [[ -z $inside && -n $cur && ! -e $cur && $(realpath -m -- "''${cur%/*}") == "$(realpath -m -- "$dir")" ]]; then
+            inside=1
+          fi
           if [[ ''${1-} == rotate ]]; then
-            [[ $source != wallpaper && $current == "$dir"/* ]] || exit 0
+            [[ $source != wallpaper && -n $inside ]] || exit 0
           else
             state="${config.xdg.cacheHome}/noctalia/palette"
             last=$(cat -- "$state" 2>/dev/null) || last=
             mkdir -p -- "''${state%/*}"
             printf '%s\n' "$source $name" >"$state"
-            [[ -n $last && $last != "$source $name" && $source != wallpaper && $current != "$dir"/* ]] || exit 0
+            [[ -n $last && $last != "$source $name" && $source != wallpaper && -z $inside ]] || exit 0
           fi
-          shopt -s nullglob nocaseglob
           walls=()
-          for wall in "$dir"/*.{jpg,jpeg,png,webp}; do
-            [[ $wall == "$current" ]] || walls+=("$wall")
+          for wall in "''${files[@]}"; do
+            [[ $wall == "$same" ]] || walls+=("$wall")
           done
           (( ''${#walls[@]} )) || exit 0
           noctalia msg wallpaper-set "''${walls[RANDOM % ''${#walls[@]}]}"
@@ -308,6 +385,86 @@
         };
       };
       home.packages = [ pkgs.papirus-icon-theme ];
+      home.file = lib.listToAttrs (
+        link ayuWalls [
+          "Ayu"
+          "Ayu Blue"
+          "Ayu Green"
+          "Ayu Red"
+        ]
+        ++ link eldritchWalls [ "Eldritch" ]
+        ++ lib.concatLists (
+          lib.mapAttrsToList (folder: link (family folder)) {
+            catppuccin = [
+              "Catppuccin"
+              "Cattppuccin Abyssal"
+              "Catppuccin Frappe Blue"
+              "Catppuccin Frappe Green"
+              "Catppuccin Frappe Lavender"
+              "Catppuccin Frappe Mauve"
+              "Catppuccin Frappe Peach"
+              "Catppuccin Frappe Pink"
+              "Catppuccin Frappe Rosewater"
+              "Catppuccin Frappe Sapphire"
+              "Catppuccin Macchiato Blue"
+              "Catppuccin Macchiato Green"
+              "Catppuccin Macchiato Lavender"
+              "Catppuccin Macchiato Mauve"
+              "Catppuccin Macchiato Peach"
+              "Catppuccin Macchiato Pink"
+              "Catppuccin Macchiato Rosewater"
+              "Catppuccin Macchiato Sapphire"
+              "Catppuccin Mocha Blue"
+              "Catppuccin Mocha Green"
+              "Catppuccin Mocha Lavender"
+              "Catppuccin Mocha Maroon"
+              "Catppuccin Mocha Mauve-Lavender"
+              "Catppuccin Mocha Peach"
+              "Catppuccin Mocha Pink"
+              "Catppuccin Mocha Rosewater"
+              "Catppuccin Mocha Sapphire"
+            ];
+            dracula = [ "Dracula" ];
+            everforest = [
+              "Everforest"
+              "Everforest Alt"
+              "Everforest Material"
+            ];
+            gruvbox = [
+              "Gruvbox"
+              "GruvboxAlt"
+              "Gruvbox Material"
+              "Gruvbox Material Hard"
+              "Gruvbox Material Medium"
+            ];
+            kanagawa = [
+              "Kanagawa"
+              "Kanagawa Dragon"
+              "Kanagawa Kasumi"
+              "Kanagawa Paper"
+            ];
+            nordic = [
+              "Nord"
+              "Nord Aurora"
+            ];
+            rosepine = [
+              "Rosé Pine"
+              "Rose Pine Alt"
+              "Rose Pine Moon"
+              "Rose Pine Moon Alt"
+            ];
+            solarized = [
+              "Solarized"
+              "Solarized Osaka"
+            ];
+            tokyonight = [
+              "Tokyo-Night"
+              "Tokyo Night Moon"
+              "Tokyo Night Storm"
+            ];
+          }
+        )
+      );
       programs.noctalia.settings.theme.templates = {
         builtin_ids = [
           "gtk3"
