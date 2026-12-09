@@ -67,8 +67,7 @@ holds zsh, the prompt and the everyday command-line tools ([shell.nix](../../../
 [neovim.nix](../../../modules/neovim.nix)). Every host `marcos` logs in to gets `base` through
 `operator-login` ([access.nix](../../../modules/access.nix)), with zsh as the login shell, and so does the agents guest; only the
 `desktop` role (thinkpad, beast) adds `dev`. A host with `base` alone edits with plain Neovim, which `dev` turns off for nvf's,
-and its prompt starts with a yellow `srv` where a `dev` host's starts with a green `dev`, the hostname always shown, so a
-Rex or SSH session names the kind of machine it is on; Zed, a GUI app, is the desktop's ([zed.nix](../../../modules/zed.nix)).
+and the prompt always shows the hostname, so a Rex or SSH session names the machine it is on; Zed, a GUI app, is the desktop's ([zed.nix](../../../modules/zed.nix)).
 
 ## Rules
 

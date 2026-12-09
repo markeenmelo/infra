@@ -1,7 +1,5 @@
 { config, ... }:
 let
-  prompt =
-    role: "${role} $username$hostname$directory$git_branch$git_status$nix_shell$cmd_duration$character";
   bastion = config.flake.nixosConfigurations.bastion;
 in
 {
@@ -80,7 +78,7 @@ in
           enable = true;
           settings = {
             add_newline = false;
-            format = lib.mkDefault (prompt "[srv](bold yellow)");
+            format = "$username$hostname$directory$git_branch$git_status$nix_shell$cmd_duration$character";
             username.format = "[$user]($style)@";
             hostname = {
               ssh_only = false;
@@ -133,7 +131,6 @@ in
     { pkgs, ... }:
     {
       programs = {
-        starship.settings.format = prompt "[dev](bold green)";
         neovim.enable = false;
         devenv.enable = true;
         direnv = {
