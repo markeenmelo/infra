@@ -55,6 +55,8 @@
             (bind "z" "pane.zoom" null)
             (bind "[BracketLeft]" "pane.copy_mode" null)
             (bind "s" "session.switch" null)
+            (bind "shift+9" "session.previous" null)
+            (bind "shift+0" "session.next" null)
           ]
           ++ lib.mapAttrsToList (key: direction: bind key "pane.focus" { inherit direction; }) directions
           ++ lib.mapAttrsToList (
