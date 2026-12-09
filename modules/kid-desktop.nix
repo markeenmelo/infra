@@ -184,6 +184,11 @@ in
         graphics.enable = true;
         bluetooth.enable = true;
       };
+      zramSwap.enable = true;
+      boot.kernel.sysctl = {
+        "vm.swappiness" = 180;
+        "vm.page-cluster" = 0;
+      };
       security.rtkit.enable = true;
       services.pipewire = {
         enable = true;
