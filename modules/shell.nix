@@ -1,8 +1,29 @@
+{ config, ... }:
 let
   prompt =
     role: "${role} $username$hostname$directory$git_branch$git_status$nix_shell$cmd_duration$character";
+  bastion = config.flake.nixosConfigurations.bastion;
 in
 {
+  # shortcut: checks the x86_64 build of the light shell, so an aarch64-only perl dependency still reaches edge; upgrade when CI builds aarch64
+  flake.checks.${config.fleet.hosts.bastion.system}.light-shell-perlless =
+    bastion.pkgs.runCommand "light-shell-perlless" { }
+      ''
+        grep -E -- '^/nix/store/[a-z0-9]{32}-[^/]*perl' ${
+          bastion.pkgs.closureInfo {
+            rootPaths = [ bastion.config.home-manager.users.marcos.home.activationPackage ];
+          }
+        }/store-paths && status=0 || status=$?
+        case $status in
+          0)
+            echo "the light shell pulls perl, which edge's perlless profile refuses" >&2
+            exit 1
+            ;;
+          1) touch $out ;;
+          *) exit "$status" ;;
+        esac
+      '';
+
   flake.modules.homeManager.base =
     { lib, ... }:
     {
@@ -80,6 +101,7 @@ in
           withNodeJs = false;
           withPython3 = false;
           withRuby = false;
+          waylandSupport = false;
         };
         fzf.enable = true;
         vivid = {
