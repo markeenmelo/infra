@@ -11,11 +11,6 @@ Work the operator wants done. An item leaves this file in the pull request that 
 - **Workstation ricing:** a better look on the workstations.
 - **Secrets:** better handling of secrets, possibly kept in a private repository.
 - **Cleanup:** simplify the code for clarity and reuse.
-- **MongoDB environment:** a devenv/tack environment with MongoDB.
-- **Move inspiron to userborn:** `deploy inspiron --boot`, a reboot, the checks under "After
-  deploying" in #201 and `zramctl` for #202. Then delete
-  `storage-userborn-migration` and the `etc-overlay` pre-switch check
-  ([storage.nix](modules/storage.nix)) with the hosts skill's paragraph on the move.
 - **Agents guest without Perl activation:** the guest moves to the `/etc` overlay and userborn,
   as `storage` gives the hosts.
 - **nixos-init:** after userborn, `system.nixos-init.enable` replaces activation scripts, which it
