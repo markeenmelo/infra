@@ -44,7 +44,7 @@
             dark = "Noctalia Dark";
           };
           buffer_font_family = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
-          buffer_font_size = 14 * 4.0 / 3.0;
+          buffer_font_size = 16 * 4.0 / 3.0;
           ui_font_family = config.gtk.font.name;
           ui_font_size = config.gtk.font.size * 4.0 / 3.0;
           icon_theme = {
