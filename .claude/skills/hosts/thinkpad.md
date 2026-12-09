@@ -29,8 +29,25 @@ the tailnet exit node, whose policy route outranks the tunnel's, and signs in th
 
 ## Fingerprint
 
-fprintd runs with its PAM module off ([hardware.nix](../../../modules/hosts/thinkpad/hardware.nix)): Noctalia's lock screen
-reads the reader itself over D-Bus and checks the password through the `login` PAM service, so `pam_fprintd` in that
-service would hold every password unlock until its timeout (Noctalia issue 3277). The greeter, sudo and polkit stay
-password-only. Prints live in `/var/lib/fprint`, persisted; `fprintd-enroll` as `marcos` adds one, and
-`fprintd-list marcos` shows them.
+[hardware.nix](../../../modules/hosts/thinkpad/hardware.nix) turns `pam_fprintd` on per service, never globally:
+
+- `login` runs it after `pam_unix`. nixpkgs' greetd service is only a substack of `login`, and Noctalia's lock screen
+  checks its password through `login` too; with `pam_fprintd` first, every password would wait out the reader (Noctalia
+  issue 3277). The greeter starts PAM only on Enter, so a typed password logs in and unlocks the oo7 keyring at once;
+  Enter on an empty field (`auth.allow_empty_password`) fails `pam_unix` and asks for a finger, as does a mistyped
+  password, which then fails only after the reader times out. A fingerprint login leaves the keyring locked until
+  something asks for it. On the lock screen Noctalia already holds the reader, so `pam_fprintd` fails at once there and
+  Noctalia's own D-Bus verify does the fingerprint.
+- `sudo` and `sudo-i` run it first: a touch is enough, and a password works only after the reader times out (about
+  30 s, or at once if no reader is found), which is every time when the lid is shut. fprintd's PAM module is open to
+  CVE-2024-37408 (nixpkgs issue 442117): a process without a terminal can start `sudo` and a touch meant for something
+  else approves it.
+
+The reader drops off USB on resume from S3 and the running fprintd keeps a dead verify session (nixpkgs issue 432276),
+so `powerDownCommands` stops fprintd before each sleep; the first D-Bus call after resume starts a fresh one, and Noctalia
+claims the device again. Polkit stays password-only. Prints live in `/var/lib/fprint`, persisted; `fprintd-enroll` as
+`marcos` adds one, and `fprintd-list marcos` shows them.
+
+LUKS cannot use the reader: the initrd has no fprintd, and the reader never releases a secret. A FIDO2 key with its own
+fingerprint sensor, enrolled with `systemd-cryptenroll --fido2-device=auto --fido2-with-user-verification=yes`, is
+the way to a fingerprint at boot.

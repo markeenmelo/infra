@@ -31,6 +31,7 @@
           enable = true;
           enablePam = false;
         };
+        displayManager.noctalia-greeter.settings.auth.allow_empty_password = true;
         udev = {
           extraHwdb = ''
             battery:BAT0:*:dmi:*
@@ -97,11 +98,20 @@
           '';
         };
       };
+      security.pam.services = {
+        login = {
+          fprintAuth = true;
+          rules.auth.fprintd.order = config.security.pam.services.login.rules.auth.unix.order + 50;
+        };
+        sudo.fprintAuth = true;
+        sudo-i.fprintAuth = true;
+      };
       powerManagement = {
         powerDownCommands = ''
           if ! ${lib.getExe' config.systemd.package "systemd-ac-power"}; then
             for device in /sys/bus/pci/drivers/xhci_hcd/0000:*; do echo disabled > "$device/power/wakeup"; done
           fi
+          ${lib.getExe' config.systemd.package "systemctl"} stop fprintd.service || true
         '';
         resumeCommands = ''
           for device in /sys/bus/pci/drivers/xhci_hcd/0000:*; do echo enabled > "$device/power/wakeup"; done
