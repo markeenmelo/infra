@@ -12,7 +12,6 @@ Work the operator wants done. An item leaves this file in the pull request that 
 - **Secrets:** better handling of secrets, possibly kept in a private repository.
 - **Cleanup:** simplify the code for clarity and reuse.
 - **MongoDB environment:** a devenv/tack environment with MongoDB.
-- **nixos-core:** re-evaluate adopting it; it cannot run beside the etc overlay and userborn.
 - **Move inspiron to userborn:** `deploy inspiron --boot`, a reboot, the checks under "After
   deploying" in #201 and `zramctl` for #202. Then delete
   `storage-userborn-migration` and the `etc-overlay` pre-switch check
