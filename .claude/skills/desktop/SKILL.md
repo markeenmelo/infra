@@ -77,8 +77,10 @@ and the prompt always shows the hostname, so a Rex or SSH session names the mach
   Notifications and on-screen displays sit at 92% ([noctalia.nix](../../../modules/noctalia.nix)) and Noctalia's floating panels on its `soft` transparency, each blurred
   behind. Floating windows and Noctalia's popups and panels cast Umbriel's and Noctalia's stock drop shadow; the bar,
   flush with the screen edge, casts none, and tiled windows never shadow each other.
-- **Floating:** Bitwarden and the Zen Bitwarden extension's popped-out window open floating; every other window
-  tiles ([umbriel.nix](../../../modules/umbriel.nix)).
+- **Floating:** Bitwarden and the Zen Bitwarden extension's popped-out window open floating at a fixed pixel size, and
+  Zen's picture-in-picture opens pinned at 640×360 in the bottom-right corner; every other window tiles
+  ([umbriel.nix](../../../modules/umbriel.nix)). Pixel sizes, not fractions, because the outputs run from 1920 to
+  5120 wide.
 - **Quick terminal:** none: Umbriel's scratchpad is unused, the stock binds parked in
   [umbriel.nix](../../../modules/umbriel.nix).
 - **Launcher:** `Mod + Space` or the bar's launcher button, on the Linux laptops only; Umbriel's stock tap on `Mod` is parked

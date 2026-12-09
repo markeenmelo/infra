@@ -149,6 +149,10 @@
               {
                 match.app_id = "^[Bb]itwarden$";
                 default_floating = true;
+                default_floating_size_px = {
+                  width = 1100;
+                  height = 750;
+                };
               }
               {
                 match = {
@@ -156,6 +160,26 @@
                   title = "^Extension: \\(Bitwarden";
                 };
                 default_floating = true;
+                default_floating_size_px = {
+                  width = 420;
+                  height = 640;
+                };
+              }
+              {
+                match = {
+                  app_id = "^zen";
+                  title = "^Picture-in-Picture$";
+                };
+                default_pinned = true;
+                default_floating_size_px = {
+                  width = 640;
+                  height = 360;
+                };
+                default_position = {
+                  x = 24;
+                  y = 24;
+                  anchor = "bottom_right";
+                };
               }
             ];
           }
