@@ -73,6 +73,54 @@ let
       };
     }
   );
+  probeMigration = probeWith config.flake.modules.nixos.storage (
+    { config, lib, ... }:
+    {
+      imports = [ keyed ];
+      boot.loader.limine = {
+        enable = true;
+        efiInstallAsRemovable = true;
+      };
+      preservation.preserveAt."/persist".directories = [
+        {
+          directory = "/etc/probe";
+          mode = "0700";
+        }
+      ];
+      users = {
+        mutableUsers = false;
+        allowNoPasswordLogin = true;
+        users = {
+          probe = {
+            isSystemUser = true;
+            group = "probe";
+          };
+          retired = lib.mkIf (!config.isSpecialisation) {
+            isSystemUser = true;
+            group = "retired";
+          };
+        };
+        groups = {
+          probe = { };
+          retired = lib.mkIf (!config.isSpecialisation) { };
+        };
+      };
+      specialisation.userborn.configuration = {
+        system.etc.overlay.enable = true;
+        services.userborn = {
+          enable = true;
+          passwordFilesLocation = "/var/lib/nixos";
+        };
+        users = {
+          users.fresh = {
+            isSystemUser = true;
+            group = "fresh";
+          };
+          groups.fresh = { };
+        };
+      };
+    }
+  );
   survivesReboot = ''
     machine.wait_for_unit("multi-user.target")
     machine.succeed("touch /stray /var/lib/probe/kept")
@@ -115,6 +163,46 @@ in
       + survivesReboot
       + ''
         assert machine.succeed("id -u probe") == probe_id, "an account's id changed across a reboot"
+      '';
+    };
+    storage-userborn-migration = inputs.disko.lib.testLib.makeDiskoTest {
+      pkgs = inputs.nixpkgs.legacyPackages.${system};
+      name = "storage-userborn-migration";
+      disko-config.disko.devices = probeMigration.config.disko.devices;
+      inherit (probeMigration) extendModules;
+      extraTestScript = ''
+        machine.wait_for_unit("multi-user.target")
+        machine.fail("findmnt --types overlay /etc")
+        machine.succeed("test -s /var/lib/nixos/uid-map")
+        machine.succeed("sed -i -E 's/\"probe\":[0-9]+/\"probe\":950/' /var/lib/nixos/uid-map /var/lib/nixos/gid-map")
+        machine.shutdown()
+        machine.start()
+        machine.wait_for_unit("multi-user.target")
+        probe_ids = machine.succeed("id -u probe; id -g probe")
+        assert probe_ids == "950\n950\n", "Perl activation did not revive probe's ids from the edited maps"
+        retired_ids = machine.succeed("id -u retired; id -g retired").split()
+        machine.succeed("install -d -o probe -g probe /var/lib/probe/owned")
+        machine.succeed("echo kept > /etc/probe/connection")
+        machine_id = machine.succeed("cat /etc/machine-id")
+        machine.succeed(
+          "$(readlink -f /run/current-system/specialisation/userborn)/bin/switch-to-configuration boot"
+        )
+        fresh_ids = None
+        for boot in ("first userborn boot", "second userborn boot"):
+            machine.shutdown()
+            machine.start()
+            machine.wait_for_unit("multi-user.target")
+            machine.succeed("findmnt --types overlay /etc")
+            machine.succeed("systemctl is-active userborn")
+            assert machine.succeed("id -u probe; id -g probe") == probe_ids, f"probe's ids changed on the {boot}"
+            assert machine.succeed("stat --printf '%u\\n%g\\n' /var/lib/probe/owned") == probe_ids, f"probe's file changed owner on the {boot}"
+            ids = machine.succeed("id -u fresh; id -g fresh")
+            assert fresh_ids in (None, ids), f"the account userborn made changed ids on the {boot}"
+            fresh_ids = ids
+            assert ids.split()[0] not in (probe_ids.split()[0], retired_ids[0]), f"a new account took a recorded uid on the {boot}"
+            assert ids.split()[1] not in (probe_ids.split()[1], retired_ids[1]), f"a new group took a recorded gid on the {boot}"
+            assert machine.succeed("cat /etc/probe/connection") == "kept\n", f"the preserved /etc directory was lost on the {boot}"
+            assert machine.succeed("cat /etc/machine-id") == machine_id, f"machine-id changed on the {boot}"
       '';
     };
   };
