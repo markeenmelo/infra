@@ -190,7 +190,18 @@
               lid_close = panel "disable";
               lid_open = panel "enable";
             };
+            scratchpad = [
+              {
+                name = "terminal";
+                spawn_when_empty = "${lib.getExe config.programs.ghostty.package} -e ${lib.getExe config.programs.zellij.package} attach --create scratchpad";
+                hide_when_empty = true;
+              }
+            ];
             keybinds = {
+              "Mod+Shift+Return" = {
+                action = "scratchpad-toggle terminal";
+                repeat = false;
+              };
               "Mod+Return" = {
                 action = spawn inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.default;
                 repeat = false;

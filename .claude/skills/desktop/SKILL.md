@@ -82,8 +82,10 @@ and the prompt always shows the hostname, so a Rex or SSH session names the mach
   Zen's picture-in-picture opens pinned at 640×360 in the bottom-right corner; every other window tiles
   ([umbriel.nix](../../../modules/umbriel.nix)). Pixel sizes, not fractions, because the outputs run from 1920 to
   5120 wide.
-- **Quick terminal:** none: Umbriel's scratchpad is unused, the stock binds parked in
-  [umbriel.nix](../../../modules/umbriel.nix).
+- **Quick terminal:** `Mod + Shift + Return` shows or hides Umbriel's `terminal` scratchpad, a floating
+  Ghostty on its own Zellij session `scratchpad`, launched when the pad is empty
+  ([umbriel.nix](../../../modules/umbriel.nix)). Naming it drops Umbriel's implicit `default` pad, whose
+  stock binds stay parked there.
 - **Launcher:** `Mod + Space` or the bar's launcher button, on the Linux laptops only; Umbriel's stock tap on `Mod` is parked
   in [umbriel.nix](../../../modules/umbriel.nix) with the scratchpad binds.
 - **Motion:** Omarchy's curves and timings, quick ease-out with no bounce: windows pop in from
