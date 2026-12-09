@@ -18,7 +18,10 @@ in
   flake.modules.nixos.desktop =
     { config, pkgs, ... }:
     {
-      home-manager.users.marcos.imports = [ homeManager.desktop ];
+      home-manager.users.marcos.imports = [
+        homeManager.dev
+        homeManager.desktop
+      ];
       nixpkgs.config.allowUnfreePackages = [ "spotify" ];
       hardware = {
         firmware = [ pkgs.linux-firmware ];

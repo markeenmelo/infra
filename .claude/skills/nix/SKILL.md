@@ -21,7 +21,7 @@ Background: [dendritic pattern](https://github.com/mightyiam/dendritic),
 | Contribution | Owner |
 |---|---|
 | Every host / role / service | `flake.modules.nixos.base` / `server`, `desktop` / `flake.modules.nixos.SERVICE` |
-| Operator user settings | `flake.modules.homeManager.base` (the shell and everyday tools) and `homeManager.dev` (Git, editors, dev tools) on every host `marcos` logs in to (`operator-login`); `homeManager.desktop` for the Linux desktop |
+| Operator user settings | `flake.modules.homeManager.base` (the shell and everyday tools) on every host `marcos` logs in to (`operator-login`) and the agents guest; `homeManager.dev` (Git, editors, dev tools) on the `desktop` role; `homeManager.desktop` for the Linux desktop |
 | Host facts (system, addresses, keys, role flags) and imports | `modules/hosts/HOST/host.nix`; the files of `modules/hosts/HOST/` are the only writers of `fleet.hosts.HOST` |
 | Hardware, disko, networking, host-only data | `modules/hosts/HOST/` |
 | Cross-concern facts | Typed `fleet.*` options beside their owner; never `specialArgs` or `_module.args` |

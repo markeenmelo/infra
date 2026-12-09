@@ -193,8 +193,10 @@ let
         ];
       };
 
+      programs.zsh.enable = true;
       users.users.marcos = {
         isNormalUser = true;
+        shell = pkgs.zsh;
         uid = agentUid;
         openssh.authorizedKeys.keys = [ (import ./_operator-key.nix) ];
       };
@@ -218,7 +220,7 @@ let
               hm.grok
               hm.pi
               hm.ponytail
-              hm.rex
+              hm.base
             ];
             home.stateVersion = osConfig.system.stateVersion;
             home.file.".zed_server/${pkgs.zed-editor.remoteServerExecutableName}".source =
