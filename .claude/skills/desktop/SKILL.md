@@ -15,8 +15,9 @@ else carries one. [theme.nix](../../../modules/theme.nix) holds what is not a co
 packages and fontconfig's default families, the GTK font (whose size is the application size), the
 cursor and GNOME's font keys. A module that needs a font reads it from there, the family from
 `fonts.fontconfig.defaultFonts` (`osConfig` in Home Manager) and the application font from `gtk.font`,
-never a font literal, so a font change reaches it; a size another app picks for itself (the 16 of the
-terminal and editors, and the 18 px text and 15 px monospace of Zen's pages) is that app's own. The boot screens run before Noctalia and before the disk
+never a font literal, so a font change reaches it. The terminal, editors and Zen's pages keep their
+own default sizes and the application size is GNOME's default; a screen that needs larger text gets an
+output `scale` in Umbriel ([odyssey.nix](../../../modules/odyssey.nix)), not larger fonts. The boot screens run before Noctalia and before the disk
 unlocks, and Limine's config is enrolled in its signed binary, so none follows the palette:
 Plymouth shows NixOS's default `bgrt` theme, Limine and the console their defaults.
 
@@ -140,8 +141,8 @@ reads (see Theming), except the bar's size and weight, which the bar's module se
 
 | Use | Font | Size |
 |---|---|---|
-| Terminals, editors, code | JetBrainsMono Nerd Font Mono | 16 |
-| Application UI, desktop, popups | NotoSans Nerd Font Propo | 14 |
+| Terminals, editors, code | JetBrainsMono Nerd Font Mono | the app's default |
+| Application UI, desktop, popups | NotoSans Nerd Font Propo | 11 |
 | Bar | JetBrainsMono Nerd Font Mono, semibold | 13 |
 | Serif slots | Noto Serif | as the app asks |
 | Emoji | Noto Color Emoji | as the text |
