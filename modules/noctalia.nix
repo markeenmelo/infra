@@ -210,7 +210,10 @@
             enabled = true;
             unit = "metric";
           };
-          location.auto_locate = true;
+          location = {
+            auto_locate = false;
+            address = "Toronto, Canada";
+          };
           calendar = {
             enabled = true;
             account.google = {
