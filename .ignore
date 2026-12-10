@@ -1,0 +1,3 @@
+# shortcut: marksman applies the first ignore pattern that matches, not the last as git does, so .gitignore's /.claude/* hides the skills from it; drop this file when marksman matches git's order
+!/.claude/skills/
+!/.claude/agents/
