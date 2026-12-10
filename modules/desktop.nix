@@ -69,15 +69,24 @@ in
           restartIfChanged = false;
           script = ''
             for _ in $(seq 30); do
-              if tailscale set --exit-node=vpn-ca; then
-                tailscale status --json | jaq -e '.ExitNodeStatus.Online' > /dev/null && exit 0
-                echo "tailscale-exit-node: the node named vpn-ca is offline; internet is down until another exit node is picked" >&2
-                exit 1
+              fault="tailscaled was unreachable or its status unreadable"
+              if status=$(tailscale status --json) && state=$(jaq -r '.BackendState // "unknown"' <<< "$status") && [ -n "$state" ]; then
+                fault="tailscaled was $state, not Running,"
+                if [ "$state" = Running ]; then
+                  fault=
+                  if ip=$(jaq -r 'first(.Peer[]? | select(.HostName == "vpn-ca" and .Online and .ExitNodeOption) | .TailscaleIPs[0]? // empty)' <<< "$status") && [ -n "$ip" ]; then
+                    tailscale set --exit-node="$ip" && exit 0
+                    fault="setting vpn-ca ($ip) as the exit node still failed"
+                  fi
+                fi
               fi
               sleep 10
             done
-            echo "tailscale-exit-node: vpn-ca stayed unreachable for 5 minutes; the exit node is left as it was" >&2
-            exit 1
+            if [ -n "$fault" ]; then
+              echo "tailscale-exit-node: $fault after 5 minutes; the exit node is left as it was" >&2
+              exit 1
+            fi
+            echo "tailscale-exit-node: vpn-ca was offline or not offering an exit node for 5 minutes; the exit node is left as it was" >&2
           '';
         };
       };

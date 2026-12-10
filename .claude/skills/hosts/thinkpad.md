@@ -23,7 +23,7 @@ first; wiping it destroys the old LUKS header and with it everything the old ins
 [network.nix](../../../modules/hosts/thinkpad/network.nix) installs `seneca-vpn`, a wrapper over
 `gpclient`, the SSO-capable GlobalProtect client, for Seneca's student portal. `seneca-vpn up` clears
 the tailnet exit node, whose policy route outranks the tunnel's, and signs in through the browser, refusing while a tunnel runs;
-`seneca-vpn down` disconnects; it and a failed `up` rerun `tailscale-exit-node`. A restart of
+`seneca-vpn down` disconnects; it and a failed `up` rerun `tailscale-exit-node` and report when no online exit node is set afterwards. A restart of
 `tailscaled-set`, as a switch does, also reruns it under a live tunnel; clear the exit node again with
 `tailscale set --exit-node=`.
 

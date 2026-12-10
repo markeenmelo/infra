@@ -18,8 +18,10 @@
           runtimeInputs = [ pkgs.procps ];
           text = ''
             restore() {
+              echo "seneca-vpn: restoring the exit node, up to 5 minutes while vpn-ca is offline" >&2
               sudo systemctl start --wait tailscale-exit-node || true
-              if systemctl is-failed --quiet tailscale-exit-node; then
+              if systemctl is-failed --quiet tailscale-exit-node ||
+                ! ${lib.getExe config.services.tailscale.package} status --json | ${lib.getExe pkgs.jaq} -e '.ExitNodeStatus.Online' > /dev/null; then
                 echo "seneca-vpn: exit node not restored, see journalctl -u tailscale-exit-node" >&2
                 return 1
               fi
