@@ -85,6 +85,7 @@ in
             description = "Send the ${country} exit node's direct peer traffic around the tunnel";
             wantedBy = [ "pv${country}.service" ];
             partOf = [ "pv${country}.service" ];
+            requires = [ "pv${country}.service" ];
             after = [ "pv${country}.service" ];
             path = [
               pkgs.iproute2
