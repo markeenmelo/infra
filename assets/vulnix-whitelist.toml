@@ -1,0 +1,850 @@
+["Diff"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2024-13278", "CVE-2026-73478"]
+
+["MessagePack"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2026-48109",
+  "CVE-2026-48502",
+  "CVE-2026-48506",
+  "CVE-2026-48509",
+  "CVE-2026-48510",
+  "CVE-2026-48511",
+  "CVE-2026-48512",
+  "CVE-2026-48513",
+  "CVE-2026-48514",
+  "CVE-2026-48515",
+  "CVE-2026-48516",
+  "CVE-2026-48517",
+]
+
+["Sentry"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2025-53099", "CVE-2026-26004"]
+
+["ShellCheck"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-28794"]
+
+["ada"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2024-9410"]
+
+["async"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-43138"]
+
+["avahi"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2021-26720",
+  "CVE-2021-3468",
+  "CVE-2023-38469",
+  "CVE-2023-38470",
+  "CVE-2023-38471",
+  "CVE-2023-38472",
+  "CVE-2023-38473",
+  "CVE-2025-59529",
+  "CVE-2025-68276",
+  "CVE-2025-68468",
+  "CVE-2025-68471",
+  "CVE-2026-24401",
+  "CVE-2026-34933",
+]
+
+["binutils"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2025-69649",
+  "CVE-2025-69650",
+  "CVE-2025-69651",
+  "CVE-2025-69652",
+  "CVE-2026-6846",
+  "CVE-2026-90801",
+  "CVE-2026-90802",
+  "CVE-2026-90803",
+  "CVE-2026-90804",
+  "CVE-2026-90828",
+  "CVE-2026-90829",
+  "CVE-2026-90830",
+  "CVE-2026-90831",
+  "CVE-2026-91779",
+  "CVE-2026-91780",
+  "CVE-2026-91781",
+  "CVE-2026-91782",
+]
+
+["bison"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-56389", "CVE-2026-56390"]
+
+["bolt"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-27367", "CVE-2022-31321", "CVE-2023-5214", "CVE-2025-34086"]
+
+["brotli"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-111497"]
+
+["bytes"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-25541"]
+
+["cargo"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2026-14363",
+  "CVE-2026-39837",
+  "CVE-2026-39839",
+  "CVE-2026-39840",
+  "CVE-2026-39841",
+  "CVE-2026-58519",
+  "CVE-2026-58521",
+]
+
+["cfitsio"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-111124", "CVE-2026-111125"]
+
+["cjson"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-16554", "CVE-2026-67215", "CVE-2026-67216", "CVE-2026-67217"]
+
+["commonmark"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-30838", "CVE-2026-86430"]
+
+["cups"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-26691", "CVE-2026-107885"]
+
+["cups-filters"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2025-64524"]
+
+["curl"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2022-27776",
+  "CVE-2022-27781",
+  "CVE-2022-27782",
+  "CVE-2022-32206",
+  "CVE-2022-32221",
+  "CVE-2022-35252",
+  "CVE-2022-43552",
+  "CVE-2023-28319",
+  "CVE-2023-28320",
+  "CVE-2023-28321",
+  "CVE-2023-28322",
+]
+
+["dash"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2024-21485"]
+
+["dbus"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-42010", "CVE-2022-42011", "CVE-2022-42012"]
+
+["dispatch"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2023-40171"]
+
+["dlib"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2025-4637", "CVE-2026-24799"]
+
+["duckdb"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-111497"]
+
+["ffmpeg"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2025-25468",
+  "CVE-2025-25469",
+  "CVE-2026-107675",
+  "CVE-2026-107676",
+  "CVE-2026-107677",
+  "CVE-2026-107678",
+  "CVE-2026-107696",
+  "CVE-2026-125064",
+  "CVE-2026-125065",
+  "CVE-2026-125066",
+  "CVE-2026-125067",
+  "CVE-2026-125068",
+  "CVE-2026-125069",
+  "CVE-2026-125070",
+  "CVE-2026-125071",
+  "CVE-2026-125072",
+  "CVE-2026-125073",
+  "CVE-2026-125095",
+  "CVE-2026-125096",
+  "CVE-2026-125097",
+  "CVE-2026-125098",
+  "CVE-2026-125099",
+  "CVE-2026-125100",
+  "CVE-2026-125101",
+  "CVE-2026-125102",
+  "CVE-2026-125103",
+  "CVE-2026-125104",
+  "CVE-2026-125170",
+  "CVE-2026-125171",
+  "CVE-2026-125172",
+  "CVE-2026-125173",
+  "CVE-2026-125175",
+  "CVE-2026-125176",
+  "CVE-2026-125177",
+  "CVE-2026-125178",
+  "CVE-2026-125179",
+  "CVE-2026-125180",
+  "CVE-2026-125181",
+  "CVE-2026-125182",
+  "CVE-2026-125183",
+  "CVE-2026-125184",
+  "CVE-2026-125185",
+  "CVE-2026-125186",
+  "CVE-2026-125187",
+  "CVE-2026-125188",
+  "CVE-2026-125189",
+  "CVE-2026-125190",
+  "CVE-2026-125191",
+  "CVE-2026-125192",
+  "CVE-2026-125193",
+  "CVE-2026-125194",
+  "CVE-2026-125195",
+  "CVE-2026-125196",
+  "CVE-2026-125197",
+  "CVE-2026-125198",
+  "CVE-2026-125199",
+  "CVE-2026-125200",
+  "CVE-2026-125201",
+  "CVE-2026-125202",
+  "CVE-2026-125203",
+  "CVE-2026-125204",
+  "CVE-2026-125205",
+  "CVE-2026-125206",
+  "CVE-2026-125207",
+  "CVE-2026-125208",
+  "CVE-2026-125210",
+  "CVE-2026-125211",
+  "CVE-2026-125212",
+  "CVE-2026-125213",
+  "CVE-2026-125214",
+  "CVE-2026-125215",
+  "CVE-2026-125216",
+  "CVE-2026-125217",
+  "CVE-2026-125218",
+  "CVE-2026-125219",
+  "CVE-2026-125220",
+  "CVE-2026-125221",
+  "CVE-2026-125222",
+  "CVE-2026-125223",
+  "CVE-2026-125224",
+  "CVE-2026-125225",
+  "CVE-2026-125226",
+  "CVE-2026-125227",
+  "CVE-2026-125229",
+  "CVE-2026-125230",
+  "CVE-2026-125231",
+  "CVE-2026-125232",
+  "CVE-2026-125233",
+  "CVE-2026-125234",
+  "CVE-2026-125235",
+  "CVE-2026-125236",
+  "CVE-2026-125237",
+  "CVE-2026-125238",
+  "CVE-2026-125239",
+  "CVE-2026-125240",
+  "CVE-2026-125241",
+  "CVE-2026-125242",
+  "CVE-2026-125243",
+  "CVE-2026-125245",
+  "CVE-2026-125246",
+  "CVE-2026-125247",
+  "CVE-2026-125248",
+  "CVE-2026-125249",
+  "CVE-2026-125250",
+  "CVE-2026-125251",
+  "CVE-2026-125252",
+  "CVE-2026-125253",
+  "CVE-2026-125254",
+  "CVE-2026-125255",
+  "CVE-2026-125256",
+  "CVE-2026-125257",
+  "CVE-2026-125258",
+  "CVE-2026-125259",
+  "CVE-2026-125260",
+  "CVE-2026-125261",
+  "CVE-2026-125262",
+  "CVE-2026-125263",
+  "CVE-2026-125264",
+  "CVE-2026-125265",
+  "CVE-2026-125266",
+  "CVE-2026-125268",
+  "CVE-2026-125269",
+  "CVE-2026-125270",
+  "CVE-2026-135703",
+  "CVE-2026-135704",
+  "CVE-2026-135705",
+  "CVE-2026-135706",
+  "CVE-2026-135707",
+  "CVE-2026-135708",
+  "CVE-2026-135709",
+  "CVE-2026-135710",
+  "CVE-2026-135711",
+  "CVE-2026-135712",
+  "CVE-2026-135713",
+  "CVE-2026-135714",
+  "CVE-2026-135715",
+  "CVE-2026-135716",
+  "CVE-2026-135717",
+  "CVE-2026-135718",
+  "CVE-2026-135719",
+  "CVE-2026-135721",
+  "CVE-2026-135722",
+  "CVE-2026-135723",
+  "CVE-2026-135724",
+  "CVE-2026-135725",
+  "CVE-2026-135726",
+  "CVE-2026-135727",
+  "CVE-2026-135728",
+  "CVE-2026-135729",
+  "CVE-2026-135730",
+  "CVE-2026-135731",
+  "CVE-2026-135732",
+  "CVE-2026-135733",
+  "CVE-2026-135734",
+  "CVE-2026-135735",
+  "CVE-2026-135736",
+  "CVE-2026-135737",
+  "CVE-2026-135738",
+  "CVE-2026-135739",
+  "CVE-2026-135740",
+  "CVE-2026-135741",
+  "CVE-2026-135742",
+  "CVE-2026-135743",
+  "CVE-2026-135744",
+  "CVE-2026-135745",
+  "CVE-2026-137908",
+  "CVE-2026-137909",
+  "CVE-2026-137910",
+  "CVE-2026-137911",
+  "CVE-2026-52295",
+  "CVE-2026-52296",
+  "CVE-2026-52297",
+  "CVE-2026-70628",
+  "CVE-2026-70629",
+  "CVE-2026-70630",
+  "CVE-2026-70631",
+  "CVE-2026-70632",
+  "CVE-2026-96611",
+]
+
+["fontforge"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2025-15276", "CVE-2025-15277", "CVE-2025-15278"]
+
+["gcc"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-37322", "CVE-2023-4039"]
+
+["git"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2021-21684",
+  "CVE-2022-30947",
+  "CVE-2022-36882",
+  "CVE-2022-36883",
+  "CVE-2022-36884",
+  "CVE-2022-38663",
+]
+
+["glib"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-58016"]
+
+["glibc"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-5435", "CVE-2026-6238"]
+
+["go"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2023-49292",
+  "CVE-2026-25679",
+  "CVE-2026-27139",
+  "CVE-2026-27140",
+  "CVE-2026-27142",
+  "CVE-2026-27143",
+  "CVE-2026-27144",
+  "CVE-2026-32280",
+  "CVE-2026-32281",
+  "CVE-2026-32282",
+  "CVE-2026-32283",
+  "CVE-2026-32288",
+  "CVE-2026-32289",
+  "CVE-2026-33811",
+  "CVE-2026-33814",
+  "CVE-2026-39817",
+  "CVE-2026-39819",
+  "CVE-2026-39820",
+  "CVE-2026-39822",
+  "CVE-2026-39823",
+  "CVE-2026-39825",
+  "CVE-2026-39826",
+  "CVE-2026-39836",
+  "CVE-2026-42499",
+  "CVE-2026-42501",
+  "CVE-2026-42505",
+]
+
+["grafana"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2023-34111"]
+
+["gzip"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-1271", "CVE-2026-41991", "CVE-2026-41992"]
+
+["hedgehog"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-4276"]
+
+["http"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-36032", "CVE-2023-26044"]
+
+["image"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-33812", "CVE-2026-33813"]
+
+["jam"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2025-3841"]
+
+["jbig2dec"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2023-46361"]
+
+["jose"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2023-50967", "CVE-2024-28176"]
+
+["jq"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-44777"]
+
+["kcoreaddons"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-41526"]
+
+["lapack"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-4048"]
+
+["libmpeg2"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-37416"]
+
+["libsndfile"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2024-50612",
+  "CVE-2024-50613",
+  "CVE-2025-52194",
+  "CVE-2025-56226",
+  "CVE-2026-37555",
+]
+
+["libssh2"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2025-15661",
+  "CVE-2026-55199",
+  "CVE-2026-55200",
+  "CVE-2026-58050",
+  "CVE-2026-58051",
+  "CVE-2026-66032",
+  "CVE-2026-66033",
+  "CVE-2026-66034",
+  "CVE-2026-66035",
+  "CVE-2026-7598",
+]
+
+["lua"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-43519"]
+
+["malcontent"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-24845", "CVE-2026-28407"]
+
+["memcached"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-26635"]
+
+["mercurial"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-43410"]
+
+["network"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2021-35047",
+  "CVE-2021-35048",
+  "CVE-2021-35049",
+  "CVE-2021-35050",
+  "CVE-2022-0486",
+  "CVE-2022-0997",
+  "CVE-2022-24388",
+  "CVE-2022-24389",
+  "CVE-2022-24390",
+  "CVE-2022-24391",
+  "CVE-2022-24392",
+  "CVE-2022-24393",
+  "CVE-2022-24394",
+]
+
+["ninja"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-4336"]
+
+["nix"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2024-27297"]
+
+["openmp"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-26345"]
+
+["openssl"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-4044"]
+
+["orc"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2025-47436"]
+
+["paste"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-21948"]
+
+["patch"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-56288", "CVE-2026-56289"]
+
+["perl"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-13221", "CVE-2026-57432", "CVE-2026-8376"]
+
+["pip"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-3572", "CVE-2023-5752", "CVE-2026-13346", "CVE-2026-8643"]
+
+["python"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2021-23336",
+  "CVE-2021-3733",
+  "CVE-2022-0391",
+  "CVE-2022-26488",
+  "CVE-2022-45061",
+  "CVE-2022-48560",
+  "CVE-2022-48564",
+  "CVE-2022-48565",
+  "CVE-2022-48566",
+  "CVE-2023-24329",
+  "CVE-2023-36632",
+  "CVE-2023-40217",
+  "CVE-2024-49050",
+  "CVE-2024-6232",
+  "CVE-2024-7592",
+  "CVE-2024-9287",
+  "CVE-2025-12084",
+  "CVE-2025-12781",
+  "CVE-2025-13462",
+  "CVE-2025-13836",
+  "CVE-2025-13837",
+  "CVE-2025-49714",
+  "CVE-2025-6075",
+  "CVE-2026-0864",
+  "CVE-2026-15308",
+  "CVE-2026-2297",
+  "CVE-2026-3087",
+  "CVE-2026-3644",
+  "CVE-2026-4224",
+  "CVE-2026-4360",
+  "CVE-2026-4519",
+  "CVE-2026-4786",
+  "CVE-2026-6019",
+  "CVE-2026-6100",
+  "CVE-2026-7210",
+]
+
+["rubygems"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-36073"]
+
+["safe"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2021-33594",
+  "CVE-2021-33595",
+  "CVE-2021-33596",
+  "CVE-2021-40834",
+  "CVE-2021-40835",
+  "CVE-2021-44751",
+  "CVE-2022-28868",
+  "CVE-2022-28869",
+  "CVE-2022-28870",
+  "CVE-2022-28872",
+  "CVE-2022-28873",
+  "CVE-2022-38163",
+  "CVE-2022-38164",
+  "CVE-2022-47524",
+]
+
+["sassc"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-43357"]
+
+["semver"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-25883"]
+
+["setuptools"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-40897", "CVE-2025-47273", "CVE-2026-59890"]
+
+["shellcheck"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-28794"]
+
+["snappy"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2023-28115", "CVE-2023-41330"]
+
+["sqlite"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2026-119371",
+  "CVE-2026-119372",
+  "CVE-2026-119373",
+  "CVE-2026-119374",
+  "CVE-2026-119375",
+  "CVE-2026-119376",
+  "CVE-2026-119377",
+  "CVE-2026-119378",
+  "CVE-2026-119379",
+  "CVE-2026-119586",
+  "CVE-2026-119591",
+]
+
+["stringbuilder"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2024-21524"]
+
+["subversion"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-21698", "CVE-2022-29046", "CVE-2022-29048"]
+
+["systemd"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2021-33910",
+  "CVE-2022-3821",
+  "CVE-2023-26604",
+  "CVE-2025-4598",
+  "CVE-2026-40225",
+]
+
+["taglib"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2023-47466"]
+
+["tap"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2023-41940"]
+
+["tar"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2021-20193",
+  "CVE-2021-32803",
+  "CVE-2021-32804",
+  "CVE-2021-37701",
+  "CVE-2021-37712",
+  "CVE-2021-37713",
+  "CVE-2022-48303",
+  "CVE-2023-39804",
+  "CVE-2024-28863",
+  "CVE-2025-45582",
+  "CVE-2026-23745",
+  "CVE-2026-23950",
+  "CVE-2026-24842",
+  "CVE-2026-26960",
+  "CVE-2026-29786",
+  "CVE-2026-31802",
+  "CVE-2026-53655",
+  "CVE-2026-59871",
+  "CVE-2026-59873",
+  "CVE-2026-59874",
+]
+
+["thrift"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-24028"]
+
+["tiff"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-33809", "CVE-2026-46604"]
+
+["tokio"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2024-27308"]
+
+["unzip"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-4217", "CVE-2022-0529", "CVE-2022-0530"]
+
+["uuid"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-41907", "CVE-2026-41988"]
+
+["vault"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2021-27400",
+  "CVE-2021-3024",
+  "CVE-2021-38554",
+  "CVE-2021-41802",
+  "CVE-2022-41316",
+  "CVE-2023-0620",
+  "CVE-2023-0665",
+  "CVE-2023-2121",
+  "CVE-2023-24999",
+  "CVE-2023-25000",
+  "CVE-2023-6337",
+  "CVE-2024-2048",
+  "CVE-2024-8365",
+  "CVE-2025-4166",
+  "CVE-2025-6011",
+  "CVE-2025-6014",
+  "CVE-2025-6037",
+  "CVE-2026-5807",
+]
+
+["warp"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2022-2145",
+  "CVE-2022-2225",
+  "CVE-2022-3320",
+  "CVE-2022-3512",
+  "CVE-2022-4428",
+  "CVE-2022-4457",
+  "CVE-2023-0238",
+  "CVE-2023-0652",
+  "CVE-2023-0654",
+  "CVE-2023-1412",
+  "CVE-2023-1862",
+  "CVE-2023-2754",
+  "CVE-2025-0651",
+]
+
+["websockets"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-33880"]
+
+["whatsapp"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2021-24026",
+  "CVE-2021-24027",
+  "CVE-2021-24035",
+  "CVE-2021-24041",
+  "CVE-2021-24042",
+  "CVE-2022-27492",
+  "CVE-2022-36934",
+  "CVE-2023-38537",
+  "CVE-2023-38538",
+  "CVE-2025-30401",
+  "CVE-2026-23863",
+]
+
+["wheel"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-40898"]
+
+["wire"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2021-21301",
+  "CVE-2021-32665",
+  "CVE-2021-32666",
+  "CVE-2021-32755",
+  "CVE-2021-41093",
+  "CVE-2022-23625",
+  "CVE-2022-31009",
+  "CVE-2022-43673",
+  "CVE-2023-22737",
+  "CVE-2026-45799",
+]
+
+["word-wrap"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2023-26115"]
+
+["xunit"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2022-34181"]
+
+["yaml"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2021-4235", "CVE-2022-3064"]
+
+["yarn"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2025-8262", "CVE-2025-9308"]
+
+["yasm"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2021-33454",
+  "CVE-2021-33455",
+  "CVE-2021-33456",
+  "CVE-2021-33457",
+  "CVE-2021-33458",
+  "CVE-2021-33459",
+  "CVE-2021-33460",
+  "CVE-2021-33461",
+  "CVE-2021-33462",
+  "CVE-2021-33463",
+  "CVE-2021-33464",
+  "CVE-2021-33465",
+  "CVE-2021-33466",
+  "CVE-2021-33467",
+  "CVE-2021-33468",
+  "CVE-2023-30402",
+  "CVE-2023-31972",
+  "CVE-2023-31973",
+  "CVE-2023-31974",
+  "CVE-2023-31975",
+  "CVE-2023-51258",
+]
+
+["yoke"]
+comment = "seeded from the first scan, not yet triaged"
+cve = ["CVE-2026-26055", "CVE-2026-26056"]
+
+["zlib"]
+comment = "seeded from the first scan, not yet triaged"
+cve = [
+  "CVE-2022-37434",
+  "CVE-2023-45853",
+  "CVE-2023-6992",
+  "CVE-2026-22184",
+  "CVE-2026-27820",
+]

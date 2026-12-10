@@ -126,6 +126,8 @@ has a runner for it.
 
 [check.yml](.forgejo/workflows/check.yml) runs on bastion's Forgejo runner ([services: forgejo](.claude/skills/services/forgejo.md#ci-runner)) on every pull request, on `main` and on a manual run (`tea api '/repos/{owner}/{repo}/actions/workflows/check.yml/dispatches' -f ref=main`): every system and check evaluates, every x86_64 check builds, the unchanged ones already in bastion's store, and the OpenTofu projects validate. What it builds, bastion's daemon builds, and the post-build hook uploads it to the binary cache. The aarch64-linux host `edge` is evaluated, not built. A change that touches only plain Markdown at the top level or under `.claude/` (no symlink, no executable) builds only the `pre-commit` and `secrets` checks, which hold the Markdown lint, the link check and the credential scans, and skips the rest; the job still reports, so the required status stays.
 
+[vulnerabilities.yml](.forgejo/workflows/vulnerabilities.yml) runs `nix run .#vulnerabilities` on `main` every morning and on a manual run: vulnix checks every host's derivations, build-time inputs and `edge` included, against the NVD and fails on a CVE that [vulnix-whitelist.toml](assets/vulnix-whitelist.toml) does not list. A red run is a new CVE to read. Whitelist it once judged, with the reason as its comment, or bump the package.
+
 Agents and the operator open pull requests into `main`, which `check` and the review bot gate; only the operator merges, and nobody pushes `main` directly. `main` is what gets deployed.
 
 GitHub keeps a copy of `main` alone, which the forge's push mirror updates on every merge ([services: forgejo](.claude/skills/services/forgejo.md#protection-and-settings)).

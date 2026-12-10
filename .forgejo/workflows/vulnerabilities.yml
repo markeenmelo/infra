@@ -1,0 +1,36 @@
+name: vulnerabilities
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+env:
+  NIX_CONFIG: accept-flake-config = false
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: vulnerabilities
+  cancel-in-progress: true
+
+jobs:
+  vulnix:
+    if: github.ref == 'refs/heads/main'
+    runs-on: bastion
+    timeout-minutes: 120
+    steps:
+      - name: Fetch the commit to scan
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init -q .
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_VALUE_0="Authorization: token $TOKEN" \
+            git fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+$HEAD:refs/test/head"
+          git checkout -q --detach "$SHA"
+      - name: Scan every host's derivations, failing on a CVE the whitelist does not list
+        run: nix run .#vulnerabilities -- --cache-dir /var/cache/forgejo-runner/vulnix
