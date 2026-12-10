@@ -41,6 +41,8 @@
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel",
     "wallpapers": "github:Gandharikos/wallpapers",
+    "yolov9": "github:WongKinYiu/yolov9",
+    "yolov9-s": "https://github.com/WongKinYiu/yolov9/releases/download/v{version}/yolov9-s-converted.pt",
     "zen-browser": "github:0xc000022070/zen-browser-flake",
     "zen-theme-store": "github:zen-browser/theme-store"
   },
@@ -501,6 +503,27 @@
       "outHash": "sha256-pbshfv2VXAmaecUMMX7IMtDQpyRYfW64Ir9pq3krIeg="
     },
     "public": true
+  },
+  "yolov9": {
+    "type": "github",
+    "owner": "WongKinYiu",
+    "repo": "yolov9",
+    "rev": "5b1ea9a8b3f0ffe4fe0e203ec6232d788bb3fcff",
+    "narHash": "sha256-DJ2iM+xb00NKaomUcoe7BI/O7mHNu5ARmy/SJYsCEEg=",
+    "lastModified": 1718024264,
+    "archive": {
+      "hash": "sha256-0RXqFJvjzXqjAnWsFalouiET42DGT0SQpazz4aNxdPE=",
+      "outHash": "sha256-Ye+N8Zpie+2rLHPxDxX00BagiwyaMZ2W652ouCd/1CU="
+    },
+    "public": true
+  },
+  "yolov9-s": {
+    "type": "fixed",
+    "url": "https://github.com/WongKinYiu/yolov9/releases/download/v0.1/yolov9-s-converted.pt",
+    "sha256": "sha256-Cb+cpK3vN5RPRAZFW1uBtFHB5nMHkW5HAtpozaTT5G0=",
+    "unpack": "file",
+    "tag": "v0.1",
+    "version": "0.1"
   },
   "zen-browser": {
     "type": "github",
