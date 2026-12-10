@@ -17,7 +17,7 @@ Docs point to the module or check instead of restating it, and never record live
 hashes; those go in commit messages. Code has no comments except `shortcut: <limit>, <when to upgrade>` and the meaning of an opaque
 id the code cannot name.
 
-[README.md](README.md) is for people: what the fleet is, the host table, a quick start and the
+[README.md](./README.md) is for people: what the fleet is, the host table, a quick start and the
 essentials. It gives the commands and links the skill that holds the rules. A change updates the
 docs that describe it in the same commit; a doc that no longer matches the code is a gap to report.
 

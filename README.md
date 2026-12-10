@@ -41,7 +41,7 @@ nix run .#tofu -- unifi plan       # plan an OpenTofu project
   imports.
 - [`opentofu/`](opentofu/): the Tailscale policy, the public DNS records, the UniFi network and the
   Oracle Cloud instances.
-- [`secrets/`](secrets/): SOPS files, ciphertext only; [`.sops.yaml`](.sops.yaml) names who
+- [`secrets/`](secrets/README.md): SOPS files, ciphertext only; [`.sops.yaml`](.sops.yaml) names who
   can decrypt each.
 - [`.claude/skills/`](.claude/skills/): how each part works and the rules it follows, one skill
   per area; the [nix skill](.claude/skills/nix/SKILL.md) says where a module, option, package pin,
