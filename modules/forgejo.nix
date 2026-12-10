@@ -284,16 +284,25 @@ in
         serviceConfig.LoadCredential = [
           "oidc-client-secret:${config.sops.secrets."${name}-oidc-client-secret".path}"
         ];
-        # shortcut: the client secret is in forgejo's argv while the CLI runs, pass it from a file once Forgejo's CLI or API takes one
+        # shortcut: the client secret is in forgejo's argv while the CLI runs, on the starts where the source, its secret or the Forgejo package changed; pass it from a file once Forgejo's CLI or API takes one
         preStart = lib.mkAfter ''
-          secret=$(cat "$CREDENTIALS_DIRECTORY/oidc-client-secret")
+          stamp=${cfg.stateDir}/authelia-oauth.sha256
+          want=$(printf '%s\n' ${cfg.package} ${lib.escapeShellArg oauth} | cat - "$CREDENTIALS_DIRECTORY/oidc-client-secret" | sha256sum)
           id=$(${lib.getExe cfg.package} admin auth list | while read -r source label _; do [ "$label" != authelia ] || echo "$source"; done)
-          if [ -n "$id" ]; then
-            ${lib.getExe cfg.package} admin auth update-oauth --id "$id" ${oauth} --secret "$secret" ||
+          if [ ! -s "$CREDENTIALS_DIRECTORY/oidc-client-secret" ]; then
+            echo "forgejo: the authelia client secret is missing or empty, keeping the source as it was" >&2
+          elif [ -n "$id" ] && [ "$(cat "$stamp" 2> /dev/null)" = "$want" ]; then
+            :
+          elif [ -n "$id" ]; then
+            if ${lib.getExe cfg.package} admin auth update-oauth --id "$id" ${oauth} --secret "$(cat "$CREDENTIALS_DIRECTORY/oidc-client-secret")"; then
+              printf '%s\n' "$want" > "$stamp" || echo "forgejo: recording the authelia stamp failed" >&2
+            else
               echo "forgejo: updating the authelia source failed, keeping it as it was" >&2
+            fi
+          elif ${lib.getExe cfg.package} admin auth add-oauth ${oauth} --secret "$(cat "$CREDENTIALS_DIRECTORY/oidc-client-secret")"; then
+            printf '%s\n' "$want" > "$stamp" || echo "forgejo: recording the authelia stamp failed" >&2
           else
-            ${lib.getExe cfg.package} admin auth add-oauth ${oauth} --secret "$secret" ||
-              echo "forgejo: adding the authelia source failed, retrying on the next start" >&2
+            echo "forgejo: adding the authelia source failed, retrying on the next start" >&2
           fi
         '';
       };

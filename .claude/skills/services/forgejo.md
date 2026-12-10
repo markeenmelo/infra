@@ -21,7 +21,10 @@ mounted and before `forgejo-secrets`. That lays out and owns a freshly created d
 missing. The `forgejo` uid and gid are pinned. The database is `forgejo` in the
 shared PostgreSQL, over the socket with peer authentication, and the nightly dump takes it.
 Losing `/srv/forgejo/custom/conf` breaks two-factor secrets and tokens stored encrypted with
-`SECRET_KEY`; restore it with the repositories.
+`SECRET_KEY`; restore it with the repositories. A database restored without the dataset snapshot
+of the same night can hold an older Authelia client secret than `/srv/forgejo/authelia-oauth.sha256`
+records, and then every sign-in fails: delete that file before starting Forgejo, so `preStart`
+writes the source again ([Sign-in](#sign-in)).
 
 The module runs nixpkgs' `forgejo`, the newest stable release, rather than `forgejo-lts`, for
 the Actions features CI uses (job summaries, server-side `if`, the rerun and job APIs); a stable
@@ -33,7 +36,10 @@ one needs the snapshot and the dump from before it.
 
 Only Authelia: local password sign-in is off, and the first OIDC sign-in registers the account.
 The `authelia` authentication source is not in `app.ini`; the unit's `preStart` adds it on the
-first start and updates it on every later one, so its settings live in the module. It admits only
+first start and updates it on a later one only when its settings, the client secret or the Forgejo package changed,
+which `/srv/forgejo/authelia-oauth.sha256` records, so its settings live in the module. An edit to
+the source in Forgejo's admin pages stays until then; deleting that file and restarting Forgejo
+reapplies the module's settings. It admits only
 people whose `groups` claim holds `forgejo-admins` and makes them site admins; the module gives
 that group to `marcos`. Git over HTTPS and API clients (`tea`, GitNex) use access tokens created
 in the user settings, since an OIDC account has no password.
