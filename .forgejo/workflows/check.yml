@@ -32,14 +32,41 @@ jobs:
           GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_VALUE_0="Authorization: token $TOKEN" \
             git fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+$HEAD:refs/test/head"
           git checkout -q --detach "$SHA"
+      - name: Decide whether the change touches only plain Markdown at the top level or under .claude/, which no host closure copies
+        id: scope
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          docs=false
+          if [ -n "$BASE" ] && [ "$BASE" != 0000000000000000000000000000000000000000 ]; then
+            if [ -n "$BASE_REF" ]; then
+              GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_VALUE_0="Authorization: token $TOKEN" \
+                git fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+refs/heads/$BASE_REF:refs/test/base" || true
+            fi
+            if changes=$(git diff --raw --no-renames "$BASE...$SHA") && [ -n "$changes" ] &&
+              awk -F '\t' '{ split($1, f, " "); if (f[1] !~ /^:(000000|100644)$/ || f[2] !~ /^(000000|100644)$/ || $2 !~ /^([^\/]+|\.claude\/.+)\.md$/) bad = 1 } END { exit bad }' <<< "$changes"; then
+              docs=true
+            fi
+          fi
+          echo "docs=$docs" | tee -a "$GITHUB_OUTPUT"
+      - name: Run the git hooks and the secret scan over the tree, which hold the Markdown lint, link check and credential patterns, for a Markdown-only change
+        if: steps.scope.outputs.docs == 'true'
+        run: nix build --keep-going --print-build-logs --option allow-import-from-derivation false .#checks.x86_64-linux.pre-commit .#checks.x86_64-linux.secrets
       - name: Copy the sources every host evaluates into the store, which the read-only evaluation below reads and cannot add
+        if: steps.scope.outputs.docs != 'true'
         run: |
           nix eval --json .#nixosConfigurations --apply 'builtins.mapAttrs (_: host: host.config.system.build.toplevel.drvPath)' > /dev/null
       - name: Evaluate every system
+        if: steps.scope.outputs.docs != 'true'
         run: nix flake check --all-systems --no-build --option allow-import-from-derivation false
       - name: Build every x86_64 check
+        if: steps.scope.outputs.docs != 'true'
         run: nix flake check --keep-going --print-build-logs --option allow-import-from-derivation false
       - name: Validate the OpenTofu projects against their locked providers
+        if: steps.scope.outputs.docs != 'true'
         run: |
           for project in opentofu/*/; do
             nix shell .#opentofu --command sh -c \
