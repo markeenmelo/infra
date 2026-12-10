@@ -14,7 +14,7 @@ let
   search = "search.${domain}";
   inherit (config.flake.modules.nixos)
     claude-agent
-    grok
+    cursor
     git
     home-manager
     rex
@@ -69,7 +69,7 @@ let
         home-manager
         "${inputs.paseo}/nix/module.nix"
         claude-agent
-        grok
+        cursor
         git
         rex
       ];
@@ -216,7 +216,7 @@ let
           }:
           {
             imports = [
-              hm.grok
+              hm.cursor
               hm.pi
               hm.ponytail
               hm.base
@@ -339,23 +339,9 @@ let
           };
           agents = {
             resumeOnStartup = false;
-            providers = lib.mergeAttrsList [
-              (lib.genAttrs [ "muse" "antigravity" "copilot" "opencode" "codex" "cursor" ] (_: {
-                enabled = false;
-              }))
-              {
-                grok = {
-                  extends = "acp";
-                  label = "Grok";
-                  description = "xAI's Grok Build coding agent";
-                  command = [
-                    "grok"
-                    "agent"
-                    "stdio"
-                  ];
-                };
-              }
-            ];
+            providers = lib.genAttrs [ "muse" "antigravity" "copilot" "opencode" "codex" ] (_: {
+              enabled = false;
+            });
           };
         };
       };
