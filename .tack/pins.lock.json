@@ -61,12 +61,12 @@
     "type": "github",
     "owner": "anthropics",
     "repo": "claude-plugins-official",
-    "rev": "4e594c24ccc40b701c7e2966896132f353cb8503",
-    "narHash": "sha256-3aa1rMr2VaBEJh/h4YgF9wqPj4hFOSCRbcCTUvejV5w=",
-    "lastModified": 1796858582,
+    "rev": "aaa21dd8e09817a8baf92d7cc6cb93d15a16040f",
+    "narHash": "sha256-NG9s7wyrj0DKeFUpIgCjwMFbCzI62m5sGVaUj0a7DH0=",
+    "lastModified": 1796935057,
     "archive": {
-      "hash": "sha256-isDhYA5Dyu0TcJXPk16ShnULmF8NWbLmrx4RJYBJ5Nk=",
-      "outHash": "sha256-I0YLN2pLsjeJWZGX6ivJTkE8WvMiTmzCxSk7Lv4sjvg="
+      "hash": "sha256-IWxrnzwqo33hsM5E4uZ7095pVx9me0zKKRjii3snNmU=",
+      "outHash": "sha256-MW29SuWUhoNkj40382TZLTzPyf8iy83yMgCS1q0vIqg="
     },
     "public": true
   },
@@ -85,9 +85,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "disko",
-    "rev": "4c5311618475463ea759d4a6f8db95e135e665e4",
-    "narHash": "sha256-EyuYIgWgkbFl8xgHlIFr/5bZLhodge8AYVWKnc/bGm8=",
-    "lastModified": 1796676218,
+    "rev": "e1bafa5eb173b5449fd61e5cb39ec175418fb15e",
+    "narHash": "sha256-wqU68YYaaIq4x24qBe3IrlnOwxrB5DPYrHY2gbDIcWs=",
+    "lastModified": 1796912355,
     "public": true
   },
   "dorian": {
@@ -506,9 +506,9 @@
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "5e165c380af6a936a47946555dfd82f8f8f67594",
-    "narHash": "sha256-xyGf7ADbT79K0z7s+0+kNwpZ25MVudMAMkECjmmnw98=",
-    "lastModified": 1796880779,
+    "rev": "5232fa8576de46590d681a7ade3e4c9140b7b136",
+    "narHash": "sha256-gynJGCs4lnjbCPnFVV9POZAI87OgrDElg3rI4C6H7zg=",
+    "lastModified": 1796912604,
     "public": true
   },
   "zen-theme-store": {
