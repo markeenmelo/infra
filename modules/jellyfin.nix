@@ -76,7 +76,13 @@ in
             "vp9"
             "av1"
           ];
+          enableDecodingColorDepth10HevcRext = true;
+          enableDecodingColorDepth12HevcRext = true;
+          allowHevcEncoding = true;
           enableTonemapping = true;
+          enableVppTonemapping = true;
+          enableThrottling = true;
+          enableSegmentDeletion = true;
           enableIntelLowPowerH264HwEncoder = true;
           enableIntelLowPowerHevcHwEncoder = true;
         };
