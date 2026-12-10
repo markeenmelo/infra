@@ -2,6 +2,7 @@
 {
   fleet.hosts.edge = {
     system = "aarch64-linux";
+    nixpkgs = "nixpkgs-stable";
     tailnetAddress = "100.78.192.61";
     publicAddress = "40.233.65.50";
     telemetry = {

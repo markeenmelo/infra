@@ -41,8 +41,7 @@ jobs:
         run: nix flake check --keep-going --print-build-logs --option allow-import-from-derivation false
       - name: Validate the OpenTofu projects against their locked providers
         run: |
-          nixpkgs=$(nix eval --raw .#nixosConfigurations.bastion.pkgs.path)
           for project in opentofu/*/; do
-            nix shell "path:$nixpkgs#opentofu" --command sh -c \
+            nix shell .#opentofu --command sh -c \
               'tofu -chdir="$1" init -backend=false -input=false -lockfile=readonly && tofu -chdir="$1" validate' _ "$project"
           done

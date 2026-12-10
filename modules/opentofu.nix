@@ -87,6 +87,7 @@ in
   perSystem =
     { lib, pkgs, ... }:
     {
+      packages.opentofu = pkgs.opentofu;
       apps.tofu = {
         meta.description = "tofu PROJECT ARGS: run OpenTofu in opentofu/PROJECT with the operator credentials and the project's host-shared api.yaml when it has one, state in schema PROJECT of bastion's tofu database";
         program = pkgs.writeShellApplication {

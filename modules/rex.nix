@@ -16,6 +16,7 @@ in
   config.fleet.rexPort = 7297;
 
   config.flake.modules.nixos.rex = {
+    # shortcut: the rex pin packages its prebuilt binary against unstable, so a server on nixpkgs-stable carries a second set of its libraries; give it a pin that follows nixpkgs-stable once that copy costs more than a pin
     imports = [ inputs.rex.nixosModules.default ];
     users.users.marcos.linger = true;
     services.rex.loginServer = {

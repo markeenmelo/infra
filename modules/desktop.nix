@@ -3,17 +3,24 @@ let
   inherit (config.flake.modules) homeManager;
 in
 {
-  flake.modules.nixos.home-manager = {
-    imports = [ inputs.home-manager.nixosModules.home-manager ];
-    home-manager = {
-      backupFileExtension = "backup";
-      overwriteBackup = true;
-      # shortcut: Home Manager master trails nixpkgs unstable after a branch-off and warns on every evaluation; drop once their versions match again
-      sharedModules = [ { home.enableNixpkgsReleaseCheck = false; } ];
-      useGlobalPkgs = true;
-      useUserPackages = true;
+  flake.modules.nixos.home-manager =
+    { lib, ... }:
+    {
+      imports = [
+        (
+          if lib.trivial.release == inputs.nixpkgs-stable.lib.trivial.release then
+            inputs.home-manager-stable
+          else
+            inputs.home-manager
+        ).nixosModules.home-manager
+      ];
+      home-manager = {
+        backupFileExtension = "backup";
+        overwriteBackup = true;
+        useGlobalPkgs = true;
+        useUserPackages = true;
+      };
     };
-  };
 
   flake.modules.nixos.desktop =
     { config, pkgs, ... }:

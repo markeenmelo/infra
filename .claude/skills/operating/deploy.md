@@ -3,7 +3,7 @@
 [deploy.nix](../../../modules/deploy.nix) turns every `fleet.hosts` entry into a deploy-rs node
 reached by its MagicDNS name as the `deploy` account. That account is root-equivalent: it is a
 Nix trusted user so unsigned closures can be copied in, and sudo (sudo-rs, on every host) lets it run any store path's
-`activate-rs`, run `rm` on any path (sudo-rs takes no pattern in an argument, so the rollback canary's rule cannot be narrower), reboot and power off; the `deploy-sudo` VM test in deploy.nix runs the canary removal and an `activate-rs` as the account and checks that other commands are refused. Its key is therefore a root key on every host and is not the
+`activate-rs`, run `rm` on any path (sudo-rs takes no pattern in an argument, so the rollback canary's rule cannot be narrower), reboot and power off; the `deploy-sudo-PIN` VM tests in deploy.nix, one for each nixpkgs pin a host follows, run the canary removal and an `activate-rs` as the account and checks that other commands are refused. Its key is therefore a root key on every host and is not the
 operator's login key ([_operator-key.nix](../../../modules/_operator-key.nix)): its private half lives only in the operator's
 Bitwarden SSH agent, which asks before each use. The other path to root is `marcos`, who logs in
 on bastion, edge and the workstations with the login key (`operator-login` in [access.nix](../../../modules/access.nix)) and runs sudo with
@@ -22,8 +22,8 @@ switch cannot stop the busy bind mount (`Failed to stop home-marcos.mount`), exi
 way on the new mount, so deploy it with `--boot` and reboot. `nix flake check` carries the
 deploy-rs schema and activation checks per host (`deploy-schema-HOST`, `deploy-activate-HOST`), so CI rebuilds only the hosts a change touches. Every host prints dix's
 package diff between the running and the new system at each activation, `--dry-activate`
-included. The `deploy` binary and the activator are
-nixpkgs' package, taken from the binary cache; the input supplies only its library.
+included. The `deploy` binary and `activate-rs` are
+unstable nixpkgs' package, taken from the binary cache, the rest of the activation wrapper builds from the host's nixpkgs ([deploy.nix](../../../modules/deploy.nix)), and the input supplies only its library.
 
 `deploy` builds on the target (`remoteBuild` in [deploy.nix](../../../modules/deploy.nix)) unless the target
 neither builds locally nor sends builds out. Bastion and the edge build themselves. ThinkPad and beast import

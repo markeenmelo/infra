@@ -1,13 +1,18 @@
-_: {
+{ config, inputs, ... }:
+let
+  inherit (config.fleet.hosts.bastion) nixpkgs;
+in
+{
   perSystem =
     {
       config,
       lib,
       pkgs,
+      system,
       ...
     }:
     {
-      legacyPackages.caddy = pkgs.callPackage ../pkgs/caddy.nix { };
+      legacyPackages.caddy = inputs.${nixpkgs}.legacyPackages.${system}.callPackage ../pkgs/caddy.nix { };
       packages.tack = pkgs.tack;
       checks.tack-resolver = pkgs.runCommand "tack-resolver" { } ''
         cmp ${pkgs.tack.src}/.tack/default.nix ${../.tack/default.nix} || {

@@ -1,6 +1,7 @@
 {
   config,
   inputs,
+  lib,
   ...
 }:
 let
@@ -31,8 +32,8 @@ let
   };
   keyFile = "/tmp/secret.key";
   probeWith =
-    storage: extra:
-    inputs.nixpkgs.lib.nixosSystem {
+    nixpkgs: storage: extra:
+    inputs.${nixpkgs}.lib.nixosSystem {
       modules = [
         inputs.disko.nixosModules.disko
         inputs.preservation.nixosModules.preservation
@@ -51,8 +52,8 @@ let
       ];
     };
   keyed.disko.devices.disk.os.content.partitions.state.content.settings = { inherit keyFile; };
-  probe = probeWith config.flake.modules.nixos.storage keyed;
-  probePerlless = probeWith config.flake.modules.nixos.storage (
+  probe = nixpkgs: probeWith nixpkgs config.flake.modules.nixos.storage keyed;
+  probePerlless = probeWith config.fleet.hosts.edge.nixpkgs config.flake.modules.nixos.storage (
     { modulesPath, ... }:
     {
       imports = [
@@ -90,37 +91,50 @@ in
 {
   flake.modules.nixos.base.imports = [ config.flake.modules.nixos.storage ];
 
-  flake.checks.${system} = {
-    storage = inputs.disko.lib.testLib.makeDiskoTest {
-      pkgs = inputs.nixpkgs.legacyPackages.${system};
-      name = "storage";
-      disko-config.disko.devices = probe.config.disko.devices;
-      inherit (probe) extendModules;
-      extraTestScript = ''
-        machine.succeed("cryptsetup status state")
-      ''
-      + survivesReboot
-      + ''
-        machine.succeed("systemctl is-active userborn")
-      '';
-    };
-    storage-perlless = inputs.disko.lib.testLib.makeDiskoTest {
-      pkgs = inputs.nixpkgs.legacyPackages.${system};
-      name = "storage-perlless";
-      disko-config.disko.devices = probePerlless.config.disko.devices;
-      inherit (probePerlless) extendModules;
-      extraTestScript = ''
-        machine.wait_for_unit("multi-user.target")
-        machine.succeed("findmnt --types overlay /etc")
-        machine.succeed("test -s /persist/var/lib/nixos/passwd")
-        probe_id = machine.succeed("id -u probe")
-      ''
-      + survivesReboot
-      + ''
-        assert machine.succeed("id -u probe") == probe_id, "an account's id changed across a reboot"
-      '';
-    };
-  };
+  flake.checks.${system} = lib.mkMerge [
+    (lib.listToAttrs (
+      map (
+        nixpkgs:
+        let
+          storage = probe nixpkgs;
+        in
+        {
+          name = "storage-${nixpkgs}";
+          value = inputs.disko.lib.testLib.makeDiskoTest {
+            pkgs = inputs.${nixpkgs}.legacyPackages.${system};
+            name = "storage-${nixpkgs}";
+            disko-config.disko.devices = storage.config.disko.devices;
+            inherit (storage) extendModules;
+            extraTestScript = ''
+              machine.succeed("cryptsetup status state")
+            ''
+            + survivesReboot
+            + ''
+              machine.succeed("systemctl is-active userborn")
+            '';
+          };
+        }
+      ) (lib.unique (lib.mapAttrsToList (_: host: host.nixpkgs) config.fleet.hosts))
+    ))
+    {
+      storage-perlless = inputs.disko.lib.testLib.makeDiskoTest {
+        pkgs = inputs.${config.fleet.hosts.edge.nixpkgs}.legacyPackages.${system};
+        name = "storage-perlless";
+        disko-config.disko.devices = probePerlless.config.disko.devices;
+        inherit (probePerlless) extendModules;
+        extraTestScript = ''
+          machine.wait_for_unit("multi-user.target")
+          machine.succeed("findmnt --types overlay /etc")
+          machine.succeed("test -s /persist/var/lib/nixos/passwd")
+          probe_id = machine.succeed("id -u probe")
+        ''
+        + survivesReboot
+        + ''
+          assert machine.succeed("id -u probe") == probe_id, "an account's id changed across a reboot"
+        '';
+      };
+    }
+  ];
 
   flake.modules.nixos.storage =
     {

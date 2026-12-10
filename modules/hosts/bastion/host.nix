@@ -1,5 +1,6 @@
 { config, ... }:
 {
+  fleet.hosts.bastion.nixpkgs = "nixpkgs-stable";
   fleet.hosts.bastion.tailnetAddress = "100.105.158.109";
   fleet.hosts.bastion.lan = {
     address = "192.168.2.2";

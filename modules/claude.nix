@@ -249,7 +249,7 @@ in
         environment.systemPackages = [ (wrapped "claude" (llm pkgs).claude-code) ];
         assertions = [
           {
-            assertion = (llm pkgs).claude-agent-acp.version == "0.115.0";
+            assertion = (llm pkgs).claude-agent-acp.version == "0.116.0";
             message = "claude-agent-acp is now ${(llm pkgs).claude-agent-acp.version}; before raising this, check that it still never calls the ACP client's readTextFile, writeTextFile or createTerminal, which Zed serves outside the jail, and drop the Zed agent server if it does";
           }
         ];

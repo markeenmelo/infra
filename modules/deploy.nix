@@ -9,12 +9,12 @@ let
   systems = lib.unique (lib.mapAttrsToList (_: host: host.system) hosts);
   nodes = config.flake.deploy.nodes;
   deployLib =
-    system:
-    (inputs.nixpkgs.legacyPackages.${system}.appendOverlays [
+    pkgs:
+    (pkgs.appendOverlays [
       inputs.deploy-rs.overlays.default
       (_: prev: {
         deploy-rs = {
-          inherit (inputs.nixpkgs.legacyPackages.${system}) deploy-rs;
+          inherit (inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}) deploy-rs;
           inherit (prev.deploy-rs) lib;
         };
       })
@@ -56,7 +56,11 @@ in
       groups = [ (if host.alwaysOn then "servers" else "workstations") ];
       profiles.system = {
         user = "root";
-        path = (deployLib host.system).activate.nixos config.flake.nixosConfigurations.${name};
+        path =
+          let
+            nixos = config.flake.nixosConfigurations.${name};
+          in
+          (deployLib nixos.pkgs).activate.nixos nixos;
       };
     }) hosts;
 
@@ -66,58 +70,63 @@ in
         lib.concatMapAttrs (
           name: node:
           lib.mapAttrs' (check: lib.nameValuePair "${check}-${name}") (
-            (deployLib system).deployChecks { nodes.${name} = node; }
+            (deployLib inputs.nixpkgs.legacyPackages.${system}).deployChecks { nodes.${name} = node; }
           )
         ) (lib.filterAttrs (name: _: config.fleet.hosts.${name}.system == system) config.flake.deploy.nodes)
       ))
       {
-        ${config.fleet.hosts.bastion.system}.deploy-sudo =
-          let
-            pkgs = inputs.nixpkgs.legacyPackages.${config.fleet.hosts.bastion.system};
-            activate = pkgs.runCommand "probe" { } ''
-              mkdir $out
-              ln -s ${pkgs.writeShellScript "activate" "id -u"} $out/activate-rs
-            '';
-          in
-          pkgs.testers.runNixOSTest {
-            name = "deploy-sudo";
-            nodes.machine = {
-              imports = [ sudo ];
-              users = {
-                users.deploy = {
-                  isSystemUser = true;
-                  group = "deploy";
-                  extraGroups = [ "wheel" ];
+        ${config.fleet.hosts.bastion.system} = lib.listToAttrs (
+          map (nixpkgs: {
+            name = "deploy-sudo-${nixpkgs}";
+            value =
+              let
+                pkgs = inputs.${nixpkgs}.legacyPackages.${config.fleet.hosts.bastion.system};
+                activate = pkgs.runCommand "probe" { } ''
+                  mkdir $out
+                  ln -s ${pkgs.writeShellScript "activate" "id -u"} $out/activate-rs
+                '';
+              in
+              pkgs.testers.runNixOSTest {
+                name = "deploy-sudo-${nixpkgs}";
+                nodes.machine = {
+                  imports = [ sudo ];
+                  users = {
+                    users.deploy = {
+                      isSystemUser = true;
+                      group = "deploy";
+                      extraGroups = [ "wheel" ];
+                    };
+                    groups.deploy = { };
+                  };
+                  system.extraDependencies = [ activate ];
+                  security.sudo-rs.execWheelOnly = true;
                 };
-                groups.deploy = { };
+                testScript = ''
+                  from datetime import timedelta
+
+                  def deploy(command):
+                      return f"runuser -u deploy -- sudo -n -u root {command}"
+
+                  machine.wait_for_unit("multi-user.target")
+                  canary = "/tmp/deploy-rs-canary-" + "a1" * 16
+                  machine.succeed(f"touch {canary}")
+                  machine.succeed(deploy(f"rm {canary}"))
+                  machine.fail(f"test -e {canary}")
+                  assert machine.succeed(deploy("${activate}/activate-rs activate x")).strip() == "0"
+                  machine.fail(deploy("/run/current-system/sw/bin/systemctl status"))
+                  machine.fail(deploy("/run/current-system/sw/bin/systemctl reboot now"))
+                  machine.fail(deploy("/run/current-system/sw/bin/systemctl poweroff --no-wall"))
+                  machine.fail(deploy("id"))
+                  machine.execute(deploy("/run/current-system/sw/bin/systemctl reboot"), check_return=False, check_output=False)
+                  machine.wait_for_shutdown(timeout=timedelta(minutes=2))
+                  machine.start()
+                  machine.wait_for_unit("multi-user.target")
+                  machine.execute(deploy("/run/current-system/sw/bin/systemctl poweroff"), check_return=False, check_output=False)
+                  machine.wait_for_shutdown(timeout=timedelta(minutes=2))
+                '';
               };
-              system.extraDependencies = [ activate ];
-              security.sudo-rs.execWheelOnly = true;
-            };
-            testScript = ''
-              from datetime import timedelta
-
-              def deploy(command):
-                  return f"runuser -u deploy -- sudo -n -u root {command}"
-
-              machine.wait_for_unit("multi-user.target")
-              canary = "/tmp/deploy-rs-canary-" + "a1" * 16
-              machine.succeed(f"touch {canary}")
-              machine.succeed(deploy(f"rm {canary}"))
-              machine.fail(f"test -e {canary}")
-              assert machine.succeed(deploy("${activate}/activate-rs activate x")).strip() == "0"
-              machine.fail(deploy("/run/current-system/sw/bin/systemctl status"))
-              machine.fail(deploy("/run/current-system/sw/bin/systemctl reboot now"))
-              machine.fail(deploy("/run/current-system/sw/bin/systemctl poweroff --no-wall"))
-              machine.fail(deploy("id"))
-              machine.execute(deploy("/run/current-system/sw/bin/systemctl reboot"), check_return=False, check_output=False)
-              machine.wait_for_shutdown(timeout=timedelta(minutes=2))
-              machine.start()
-              machine.wait_for_unit("multi-user.target")
-              machine.execute(deploy("/run/current-system/sw/bin/systemctl poweroff"), check_return=False, check_output=False)
-              machine.wait_for_shutdown(timeout=timedelta(minutes=2))
-            '';
-          };
+          }) (lib.unique (lib.mapAttrsToList (_: host: host.nixpkgs) config.fleet.hosts))
+        );
       }
     ];
 

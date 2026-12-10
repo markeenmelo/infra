@@ -1,6 +1,7 @@
 { config, ... }:
 {
   fleet.hosts.inspiron = {
+    nixpkgs = "nixpkgs";
     tailnetAddress = "100.114.47.76";
     alwaysOn = false;
     telemetry = {

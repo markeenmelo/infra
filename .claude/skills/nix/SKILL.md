@@ -64,8 +64,17 @@ Answer each before the module is done; a reviewer will ask otherwise.
 
 ## Nix rules
 
-**Arguments** — request only what you use; inner modules take their own `lib`/`pkgs`. Every host
-follows the one `nixpkgs`, except the pins that keep upstream's for its cache (Inputs). No overlays
+**Arguments** — request only what you use; inner modules take their own `lib`/`pkgs`. A host
+follows the pin its `fleet.hosts.HOST.nixpkgs` names ([fleet.nix](../../../modules/fleet.nix)): the servers
+`nixpkgs-stable`, on the current NixOS release, the rest `nixpkgs`, on unstable. Its MicroVMs build
+from its package set and Home Manager from the pin paired with its nixpkgs
+([desktop.nix](../../../modules/desktop.nix)), so a package a server runs comes from its own nixpkgs;
+its deploy-rs activation wrapper does too, but for `activate-rs`, kept at the `deploy` CLI's
+unstable build that drives it ([deploy.nix](../../../modules/deploy.nix)). Pins that follow
+`nixpkgs` follow unstable, which matters only for packages taken from their outputs: the pins that
+keep upstream's nixpkgs for its cache (Inputs) do, and a package built from a pin's own Nix files
+takes the host's `pkgs` (Paseo). Every other pin a server uses gives only modules, but Rex, a
+`shortcut:` in [rex.nix](../../../modules/rex.nix). No overlays
 unless nixpkgs forces one, no `inputs.self` pass-through, no mixed package sets. `with` only for
 capability imports.
 
@@ -104,8 +113,8 @@ stay outside Nix.
 **Checks** — a check that needs a host's `pkgs` sits under `flake.checks.${fleet.hosts.HOST.system}`;
 one that needs only tools stays in `perSystem`. A check made for every NixOS host that runs a
 service goes through [_host-checks.nix](../../../modules/_host-checks.nix) (name, enabled predicate, derivation). Prefer `runCommand` assertions on generated config
-over `nixosTest`; the VM tests, `storage` in [storage.nix](../../../modules/storage.nix) (`storage-perlless` for the
-edge) and `deploy-sudo` in [deploy.nix](../../../modules/deploy.nix), need KVM, which the CI job enables. The `apps` check builds
+over `nixosTest`; the VM tests, `storage-PIN` in [storage.nix](../../../modules/storage.nix), one for each pin a host follows (`storage-perlless` for the
+edge, on its pin), and `deploy-sudo-PIN` in [deploy.nix](../../../modules/deploy.nix), one for each pin a host follows, need KVM, which the CI job enables. The `apps` check builds
 every flake app, which is what runs shellcheck on them. `pre-commit` runs every git hook in `pre-commit.settings.hooks` ([dev-shell.nix](../../../modules/dev-shell.nix)) over the whole tree in a fresh repository; a failure names the hook, and each hook's exclusions sit beside it there (`secrets/` for all, `.tack/default.nix` for deadnix and `.tack/*` and `repeated_keys` for statix). Its treefmt hook fails on unformatted Nix, OpenTofu, Luau, shell, TOML, JSON or YAML
 ([dev-shell.nix](../../../modules/dev-shell.nix)), leaving out `secrets/`, and on a workflow that actionlint (its shell through shellcheck) or zizmor, offline, rejects; their exceptions are in [actionlint.yaml](../../../.forgejo/actionlint.yaml) and [zizmor.yml](../../../.forgejo/zizmor.yml), which also turns off `excessive-permissions`: Forgejo ignores `permissions` and warns on it. Its rumdl hook fails on a relative Markdown link whose target is missing. The dev shell installs the hooks per worktree, except in a bare repository or one with `core.worktree`, which `extensions.worktreeConfig` would break: prek installs into `prek-hooks` under the worktree's git dir through a worktree `core.hooksPath` set only while it runs, since `git worktree add` copies the worktree config to the new worktree, and the shared `core.hooksPath` points at `prek-dispatch`, which runs the current worktree's hook if it has one. So a worktree that never entered the shell commits without hooks. CI's `pre-commit` check runs only the commit-stage hooks on the tree, not commitizen on commit messages or the branch guard.
 What CI builds when: [README](../../../README.md#ci). A package that filters a source into the store while it is evaluated (a Python workspace read from a filtered copy of its source) cannot be evaluated read-only, so [check.yml](../../../.forgejo/workflows/check.yml) and the README's check commands evaluate every host's system once before `nix flake check --no-build`. Assertions guard
@@ -127,7 +136,7 @@ repository's. Comments follow [CLAUDE.md](../../../CLAUDE.md).
 `nix run .#update` ([pins.nix](../../../modules/pins.nix)) is the only updater: it runs `tack update`, which moves a pin with a `tag` template
 to its newest matching release tag and every other pin to its branch head (on a host with the
 GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. nix-update bumps `pkgs/caddy.nix` with its
-hashes, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
+hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
 (Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, the JobOps, invidious-companion and MinusPod image digests, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The operator reads the
 diff before committing, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the

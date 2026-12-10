@@ -28,6 +28,13 @@ in
             default = "x86_64-linux";
             description = "Nix system the host runs; sets `nixpkgs.hostPlatform`.";
           };
+          nixpkgs = lib.mkOption {
+            type = lib.types.enum [
+              "nixpkgs"
+              "nixpkgs-stable"
+            ];
+            description = "The nixpkgs pin the host follows: the servers take the stable release, every other host unstable. Its MicroVMs and Home Manager follow it.";
+          };
           tailnetAddress = lib.mkOption {
             type = lib.types.strMatching "100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.${octet}\\.${octet}";
             description = "The host's Tailscale IPv4 address, in Tailscale's 100.64.0.0/10, kept across reinstalls by its carried tailnet identity; the `tofu` app hands it to `opentofu/tailscale` as `fleet.hosts`.";
@@ -126,7 +133,7 @@ in
   config.flake = {
     nixosConfigurations = lib.mapAttrs (
       name: host:
-      inputs.nixpkgs.lib.nixosSystem {
+      inputs.${host.nixpkgs}.lib.nixosSystem {
         modules = [
           config.flake.modules.nixos.base
           host.module

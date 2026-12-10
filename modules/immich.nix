@@ -52,6 +52,16 @@ in
       # the ids that own tank/immich, allocated by the old generation
       users.users.immich.uid = 983;
       users.groups.immich.gid = 985;
+      # shortcut: openexr, which pillow-jxl-plugin needs only for its tests, fails to build on 26.11 (nixpkgs#599382), drop this once that fix reaches nixos-26.11
+      nixpkgs.overlays = [
+        (_: prev: {
+          pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+            (_: python: {
+              pillow-jxl-plugin = python.pillow-jxl-plugin.overridePythonAttrs { doCheck = false; };
+            })
+          ];
+        })
+      ];
       sops.secrets.immich-oidc-client-secret = {
         key = "immich/oidc-client-secret";
         restartUnits = [ "immich-server.service" ];
