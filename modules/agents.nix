@@ -491,6 +491,8 @@ in
             done
           jaq -n --rawfile value "$CREDENTIALS_DIRECTORY/claude-token" -f ${pkgs.writeText "actions-secret.jq" ''{data: ($value | rtrimstr("\n"))}''} |
             api -X PUT "$base/repos/marcos/infra/actions/secrets/CLAUDE_CODE_OAUTH_TOKEN" --data @- > /dev/null
+          jaq -n --rawfile value "$CREDENTIALS_DIRECTORY/forgejo-token" -f ${pkgs.writeText "actions-secret.jq" ''{data: ($value | rtrimstr("\n"))}''} |
+            api -X PUT "$base/repos/marcos/infra/actions/secrets/AGENTS_FORGEJO_TOKEN" --data @- > /dev/null
         '';
       };
       systemd.services.forgejo.preStart = lib.mkIf config.services.forgejo.enable (

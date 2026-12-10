@@ -80,7 +80,7 @@ rather than `actions/checkout`, so no third-party action runs on bastion. `revie
 `llm-agents` pin on the runner's path) over the base checkout and the pull request's diff as data,
 with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
 through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` that
-`forgejo-config` sets from `agents/claude-token` (below). Forgejo reports a skipped job as `skipped`, which branch protection
+`forgejo-config` sets from `agents/claude-token` (below). `update` runs `nix run .#update` on `main` every morning and on a manual run and, when anything moved, pushes it as `feat/pin-update-RUN` and opens the pull request with `AGENTS_FORGEJO_TOKEN`, the agents account's token: Forgejo starts no workflow for an event the job token causes, so `check` and `review` would never run. It opens nothing when an open update pull request already holds the same change (same patch id), and builds the `secrets` and `pre-commit` checks before pushing. A complete run closes the agents account's older update pull requests and deletes their branches; a partial one, red and titled `(partial)`, closes only the older partial ones. One with a commit from anyone else is kept. Forgejo reports a skipped job as `skipped`, which branch protection
 counts as passing, so `review` never skips itself on a pull request that could merge: it fails on
 a draft, whose review runs on the first push after it is marked ready, and on a fork's pull request (advisory: a fork can drop that step from its copy of the workflow), and runs on every push. Jobs work under `/var/cache/forgejo-runner`, which
 systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists it in `ExecPaths`:
@@ -158,7 +158,7 @@ sweeps any `config-` token a killed run left, so no admin token is kept. It sets
 [forgejo.nix](../../../modules/forgejo.nix), the agents module's part (`agents` restricted,
 non-admin and unable to create repositories, and every `agents` token older than the one in
 `agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
-`CLAUDE_CODE_OAUTH_TOKEN` Actions secret from `agents/claude-token`. It keeps the push mirror that
+`CLAUDE_CODE_OAUTH_TOKEN` and `AGENTS_FORGEJO_TOKEN` Actions secrets from `agents/claude-token` and `agents/forgejo-token`. It keeps the push mirror that
 copies `main`, and only `main`, to GitHub on every merge and every 8 hours: it recreates the
 mirror (the new one first, then the old ones deleted) and asks for a sync when not exactly one points at GitHub, when that one's branch filter or sync
 on commit differ from the module's, or when the declared settings or `forgejo/github-mirror-token`,

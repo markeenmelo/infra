@@ -8,3 +8,6 @@ paths:
   .forgejo/workflows/review.yml:
     ignore:
       - "SC2016"
+  .forgejo/workflows/update.yml:
+    ignore:
+      - "SC2016"

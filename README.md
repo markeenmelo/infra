@@ -128,6 +128,8 @@ has a runner for it.
 
 [vulnerabilities.yml](.forgejo/workflows/vulnerabilities.yml) runs `nix run .#vulnerabilities` on `main` every morning and on a manual run: vulnix checks every host's derivations, build-time inputs and `edge` included, against the NVD and fails on a CVE that [vulnix-whitelist.toml](assets/vulnix-whitelist.toml) does not list. A red run is a new CVE to read. Whitelist it once judged, with the reason as its comment, or bump the package.
 
+[update.yml](.forgejo/workflows/update.yml) runs `nix run .#update` on `main` every morning and on a manual run, and opens what moved as a pull request from the agents account, closing the one it supersedes; it goes through `check` and review like any other.
+
 Agents and the operator open pull requests into `main`, which `check` and the review bot gate; only the operator merges, and nobody pushes `main` directly. `main` is what gets deployed.
 
 GitHub keeps a copy of `main` alone, which the forge's push mirror updates on every merge ([services: forgejo](.claude/skills/services/forgejo.md#protection-and-settings)).
