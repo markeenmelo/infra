@@ -24,10 +24,6 @@ in
         GRAFANA_SERVICE_ACCOUNT_TOKEN = "\${GRAFANA_SERVICE_ACCOUNT_TOKEN}";
       };
     };
-    fetch = {
-      type = "stdio";
-      command = lib.getExe pkgs.mcp-server-fetch;
-    };
     searxng = {
       type = "stdio";
       command = lib.getExe pkgs.mcp-searxng;

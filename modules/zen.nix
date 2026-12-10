@@ -190,7 +190,7 @@ in
                 esac
               done < "$managed"
               if [ -n "$stale" ] && [ -f "$jsonFile" ]; then
-                if ${lib.getExe pkgs.jq} --arg stale "''${stale# }" 'reduce ($stale | split(" ")[]) as $k (. ; del(.[$k]))' "$jsonFile" > "$jsonFile.tmp"; then
+                if ${lib.getExe pkgs.jaq} --arg stale "''${stale# }" 'reduce ($stale | split(" ")[]) as $k (. ; del(.[$k]))' "$jsonFile" > "$jsonFile.tmp"; then
                   mv "$jsonFile.tmp" "$jsonFile"
                 else
                   rm -f "$jsonFile.tmp"
