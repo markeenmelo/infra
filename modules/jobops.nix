@@ -15,6 +15,14 @@ in
     }:
     let
       vpn = config.nixflix.vpn.namespace;
+      # Claude Code 2.1.211
+      image = pkgs.dockerTools.pullImage {
+        imageName = "ghcr.io/dakheera47/job-ops";
+        imageDigest = "sha256:48b629cd26eb8a6040792f548293e664c5a075908bed858b1c9ba6c89308fa19";
+        hash = "sha256-xw1RJJNF5njM8SmVXn52g1iIFPh2ZeEaqnJot0C0gQE=";
+        finalImageTag = "v0.14.0";
+        arch = "amd64";
+      };
       inherit (config.vpnNamespaces.${vpn}) namespaceAddress bridgeAddress;
       claudePolicy = pkgs.writeText "managed-settings.json" (
         builtins.toJSON {
@@ -73,8 +81,8 @@ in
         }
       ];
       virtualisation.oci-containers.containers.jobops = {
-        # v0.14.0, linux/amd64, Claude Code 2.1.211
-        image = "ghcr.io/dakheera47/job-ops@sha256:48b629cd26eb8a6040792f548293e664c5a075908bed858b1c9ba6c89308fa19";
+        imageFile = image;
+        image = "${image.imageName}:${image.imageTag}";
         environment = {
           TZ = config.time.timeZone;
           JOBOPS_PUBLIC_BASE_URL = "https://${hostname}";

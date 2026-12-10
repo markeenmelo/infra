@@ -9,9 +9,9 @@ the original. Skipping silence is the app's job, not MinusPod's. Podcast hosts s
 address. A show that only Spotify carries has no feed and cannot go through it.
 
 It is a container, like [JobOps](jobops.md), because nixpkgs neither packages nor configures it.
-The image is the newest `X.Y.Z-cpu` release's linux/amd64 manifest pinned by digest. It is about
-3 GB, so it is not a store path, and podman pulls it again after every boot because its storage
-lives in the rolled-back root. `nix run .#update` moves the pin. The container runs as the pinned
+The image is the newest `X.Y.Z-cpu` release's linux/amd64 manifest fetched by digest into the
+store (`dockerTools.pullImage`), about 3 GB, so a boot needs neither Docker Hub nor the tag.
+`nix run .#update` moves the pin and its hash. The container runs as the pinned
 `minuspod` user with no capabilities, on the host network, and gunicorn listens on loopback only.
 
 Transcription runs Parakeet on bastion's CPU. bastion has no GPU, and Parakeet is upstream's

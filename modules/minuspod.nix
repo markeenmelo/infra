@@ -7,7 +7,21 @@ let
 in
 {
   flake.modules.nixos.minuspod =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      image = pkgs.dockerTools.pullImage {
+        imageName = "docker.io/ttlequals0/minuspod";
+        imageDigest = "sha256:9879884a9539146b1ad208385fa9920303e53e00dda22687fb509778a85f53d3";
+        hash = "sha256-8r88Tt32qJ7IQ38GByElnFVpRCyVls2ropn+2q7GRtk=";
+        finalImageTag = "2.104.16-cpu";
+        arch = "amd64";
+      };
+    in
     {
       users.users.minuspod = {
         isSystemUser = true;
@@ -16,8 +30,8 @@ in
       };
       users.groups.minuspod.gid = uid;
       virtualisation.oci-containers.containers.minuspod = {
-        # 2.104.16-cpu, linux/amd64
-        image = "docker.io/ttlequals0/minuspod@sha256:9879884a9539146b1ad208385fa9920303e53e00dda22687fb509778a85f53d3";
+        imageFile = image;
+        image = "${image.imageName}:${image.imageTag}";
         user = "${toString uid}:${toString uid}";
         environment = {
           TZ = config.time.timeZone;

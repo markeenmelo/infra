@@ -9,7 +9,7 @@ PostgreSQL, created by the module and dumped with the others ([backups skill](..
 so subscriptions and watch history survive a reinstall. Video data reaches it through
 [invidious-companion](https://github.com/iv-org/invidious-companion), which nixpkgs neither
 packages nor configures, and whose only binary is a `release-master` asset rebuilt on every
-commit. So it is a container, like [JobOps](jobops.md), but its image is small enough to be a store
+commit. So it is a container, like [JobOps](jobops.md), and its image is a store
 path: quay's linux/amd64 manifest fetched by digest (`dockerTools.pullImage`), tagged with its commit,
 which `nix run .#update` moves to `latest` with its hash. The binary cache keeps it, so a boot
 needs neither quay nor the tag, which quay expires after twelve weeks. It runs read-only, without

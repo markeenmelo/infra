@@ -7,12 +7,11 @@ tailnet ([proxy skill](../proxy/SKILL.md)).
 
 JobOps is a container because it has no NixOS module or nixpkgs package, and its image
 bundles a Node monorepo run through tsx, Python jobspy with Playwright's Firefox, Camoufox, Tectonic,
-Typst and the Claude and Codex CLIs. The image is a release's linux/amd64 manifest pinned by
-digest, which podman pulls when its storage lacks it; that storage lives in the rolled-back root,
-so the first start after each boot pulls it again through the tunnel. It is not a store
-path (`dockerTools.pullImage`): unpacked it is several gigabytes, which every bastion closure, the binary
-cache and each machine evaluating its hash would carry. `nix run .#update` moves it to the newest
-release tag's amd64 digest and names the tag and the Claude Code the image installed (from its build history) in the comment beside it ([nix skill](../nix/SKILL.md#package-updates)). A release that bundles another Claude Code, or a step that fails, is left at its pin with a message, the other updates go on and `update` exits non-zero; that bump is by hand, after the deny list below is read against the new CLI.
+Typst and the Claude and Codex CLIs. The image is a release's linux/amd64 manifest fetched by
+digest into the store (`dockerTools.pullImage`), so a boot loads it from there or the binary cache
+and needs neither ghcr.io nor its tag; at several gigabytes it weighs on every bastion closure and
+the cache, and podman loads it again at each start. `nix run .#update` moves it to the newest
+release tag's amd64 digest with its hash, downloading it only when the digest or tag moves, and names the Claude Code the image installed (from its build history) in the comment beside it ([nix skill](../nix/SKILL.md#package-updates)). A release that bundles another Claude Code, or a step that fails, is left at its pin with a message, the other updates go on and `update` exits non-zero; that bump is by hand, after the deny list below is read against the new CLI.
 
 The container runs in the arr apps' PIA namespace ([arr](arr.md)), so its scraping leaves only
 through the tunnel and the home address never touches the boards; it needs `arr` on the same host,
