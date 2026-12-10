@@ -135,6 +135,11 @@ let
         mutableUsers = false;
         allowNoPasswordLogin = true;
       };
+      system.etc.overlay.enable = true;
+      services.userborn = {
+        enable = true;
+        passwordFilesLocation = "/var/lib/nixos";
+      };
 
       networking.useDHCP = false;
       # the tailnet's global resolvers, as in opentofu/tailscale

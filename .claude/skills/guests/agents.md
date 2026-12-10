@@ -14,6 +14,9 @@ cloud-hypervisor, not QEMU: the QEMU runner opens its disks with io_uring, which
 [server.nix](../../../modules/server.nix) disables. It cannot pass systemd credentials, so the
 secrets the guest gets come over a read-only virtiofs share. `microvm.vsock.cid` stays unset,
 at the cost of an evaluation warning, so the guest has no channel to the host's systemd.
+Activation runs no Perl: `/etc` is an overlay and userborn makes the accounts, as on the hosts.
+It does not boot through nixos-init, which refuses the `postBootCommands` microvm.nix loads the
+store's database with.
 
 ## Disks
 
@@ -21,7 +24,7 @@ The guest's Nix store is a read-only image built with bastion, under a writable 
 `nix build` works inside. `/var/lib/microvms` is the dataset `apps/agents`
 ([data.nix](../../../modules/hosts/bastion/data.nix)), neither snapshotted nor backed up: work
 that matters is pushed. Three images live there: `store.img` (the overlay, deleted before every
-start because the guest's Nix database starts empty), `state.img` (`/var/lib`: the tailnet node,
+start because the guest's Nix database starts empty), `state.img` (`/var/lib`: the tailnet node, the accounts userborn makes under `/var/lib/nixos`,
 the SSH host key) and `home.img` (`/home`). The root is memory and is lost on restart; builds write their temporary files to the store overlay's disk instead, are capped in CPU and memory and are the OOM killer's first choice, so a large build fails rather than the agents ([agents.nix](../../../modules/agents.nix)). Evaluating
 the whole flake (the README's check commands) fits in the guest's memory only while no build runs and few agent sessions are busy, and never several evaluations at once; a large build may not, so where the whole check cannot run here,
 [CLAUDE.md](../../../CLAUDE.md#method) says what to run instead.
