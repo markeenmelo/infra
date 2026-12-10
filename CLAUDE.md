@@ -27,8 +27,9 @@ Permissions apply within the requested task. Continue independent safe work whil
 pending.
 
 **Do without asking:** read files without decrypting secrets; edit non-secret files; run
-formatters, linters, offline tests and `nix flake check` (if Bash cannot run `nix`, prepare the
-exact command and ask for its output); query live state read-only through the
+formatters, linters, offline tests that need no build, `nix eval`, the README's two check commands and the builds
+the Method section keeps local (if Bash cannot run `nix`, prepare the exact command and ask for its
+output); query live state read-only through the
 Grafana and nixos MCP tools and `tea`; commit in small Conventional Commits (`type(scope): summary`,
 the body saying what changed and why), refactors and features apart; push branches, open pull
 requests into `main` and answer reviewers; prepare `deploy HOST` of a revision on `main` whose
@@ -60,8 +61,10 @@ service restarts, `tailscale serve`, file changes).
   split so the first pull request proves the unknowns on the host without touching what runs,
   logging what it found, and the second does the move.
 - The repository is public and a push cannot be taken back. Before pushing, build the `secrets`
-  check on every commit the push publishes (`nix build ".?rev=REV#checks.SYSTEM.secrets"`) and
-  read their `git log -p` for anything credential-like; a branch that ever held a secret is
+  and `pre-commit` checks (the second holds the secret scanners) on every commit the push
+  publishes (`nix build ".?rev=REV#checks.SYSTEM.secrets" ".?rev=REV#checks.SYSTEM.pre-commit"`)
+  and read their `git log -p` for
+  anything credential-like; a branch that ever held a secret is
   rewritten before its first push. Ask when in doubt, or when the branch changes
   `modules/secrets.nix`. Never force-push a branch someone has reviewed.
 - Pull requests live on the forge (`git.DOMAIN`) and go through `tea`. Open one into `main` with
@@ -102,11 +105,18 @@ service restarts, `tailscale serve`, file changes).
   an option, read the module that owns it. Before writing a module, walk the `nix` skill's
   new-service checklist.
 - Run every shell snippet handed to the operator, or its closest local equivalent, first.
-- Edit, run the narrowest check that can fail on the change, fix, repeat, then commit. Before
-  opening the pull request, build the `pre-commit` and `secrets` checks, plus the outPath
-  comparison on a branch that changes only Markdown. The whole `nix flake check` is not needed
-  locally; CI runs it, and builds less than all of it ([what it builds](README.md#ci)). Say which
-  checks were built here and which only CI or nobody builds.
+- Edit, run the narrowest evaluation that can fail on the change (`nix eval` of what you touched,
+  or the README's two check commands, which evaluate every host and check), fix, repeat, then
+  commit. Build nothing to validate a change: no `nix flake check` without `--no-build`, and no
+  check, package or host system, except the two checks built before a push. CI builds less than
+  all of it ([what it builds](README.md#ci)), so open the pull request early and read its logs
+  when one fails; for a change that reaches only what CI does not build, name in the pull request
+  the build command the operator runs before deploying it. The tools a task or an
+  operator snippet runs still build locally: the dev shell and its hooks, the flake apps and
+  repository scripts, `nix fmt`, and a build whose only purpose is to print a fixed-output hash.
+  Before opening the pull request, run `nix fmt`, plus the outPath comparison on a branch that
+  changes only Markdown. Say which checks were built or compared here and which only CI or nobody
+  builds.
 - Report exactly what passed, failed and is unknown, and never report green from a partial run. A
   build proves evaluation and closure, not boot, networking, credentials or backups. End with what was not checked and what the operator
   runs next, as exact commands.
