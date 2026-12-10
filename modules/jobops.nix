@@ -95,6 +95,7 @@ in
           "--network=ns:/run/netns/${vpn}"
           "--security-opt=no-new-privileges"
           "--add-host=auth.${domain}:${bridgeAddress}"
+          "--stop-timeout=60"
         ];
       };
       systemd.services.podman-jobops = {
