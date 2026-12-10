@@ -7,38 +7,17 @@
     };
 
   flake.modules.nixos.base =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
+    { config, lib, ... }:
     {
       imports = [ inputs.sops-nix.nixosModules.sops ];
       sops = {
         defaultSopsFile = ../secrets/hosts/${config.networking.hostName}.yaml;
         age = {
           keyFile = "/persist/var/lib/sops-nix/key.txt";
-          generateKey = true;
           sshKeyPaths = [ ];
         };
       };
       fleet.carry = [ "var/lib/sops-nix/key.txt" ];
-      system.activationScripts.generate-age-key.text = lib.mkForce ''
-        if [ ! -f ${config.sops.age.keyFile} ]; then
-          install -d -m 700 ${dirOf config.sops.age.keyFile}
-          rm -f ${config.sops.age.keyFile}.new
-          ${lib.getExe' pkgs.age "age-keygen"} -pq -o ${config.sops.age.keyFile}.new \
-            && sync ${config.sops.age.keyFile}.new \
-            && mv ${config.sops.age.keyFile}.new ${config.sops.age.keyFile} \
-            && sync ${dirOf config.sops.age.keyFile} \
-            && echo "sops age recipient: $(${lib.getExe' pkgs.age "age-keygen"} -y ${config.sops.age.keyFile})" \
-            || {
-              rm -f ${config.sops.age.keyFile}.new
-              false
-            }
-        fi
-      '';
       assertions = lib.concatLists (
         lib.mapAttrsToList (
           kind: entries:

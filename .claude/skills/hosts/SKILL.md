@@ -21,8 +21,7 @@ root on LUKS, rolled back at every boot, with state preserved under `/persist`. 
 Perl: `/etc` is an overlay and userborn makes the accounts, their files under the preserved
 `/var/lib/nixos`. thinkpad and inspiron import [nixos-init.nix](../../../modules/nixos-init.nix),
 a `nixos-init` boot entry that boots through nixos-init instead of the initrd's activation script;
-the default entry is unchanged, and the trial entry skips every activation script, so
-`generate-age-key` does not run in it.
+the default entry is unchanged, and the trial entry skips every activation script at boot.
 
 [fwupd.nix](../../../modules/fwupd.nix) runs fwupd on bastion, thinkpad, beast and inspiron, not edge, whose firmware is
 Oracle's. Bastion, thinkpad, beast and inspiron boot Limine with their own Secure Boot keys (the `secure-boot` module, [secure-boot.nix](../../../modules/secure-boot.nix): signing on, sbctl, `/var/lib/sbctl` carried and preserved), so nixpkgs' Limine module signs fwupd's EFI

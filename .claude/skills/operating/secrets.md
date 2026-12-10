@@ -14,11 +14,12 @@ rotating every value its files held.
   may itself be passphrase-encrypted with `age -p`; sops then asks for the passphrase, or reads the
   identities once from `SOPS_AGE_KEY="$(age -d FILE)"`. An encrypted file is one age blob, so adding an
   identity means decrypting, appending and encrypting again; text appended with `>>` makes it unreadable.
-- **Hosts**: a post-quantum age key at `/persist/var/lib/sops-nix/key.txt`, which `enroll` makes for a
-  new host and the first activation makes where it is missing; the activation that makes it prints its
-  `sops age recipient: age1pq1…` ([secrets.nix](../../../modules/secrets.nix)), and `.sops.yaml` holds it
-  after. Hosts decrypt with that key alone, never the SSH host key; it is read from `/persist` directly,
-  since activation decrypts before the persisted files are linked. A reinstall keeps it: the `install` app
+- **Hosts**: a post-quantum age key at `/persist/var/lib/sops-nix/key.txt`, which only `enroll` makes,
+  for a new host, printing its `age1pq1…` recipient for `.sops.yaml`
+  ([secrets.nix](../../../modules/secrets.nix)); a host missing it fails its sops units, so restore it, or
+  make one there with `age-keygen -pq` in a root-only 0700 directory, which is a new key (below), and
+  deploy once its recipient is in `.sops.yaml` and the files are updated. Hosts decrypt with that key alone, never the
+  SSH host key; `sops-install-secrets` reads it from `/persist` directly. A reinstall keeps it: the `install` app
   carries it over ([deploy.md](deploy.md#install)). A new key is a new recipient and `sops updatekeys`
   on every file whose rule names the host, then `sops rotate -i` on each when the old key may be exposed
   ([Editing](#editing)).
@@ -58,7 +59,8 @@ only from its environment reads such a template as the unit's `EnvironmentFile`,
 single-quoted, which systemd reads before it drops privileges. systemd keeps everything up to the
 closing quote, so a trailing newline stays in the value and a `'` ends it early; such a value needs
 `LoadCredential` and a reader that strips it. Secrets and templates are
-written by the activation script before any unit starts, so units need no ordering on them.
+written by `sops-install-secrets.service`, which sops-nix uses with userborn, before
+`sysinit.target`, so units need no ordering on them.
 
 ## Editing
 
