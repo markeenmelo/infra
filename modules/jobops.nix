@@ -95,7 +95,7 @@ in
           "--network=ns:/run/netns/${vpn}"
           "--security-opt=no-new-privileges"
           "--add-host=auth.${domain}:${bridgeAddress}"
-          "--stop-timeout=60"
+          "--init"
         ];
       };
       systemd.services.podman-jobops = {
@@ -104,9 +104,12 @@ in
           vpnNamespace = vpn;
         };
         unitConfig.RequiresMountsFor = root;
-        serviceConfig.ExecStartPre = [
-          "+${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}"
-        ];
+        serviceConfig = {
+          SuccessExitStatus = [ 143 ];
+          ExecStartPre = [
+            "+${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}"
+          ];
+        };
       };
       systemd.tmpfiles.settings.jobops.${root}.d = {
         user = "root";

@@ -28,7 +28,7 @@ namespace's loopback with the arr apps, whose APIs all need their keys, and list
 own port 3001, which its built-in healthcheck probes. It is rootful with `no-new-privileges` and
 podman's default capabilities; dropping them or mapping it to an unprivileged uid is untried
 against an image that runs Xvfb and three browsers as root. Job boards block VPN
-addresses more often than home ones, so a search may fail or meet a Cloudflare challenge.
+addresses more often than home ones, so a search may fail or meet a Cloudflare challenge. The image's entrypoint leaves `sh -c "… && npm run start"` as PID 1, which ignores `SIGTERM`, so the container runs with `--init`: its init passes the signal on, the container exits 143 and the unit counts that as a clean stop.
 
 People sign in through Authelia as a public OIDC client with PKCE, so it holds no client secret.
 JobOps creates no account on a first SSO sign-in: make the account in its onboarding wizard, sign
