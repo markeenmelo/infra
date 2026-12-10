@@ -339,9 +339,21 @@ let
           };
           agents = {
             resumeOnStartup = false;
-            providers = lib.genAttrs [ "muse" "antigravity" "copilot" "opencode" "codex" ] (_: {
-              enabled = false;
-            });
+            providers = lib.mergeAttrsList [
+              (lib.genAttrs [ "muse" "antigravity" "copilot" "opencode" "codex" ] (_: {
+                enabled = false;
+              }))
+              {
+                cursor = {
+                  extends = "acp";
+                  label = "Cursor";
+                  command = [
+                    "cursor-agent"
+                    "acp"
+                  ];
+                };
+              }
+            ];
           };
         };
       };

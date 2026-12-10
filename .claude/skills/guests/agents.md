@@ -120,7 +120,7 @@ They and rtk come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)); Pase
 desktop app are built from the `paseo` pin's own Nix files against each host's nixpkgs. pi's configuration is [pi.nix](../../../modules/pi.nix) and Cursor's
 [cursor.nix](../../../modules/cursor.nix), which give both the same MCP servers as Claude Code's plugin: pi in its config
 directory, Cursor in `~/.cursor/mcp.json`. Its self-update (`cursor-agent update`) cannot replace a store path; the pin moves it.
-Paseo runs it over ACP through its own built-in `cursor` provider (`cursor-agent acp`). So what a pi or Cursor session reads
+Paseo runs it over ACP as the custom provider `cursor` in agents.nix (`cursor-agent acp`), the id for which Paseo uses its own Cursor client; Cursor is not one of its built-in providers. So what a pi or Cursor session reads
 from Grafana, logs with host names, addresses, user names and request paths included, goes to the provider of
 the model it runs on. pi reads the skills through `.agents/skills` once `/trust` is given. Cursor also reads skills from
 `.claude/skills`, `.agents/skills` and Claude Code's plugins, so what an agent leaves there runs in Cursor too.
