@@ -19,6 +19,12 @@ in
           settings = {
             inherit user;
             init.defaultBranch = "main";
+            fetch.prune = true;
+            fetch.pruneTags = true;
+            branch.sort = "-committerdate";
+            tag.sort = "version:refname";
+            diff.algorithm = "histogram";
+            merge.conflictStyle = "zdiff3";
             pull.rebase = true;
             push.autoSetupRemote = true;
             difftool.prompt = false;
