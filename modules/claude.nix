@@ -206,6 +206,8 @@ in
               (readwrite (home ".claude"))
               (try-ro-bind (theme nixos.config.home-manager.users.marcos) (home ".claude/themes/noctalia.json"))
               (set-env "CLAUDE_CONFIG_DIR" (home ".claude"))
+              (set-env "PAGER" "cat")
+              (set-env "GIT_PAGER" "cat")
               (readonly "/nix/store")
               (try-readonly (home ".config/git"))
               (try-readonly (home ".config/ponytail"))
@@ -229,7 +231,6 @@ in
                 pkgs.gnutar
                 pkgs.gzip
                 pkgs.jaq
-                pkgs.less
                 pkgs.nodejs
                 pkgs.ripgrep
                 pkgs.which

@@ -20,7 +20,6 @@ in
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     {
@@ -42,7 +41,7 @@ in
       systemd.services.searx-init = {
         enableStrictShellChecks = true;
         script = lib.mkBefore ''
-          SEARX_SECRET_KEY=$(${lib.getExe pkgs.pwgen} -s 64 1)
+          SEARX_SECRET_KEY=$(od -An -tx1 -N32 /dev/urandom | tr -d " \n")
           export SEARX_SECRET_KEY
         '';
       };

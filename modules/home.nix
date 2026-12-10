@@ -5,8 +5,7 @@
       {
         home.packages = [
           pkgs.jaq
-          pkgs.rsync
-          pkgs.unzip
+          pkgs.ouch
         ];
       };
   };

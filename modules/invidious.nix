@@ -85,7 +85,7 @@ in
           enableStrictShellChecks = true;
           script = ''
             [ -s ${keys}/settings.json ] && [ -s ${keys}/env ] && exit 0
-            key=$(${pkgs.pwgen}/bin/pwgen -s 16 1)
+            key=$(head -c 512 /dev/urandom | LC_ALL=C tr -dc A-Za-z0-9 | cut -c 1-16)
             printf 'SERVER_SECRET_KEY=%s\n' "$key" > ${keys}/env.new
             printf '{"invidious_companion_key":"%s"}\n' "$key" > ${keys}/settings.json.new
             chgrp ${user} ${keys}/settings.json.new

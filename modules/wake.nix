@@ -5,14 +5,17 @@
     let
       oracle-boot = pkgs.writeShellApplication {
         name = "oracle-boot";
+        excludeShellChecks = [ "SC2016" ];
         runtimeInputs = [
-          pkgs.netcat
+          pkgs.bash
+          pkgs.coreutils
           pkgs.oci-cli
         ];
         text = ''
           export OCI_CLI_USER=''${TF_VAR_user_ocid:?} OCI_CLI_TENANCY=''${TF_VAR_tenancy_ocid:?} OCI_CLI_FINGERPRINT=''${TF_VAR_fingerprint:?}
           export OCI_CLI_KEY_CONTENT=''${TF_VAR_private_key:?} OCI_CLI_REGION=''${TF_VAR_region:?}
           name=$1 public=$2 tailnet=$3 unlock=$4
+          open() { timeout 5 bash -c ': > "/dev/tcp/$1/$2"' _ "$@" 2> /dev/null; }
           instance() {
             oci compute instance list --compartment-id "$OCI_CLI_TENANCY" --display-name "$name" \
               --lifecycle-state "$1" --query 'data[0].id' --raw-output
@@ -20,11 +23,11 @@
           action=START
           id=$(instance STOPPED)
           if [ -z "$id" ]; then
-            if nc -z -w 5 "$public" "$unlock" 2> /dev/null; then
+            if open "$public" "$unlock"; then
               echo "wake: $name waits for its passphrase, run unlock" >&2
               exit 1
             fi
-            if nc -z -w 5 "$public" 443 2> /dev/null || nc -z -w 5 "$tailnet" 22 2> /dev/null; then
+            if open "$public" 443 || open "$tailnet" 22; then
               echo "wake: $name answers, so it is up" >&2
               exit 1
             fi
