@@ -67,7 +67,7 @@ let
     {
       imports = [
         home-manager
-        inputs.paseo.nixosModules.paseo
+        "${inputs.paseo}/nix/module.nix"
         claude-agent
         grok
         git
@@ -286,24 +286,13 @@ let
         pkgs.jaq
         (pkgs.runCommand "jq" { } "mkdir -p $out/bin && ln -s ${lib.getExe pkgs.jaq} $out/bin/jq")
       ];
-      assertions =
-        let
-          llm = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-          module = inputs.paseo.packages.${pkgs.stdenv.hostPlatform.system}.default.version;
-        in
-        [
-          {
-            assertion = llm.paseo.version == module && llm.paseo-desktop.version == module;
-            message = "llm-agents has Paseo ${llm.paseo.version} and its desktop app ${llm.paseo-desktop.version}, but the paseo pin, whose NixOS module runs them, is at ${module}; move both to one release";
-          }
-        ]
-        ++ lib.mapAttrsToList (id: plugin: {
-          assertion = plugin.source != "directory" || builtins.pathExists "${plugin.path}/paseo-plugin.json";
-          message = "Paseo plugin ${id} points at ${plugin.path}, which holds no paseo-plugin.json; its pin moved or dropped it";
-        }) config.services.paseo.settings.plugins;
+      assertions = lib.mapAttrsToList (id: plugin: {
+        assertion = plugin.source != "directory" || builtins.pathExists "${plugin.path}/paseo-plugin.json";
+        message = "Paseo plugin ${id} points at ${plugin.path}, which holds no paseo-plugin.json; its pin moved or dropped it";
+      }) config.services.paseo.settings.plugins;
       services.paseo = {
         enable = true;
-        package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo;
+        package = pkgs.callPackage ../pkgs/paseo.nix { src = inputs.paseo; };
         user = "marcos";
         group = "users";
         relay.enable = false;

@@ -117,8 +117,8 @@ pin's `skills` directory linked as the plugin `~/.grok/plugins/ponytail`, which 
 or Grok picks the skill for a coding task, at the skill's own default level, not the one in `config.json`.
 
 Grok Build's CLI (`grok`) and pi sit beside Claude Code; no other coding agent is installed.
-They, rtk and Paseo come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)), held to the
-`paseo` pin's release by an assertion in agents.nix. pi's configuration is [pi.nix](../../../modules/pi.nix) and Grok's
+They and rtk come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)); Paseo's daemon, module and
+desktop app are built from the `paseo` pin's own Nix files against each host's nixpkgs. pi's configuration is [pi.nix](../../../modules/pi.nix) and Grok's
 [grok.nix](../../../modules/grok.nix), which give both the same MCP servers as Claude Code's plugin: pi in its config
 directory, Grok in `/etc/grok/managed_config.toml`, which also turns off Grok's telemetry and self-update; a user's
 `~/.grok/config.toml` overrides it. Paseo runs Grok over ACP (`grok agent stdio`, the `grok` provider in agents.nix), and its

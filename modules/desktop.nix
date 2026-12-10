@@ -153,7 +153,7 @@ in
             ln -sf ${spotifyColors} "$extension"
           '';
         }))
-        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop
+        (pkgs.callPackage ../pkgs/paseo-desktop.nix { src = inputs.paseo; })
         pkgs.wl-clipboard
       ];
       programs = {

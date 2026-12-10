@@ -80,9 +80,11 @@ are empty: read `inputs`. A package nixpkgs ships at the same release comes from
 pin (`tack`, `nix-update`, the Noctalia greeter). One whose upstream flake is ahead of nixpkgs comes from a pin
 following its release tags, unless nixpkgs is close enough that its cached build beats compiling the pin (just-lsp). Where upstream publishes a binary cache, the pin keeps upstream's
 nixpkgs, since the cache holds a package only as built against it, and tracks the branch upstream's CI caches when that is not a tag:
-`llm-agents` (Claude Code, pi, Grok, rtk and Paseo from numtide's cache) and
+`llm-agents` (Claude Code, pi, Grok and rtk from numtide's cache) and
 noctalia-dev's pins (Noctalia, Umbriel and Luciole from Noctalia's cache, which follow release tags: each tag so far is an ancestor of upstream's `cachix` branch, the commits that cache has built, and a tag missing from it builds on bastion through `fallback`) and `rex-rune` (from its Cachix cache, which pins each release tag). Otherwise the pin is built against our nixpkgs, unless that build is too large to repeat (Zed)
-or upstream says its flake is not for consumers (Tailscale).
+or upstream says its flake is not for consumers (Tailscale). Paseo is built here, daemon and
+Electron desktop app, from its pin's own Nix files: llm-agents' cached build had to be held to
+the pin's release by hand, and nixpkgs trails it.
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
 asleep, so every host gives up on an unreachable one sooner than Nix's defaults
 (`connect-timeout`, `download-attempts` in [base.nix](../../../modules/base.nix)), and `fallback` then
@@ -124,7 +126,7 @@ repository's. Comments follow [CLAUDE.md](../../../CLAUDE.md).
 
 `nix run .#update` ([pins.nix](../../../modules/pins.nix)) is the only updater: it runs `tack update`, which moves a pin with a `tag` template
 to its newest matching release tag and every other pin to its branch head (on a host with the
-GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. An evaluation that then fails the assertion in [agents.nix](../../../modules/agents.nix), because llm-agents packages a Paseo other than the newest tag, is settled by holding both pins where they were: `nix run .#tack -- undo`, then `nix run .#tack -- update --exclude paseo,llm-agents`. nix-update bumps `pkgs/caddy.nix` with its
+GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. nix-update bumps `pkgs/caddy.nix` with its
 hashes, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
 (Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, the JobOps, invidious-companion and MinusPod image digests, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The operator reads the

@@ -62,7 +62,7 @@ url = "github:NixOS/nixpkgs/nixos-unstable"
 [inputs.paseo]
 url = "github:getpaseo/paseo"
 tag = "v{version}"
-follows = { nixpkgs = "nixpkgs" }
+type = "fetch"
 
 [inputs.ponytail]
 url = "github:DietrichGebert/ponytail"
