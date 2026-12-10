@@ -72,6 +72,17 @@
         in
         {
           options = {
+            systemd.services = lib.mkOption {
+              type = lib.types.attrsOf (
+                lib.types.submodule (
+                  { config, ... }:
+                  {
+                    # shortcut: VPN-Confinement hides /run/nscd and /run/resolvconf without systemd's "-", so a confined unit stops before nscd removes the first; a confined unit started or stopped while nscd is down on its own, or without /run/resolvconf, still fails at namespace setup; drop when upstream prefixes both
+                    config.after = lib.mkIf config.vpnConfinement.enable [ "nscd.service" ];
+                  }
+                )
+              );
+            };
             vpnNamespaces = lib.mkOption {
               type = lib.types.attrsOf (
                 lib.types.submodule (
