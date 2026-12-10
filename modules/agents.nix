@@ -138,7 +138,8 @@ let
       system.etc.overlay.enable = true;
       services.userborn = {
         enable = true;
-        passwordFilesLocation = "/var/lib/nixos";
+        passwordFilesLocation = "/var/lib/accounts";
+        importLegacyState = false;
       };
 
       networking.useDHCP = false;
