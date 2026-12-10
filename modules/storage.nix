@@ -52,16 +52,6 @@ let
     };
   keyed.disko.devices.disk.os.content.partitions.state.content.settings = { inherit keyFile; };
   probe = probeWith config.flake.modules.nixos.storage keyed;
-  probeInit = probeWith config.flake.modules.nixos.storage {
-    imports = [
-      keyed
-      config.flake.modules.nixos.nixos-init
-    ];
-    boot.loader.limine = {
-      enable = true;
-      efiInstallAsRemovable = true;
-    };
-  };
   probePerlless = probeWith config.flake.modules.nixos.storage (
     { modulesPath, ... }:
     {
@@ -90,6 +80,7 @@ let
     machine.shutdown()
     machine.start()
     machine.wait_for_unit("multi-user.target")
+    machine.fail("test -e /run/booted-system/prepare-root")
     machine.fail("test -e /stray")
     machine.succeed("test -e /var/lib/probe/kept")
     assert machine.succeed("cat /etc/machine-id") == machine_id, "machine-id changed across a reboot"
@@ -108,28 +99,9 @@ in
       extraTestScript = ''
         machine.succeed("cryptsetup status state")
       ''
-      + survivesReboot;
-    };
-    storage-nixos-init = inputs.disko.lib.testLib.makeDiskoTest {
-      pkgs = inputs.nixpkgs.legacyPackages.${system};
-      name = "storage-nixos-init";
-      disko-config.disko.devices = probeInit.config.disko.devices;
-      inherit (probeInit) extendModules;
-      extraTestScript = ''
-        machine.wait_for_unit("multi-user.target")
-        trial = machine.succeed("readlink -f /run/current-system/specialisation/nixos-init").strip()
-        machine.succeed(f"{trial}/bin/switch-to-configuration boot")
-        machine.shutdown()
-        machine.start()
-        machine.wait_for_unit("multi-user.target")
-        assert machine.succeed("readlink -f /run/booted-system").strip() == trial, "the nixos-init entry did not boot"
-        machine.succeed("findmnt --types overlay /etc")
-        machine.succeed("systemctl is-active userborn")
-        assert machine.succeed("readlink -f /run/current-system").strip() == trial, "current-system is not the nixos-init system"
-      ''
       + survivesReboot
       + ''
-        assert machine.succeed("readlink -f /run/booted-system").strip() == trial, "the reboot left the nixos-init entry"
+        machine.succeed("systemctl is-active userborn")
       '';
     };
     storage-perlless = inputs.disko.lib.testLib.makeDiskoTest {
@@ -179,6 +151,7 @@ in
         disko.devices.disk.os.content = layout lib btrfs;
         fileSystems."/persist".neededForBoot = true;
         system.etc.overlay.enable = true;
+        system.nixos-init.enable = lib.mkDefault true;
         services.userborn = {
           enable = true;
           passwordFilesLocation = "/var/lib/nixos";

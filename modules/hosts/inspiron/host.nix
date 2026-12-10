@@ -13,7 +13,6 @@
         cache-client
         secure-boot
         fwupd
-        nixos-init
         telemetry
       ];
       system.stateVersion = "26.11";

@@ -1,6 +1,6 @@
 ---
 name: hosts
-description: "Each host's hardware, disks, boot and recovery: bastion (UGREEN NAS, LUKS with TPM2, Limine Secure Boot, the hand-made ZFS pools and declared mounts, snapshots, subnet routes, UPS, firmware), edge (Oracle Cloud Ampere instance, LUKS without TPM unlocked over SSH in the initrd, the unlock, wake and install apps), thinkpad (LUKS with TPM2 and PIN, Secure Boot, remote builds, reinstall), beast (gaming desktop, LUKS with TPM2, Secure Boot, the games drive outside disko) and inspiron (Ian's Plasma laptop, LUKS with TPM2, Secure Boot). Use before touching modules/hosts/, modules/{storage,kernel,unlock,wake,fwupd,secure-boot,kid-desktop,nixos-init}.nix, any ZFS pool or dataset, Secure Boot or TPM enrollment, firmware, or rebooting, unlocking or reinstalling a host."
+description: "Each host's hardware, disks, boot and recovery: bastion (UGREEN NAS, LUKS with TPM2, Limine Secure Boot, the hand-made ZFS pools and declared mounts, snapshots, subnet routes, UPS, firmware), edge (Oracle Cloud Ampere instance, LUKS without TPM unlocked over SSH in the initrd, the unlock, wake and install apps), thinkpad (LUKS with TPM2 and PIN, Secure Boot, remote builds, reinstall), beast (gaming desktop, LUKS with TPM2, Secure Boot, the games drive outside disko) and inspiron (Ian's Plasma laptop, LUKS with TPM2, Secure Boot). Use before touching modules/hosts/, modules/{storage,kernel,unlock,wake,fwupd,secure-boot,kid-desktop}.nix, any ZFS pool or dataset, Secure Boot or TPM enrollment, firmware, or rebooting, unlocking or reinstalling a host."
 ---
 
 # Hosts
@@ -19,9 +19,8 @@ The host table and where each builds are in [README.md](../../../README.md#hosts
 Every host runs `storage` ([storage.nix](../../../modules/storage.nix)), which `base` imports: a btrfs
 root on LUKS, rolled back at every boot, with state preserved under `/persist`. Activation runs no
 Perl: `/etc` is an overlay and userborn makes the accounts, their files under the preserved
-`/var/lib/nixos`. thinkpad and inspiron import [nixos-init.nix](../../../modules/nixos-init.nix),
-a `nixos-init` boot entry that boots through nixos-init instead of the initrd's activation script;
-the default entry is unchanged, and the trial entry skips every activation script at boot.
+`/var/lib/nixos`. Boot goes through nixos-init, so the initrd runs no activation script; the
+activation scripts left run only on a live switch.
 
 [fwupd.nix](../../../modules/fwupd.nix) runs fwupd on bastion, thinkpad, beast and inspiron, not edge, whose firmware is
 Oracle's. Bastion, thinkpad, beast and inspiron boot Limine with their own Secure Boot keys (the `secure-boot` module, [secure-boot.nix](../../../modules/secure-boot.nix): signing on, sbctl, `/var/lib/sbctl` carried and preserved), so nixpkgs' Limine module signs fwupd's EFI

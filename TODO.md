@@ -13,10 +13,6 @@ Work the operator wants done. An item leaves this file in the pull request that 
 - **Cleanup:** simplify the code for clarity and reuse.
 - **Agents guest without Perl activation:** the guest moves to the `/etc` overlay and userborn,
   as `storage` gives the hosts.
-- **nixos-init:** boot the `nixos-init` entry on thinkpad and inspiron
-  ([nixos-init.nix](modules/nixos-init.nix)), then decide. It skips activation scripts only at
-  boot, and the ones left, the `dix` diff ([deploy.nix](modules/deploy.nix)) and microvm.nix's
-  `microvm-update-check` on bastion, run on a live switch.
 - **rustic:** evaluate replacing restic once a NixOS module for it exists ([NixOS/nixpkgs#373042](https://github.com/NixOS/nixpkgs/pull/373042)); it is no drop-in package for `services.restic` (no `unlock`, `--files-from`, `--exclude-file` or `--retry-lock`, and it reads `RUSTIC_*`, not `RESTIC_*`), and upstream ships no flake.
 - **evix and cade:** evaluate each.
 - **Stable servers:** once NixOS 26.11 is released and Home Manager has a `release-26.11` branch, bastion and edge follow a `nixpkgs-stable` pin on `nixos-26.11`, their guests and Home Manager with them, while the workstations and inspiron stay on unstable; the nix skill's one-nixpkgs rule changes with it.

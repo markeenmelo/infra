@@ -17,7 +17,6 @@
       telemetry
       fwupd
       secure-boot
-      nixos-init
     ];
     system.stateVersion = "26.11";
   };
