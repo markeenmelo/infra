@@ -32,7 +32,7 @@ jobs:
           GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_VALUE_0="Authorization: token $TOKEN" \
             git fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+$HEAD:refs/test/head"
           git checkout -q --detach "$SHA"
-      - name: Run the updater, its downloads on the runner's disk rather than /tmp, and the forge's job token kept from GitHub
+      - name: Run the updater, its downloads on the runner's disk rather than /tmp, registry access anonymous, and the forge's job token kept from GitHub
         id: update
         env:
           GITHUB_TOKEN: ""
@@ -40,7 +40,7 @@ jobs:
           tmp=$(mktemp -d /var/cache/forgejo-runner/update-XXXXXX)
           trap 'rm -rf "$tmp"' EXIT
           status=0
-          TMPDIR=$tmp nix run .#update 2>&1 | tee update.log || status=${PIPESTATUS[0]}
+          TMPDIR=$tmp REGISTRY_AUTH_FILE=$tmp/auth.json nix run .#update 2>&1 | tee update.log || status=${PIPESTATUS[0]}
           echo "status=$status" >> "$GITHUB_OUTPUT"
       - name: Commit what moved and open a pull request as the agents account, closing the update it supersedes
         env:
