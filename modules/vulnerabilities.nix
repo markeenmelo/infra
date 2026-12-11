@@ -9,6 +9,8 @@
           import json
           import subprocess
           import sys
+          import tempfile
+          import time
 
           NVD = "https://nvd.nist.gov/vuln/detail/"
           SEVERITY = [(9.0, "Critical"), (7.0, "High"), (4.0, "Medium"), (0.1, "Low")]
@@ -23,18 +25,42 @@
           assert [severity(s) for s in (None, 0.0, 0.1, 4.0, 6.9, 7.0, 9.0, 10.0)] == ["Unknown", "None", "Low", "Medium", "Medium", "High", "Critical", "Critical"]
 
 
-          def scan(root, host, drv):
-              run = subprocess.run(
-                  ["${lib.getExe pkgs.vulnix}", "--json", "--show-whitelisted", "--whitelist", "assets/vulnix-whitelist.toml", *sys.argv[1:], drv],
-                  cwd=root, stdout=subprocess.PIPE, text=True,
-              )
-              try:
-                  items = json.loads(run.stdout)
-              except json.JSONDecodeError:
-                  sys.exit(f"vulnerabilities: vulnix failed on {host} (exit {run.returncode})")
+          def nvd_failed(stderr):
+              return "requests.exceptions." in stderr
+
+
+          assert [nvd_failed(s) for s in ("requests.exceptions.ReadTimeout: x", "KeyError: 'name'", "")] == [True, False, False]
+
+
+          def vulnix(root, drv):
+              with tempfile.TemporaryFile("w+") as out:
+                  proc = subprocess.Popen(
+                      ["${lib.getExe pkgs.vulnix}", "--json", "--show-whitelisted", "--whitelist", "assets/vulnix-whitelist.toml", *sys.argv[1:], drv],
+                      cwd=root, stdout=out, stderr=subprocess.PIPE, text=True,
+                  )
+                  err = []
+                  for line in proc.stderr:
+                      sys.stderr.write(line)
+                      err.append(line)
+                  proc.wait()
+                  out.seek(0)
+                  return proc.returncode, out.read(), "".join(err)
+
+
+          def scan(root, host, drv, attempts=3):
+              for attempt in range(1, attempts + 1):
+                  code, stdout, stderr = vulnix(root, drv)
+                  try:
+                      items = json.loads(stdout)
+                      break
+                  except json.JSONDecodeError:
+                      if not nvd_failed(stderr) or attempt == attempts:
+                          sys.exit(f"vulnerabilities: vulnix failed on {host} (exit {code})")
+                      print(f"vulnerabilities: NVD download failed on {host}, retry {attempt} of {attempts - 1} in 60s", file=sys.stderr)
+                      time.sleep(60)
               expected = 2 if any(i["affected_by"] for i in items) else 1 if any(i["whitelisted"] for i in items) else 0
-              if run.returncode != expected:
-                  sys.exit(f"vulnerabilities: vulnix exited {run.returncode} on {host}, its report implies {expected}")
+              if code != expected:
+                  sys.exit(f"vulnerabilities: vulnix exited {code} on {host}, its report implies {expected}")
               rows = []
               for item in items:
                   scores = item.get("cvssv3_basescore", {})
