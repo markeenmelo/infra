@@ -384,16 +384,16 @@
     "type": "github",
     "owner": "getpaseo",
     "repo": "paseo",
-    "rev": "8fab148489763598fcc7fbf32ec7c0b035861592",
-    "narHash": "sha256-4DkUx2/CtXIFj1meyvE6OOHlTHArQSOBmSFc9LkL4Lo=",
-    "lastModified": 1796795283,
+    "rev": "d04bb1f5095414accdfb007b2bdfb9d72e630d2e",
+    "narHash": "sha256-+aWnXY8USmRtb5OxZqMYuDWZ91YkgMeNGCRzjlwVls0=",
+    "lastModified": 1796958950,
     "archive": {
-      "hash": "sha256-1rwgK9V6Ur9ClUZCUDpkbDhMBhP6wdC3MlXfe/PeFg0=",
-      "outHash": "sha256-BYtJrwoFZRqs1/WojdCvHJCqSYuXa6vpQU4EvMww++o="
+      "hash": "sha256-ObB+RYe3AjJ8XwBUcJk/+MTgehA5af/cL0f9jsRVgos=",
+      "outHash": "sha256-7/55CS4SQ/Fw1Mu18fAx8XzGDse6gMnl8WzpskVi0H0="
     },
     "public": true,
-    "tag": "v0.20.3",
-    "version": "0.20.3"
+    "tag": "v0.21.0",
+    "version": "0.21.0"
   },
   "paseo-kit": {
     "type": "github",
