@@ -32,5 +32,40 @@ jobs:
           GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_VALUE_0="Authorization: token $TOKEN" \
             git fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+$HEAD:refs/test/head"
           git checkout -q --detach "$SHA"
-      - name: Scan every host's derivations, failing on a CVE the whitelist does not list
-        run: nix run .#vulnerabilities -- --cache-dir /var/cache/forgejo-runner/vulnix
+      - name: Scan every host's derivations into a report
+        id: scan
+        run: |
+          status=0
+          nix run .#vulnerabilities -- --cache-dir /var/cache/forgejo-runner/vulnix > report.md || status=$?
+          cat report.md
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Publish the report as the agents account's Vulnerability report issue, failing on a CVE the whitelist does not list
+        env:
+          TOKEN: ${{ secrets.AGENTS_FORGEJO_TOKEN }}
+          STATUS: ${{ steps.scan.outputs.status }}
+          RUN: ${{ github.run_number }}
+          SHA: ${{ github.sha }}
+        run: |
+          case "$STATUS" in
+            0 | 2) ;;
+            *) exit "$STATUS" ;;
+          esac
+          api="$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY"
+          auth=$(mktemp)
+          trap 'rm -f "$auth"' EXIT
+          printf 'Authorization: token %s\n' "$TOKEN" > "$auth"
+          call() { curl -fsS -H @"$auth" -H 'Content-Type: application/json' "$@"; }
+          title="Vulnerability report"
+          { printf 'Last changed by [run %s](%s/%s/actions/runs/%s), scanning main at %s.\n\n' "$RUN" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$RUN" "$SHA"; cat report.md; } > body.md
+          number=$(call "$api/issues?state=open&type=issues&created_by=agents&limit=50" | jaq -r --arg title "$title" 'first(.[] | select(.title == $title) | .number) // empty')
+          if [ -n "$number" ]; then
+            if call "$api/issues/$number" | jaq -r '.body | rtrimstr("\n")' | tail -n +3 | diff -q - report.md > /dev/null; then
+              echo "vulnerabilities: report unchanged"
+            else
+              jaq -n --rawfile body body.md '{body: $body}' | call -X PATCH "$api/issues/$number" --data @- > /dev/null
+            fi
+          else
+            number=$(jaq -n --arg title "$title" --rawfile body body.md '{title: $title, body: $body}' | call -X POST "$api/issues" --data @- | jaq -r .number)
+          fi
+          echo "vulnerabilities: report in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues/$number"
+          exit "$STATUS"

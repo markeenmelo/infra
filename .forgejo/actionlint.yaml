@@ -11,3 +11,6 @@ paths:
   .forgejo/workflows/update.yml:
     ignore:
       - "SC2016"
+  .forgejo/workflows/vulnerabilities.yml:
+    ignore:
+      - "SC2016"
