@@ -72,9 +72,15 @@ in
 {
   config.flake.modules.nixos.builder = {
     imports = [ buildHost ];
-    nix.settings = {
-      min-free = 20 * 1024 * 1024 * 1024;
-      max-free = 40 * 1024 * 1024 * 1024;
+    nix = {
+      gc = {
+        dates = "03:15 UTC";
+        persistent = false;
+      };
+      settings = {
+        min-free = 20 * 1024 * 1024 * 1024;
+        max-free = 40 * 1024 * 1024 * 1024;
+      };
     };
   };
 

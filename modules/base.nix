@@ -29,7 +29,7 @@ in
         };
         gc = {
           automatic = true;
-          dates = "weekly";
+          dates = lib.mkDefault "weekly";
         };
       };
       systemd.services.nix-gc.serviceConfig.ExecStartPre =

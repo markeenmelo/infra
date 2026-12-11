@@ -47,6 +47,10 @@ build that, with the other running beside it, outgrows the cap fails on the clie
 bastion has free memory.
 Every host keeps its two newest system generations and collects the rest weekly
 ([base.nix](../../../modules/base.nix)) through `nix-gc`, which first deletes the older system generations.
+Bastion collects daily at a quiet hour in UTC, before the CI crons, which Forgejo also reads in UTC
+([builder.nix](../../../modules/builder.nix)), so the collection Nix starts on its own below
+`min-free` stays rare. Any collection, the scheduled one included, deletes paths a running CI
+evaluation is reading without a GC root; a check that fails on a missing store path is re-run.
 The binary cache ([services: niks3](../services/niks3.md)) keeps what
 bastion built, since builds are uploaded as they finish.
 
