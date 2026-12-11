@@ -63,12 +63,12 @@
     "type": "github",
     "owner": "anthropics",
     "repo": "claude-plugins-official",
-    "rev": "aaa21dd8e09817a8baf92d7cc6cb93d15a16040f",
-    "narHash": "sha256-NG9s7wyrj0DKeFUpIgCjwMFbCzI62m5sGVaUj0a7DH0=",
-    "lastModified": 1796935057,
+    "rev": "098c6f4793a367cb7b41f77de6f4fb5113488352",
+    "narHash": "sha256-r+B5ybnHwhOEx+sL4xrT+G3HE+bb6obxm/aJyBOQjcA=",
+    "lastModified": 1796940142,
     "archive": {
-      "hash": "sha256-IWxrnzwqo33hsM5E4uZ7095pVx9me0zKKRjii3snNmU=",
-      "outHash": "sha256-MW29SuWUhoNkj40382TZLTzPyf8iy83yMgCS1q0vIqg="
+      "hash": "sha256-uqS6fxmpC/sCLdydwjcaxwPIDKksUCpHJ3Bj6Fq0qEw=",
+      "outHash": "sha256-qxT4ogNLfXMXL8DWez+HCEuNgvjL2ymj/VwJ8pz0Thc="
     },
     "public": true
   },
@@ -321,12 +321,12 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "community-templates",
-    "rev": "db1ae4b1fcab96dbe4d54949ea3948a365c75dd5",
-    "narHash": "sha256-paqopGLiYESmgYTRBVwrUYI25Hl6f4kNOuB8nHpAL4E=",
-    "lastModified": 1796436794,
+    "rev": "2dde53336cd57b315ddc883d8b3e9a64ba55ac3f",
+    "narHash": "sha256-a4Ps7s9E9Hxivmfxvmbm1aQFJBp8dpjDC3AjZgrdRSY=",
+    "lastModified": 1796942975,
     "archive": {
-      "hash": "sha256-U9PaqpqvU3S+DgDHLmgxw8Mzl7TZWvaUxvyKqq8HSCs=",
-      "outHash": "sha256-teHtw7ImHSW2ml0nubC/Y9SSiltsOPo5okNAmh0k0FI="
+      "hash": "sha256-W3Nm2/ft/AtTcwmK6E9qPdSgoXzlsgDt/1AlAIRpc6s=",
+      "outHash": "sha256-RZkcjcQLjzaHpjE4tRAasjS8RH/4dWSB8vJqNBh4hqk="
     },
     "public": true
   },
