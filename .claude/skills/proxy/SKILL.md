@@ -33,7 +33,12 @@ hostname, forwarding to the app's address and port. Anything else on the wildcar
 without a response, so scanners learn nothing, and with no app `public` the listener aborts every
 request. Every app authenticates natively, since mobile clients cannot pass a forward-auth portal
 (Grafana, Sonarr and Radarr through Authelia's OIDC, Prowlarr and SABnzbd with `arr/password`,
-Frigate, Forgejo through Authelia's OIDC); nothing sits behind forward-auth. Publishing an app
+Frigate, Forgejo through Authelia's OIDC). The one exception is Xuxulo, a browser-only app with no
+login of its own: its `forwardAuth` makes both proxies ask Authelia first (the `authelia` snippet in
+[caddy.nix](../../../modules/caddy.nix)) and hand it only the `Remote-*` headers Authelia
+returns, after the `identity` snippet has stripped the client's. Authelia's session cookie is set on
+the whole domain for that, so the `session` snippet removes it from every request but `auth.`'s
+before the app sees it; Caddy runs `forward_auth` first, which still reads it. Publishing an app
 that signs in through Authelia means publishing `auth.` with it, because the single sign-on
 redirects there from wherever the user is.
 
@@ -48,11 +53,11 @@ group and role management) are
 answered 404 by the public listener as defence in depth, each app's own authorization being the primary control:
 administering those apps happens over the LAN or the tailnet, never through the public hostname. Each app's `denied` list says which logins the public hostname still takes; bans there come from CrowdSec, and a per-address `rate_limit` zone answers 429 past a ceiling set above an Immich thumbnail burst.
 
-Requests from outside `countries`, from the `hosting` networks (clouds and server hosts, where scanners run, Canadian addresses included) and from the `crawlers` user agents are aborted without a response before any app sees them, the answer an unpublished name gets, so a refusal reveals nothing; `/robots.txt` on a published name disallows everything. A household member abroad, or on a VPN that exits through a hosting network, uses the tailnet. The lookups use the DB-IP
+Requests from outside the app's `countries` (Canada unless the app names others), from the `hosting` networks (clouds and server hosts, where scanners run, Canadian addresses included) and from the `crawlers` user agents are aborted without a response before any app sees them, the answer an unpublished name gets, so a refusal reveals nothing; `/robots.txt` on a published name disallows everything. A household member abroad, or on a VPN that exits through a hosting network, uses the tailnet. The lookups use the DB-IP
 country and ASN databases packaged in nixpkgs, so they update with the nixpkgs pin and need no account.
 Tailnet clients never need the edge, even behind a foreign exit node: the split DNS sends the
 domain to bastion directly.
-An app module declares itself with `fleet.web.apps.SUBDOMAIN` (port, `public`, denied paths,
+An app module declares itself with `fleet.web.apps.SUBDOMAIN` (port, `public`, denied paths, `countries`, `forwardAuth`,
 [caddy.nix](../../../modules/caddy.nix)): both proxies route an app to loopback, or to its
 `address` when the app lives in another network namespace or in a guest, and only a `public` one is served by
 the public listener. No app in `fleet.web.apps` has a port open on any interface, so nothing reaches
@@ -63,7 +68,8 @@ credential headers and no share tokens in paths, since the published apps carry 
 all three (the URI filters apply in sequence, so the query strip and every path redaction all
 run), and Caddy rolls the file itself. The `caddyfile-HOST` check validates the generated
 Caddyfile, as configured and with every app forced `public` so the unpublished routes stay tested, with the pinned Caddy, which also compiles every regex, and asserts on the adapted
-config that identity headers are stripped before any proxying route, so a bad matcher, filter
+config that identity headers are stripped before any proxying route and that Authelia's session cookie
+reaches no upstream but Authelia ([caddy-session.jq](../../../assets/caddy-session.jq)), so a bad matcher, filter
 or directive order fails CI instead of the edge.
 
 [crowdsec.nix](../../../modules/crowdsec.nix) bans at the edge's firewall, not in Caddy. The

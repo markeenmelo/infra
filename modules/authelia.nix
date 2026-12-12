@@ -91,6 +91,10 @@ in
                 type = lib.types.listOf lib.types.str;
                 description = "Authelia groups, which the apps map to roles.";
               };
+              oidc = lib.mkOption {
+                type = lib.types.bool;
+                description = "Whether the person may sign in to the OIDC clients, or only to the apps an access_control rule admits them to.";
+              };
             };
           }
         );
@@ -125,6 +129,7 @@ in
       fleet.people = {
         marcos = {
           displayname = "Marcos Melo";
+          oidc = true;
           groups = [
             "opencloudAdmin"
             "jellyfin"
@@ -134,6 +139,7 @@ in
         };
         nara = {
           displayname = "Nara";
+          oidc = true;
           groups = [
             "opencloudUser"
             "jellyfin"
@@ -187,7 +193,10 @@ in
               skip_second_factor = true;
             };
             regulation = {
-              modes = [ "ip" ];
+              modes = [
+                "user"
+                "ip"
+              ];
               find_time = "10m";
               ban_time = "1h";
             };
@@ -227,7 +236,9 @@ in
                 rules = [
                   {
                     policy = "two_factor";
-                    subject = map (user: "user:${user}") (lib.attrNames people);
+                    subject = map (user: "user:${user}") (
+                      lib.attrNames (lib.filterAttrs (_: person: person.oidc) people)
+                    );
                   }
                 ];
               };
@@ -262,7 +273,7 @@ in
               remember_me = -1;
               cookies = [
                 {
-                  domain = hostname;
+                  inherit domain;
                   authelia_url = "https://${hostname}";
                 }
               ];

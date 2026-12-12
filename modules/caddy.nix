@@ -50,6 +50,16 @@ in
                 default = [ ];
                 description = "Caddy matcher bodies the public proxy answers with 404, for admin paths that only the LAN and the tailnet reach.";
               };
+              countries = lib.mkOption {
+                type = lib.types.nonEmptyListOf lib.types.str;
+                default = [ "CA" ];
+                description = "ISO country codes the public proxy admits the app from; it aborts every other client.";
+              };
+              forwardAuth = lib.mkOption {
+                type = lib.types.bool;
+                default = false;
+                description = "Whether both proxies ask Authelia first and pass the app only the identity headers it returns, for apps that trust `Remote-User` and have no login of their own.";
+              };
             };
           }
         );
@@ -64,6 +74,7 @@ in
         name: nixos:
         let
           inherit (nixos.config.services) caddy;
+          auth = nixos.config.fleet.web.apps.auth or null;
           published = nixos.extendModules {
             modules = [
               {
@@ -89,6 +100,10 @@ in
                                 | select(.handler == "headers") | .request.delete // [] | .[] ]
                 | length == 0 ]
               | length > 0 and all' config.json > /dev/null
+            ${lib.optionalString (auth != null) ''
+              ${lib.getExe nixos.pkgs.jaq} -e --arg auth ${auth.address}:${toString auth.port} \
+                -f ${../assets/caddy-session.jq} config.json > /dev/null
+            ''}
           done
           touch $out
         ''
@@ -103,6 +118,14 @@ in
     }:
     {
       key = "fleet-caddy";
+      assertions = [
+        {
+          assertion =
+            config.fleet.web.apps ? auth
+            || !lib.any (app: app.forwardAuth) (lib.attrValues config.fleet.web.apps);
+          message = "An app with forwardAuth needs Authelia (fleet.web.apps.auth) on the same host.";
+        }
+      ];
       fleet.scrapeTargets.caddy = 19290;
       fleet.loopbackGuards.caddy-admin = {
         ports = [ 2019 ];
@@ -158,6 +181,19 @@ in
           }
           (identity) {
             ${lib.concatMapStrings (header: "request_header -${header}\n") identityHeaders}
+          }
+          ${lib.optionalString (config.fleet.web.apps ? auth) ''
+            (authelia) {
+              forward_auth ${config.fleet.web.apps.auth.address}:${toString config.fleet.web.apps.auth.port} {
+                uri /api/authz/forward-auth
+                copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+              }
+            }
+          ''}
+          (session) {
+            ${lib.optionalString (config.fleet.web.apps ? auth) ''
+              request_header Cookie "${config.services.authelia.instances.main.settings.session.name}=[^;]*;?[ ]*" ""
+            ''}
           }
           :19290 {
             bind 127.0.0.1

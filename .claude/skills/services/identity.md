@@ -2,11 +2,13 @@
 
 [authelia.nix](../../../modules/authelia.nix) runs the portal every app's single sign-on
 redirects to. Both of bastion's proxies forward `auth.` to its port on loopback
-([proxy skill](../proxy/SKILL.md)), and the firewall opens that port on no interface.
+([proxy skill](../proxy/SKILL.md)), and the firewall opens that port on no interface. The
+session cookie is set on the whole domain, so an app behind Caddy `forward_auth` (Xuxulo) sees the
+session; the proxies strip it before any app but the portal ([proxy skill](../proxy/SKILL.md)).
 
 Authelia is also the OIDC provider. An app module declares its client in `fleet.oidc.clients.ID`
 (Authelia's client schema); every client gets the `people` policy (two factors, only the people
-in the module), S256 PKCE and `openid profile email`, and a confidential one reads its pbkdf2
+whose `oidc` is true), S256 PKCE and `openid profile email`, and a confidential one reads its pbkdf2
 digest from `authelia/ID-client-secret-hash` while the app holds the plaintext under its own
 key. The tokens are signed with `authelia/oidc-signing-key` and `authelia/oidc-hmac`; replacing
 either signs every app out. The `authelia-HOST` check fails a client that drops the policy or
@@ -16,7 +18,8 @@ stay signed in while its machine sleeps sets `lifespan = "sync"`, the module's l
 every other client keeps Authelia's default lifespans. A person's groups in the module become the `groups`
 claim, which is how apps such as OpenCloud and Jellyfin assign roles.
 
-People live in the module with their name and groups; their email and argon2 hash are
+People live in the module with their name, groups and `oidc`, which is false for someone who
+reaches only the apps an `access_control` rule admits them to (the Xuxulo players); their email and argon2 hash are
 `authelia/USER-email` and `authelia/USER-password-hash` in `secrets/hosts/bastion.yaml`, rendered with them into the users
 file Authelia reads read-only. So the portal offers no password reset or change: a person types
 a new password into the hash command in the operator's private terminal, and the operator

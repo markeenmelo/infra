@@ -44,6 +44,7 @@
       forgejo
       forgejo-runner
       dorian
+      xuxulo
       fwupd
       secure-boot
       lancache

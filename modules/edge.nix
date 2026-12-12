@@ -18,7 +18,6 @@ let
     let
       published = served apps;
       names = hostnames apps;
-      countries = [ "CA" ];
       hosting = {
         amazon = [
           16509
@@ -111,11 +110,48 @@ let
           }
         }
       '';
+      abroad =
+        {
+          name,
+          hosts,
+          countries,
+        }:
+        ''
+          @${name}-abroad {
+            ${hosts}
+            not remote_ip 127.0.0.0/8 ::1
+            not {
+              maxmind_geolocation {
+                db_path ${pkgs.dbip-country-lite.mmdb}
+                allow_countries ${lib.concatStringsSep " " countries}
+              }
+            }
+          }
+        '';
+      geofences =
+        lib.mapAttrsToList (name: app: {
+          inherit name;
+          inherit (app) countries;
+          hosts = "host ${name}.${domain}";
+        }) published
+        ++ [
+          {
+            name = "unpublished";
+            hosts = lib.optionalString (names != [ ]) "not host ${lib.concatStringsSep " " names}";
+            countries = [ "CA" ];
+          }
+        ];
       site =
         name: app:
         ''
           @${name} host ${name}.${domain}
           handle @${name} {
+        ''
+        + lib.optionalString app.forwardAuth ''
+          import authelia
+        ''
+        + lib.optionalString (name != "auth") ''
+          import session
         ''
         + lib.concatImapStrings (i: matcher: ''
           @${name}-denied-${toString i} {
@@ -156,15 +192,7 @@ let
             host ${lib.concatStringsSep " " names}
           }
         ''}
-        @abroad {
-          not remote_ip 127.0.0.0/8 ::1
-          not {
-            maxmind_geolocation {
-              db_path ${pkgs.dbip-country-lite.mmdb}
-              allow_countries ${lib.concatStringsSep " " countries}
-            }
-          }
-        }
+        ${lib.concatMapStrings abroad geofences}
         @hosting {
           not remote_ip 127.0.0.0/8 ::1
           not {
@@ -176,8 +204,10 @@ let
         }
         import identity
         route {
-          log_append @abroad <edge_denied abroad
-          abort @abroad
+          ${lib.concatMapStrings (name: ''
+            log_append @${name}-abroad <edge_denied abroad
+            abort @${name}-abroad
+          '') (map (fence: fence.name) geofences)}
           log_append @hosting <edge_denied hosting
           abort @hosting
           log_append @crawler <edge_denied crawler

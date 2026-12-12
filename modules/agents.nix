@@ -544,6 +544,7 @@ in
           import headers
           @grafana host ${grafana}
           handle @grafana {
+            import session
             reverse_proxy ${config.fleet.web.apps.grafana.address}:${toString config.fleet.web.apps.grafana.port}
           }
           handle {

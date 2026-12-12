@@ -41,6 +41,7 @@
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel",
     "wallpapers": "github:Gandharikos/wallpapers",
+    "xuxulo": "git+https://git.marcosmelo.dev/marcos/xuxulo.git?ref=master",
     "yolov9": "github:WongKinYiu/yolov9",
     "yolov9-s": "https://github.com/WongKinYiu/yolov9/releases/download/v{version}/yolov9-s-converted.pt",
     "zen-browser": "github:0xc000022070/zen-browser-flake",
@@ -505,6 +506,14 @@
       "outHash": "sha256-pbshfv2VXAmaecUMMX7IMtDQpyRYfW64Ir9pq3krIeg="
     },
     "public": true
+  },
+  "xuxulo": {
+    "type": "git",
+    "url": "https://git.marcosmelo.dev/marcos/xuxulo.git",
+    "ref": "refs/heads/master",
+    "rev": "775ceb4e230e9a4174ca3b9591569a7d1fe773ab",
+    "narHash": "sha256-wgoqUgiRWyAltg5sWK70iC3krGXElyJR4vvA1TTP2Nk=",
+    "lastModified": 1797051651
   },
   "yolov9": {
     "type": "github",
