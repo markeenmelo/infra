@@ -16,6 +16,7 @@
           emoji = [ "Noto Color Emoji" ];
         };
       };
+      environment.sessionVariables.FREETYPE_PROPERTIES = "autofitter:no-stem-darkening=0";
     };
 
   flake.modules.homeManager.desktop =

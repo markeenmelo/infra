@@ -35,6 +35,7 @@
           command = lib.getExe config.programs.zellij.package;
           config-file = "?${config.xdg.configHome}/ghostty/themes/noctalia";
           font-family = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
+          font-size = 15;
           window-padding-x = 10;
           window-padding-y = 8;
           window-decoration = false;

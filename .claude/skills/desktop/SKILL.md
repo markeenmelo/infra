@@ -12,11 +12,10 @@ square and gapped, its colors whatever palette Noctalia holds, on this stack ins
 
 No color is fixed at build time: every app with a runtime takes Noctalia's palette, and nothing
 else carries one. [theme.nix](../../../modules/theme.nix) holds what is not a color: the font
-packages and fontconfig's default families, the GTK font and the
-cursor. A module that needs a font reads it from there, the family from
+packages and fontconfig's default families, the GTK font, the
+cursor and FreeType's stem darkening, which thickens thin strokes in every app FreeType's auto-hinter draws (fontconfig's slight hinting sends TrueType fonts there) but Zed, whose text renderer is its own. A module that needs a font reads it from there, the family from
 `fonts.fontconfig.defaultFonts` (`osConfig` in Home Manager) and the application font from `gtk.font`,
-never a font literal, so a font change reaches it. No font size or output scale is set: every app,
-the bar and MangoHud included, keeps its own default size, and every output its default scale. The boot screens run before Noctalia and before the disk
+never a font literal, so a font change reaches it. No output scale is set, so a screen that needs larger text gets larger fonts instead, set per app: Ghostty, Zed (editor, interface and agent text) and Zen's Western-script pages, the language group its font families are set for, run about a quarter over their defaults in their own modules, and Paseo's app takes its font sizes from its Appearance settings on each device; every other app keeps its default size, and Zen's toolbars the GTK size, since Zen has no font-only setting for them. The boot screens run before Noctalia and before the disk
 unlocks, and Limine's config is enrolled in its signed binary, so none follows the palette:
 Plymouth shows NixOS's default `bgrt` theme, Limine and the console their defaults.
 
@@ -137,7 +136,7 @@ The base16 names are slots, not colors: each takes the current Noctalia palette'
 
 Families in [theme.nix](../../../modules/theme.nix), which every app reads (see Theming), except the
 bar's weight, which the bar's module sets ([noctalia.nix](../../../modules/noctalia.nix)); sizes are each
-app's default:
+app's default but for those above:
 
 | Use | Font |
 |---|---|

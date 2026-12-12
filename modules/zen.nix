@@ -161,6 +161,8 @@ in
             "font.name.monospace.x-western" = lib.head defaultFonts.monospace;
             "font.name.sans-serif.x-western" = lib.head defaultFonts.sansSerif;
             "font.name.serif.x-western" = lib.head defaultFonts.serif;
+            "font.size.variable.x-western" = 20;
+            "font.size.monospace.x-western" = 16;
           };
         };
       };
