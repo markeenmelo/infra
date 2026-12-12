@@ -53,8 +53,7 @@ one Noctalia renders under `~/.cache/noctalia/spicetify`, which the extension re
 page: anything running as `marcos` can act as the Spotify session, as it already could by reading `~/.config/spotify`; the
 extension adds no isolation beyond the user account.
 
-`Mod + Return` opens Rex Rune, the Rex client from the `rex-rune` pin, whose `Noctalia` theme ([rex-rune.nix](../../../modules/rex-rune.nix)) its template writes to `themes/` and is picked once in its theme settings, so a palette switch reaches it when the picker is reopened or the app restarts; Ghostty ([ghostty.nix](../../../modules/ghostty.nix)) is the
-plain terminal, from the launcher, with Zellij ([zellij.nix](../../../modules/zellij.nix)) for panes, which Ghostty runs as its command and no shell starts
+`Mod + Return` opens Ghostty; Rex Rune, the Rex client from the `rex-rune` pin, opens from the launcher, and its `Noctalia` theme ([rex-rune.nix](../../../modules/rex-rune.nix)) its template writes to `themes/` and is picked once in its theme settings, so a palette switch reaches it when the picker is reopened or the app restarts. Ghostty ([ghostty.nix](../../../modules/ghostty.nix)) is the plain terminal, with Zellij ([zellij.nix](../../../modules/zellij.nix)) for panes, which Ghostty runs as its command and no shell starts
 (`enableZshIntegration` off). Zellij and Rex Rune share one tmux-style keymap behind `Ctrl a` (Zellij's tmux mode, Rex Rune's `shortcuts.json` in rex-rune.nix, apart from rex.nix so a change to it does not restart the agents guest): `v` and `-` split, `h j k l` focus, `H J K L` resize, `c n p` and `1`–`9` tabs, `Ctrl a` sends itself; `s` opens Session mode in Zellij but the session switcher in Rex Rune, `[` opens Scroll mode in Zellij but copy mode in Rex Rune, `P t r m` exist only in Zellij, and `(` and `)` (the previous and next session, as in tmux) only in Rex Rune. Every Ghostty window attaches to the one Zellij session `main`, creating it if it is gone, and closing a window only detaches from it; the bar leaves the session name out (`hide_session_name`), and `Ctrl a s w` still opens the session manager. Ghostty includes the colors its template writes as an optional `config-file`, so a missing file
 before the first palette pick fails neither Home Manager's `+validate-config` nor Ghostty's start; the template is the
 repository's own since Noctalia's built-in one appends to Ghostty's config, and Ghostty reloads it on the template's `SIGUSR2`; Zellij takes the `noctalia`
@@ -68,7 +67,7 @@ holds zsh, the prompt and the everyday command-line tools ([shell.nix](../../../
 [neovim.nix](../../../modules/neovim.nix)). Every host `marcos` logs in to gets `base` through
 `operator-login` ([access.nix](../../../modules/access.nix)), with zsh as the login shell, and so does the agents guest; only the
 `desktop` role (thinkpad, beast) adds `dev`. A host with `base` alone edits with plain Neovim, which `dev` turns off for nvf's,
-and the prompt always shows the hostname, so a Rex or SSH session names the machine it is on; Zed, a GUI app, is the desktop's ([zed.nix](../../../modules/zed.nix)).
+and the prompt, Starship's `jetpack` preset ([starship-jetpack.toml](../../../assets/starship-jetpack.toml), `starship preset jetpack` without its comments), always shows the hostname, so a Rex or SSH session names the machine it is on; Zed, a GUI app, is the desktop's ([zed.nix](../../../modules/zed.nix)).
 
 ## Rules
 

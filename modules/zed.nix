@@ -30,6 +30,7 @@
           "just"
           "material-icon-theme"
           "git-firefly"
+          "svelte"
         ];
         userKeymaps = [
           {

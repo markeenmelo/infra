@@ -76,19 +76,11 @@ in
         };
         starship = {
           enable = true;
-          settings = {
-            add_newline = false;
-            format = "$username$hostname$directory$git_branch$git_status$nix_shell$cmd_duration$character";
-            username.format = "[$user]($style)@";
+          settings = lib.recursiveUpdate (lib.importTOML ../assets/starship-jetpack.toml) {
             hostname = {
               ssh_only = false;
-              format = "[󰒋 $hostname]($style) ";
+              format = "[$hostname]($style) ";
             };
-            directory.format = "[ $path]($style)[$read_only]($read_only_style) ";
-            git_branch.format = "[$symbol$branch]($style) ";
-            git_branch.symbol = " ";
-            cmd_duration.format = "[󱎫 $duration]($style) ";
-            nix_shell.format = "[$symbol]($style) ";
           };
         };
         neovim = {

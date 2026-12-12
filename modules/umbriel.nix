@@ -47,7 +47,6 @@
       config,
       lib,
       osConfig,
-      pkgs,
       ...
     }:
     let
@@ -191,7 +190,7 @@
                 repeat = false;
               };
               "Mod+Return" = {
-                action = spawn inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.default;
+                action = spawn config.programs.ghostty.package;
                 repeat = false;
               };
               "Mod+B" = spawn config.programs.zen-browser.package;
