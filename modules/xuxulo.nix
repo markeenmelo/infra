@@ -1,7 +1,7 @@
 { config, inputs, ... }:
 let
   inherit (config.fleet) domain;
-  port = 3003;
+  port = 3010;
   group = "xuxulo";
   countries = [
     "CA"

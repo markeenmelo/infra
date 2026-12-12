@@ -32,6 +32,26 @@
         );
       };
       config = lib.mkIf (guards != { }) {
+        assertions =
+          let
+            claims = lib.concatLists (
+              lib.mapAttrsToList (
+                owner: guard: map (port: "${guard.protocol}/${toString port} by ${owner}") (lib.unique guard.ports)
+              ) guards
+            );
+            clashes = lib.filter (
+              claim:
+              lib.count (
+                other: lib.head (lib.splitString " " other) == lib.head (lib.splitString " " claim)
+              ) claims > 1
+            ) claims;
+          in
+          [
+            {
+              assertion = clashes == [ ];
+              message = "Two loopback guards claim the same port: ${lib.concatStringsSep ", " clashes}";
+            }
+          ];
         networking.nftables.tables.loopback-guards = {
           family = "inet";
           content = ''

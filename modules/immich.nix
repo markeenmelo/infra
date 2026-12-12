@@ -99,6 +99,10 @@ in
         redis.servers.immich.appendOnly = true;
       };
       fleet = {
+        loopbackGuards.immich-machine-learning = {
+          ports = [ (lib.toInt config.services.immich.machine-learning.environment.IMMICH_PORT) ];
+          users = [ config.services.immich.user ];
+        };
         web.apps.photos = {
           inherit port;
           denied = [
