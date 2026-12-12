@@ -127,13 +127,9 @@
       ];
       home-manager.users.marcos.programs.umbriel.settings.output =
         let
-          panelScale = 1.1;
-          panelWidth = 1920 / panelScale;
-          odyssey = "Samsung Electric Company Odyssey G93SC HCSY300098";
-          inherit (config.home-manager.users.marcos.programs.umbriel.settings.output.${odyssey}) scale;
           above = width: height: [
-            (builtins.floor ((panelWidth - width) / 2))
-            (-(builtins.floor height))
+            ((1920 - width) / 2)
+            (-height)
           ];
         in
         {
@@ -142,14 +138,13 @@
               0
               0
             ];
-            scale = panelScale;
           };
           "Dell Inc. DELL U3423WE 4TSGMP3" = {
             mode = "3440x1440@59.97";
             position = above 3440 1440;
           };
-          ${odyssey} = {
-            position = above (5120 / scale) (1440 / scale);
+          "Samsung Electric Company Odyssey G93SC HCSY300098" = {
+            position = above 5120 1440;
             hdr = "on";
           };
         };

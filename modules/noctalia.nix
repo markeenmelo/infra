@@ -9,7 +9,6 @@
     let
       outputs = config.home-manager.users.marcos.programs.umbriel.settings.output;
       placed = lib.filterAttrs (_: output: output ? position) outputs;
-      scaled = lib.filterAttrs (_: output: output ? scale) outputs;
       shift =
         axis: -(lib.foldl' lib.min 0 (lib.mapAttrsToList (_: o: lib.elemAt o.position axis) placed));
       entries =
@@ -47,7 +46,6 @@
                   toString (lib.elemAt output.position 1 + shift 1)
                 }"
               );
-              scales = lib.mkIf (scaled != { }) (entries scaled (output: toString output.scale));
             };
             idle.timeout = 60;
             keyboard.numlock = true;
@@ -489,10 +487,6 @@
                     color_scheme_path = "${config.xdg.configHome}/${ct}/colors/noctalia.conf";
                     icon_theme = icon;
                     standard_dialogs = "default";
-                  };
-                  Fonts = lib.mapAttrs (_: name: ''"${name},${toString config.gtk.font.size}"'') {
-                    fixed = mono;
-                    general = config.gtk.font.name;
                   };
                 }
               )

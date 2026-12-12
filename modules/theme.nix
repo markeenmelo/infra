@@ -39,11 +39,6 @@
       gtk.font = {
         package = pkgs.nerd-fonts.noto;
         name = lib.head defaultFonts.sansSerif;
-        size = 11;
-      };
-      dconf.settings."org/gnome/desktop/interface" = {
-        monospace-font-name = "${lib.head defaultFonts.monospace} 11";
-        document-font-name = "${lib.head defaultFonts.serif} 11";
       };
     };
 }

@@ -12,12 +12,11 @@ square and gapped, its colors whatever palette Noctalia holds, on this stack ins
 
 No color is fixed at build time: every app with a runtime takes Noctalia's palette, and nothing
 else carries one. [theme.nix](../../../modules/theme.nix) holds what is not a color: the font
-packages and fontconfig's default families, the GTK font (whose size is the application size), the
-cursor and GNOME's font keys. A module that needs a font reads it from there, the family from
+packages and fontconfig's default families, the GTK font and the
+cursor. A module that needs a font reads it from there, the family from
 `fonts.fontconfig.defaultFonts` (`osConfig` in Home Manager) and the application font from `gtk.font`,
-never a font literal, so a font change reaches it. The terminal, editors and Zen's pages keep their
-own default sizes and the application size is GNOME's default; a screen that needs larger text gets an
-output `scale` in Umbriel ([odyssey.nix](../../../modules/odyssey.nix)), not larger fonts. The boot screens run before Noctalia and before the disk
+never a font literal, so a font change reaches it. No font size or output scale is set: every app,
+the bar and MangoHud included, keeps its own default size, and every output its default scale. The boot screens run before Noctalia and before the disk
 unlocks, and Limine's config is enrolled in its signed binary, so none follows the palette:
 Plymouth shows NixOS's default `bgrt` theme, Limine and the console their defaults.
 
@@ -97,7 +96,7 @@ and the prompt, Starship's `jetpack` preset ([starship-jetpack.toml](../../../as
   takes one color per border, so focus is a solid accent, not a gradient.
 - **Rounding:** none: windows, bar items, buttons, notifications and popups are square (Noctalia's
   `corner_radius_scale = 0`). Only the lock screen's password field keeps a radius, Noctalia's 6 px `input_radius`, which the scale does not reach.
-- **Bar:** top, 32 px tall, `base00`, monospace semibold at 13, flush with the
+- **Bar:** top, 32 px tall, `base00`, monospace semibold, flush with the
   screen edges and square. Status items are text or one
   monochrome Nerd Font glyph each, no colored icons, no graphs; a third-party item that colors
   its text for no state is patched to the text color.
@@ -136,17 +135,17 @@ The base16 names are slots, not colors: each takes the current Noctalia palette'
 
 ## Type
 
-Families and the application size in [theme.nix](../../../modules/theme.nix), which every app
-reads (see Theming), except the bar's size and weight, which the bar's module sets
-([noctalia.nix](../../../modules/noctalia.nix)):
+Families in [theme.nix](../../../modules/theme.nix), which every app reads (see Theming), except the
+bar's weight, which the bar's module sets ([noctalia.nix](../../../modules/noctalia.nix)); sizes are each
+app's default:
 
-| Use | Font | Size |
-|---|---|---|
-| Terminals, editors, code | JetBrainsMono Nerd Font Mono | the app's default |
-| Application UI, desktop, popups | NotoSans Nerd Font Propo | 11 |
-| Bar | JetBrainsMono Nerd Font Mono, semibold | 13 |
-| Serif slots | Noto Serif | as the app asks |
-| Emoji | Noto Color Emoji | as the text |
+| Use | Font |
+|---|---|
+| Terminals, editors, code | JetBrainsMono Nerd Font Mono |
+| Application UI, desktop, popups | NotoSans Nerd Font Propo |
+| Bar | JetBrainsMono Nerd Font Mono, semibold |
+| Serif slots | Noto Serif |
+| Emoji | Noto Color Emoji |
 
 No other families. Glyph icons come from the Nerd Font, never from a second icon font.
 

@@ -64,9 +64,6 @@ in
               cpu_temp = true;
               gpu_stats = true;
               gpu_temp = true;
-              font_size = 12;
-              font_size_text = 12;
-              font_scale = "1.33333";
               background_alpha = "0.92";
               text_color = color "on_surface";
               text_outline_color = color "surface";
