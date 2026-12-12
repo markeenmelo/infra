@@ -1,6 +1,7 @@
 {
   "$declared": {
     "ayu-wallpapers": "github:Themectl/ayu",
+    "better-paseo": "github:RoundRedDot/better-paseo",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
@@ -55,6 +56,19 @@
     "archive": {
       "hash": "sha256-/X/FO8BG1YqcDmnkLtYWxhS+PJeMmkQIWzhujVlt6pY=",
       "outHash": "sha256-KyUibmnLuLrHZXzuqiQh4XB7Z7lc8G5yzjT4kXWli5c="
+    },
+    "public": true
+  },
+  "better-paseo": {
+    "type": "github",
+    "owner": "RoundRedDot",
+    "repo": "better-paseo",
+    "rev": "838466284f4efc8252dbb494e89df7f68366ab7a",
+    "narHash": "sha256-qUFDWozcjoyfevRT2fRYaeZcHKg4CtfboJn0Uk81gaM=",
+    "lastModified": 1796982079,
+    "archive": {
+      "hash": "sha256-WEOO1AjgZlsJye1iYSDmH3fDxAk1AKqttYsi4GF1ElU=",
+      "outHash": "sha256-rq4tCodOUpYQOd1hye+aHPmtduq+8esdVZQBEq7b+RQ="
     },
     "public": true
   },

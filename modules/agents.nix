@@ -29,6 +29,7 @@ let
   storeImage = "store.img";
   agentUid = 1000;
   sharedKeys = import ./_agent-keys.nix;
+  betterPaseo = pkgs: pkgs.callPackage ../pkgs/better-paseo.nix { src = inputs.better-paseo; };
   tokenVariables = lib.mergeAttrsList [
     sharedKeys
     {
@@ -287,7 +288,10 @@ let
         (pkgs.runCommand "jq" { } "mkdir -p $out/bin && ln -s ${lib.getExe pkgs.jaq} $out/bin/jq")
       ];
       assertions = lib.mapAttrsToList (id: plugin: {
-        assertion = plugin.source != "directory" || builtins.pathExists "${plugin.path}/paseo-plugin.json";
+        assertion =
+          plugin.source != "directory"
+          || lib.any (context: context ? outputs) (lib.attrValues (builtins.getContext plugin.path))
+          || builtins.pathExists "${plugin.path}/paseo-plugin.json";
         message = "Paseo plugin ${id} points at ${plugin.path}, which holds no paseo-plugin.json; its pin moved or dropped it";
       }) config.services.paseo.settings.plugins;
       services.paseo = {
@@ -310,6 +314,11 @@ let
           plugins.pdf-panel = {
             source = "directory";
             path = "${inputs.paseo}/plugin-examples/pdf-panel";
+            enabled = true;
+          };
+          plugins.better-paseo = {
+            source = "directory";
+            path = "${betterPaseo pkgs}";
             enabled = true;
           };
           features.dictation.enabled = false;
@@ -406,6 +415,8 @@ in
     description = "Bastion port where the LAN proxy serves Grafana and nothing else, for the agents guest: the firewall admits it on the tailnet interface alone; the `tofu` app hands it to `opentofu/tailscale` as `fleet.ports.agents_grafana`.";
   };
   config.fleet.agentsGrafanaPort = 4443;
+  config.flake.checks.${config.fleet.hosts.bastion.system}.better-paseo =
+    betterPaseo config.flake.nixosConfigurations.bastion.pkgs;
 
   config.flake.modules.nixos.agents =
     {

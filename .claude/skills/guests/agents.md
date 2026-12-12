@@ -154,7 +154,16 @@ network in the sidebar footer, read from `/proc` and `statfs`) needs no build, s
 the `type = "fetch"` pin `paseo-kit` (`plugins/host-monitor`). `paseo-kit` has no tags, so
 its pin follows the default branch: every update brings whatever was pushed there. It runs
 in the daemon that holds the guest's credentials, so its moves are part of the update read
-([nix](../nix/SKILL.md#package-updates)). PDF files open in a panel from upstream's
+([nix](../nix/SKILL.md#package-updates)). [Better Paseo](https://paseo.sh/plugins/roundreddot/better-paseo)
+(a task board across devices and a reworked chat timeline) has a build step, which Paseo never runs for a
+directory source, so [better-paseo.nix](../../../pkgs/better-paseo.nix) runs it from the `type = "fetch"` pin
+`better-paseo`, which has no tags either and follows its default branch: production `node_modules` from its lock
+file and the client prebuilt. The `better-paseo` check is that same build, so CI builds every pin move before
+a deploy would. A built path cannot be read while evaluating, so the plugin assertion in agents.nix
+leaves a built plugin to its build, which fails without `paseo-plugin.json`. It keeps its settings, task titles
+and an optional translation API key (a `0600` file, unencrypted) under `~/.paseo/plugin-data/better-paseo`, and
+checks plugins.paseo.sh, GitHub and npm for updates to itself and the agent CLIs without installing any,
+and fetches link favicons through Google's favicon service. PDF files open in a panel from upstream's
 `pdf-panel` example, taken from the `paseo` pin itself, so it moves with the daemon; Markdown,
 HTML and images are built in, and Android cannot show a PDF inline. Paseo's built-ins run regardless, except voice: dictation
 is turned off, and voice mode stays at its default of off, so the daemon downloads no speech model. Its usage sources (Claude,
