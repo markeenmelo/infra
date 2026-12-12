@@ -34,7 +34,10 @@ one needs the snapshot and the dump from before it.
 
 ## Sign-in
 
-Only Authelia: local password sign-in is off, and the first OIDC sign-in registers the account.
+Only Authelia: local password sign-in and registration are off, so an OIDC sign-in only reaches an
+account that already exists. Adding someone means setting `DISABLE_REGISTRATION` and
+`oauth2_client.ENABLE_AUTO_REGISTRATION` back for their first sign-in: with local sign-in off,
+an account made any other way cannot be linked.
 The `authelia` authentication source is not in `app.ini`; the unit's `preStart` adds it on the
 first start and updates it on a later one only when its settings, the client secret or the Forgejo package changed,
 which `/srv/forgejo/authelia-oauth.sha256` records, so its settings live in the module. An edit to
@@ -130,7 +133,7 @@ sops -d --extract '["forgejo"]["runner-bastion"]' secrets/hosts/bastion.yaml | h
 
 The agents guest works on the forge as `agents`, a restricted, non-admin local user that
 [agents.nix](../../../modules/agents.nix) creates in Forgejo's `preStart` when it is missing, with a
-random password nobody keeps: it sees only the repositories it is a collaborator on, and signs in
+random password nobody keeps: it is a restricted user, so with its token it sees and writes only the repositories it is a collaborator on, and reads other public ones only anonymously; it signs in
 with `agents/forgejo-token` alone ([guests: agents](../guests/agents.md)). The operator mints that
 token and adds `agents` as a Write collaborator on each repository it works on. From thinkpad, the
 token goes from bastion into sops without being shown, in two steps: sudo needs the terminal `-t`
@@ -167,8 +170,12 @@ the operator's fine-grained GitHub token, which Forgejo never returns, change fr
 GitHub refuses is not retried by the next run; its error shows only in the mirror settings. Forgejo pushes it with `git push -f --mirror` and refspecs
 for `main` and tags alone, so a commit made on GitHub's `main` is lost at the next sync, and every
 other GitHub branch and every tag the forge lacks are deleted; GitHub's rulesets must let the token's account
-force-push `main` and delete branches, or the sync fails after updating `main`, and the GitHub repository keeps Actions, Issues, Wiki, Projects and Dependabot off and must never be archived, which refuses every push. It also keeps `marcos/infra` public, which `REQUIRE_SIGNIN_VIEW` narrows to signed-in accounts:
-without a session or token only the sign-in flow, static assets and `/api/healthz` answer, so every read of a repository, account or Actions log, CI's included, carries one.
+force-push `main` and delete branches, or the sync fails after updating `main`, and the GitHub repository keeps Actions, Issues, Wiki, Projects and Dependabot off and must never be archived, which refuses every push. It also keeps `marcos/infra` private on the forge, GitHub's copy being the public one. A public repository, its accounts and Actions logs are
+readable without a session or token by whoever reaches the forge, which only the LAN proxy serves
+(the LAN and the tailnet), so the flake can pin a public repository on it like a GitHub one; a
+private one, `marcos/infra` and its CI logs included, still needs a token. A repository created in the web form starts private (`DEFAULT_PRIVATE`), one created through the
+API does not unless the request says so, and the explore pages still need a session; the API's
+user and repository search may list accounts and public repositories without one.
 
 The forge is primary and nobody pushes `main` directly, the operator included: it changes only by
 merging a pull request, which only the operator may merge, once `check` and `review` pass on its

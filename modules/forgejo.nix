@@ -134,16 +134,11 @@ in
             SSH_LISTEN_PORT = sshPort;
           };
           service = {
-            DISABLE_REGISTRATION = false;
-            ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
-            SHOW_REGISTRATION_BUTTON = false;
+            DISABLE_REGISTRATION = true;
             ENABLE_INTERNAL_SIGNIN = false;
-            REQUIRE_SIGNIN_VIEW = true;
           };
-          oauth2_client = {
-            ENABLE_AUTO_REGISTRATION = true;
-            USERNAME = "preferred_username";
-          };
+          "service.explore".REQUIRE_SIGNIN_VIEW = true;
+          repository.DEFAULT_PRIVATE = "private";
           openid = {
             ENABLE_OPENID_SIGNIN = false;
             ENABLE_OPENID_SIGNUP = false;
@@ -225,7 +220,7 @@ in
             ) protections
           ))
           ''
-            api -X PATCH "$base/repos/${repository}" --data '{"private":false}' > /dev/null
+            api -X PATCH "$base/repos/${repository}" --data '{"private":true}' > /dev/null
           ''
           ''
             api "$base/repos/${repository}/branch_protections" |
