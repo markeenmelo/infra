@@ -196,9 +196,9 @@ and [gaming.nix](../../../modules/gaming.nix) (thinkpad, beast); the `kid-deskto
   key, the last file wins), so only changes to stock are written; `Mod + /` lists the keybinds.
 - Apps Noctalia launches run as their own systemd units, so a shell restart does not take them
   down. The `desktop-config-HOST` check fails on any key Umbriel's or Noctalia's validator rejects or
-  warns about, and when the mesa of Umbriel's or Noctalia's own nixpkgs differs from the drivers': both load the drivers
-  into their process (Umbriel through libgbm, Noctalia through libglvnd), where they bind to that nixpkgs' glibc, wayland
-  and libdrm, and an equal mesa is the proxy for the same nixpkgs era. A tag whose nixpkgs is out of step waits for the next one.
+  warns about. Umbriel, its portal and Noctalia are nixpkgs' packages: both load the host's mesa drivers into their
+  process (Umbriel through libgbm, Noctalia through libglvnd), where the drivers bind to the process's glibc, wayland
+  and libdrm, so a build from upstream's nixpkgs breaks login whenever its mesa trails ours.
 - Umbriel and Luciole bring their own Home Manager modules, so a bump can change their options too.
 - A game's `performance` hold ends when it exits, and the thinkpad's power-saver hold on battery
   ([hardware.nix](../../../modules/hosts/thinkpad/hardware.nix)) outranks it. The player is in the

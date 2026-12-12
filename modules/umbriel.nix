@@ -12,23 +12,8 @@
         host: nixos:
         let
           home = nixos.config.home-manager.users.marcos;
-          driverMesa = nixos.config.hardware.graphics.package.version;
-          sameMesa =
-            pin:
-            let
-              mesa =
-                inputs.${pin}.inputs.nixpkgs.legacyPackages.${nixos.pkgs.stdenv.hostPlatform.system}.mesa.version;
-            in
-            ''
-              [ "${mesa}" = "${driverMesa}" ] || {
-                echo "${pin}'s nixpkgs has mesa ${mesa}, the drivers loaded into it are mesa ${driverMesa}" >&2
-                exit 1
-              }
-            '';
         in
         nixos.pkgs.runCommand "desktop-config-${host}" { } ''
-          ${sameMesa "umbriel"}
-          ${sameMesa "noctalia"}
           ${lib.getExe nixos.config.programs.umbriel.package} config validate -c ${
             home.xdg.configFile."umbriel/config.toml".source
           }
@@ -41,16 +26,19 @@
       );
 
   flake.modules.nixos.desktop =
-    { pkgs, ... }:
+    { config, lib, ... }:
     let
-      inherit (pkgs.stdenv.hostPlatform) system;
+      pin = (lib.importJSON ../.tack/pins.lock.json).umbriel.version;
+      inherit (config.programs.umbriel.package) version;
     in
     {
-      programs.umbriel = {
-        enable = true;
-        package = inputs.umbriel.packages.${system}.default;
-        portalPackage = inputs.umbriel.packages.${system}.xdg-desktop-portal-umbriel;
-      };
+      assertions = [
+        {
+          assertion = pin == version;
+          message = "the umbriel pin, whose Home Manager module writes Umbriel's config, is at ${pin} while nixpkgs' umbriel is ${version}; hold the pin at nixpkgs' release";
+        }
+      ];
+      programs.umbriel.enable = true;
       environment.sessionVariables.NIXOS_OZONE_WL = "1";
     };
 
