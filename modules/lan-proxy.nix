@@ -25,6 +25,7 @@ in
               @${name} host ${name}.${domain}
               handle @${name} {
                 ${lib.optionalString app.forwardAuth "import authelia"}
+                ${lib.optionalString app.media "import media"}
                 ${lib.optionalString (name != "auth") "import session"}
                 reverse_proxy ${app.address}:${toString app.port}
               }

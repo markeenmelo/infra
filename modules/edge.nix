@@ -150,6 +150,7 @@ let
         + lib.optionalString app.forwardAuth ''
           import authelia
         ''
+        + lib.optionalString app.media "import media\n"
         + lib.optionalString (name != "auth") ''
           import session
         ''

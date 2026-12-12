@@ -21,6 +21,7 @@
         unlock
         passthrough
         crowdsec-bouncer
+        livekit
         (
           {
             config,

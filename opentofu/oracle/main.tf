@@ -62,7 +62,7 @@ variable "fleet" {
   type = object({
     deploy_keys  = string
     unlock_ports = list(number)
-    ports        = object({ tailscale = number })
+    ports        = object({ tailscale = number, livekit_tcp = number, livekit_udp = object({ from = number, to = number }) })
   })
 }
 
@@ -102,7 +102,7 @@ locals {
   memory           = { for name, instance in local.instances : name => name == var.install ? max(instance.memory, local.installer_memory) : instance.memory }
   network          = "10.80.0.0/24"
   anywhere         = "0.0.0.0/0"
-  tcp_ports        = concat([80, 443], var.fleet.unlock_ports, var.install == "" ? [] : [22])
+  tcp_ports        = concat([80, 443, var.fleet.ports.livekit_tcp], var.fleet.unlock_ports, var.install == "" ? [] : [22])
   protocol         = { tcp = "6", udp = "17" }
 }
 
@@ -163,6 +163,14 @@ resource "oci_core_default_security_list" "fleet" {
     udp_options {
       min = var.fleet.ports.tailscale
       max = var.fleet.ports.tailscale
+    }
+  }
+  ingress_security_rules {
+    source   = local.anywhere
+    protocol = local.protocol.udp
+    udp_options {
+      min = var.fleet.ports.livekit_udp.from
+      max = var.fleet.ports.livekit_udp.to
     }
   }
 }

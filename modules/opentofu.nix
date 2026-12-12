@@ -29,6 +29,7 @@ let
     assert lib.assertMsg (lib.all (lib.hasPrefix "ssh-") keys)
       "a deploy key carries options beyond `restrict`, which the stock image would apply to the install login: ${toString keys}";
     lib.concatStringsSep "\n" keys;
+  edgeLivekit = config.flake.nixosConfigurations.edge.config.services.livekit.settings;
   operators = map (name: config.fleet.hosts.${name}.tailnetAddress) config.fleet.operators;
   fleet = builtins.toJSON {
     inherit (config.fleet) domain operators;
@@ -54,6 +55,12 @@ let
       forgejo_ssh =
         config.flake.nixosConfigurations.bastion.config.services.forgejo.settings.server.SSH_PORT;
       tailscale = tailscalePort;
+      livekit = edgeLivekit.port;
+      livekit_tcp = edgeLivekit.rtc.tcp_port;
+      livekit_udp = {
+        from = edgeLivekit.rtc.port_range_start;
+        to = edgeLivekit.rtc.port_range_end;
+      };
     };
   };
 in

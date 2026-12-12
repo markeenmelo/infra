@@ -49,7 +49,7 @@ without a key, and one auth key per host. Bastion's apps are reached through tha
 its LAN proxy, so the tailnet defines no Tailscale services; that is why `group:members` reach
 bastion on 443 and 53. Host addresses, telemetry ports, the operator laptops (enrolled as
 `tag:admin-client`), the routed LAN subnets, the gateway and the bastion ports the edge reaches
-([proxy skill](../proxy/SKILL.md)) all come from `var.fleet`. The admin console is read-only for
+([proxy skill](../proxy/SKILL.md)), and the LiveKit signalling port bastion reaches on the edge all come from `var.fleet`. The admin console is read-only for
 all of these; `acls_externally_managed_on` says so.
 
 - `grafite` is the operator's phone, an admin client outside the fleet.
@@ -101,7 +101,9 @@ which mails `alert_email` on any spend at all. A paid resource is a deliberate e
 The border is the network's default security list, taken over so Oracle's own rule admitting
 port 22 is gone. It admits the web ports, `fleet.unlock_ports` for a host that takes its disk
 passphrase over SSH from the initrd, where no host firewall runs yet, Tailscale's port
-(`fleet.ports.tailscale`) so traffic to bastion connects directly instead of through a relay, and
+(`fleet.ports.tailscale`) so traffic to bastion connects directly instead of through a relay,
+LiveKit's TCP port and UDP range (`fleet.ports.livekit_tcp`, `livekit_udp`), where browsers send
+Xuxulo's video and which admit only a token the app signed, and
 no ICMP at all, so the host finds the path MTU by probing ([host.nix](../../../modules/hosts/edge/host.nix)). Port 22 opens only with `-var install=NAME`, for the
 stock image and the nixos-anywhere installer. The same flag raises that one instance to
 `local.installer_memory`, the only size the installer, which runs from memory, has been through

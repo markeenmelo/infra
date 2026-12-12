@@ -42,6 +42,8 @@ their consumers (`grep -rn sopsFile modules` finds the shared files' readers).
 - `shared/github.yaml`: the workstations' `nix-access-tokens` line
   ([github-token.nix](../../../modules/github-token.nix)); the agent guest does not hold it.
 - `shared/crowdsec.yaml`: the edge bouncer's read-only key ([proxy skill](../proxy/SKILL.md)).
+- `shared/livekit.yaml`: the LiveKit API secret, which LiveKit on the edge and Xuxulo on bastion
+  share ([services: xuxulo](../services/xuxulo.md)).
 - `porkbun/api.yaml`: the Porkbun API pair, for bastion's DNS-01 and the `tofu` app.
 - `*/operator.yaml`: operator-only OpenTofu credentials and state passphrases
   ([opentofu skill](../opentofu/SKILL.md)); the `wake` app also reads `oracle/operator.yaml`.

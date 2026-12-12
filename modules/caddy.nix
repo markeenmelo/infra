@@ -1,5 +1,16 @@
 { config, lib, ... }:
 let
+  permissions = {
+    camera = "()";
+    microphone = "()";
+    geolocation = "()";
+    payment = "()";
+    usb = "()";
+    browsing-topics = "()";
+  };
+  policy =
+    allowed:
+    lib.concatStringsSep ", " (lib.mapAttrsToList (feature: origins: "${feature}=${origins}") allowed);
   identityHeaders = [
     "Remote-User"
     "X-Remote-User"
@@ -38,7 +49,7 @@ in
               address = lib.mkOption {
                 type = lib.types.str;
                 default = "127.0.0.1";
-                description = "Address the proxies reach the app at, for apps confined to another network namespace.";
+                description = "Address the proxies reach the app at, for an app confined to another network namespace or running on another host the proxies reach over the tailnet.";
               };
               public = lib.mkOption {
                 type = lib.types.bool;
@@ -59,6 +70,11 @@ in
                 type = lib.types.bool;
                 default = false;
                 description = "Whether both proxies ask Authelia first and pass the app only the identity headers it returns, for apps that trust `Remote-User` and have no login of their own.";
+              };
+              media = lib.mkOption {
+                type = lib.types.bool;
+                default = false;
+                description = "Whether the app's own pages may use the camera and microphone, which the default Permissions-Policy denies.";
               };
             };
           }
@@ -172,12 +188,22 @@ in
               Referrer-Policy no-referrer
               X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
               ?X-Frame-Options SAMEORIGIN
-              ?Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+              ?Permissions-Policy "${policy permissions}"
               ?Cross-Origin-Opener-Policy same-origin-allow-popups
               -Server
               -Via
               -X-Powered-By
             }
+          }
+          (media) {
+            header Permissions-Policy "${
+              policy (
+                lib.recursiveUpdate permissions {
+                  camera = "(self)";
+                  microphone = "(self)";
+                }
+              )
+            }"
           }
           (identity) {
             ${lib.concatMapStrings (header: "request_header -${header}\n") identityHeaders}

@@ -41,6 +41,9 @@ the whole domain for that, so the `session` snippet removes it from every reques
 before the app sees it; Caddy runs `forward_auth` first, which still reads it. Publishing an app
 that signs in through Authelia means publishing `auth.` with it, because the single sign-on
 redirects there from wherever the user is.
+An app whose pages use the camera and microphone sets `media`, which replaces the default
+`Permissions-Policy` (camera and microphone denied) with one allowing them for the app's own origin.
+`video.` is the one app served from another host: LiveKit on the edge, reached over the tailnet.
 
 Every app is reachable on the LAN and the tailnet, and a `public` one on the WAN as well; there
 is no third tier. That includes ntfy, whose `alerts` topic describes the fleet and is readable
