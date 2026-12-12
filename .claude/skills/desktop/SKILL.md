@@ -66,7 +66,7 @@ holds zsh, the prompt and the everyday command-line tools ([shell.nix](../../../
 [neovim.nix](../../../modules/neovim.nix)). Every host `marcos` logs in to gets `base` through
 `operator-login` ([access.nix](../../../modules/access.nix)), with zsh as the login shell, and so does the agents guest; only the
 `desktop` role (thinkpad, beast) adds `dev`. A host with `base` alone edits with plain Neovim, which `dev` turns off for nvf's,
-and the prompt, Starship's `jetpack` preset ([starship-jetpack.toml](../../../assets/starship-jetpack.toml), `starship preset jetpack` without its comments), always shows the hostname, so a Rex or SSH session names the machine it is on; Zed, a GUI app, is the desktop's ([zed.nix](../../../modules/zed.nix)).
+and the prompt, one Starship line with where you are on the left (host, directory) and the context on the right (Git, nix shell, the last command's duration), which zsh's `TRANSIENT_RPROMPT` clears from past lines, always shows the hostname, so a Rex or SSH session names the machine it is on; Zed, a GUI app, is the desktop's ([zed.nix](../../../modules/zed.nix)).
 
 ## Rules
 

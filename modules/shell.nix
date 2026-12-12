@@ -32,6 +32,7 @@ in
           autosuggestion.enable = true;
           syntaxHighlighting.enable = true;
           defaultKeymap = "emacs";
+          setOptions = [ "TRANSIENT_RPROMPT" ];
           history = {
             size = 50000;
             save = 50000;
@@ -76,11 +77,27 @@ in
         };
         starship = {
           enable = true;
-          settings = lib.recursiveUpdate (lib.importTOML ../assets/starship-jetpack.toml) {
+          settings = {
+            add_newline = false;
+            format = "$hostname$directory$character";
+            right_format = "$git_branch$git_status$nix_shell$cmd_duration";
             hostname = {
               ssh_only = false;
-              format = "[$hostname]($style) ";
+              format = "[󰒋 $hostname]($style) ";
             };
+            directory = {
+              truncation_length = 2;
+              read_only = " 󰌾";
+              format = "[ $path]($style)[$read_only]($read_only_style) ";
+            };
+            character = {
+              success_symbol = "[❯](bold green)";
+              error_symbol = "[❯](bold red)";
+            };
+            git_branch.format = " [ $branch]($style)";
+            git_status.format = "( [$all_status$ahead_behind]($style))";
+            nix_shell.format = " []($style)";
+            cmd_duration.format = " [󱎫 $duration]($style)";
           };
         };
         neovim = {
