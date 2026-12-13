@@ -64,12 +64,12 @@
     "type": "github",
     "owner": "RoundRedDot",
     "repo": "better-paseo",
-    "rev": "838466284f4efc8252dbb494e89df7f68366ab7a",
-    "narHash": "sha256-qUFDWozcjoyfevRT2fRYaeZcHKg4CtfboJn0Uk81gaM=",
-    "lastModified": 1796982079,
+    "rev": "3debc4a0cf213140367de0fea1565b6fcc2ac4bb",
+    "narHash": "sha256-Tc3LKn42aPtaf9qc7moDdO7QYvMCq4RqqHER69RpuJg=",
+    "lastModified": 1797087427,
     "archive": {
-      "hash": "sha256-WEOO1AjgZlsJye1iYSDmH3fDxAk1AKqttYsi4GF1ElU=",
-      "outHash": "sha256-rq4tCodOUpYQOd1hye+aHPmtduq+8esdVZQBEq7b+RQ="
+      "hash": "sha256-XPPsL8kbPD7CVxheHOusJhjA7N4gtzBaBgP5FHyY1/w=",
+      "outHash": "sha256-GpxZe3oYqbC6Rqx8wGelVmtNdrD8vzyP6h+6lE20viY="
     },
     "public": true
   },
@@ -225,9 +225,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "a56d4f6e025bd98cbf36a128ad7581a9e39f97bf",
-    "narHash": "sha256-+85yqJz8wc0qVYorRYUoYJBJZegqcu7f0i8qqzbowQE=",
-    "lastModified": 1797051544,
+    "rev": "58a16a31ac76f5b75393c8351f836236ea570650",
+    "narHash": "sha256-/B+y7dI1eHfbuZ7MEiYqpQCgeBhGR4QiaCD9+ceXsrM=",
+    "lastModified": 1797070823,
     "public": true
   },
   "luciole": {
@@ -269,12 +269,12 @@
     "type": "github",
     "owner": "Infinidoge",
     "repo": "nix-minecraft",
-    "rev": "c3fae57e86f7a6fa12dafaeeeb9821961e80c75d",
-    "narHash": "sha256-XDqQrWiTh94vVVGEsCW/Dm9NGTDI2dKGlr+X6prLRd4=",
-    "lastModified": 1797000092,
+    "rev": "5c7979ce3338811a7ddbb502bac404da83d1db78",
+    "narHash": "sha256-xUxuiKxhBLD6m3G5U16rNjyWm0FUcq23cB2FYwXwhO0=",
+    "lastModified": 1797085842,
     "archive": {
-      "hash": "sha256-g21drGbJGBcbx1soWDPkuMRFiXVvF0vxn0m7Xv9x1V0=",
-      "outHash": "sha256-ty2qbXnlz9TGM4OamPGHuypOqlPMj5QLYZbcX6lyHsQ="
+      "hash": "sha256-yQfDKUyu95MIKQHysZcsJcRHQxQMNBg/S5x0/HWbfZA=",
+      "outHash": "sha256-c/fg77FYYwjqIOP5s/tgKZ0QlKd2LDDKt0Fo8KGAsA8="
     },
     "public": true
   },
@@ -302,9 +302,9 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
-    "narHash": "sha256-VOpY2+ZkjM73wWLzA8h/wH6K6oCNd0xkPz/pTEQ4uPE=",
-    "lastModified": 1796759870,
+    "rev": "ff8c1669a92f2e940794464130164ea73ed8c9a6",
+    "narHash": "sha256-8pBgmprtVWV3hA7J31K7NwHl9W8G9B27mjrBEAHa/yM=",
+    "lastModified": 1797089183,
     "public": true
   },
   "noctalia-plugins": {
@@ -324,12 +324,12 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "community-templates",
-    "rev": "2dde53336cd57b315ddc883d8b3e9a64ba55ac3f",
-    "narHash": "sha256-a4Ps7s9E9Hxivmfxvmbm1aQFJBp8dpjDC3AjZgrdRSY=",
-    "lastModified": 1796942975,
+    "rev": "e56851fce188ae8421442e682607829249bcb564",
+    "narHash": "sha256-lhn5YRdqHx0OaXBi7boo/9cvQAWF4eLDyDz/cENnxTE=",
+    "lastModified": 1797083482,
     "archive": {
-      "hash": "sha256-W3Nm2/ft/AtTcwmK6E9qPdSgoXzlsgDt/1AlAIRpc6s=",
-      "outHash": "sha256-RZkcjcQLjzaHpjE4tRAasjS8RH/4dWSB8vJqNBh4hqk="
+      "hash": "sha256-e9BKGkh/8+oCYd1WrKh3B8PnKVysMDdzr7OIXJy9ULk=",
+      "outHash": "sha256-pIYUcDPHEI9g2k053lLIA4l/nVnanwv0y9lZY5weycI="
     },
     "public": true
   },
@@ -445,12 +445,12 @@
     "type": "github",
     "owner": "shuv1337",
     "repo": "rex-rune",
-    "rev": "8126e9121d4b4ebf06e8ca07e850974e66075495",
-    "narHash": "sha256-9BQBZOdhrpmpVOu+qipRMHqwE09OBvSkNhM5wVur8Ro=",
-    "lastModified": 1796944805,
+    "rev": "c88298ad143e75ba4c7e54a12f2ac6b1ba40af48",
+    "narHash": "sha256-gUCPscPxJthn6sr6oOLDaq4lGfuYNmDmDozmFks72HY=",
+    "lastModified": 1797069738,
     "public": true,
-    "tag": "v0.18.0",
-    "version": "0.18.0"
+    "tag": "v0.19.0",
+    "version": "0.19.0"
   },
   "sops-nix": {
     "type": "github",
@@ -511,9 +511,9 @@
     "type": "git",
     "url": "https://git.marcosmelo.dev/marcos/xuxulo.git",
     "ref": "refs/heads/master",
-    "rev": "775ceb4e230e9a4174ca3b9591569a7d1fe773ab",
-    "narHash": "sha256-wgoqUgiRWyAltg5sWK70iC3krGXElyJR4vvA1TTP2Nk=",
-    "lastModified": 1797051651
+    "rev": "dc1a7649d1c93e81db87628809137428e0db19cc",
+    "narHash": "sha256-a6SmbKU8hebHot4A9YVjKAlVk8BWH1OaWMGqFP5IOzc=",
+    "lastModified": 1797121437
   },
   "yolov9": {
     "type": "github",
