@@ -1,7 +1,8 @@
 {
   flake.modules.nixos.base =
-    { config, ... }:
+    { config, pkgs, ... }:
     {
+      environment.systemPackages = [ pkgs.ghostty.terminfo ];
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
         config.services.openssh.ports;
       services.openssh = {
