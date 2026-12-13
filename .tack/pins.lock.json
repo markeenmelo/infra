@@ -64,12 +64,12 @@
     "type": "github",
     "owner": "RoundRedDot",
     "repo": "better-paseo",
-    "rev": "3debc4a0cf213140367de0fea1565b6fcc2ac4bb",
-    "narHash": "sha256-Tc3LKn42aPtaf9qc7moDdO7QYvMCq4RqqHER69RpuJg=",
-    "lastModified": 1797087427,
+    "rev": "9991571c8267ca45b332e88a3941911d91e8cc72",
+    "narHash": "sha256-SaLaonYBwNq7ovl9wN8HKn90r7Xe2sPb6uvApYT74Ms=",
+    "lastModified": 1797126917,
     "archive": {
-      "hash": "sha256-XPPsL8kbPD7CVxheHOusJhjA7N4gtzBaBgP5FHyY1/w=",
-      "outHash": "sha256-GpxZe3oYqbC6Rqx8wGelVmtNdrD8vzyP6h+6lE20viY="
+      "hash": "sha256-QLdH+2l9e5515/u/IgQa+QPEj+LQ5NZpvceGT/fIQ+4=",
+      "outHash": "sha256-j4acWa7oEjnRxGAq00K8+6wlgmPufjtEEKskgYaJ8RM="
     },
     "public": true
   },
@@ -180,9 +180,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "0b24159c6be524bdfa9f757e679c3d3f35cae85e",
-    "narHash": "sha256-BAeblF1vhRSieACIPO/f7nRQf3Sg+SjUnzUfTohkbkg=",
-    "lastModified": 1797038586,
+    "rev": "e07373d2912055ee814b53067971ab098ac153d6",
+    "narHash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U=",
+    "lastModified": 1797138132,
     "public": true
   },
   "home-manager-stable": {
@@ -225,9 +225,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "58a16a31ac76f5b75393c8351f836236ea570650",
-    "narHash": "sha256-/B+y7dI1eHfbuZ7MEiYqpQCgeBhGR4QiaCD9+ceXsrM=",
-    "lastModified": 1797070823,
+    "rev": "428ae45b531853753cd09de94523b0691feec3c3",
+    "narHash": "sha256-ucsVAaU3NytWxd2iTk/WYncsn2NLQMFoiaRHExBxpfg=",
+    "lastModified": 1797129247,
     "public": true
   },
   "luciole": {
@@ -387,16 +387,16 @@
     "type": "github",
     "owner": "getpaseo",
     "repo": "paseo",
-    "rev": "cfdc734f2bf8a4468138ed1ac9d90510ab872b80",
-    "narHash": "sha256-Cm/ZcsHvMEnJLBOz0CMY3e4I87odjjBEFo8KctQZBqM=",
-    "lastModified": 1796976771,
+    "rev": "9cba276aeb07d8cdaa7e397fe7887554b641ed69",
+    "narHash": "sha256-nP1TuC5Z7dDlIUUXblwWz4EmVTw7ReRHvLx4WaKmkfw=",
+    "lastModified": 1797097492,
     "archive": {
-      "hash": "sha256-F4G6bziVbzBdlMQTA1yXBuooY9zKPmeFGzNgdhn+CIw=",
-      "outHash": "sha256-HmRpYAhjcZ2IyYQo4NRsfAEvEvw3WuEokh/fzUa0kKM="
+      "hash": "sha256-9HZa6kMsv6Hv9cKYlSWOQTzuIEvq716TVs9YbbtpeXg=",
+      "outHash": "sha256-epXrbIjJCqO9f+XdiQbwYh1FO3A6kQaUdpFJHDGQ/GU="
     },
     "public": true,
-    "tag": "v0.21.1",
-    "version": "0.21.1"
+    "tag": "v0.21.2",
+    "version": "0.21.2"
   },
   "paseo-kit": {
     "type": "github",
