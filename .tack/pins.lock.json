@@ -64,12 +64,12 @@
     "type": "github",
     "owner": "RoundRedDot",
     "repo": "better-paseo",
-    "rev": "3de7e3083df841257f0a0d9ae5ff1b972a53a5a4",
-    "narHash": "sha256-J73IQI5Xk4FBkLApTYv9sGyVE0ehOC2Lw35WhbJfEiE=",
-    "lastModified": 1797181310,
+    "rev": "f87a7662944131ef3e7058567c6a98d3d6723178",
+    "narHash": "sha256-GCnOxuFHag0FUrgHiLhK+3s2l0Y2EfCQBWyaCo/dj1Y=",
+    "lastModified": 1797221456,
     "archive": {
-      "hash": "sha256-tOn1VE8IhdTv4CMHBcOhgaPtPUiBZ+7lwqFoU96SkxY=",
-      "outHash": "sha256-3i7oJbzkjSvWq5j4lxGnsN/1LR7h/g5pHfES1M7JILo="
+      "hash": "sha256-MlRvyA5Q0nIJM11Pz9f1PVOK2U3M1lU3igS7W03vzy4=",
+      "outHash": "sha256-fhajbXPYAAD2tAFy6qPvuK4GtJ1qCPVW2P7SpSN2oi0="
     },
     "public": true
   },
@@ -311,12 +311,12 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "community-plugins",
-    "rev": "3d115db5c11367697f37c7a073fe8a6ee71108ce",
-    "narHash": "sha256-uojfuvAalaDaN3RtfL3Y0KjUAd+uWgZkBwywjuhKx70=",
-    "lastModified": 1797200878,
+    "rev": "4fc5bd84de4c9c1bf097303be346a3c75d138bb6",
+    "narHash": "sha256-RWyE8kvK1yfEo5o5R5pifahvnT2oAVu/zVr5QTBXoFk=",
+    "lastModified": 1797206675,
     "archive": {
-      "hash": "sha256-ajD6BaEbmqFJm7eJV7t6RZgLWMNY8pqscOg3wQX9XyM=",
-      "outHash": "sha256-yyPnbVAqtnYHi2BtCmIa8vikjIeZVbn0/eHlanGCPvE="
+      "hash": "sha256-ZQqgNXHotTRIRRtuLSC4r1Eb8WcoJSrKNYdFQadT0tU=",
+      "outHash": "sha256-Ctr+VzEMHBU5t48HwdE2E2d+GSLjq/ptxNEy443d7BE="
     },
     "public": true
   },
@@ -324,12 +324,12 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "community-templates",
-    "rev": "e56851fce188ae8421442e682607829249bcb564",
-    "narHash": "sha256-lhn5YRdqHx0OaXBi7boo/9cvQAWF4eLDyDz/cENnxTE=",
-    "lastModified": 1797083482,
+    "rev": "14349fc22bac47dcce24c1c0eba0511e8cbfbbd6",
+    "narHash": "sha256-TxQf0S7kwVWGSdIBwBD6DTvcrQXK+W5DrSVDHb3VBRM=",
+    "lastModified": 1797202437,
     "archive": {
-      "hash": "sha256-e9BKGkh/8+oCYd1WrKh3B8PnKVysMDdzr7OIXJy9ULk=",
-      "outHash": "sha256-pIYUcDPHEI9g2k053lLIA4l/nVnanwv0y9lZY5weycI="
+      "hash": "sha256-57x9ZWcukwwkh/ZxaLwMr25t1q9XUA54+EwisKpEEu8=",
+      "outHash": "sha256-kDw60NOtOBWwpLvzzkWP6f6LQRgPQ8gI0yX6hKmgQ5g="
     },
     "public": true
   },
@@ -540,9 +540,9 @@
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "93f08282261c237741f0e05127123e88e8c09443",
-    "narHash": "sha256-BVqW90mJ2M/7y20ESBygzsmrlbCDmlXAe2D9tbREAAI=",
-    "lastModified": 1797154187,
+    "rev": "ccce4d72ded1ed2fd1d471dc1f80eab6a89ee059",
+    "narHash": "sha256-owhEoFWrLI15Dt1xsWtZ+iDBd4CzAY5841ZTpQO76M8=",
+    "lastModified": 1797212259,
     "public": true
   },
   "zen-theme-store": {
