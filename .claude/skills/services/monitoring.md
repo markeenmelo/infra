@@ -101,7 +101,9 @@ it, and only the `publisher` user (its token in `ntfy/publisher-token`) may publ
 a phone or desktop to `https://ntfy.DOMAIN/alerts` with no login. Each workstation subscribes
 itself: `ntfy-alerts`, a Home Manager user service, shows each alert
 as a notification, critical from priority 4 on Linux, and only while the tailnet is up, so alerts
-sent while the laptop was off or away reach only the phone.
+sent while the laptop was off or away reach only the phone. ntfy's message cache lives under
+`/persist`, so a phone offline across a bastion reboot still receives
+the alerts sent before it, if they are younger than ntfy's 12 h `cache-duration`.
 
 Debug the stack through Grafana's Explore or the Grafana MCP tools first, since an SSH login as
 `marcos` raises the `Server login` alert by design: `up` in Prometheus lists every scrape target and its health,

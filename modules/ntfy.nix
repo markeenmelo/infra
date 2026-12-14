@@ -23,7 +23,6 @@ in
           restartUnits = [ "ntfy-sh.service" ];
         };
       };
-      # shortcut: the message cache lives in the rolled-back root, so a phone offline across a bastion reboot misses alerts sent just before it; preserve /var/lib/private/ntfy-sh if that matters
       services.ntfy-sh = {
         enable = true;
         settings = {
@@ -38,6 +37,13 @@ in
         };
         environmentFile = config.sops.templates."ntfy.env".path;
       };
+      preservation.preserveAt."/persist".directories = [
+        {
+          directory = "/var/lib/private/ntfy-sh";
+          configureParent = true;
+          parent.mode = "0700";
+        }
+      ];
       fleet.web.apps.ntfy.port = port;
       fleet.loopbackGuards.ntfy = {
         ports = [ port ];
