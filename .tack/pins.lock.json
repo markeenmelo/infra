@@ -64,12 +64,12 @@
     "type": "github",
     "owner": "RoundRedDot",
     "repo": "better-paseo",
-    "rev": "f87a7662944131ef3e7058567c6a98d3d6723178",
-    "narHash": "sha256-GCnOxuFHag0FUrgHiLhK+3s2l0Y2EfCQBWyaCo/dj1Y=",
-    "lastModified": 1797221456,
+    "rev": "2e902075f6802c0f8512a3f2d6969db8e1b7ddcf",
+    "narHash": "sha256-aUALqS58yC+hU1mSFVaQ2rnLgqMC6ZxiFXzB1Bgnp3o=",
+    "lastModified": 1797245422,
     "archive": {
-      "hash": "sha256-MlRvyA5Q0nIJM11Pz9f1PVOK2U3M1lU3igS7W03vzy4=",
-      "outHash": "sha256-fhajbXPYAAD2tAFy6qPvuK4GtJ1qCPVW2P7SpSN2oi0="
+      "hash": "sha256-GkiwcFG8BrMtDjSzWLGGo1GBtAX5fW6tX2QgbDxtp4c=",
+      "outHash": "sha256-3gMzJS8ngk2p2jVJmkGyv8A3cqQBy2RZnkKjdRwf9Sw="
     },
     "public": true
   },
@@ -225,9 +225,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "74eb504725e496cc94f6b8d9092ec09bda4a009e",
-    "narHash": "sha256-UImoV5FV4aukterQMq4jKYE2kC90qw8UqGq39qScArc=",
-    "lastModified": 1797151152,
+    "rev": "92ed3c3ffc6ce4331415c5167b7f84068b9a4d46",
+    "narHash": "sha256-dmCAOMO3WN0O1I0+2/avADdnbEGOLUbAqL8GPfSUIRY=",
+    "lastModified": 1797237067,
     "public": true
   },
   "luciole": {
@@ -445,12 +445,12 @@
     "type": "github",
     "owner": "shuv1337",
     "repo": "rex-rune",
-    "rev": "0cae2b85d8031757afe4fe851f6f2f689920ed6f",
-    "narHash": "sha256-tkSmTPcG8lr7aOEg962pJvPlNBDeb0E0bkCltc4/E1I=",
-    "lastModified": 1797142720,
+    "rev": "57443d54a1073d60bf5b041802c223ce0b274bbf",
+    "narHash": "sha256-BtQKjnQsURgB+zkWkz4M/qiJ7ddvDgXhEqHLMYSM+VU=",
+    "lastModified": 1797244035,
     "public": true,
-    "tag": "v0.20.0",
-    "version": "0.20.0"
+    "tag": "v0.20.1",
+    "version": "0.20.1"
   },
   "sops-nix": {
     "type": "github",
@@ -540,9 +540,9 @@
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "ccce4d72ded1ed2fd1d471dc1f80eab6a89ee059",
-    "narHash": "sha256-owhEoFWrLI15Dt1xsWtZ+iDBd4CzAY5841ZTpQO76M8=",
-    "lastModified": 1797212259,
+    "rev": "f9329a75d21aa2437f3d5364342e0c6130981aa0",
+    "narHash": "sha256-/tFphnjHXdKjb6XLd2rfeewMJLj57N2/gJnGTYvIqwc=",
+    "lastModified": 1797252028,
     "public": true
   },
   "zen-theme-store": {
