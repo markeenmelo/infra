@@ -143,6 +143,9 @@ let
       nixflix = lib.mkMerge [
         {
           postgres.enable = true;
+          notif.jellyfin = lib.genAttrs seerrApps (_: {
+            enable = false;
+          });
           vpn = {
             enable = true;
             wgConfFile = "/run/pia-${vpn}/wg.conf";

@@ -119,6 +119,7 @@ in
             (_: library: {
               collectionType = lib.mkDefault library.type;
               paths = lib.mkDefault [ "${config.nixflix.mediaDir}/${library.dir}" ];
+              enableRealtimeMonitor = true;
               saveTrickplayWithMedia = true;
               subtitleDownloadLanguages = [
                 "eng"
