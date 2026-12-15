@@ -26,19 +26,16 @@
       );
 
   flake.modules.nixos.desktop =
-    { config, lib, ... }:
+    { pkgs, ... }:
     let
-      pin = (lib.importJSON ../.tack/pins.lock.json).umbriel.version;
-      inherit (config.programs.umbriel.package) version;
+      umbriel = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system};
     in
     {
-      assertions = [
-        {
-          assertion = pin == version;
-          message = "the umbriel pin, whose Home Manager module writes Umbriel's config, is at ${pin} while nixpkgs' umbriel is ${version}; hold the pin at nixpkgs' release";
-        }
-      ];
-      programs.umbriel.enable = true;
+      programs.umbriel = {
+        enable = true;
+        package = umbriel.default;
+        portalPackage = umbriel.xdg-desktop-portal-umbriel;
+      };
       environment.sessionVariables.NIXOS_OZONE_WL = "1";
     };
 
