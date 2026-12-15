@@ -30,7 +30,11 @@ authentication, so a loopback guard lets only root and `marcos` reach it, and it
 `/var/lib/OpenRGB`.
 
 fan2go runs from boot with one curve that follows the CPU package temperature and drives the three
-connected channels alike, since which header feeds the AIO pump is unknown, never below 38%. On exit
+connected channels. The AIO pump is on `CPU_FAN2/WP`, whose channel the board does not name; fan2
+and fan3 hold their own minimum speed below PWM 48, as a pump does, so both keep that floor, and
+fan1, a fan that slows on down to PWM 24, keeps PWM 32. fan2go scales the curve's percentages
+between each fan's `minPwm` and `maxPwm`, so its 0% is that floor, and with `neverStop` raises the
+floor of a fan that reads 0 RPM. On exit
 it hands the channels back to the firmware's automatic mode, set to silent, which runs the fans
 whenever fan2go is down. OpenRGB loads its saved profile `off` at start (`startupProfile`), so the
 lights stay off. A missing profile only logs `Profile failed to load` and leaves the lights as they

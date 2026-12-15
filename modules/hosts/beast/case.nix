@@ -21,38 +21,50 @@
         ];
         curves = [
           {
-            id = "gaming";
+            id = "quiet";
             linear = {
               sensor = "cpu";
               steps = [
-                { "40" = "30%"; }
-                { "60" = "60%"; }
-                { "72" = "100%"; }
+                { "50" = "0%"; }
+                { "70" = "40%"; }
+                { "85" = "100%"; }
               ];
             };
           }
         ];
         fans =
           map
-            (channel: {
-              id = "fan${toString channel}";
-              hwmon = {
-                platform = "nct6798";
-                rpmChannel = channel;
-                pwmChannel = channel;
-              };
-              curve = "gaming";
-              neverStop = true;
-              minPwm = 96;
-              startPwm = 120;
-              maxPwm = 255;
-              pwmMap.identity = { };
-              setPwmToGetPwmMap.identity = { };
-            })
+            (
+              { channel, minPwm }:
+              {
+                id = "fan${toString channel}";
+                hwmon = {
+                  platform = "nct6798";
+                  rpmChannel = channel;
+                  pwmChannel = channel;
+                };
+                curve = "quiet";
+                neverStop = true;
+                inherit minPwm;
+                startPwm = 120;
+                maxPwm = 255;
+                pwmMap.identity = { };
+                setPwmToGetPwmMap.identity = { };
+              }
+            )
             [
-              1
-              2
-              3
+              {
+                channel = 1;
+                minPwm = 32;
+              }
+              {
+                channel = 2;
+                minPwm = 48;
+              }
+              {
+                channel = 3;
+                minPwm = 48;
+              }
             ];
       };
     in
