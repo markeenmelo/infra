@@ -53,6 +53,7 @@
       translucent = [
         "^dev\\.noctalia\\.luciole$"
         "^dev\\.shuv\\.rex-rune$"
+        "^dev\\.hackr\\.rexia$"
         "^com\\.mitchellh\\.ghostty$"
       ];
     in

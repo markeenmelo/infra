@@ -36,6 +36,7 @@
     "preservation": "github:nix-community/preservation",
     "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
     "rex-rune": "github:shuv1337/rex-rune",
+    "rexia": "github:hackrdotsh/rexia",
     "sops-nix": "github:Mic92/sops-nix",
     "spicetify-nix": "github:Gerg-L/spicetify-nix",
     "typesafe-skills": "github:typesafe-ai/skills",
@@ -451,6 +452,17 @@
     "public": true,
     "tag": "v0.21.0",
     "version": "0.21.0"
+  },
+  "rexia": {
+    "type": "github",
+    "owner": "hackrdotsh",
+    "repo": "rexia",
+    "rev": "dbf945702923b6597560fd3e503fc17662f6bf35",
+    "narHash": "sha256-2PhCYcuWqERtB+ADv2ai+IG6LuFsj+KJ6lSXOhy/KDs=",
+    "lastModified": 1797262859,
+    "public": true,
+    "tag": "v0.7.1",
+    "version": "0.7.1"
   },
   "sops-nix": {
     "type": "github",
