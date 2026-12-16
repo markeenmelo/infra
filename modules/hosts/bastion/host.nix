@@ -34,6 +34,7 @@
       miniflux
       sparkyfitness
       mealie
+      wallos
       backups
       builder
       garage

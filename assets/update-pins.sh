@@ -74,6 +74,19 @@ update_minuspod || {
   images_failed=1
 }
 
+update_wallos() {
+  local wallos=modules/wallos.nix image=docker.io/bellamy/wallos tag digest
+  tag=$(skopeo list-tags "docker://$image" | jaq -er '.Tags[] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' | sort -V | tail -n1) || return 1
+  digest=$(skopeo inspect --raw "docker://$image:$tag" |
+    jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest') || return 1
+  [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
+  pin_image "$wallos" "$image" "$digest" "$tag"
+}
+update_wallos || {
+  echo "update-pins: the Wallos image was not bumped" >&2
+  images_failed=1
+}
+
 dashboards=assets/grafana-dashboards.json
 names=$(jaq -er 'keys[]' "$dashboards")
 while read -r name; do

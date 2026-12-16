@@ -34,7 +34,7 @@ in
         };
       };
       apps.update-pins = {
-        meta.description = "update-pins: bump Caddy and every plugin, Grafana dashboard, the CrowdSec hub commit, the JobOps, invidious-companion and MinusPod image digests, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
+        meta.description = "update-pins: bump Caddy and every plugin, Grafana dashboard, the CrowdSec hub commit, the JobOps, invidious-companion, MinusPod and Wallos image digests, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
         program = pkgs.writeShellApplication {
           name = "update-pins";
           excludeShellChecks = [ "SC2016" ];
