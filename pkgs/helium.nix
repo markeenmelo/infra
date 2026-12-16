@@ -9,6 +9,7 @@ let
 in
 appimageTools.wrapType2 {
   inherit pname version src;
+  extraBwrapArgs = [ "--ro-bind-try /etc/chromium /etc/chromium" ];
   extraInstallCommands = ''
     install -Dm444 ${contents}/helium.desktop -t $out/share/applications
     cp -r ${contents}/usr/share/icons $out/share

@@ -15,6 +15,10 @@ in
     ];
     Default = "SearXNG";
   };
+  flake.modules.nixos.desktop.programs.chromium = {
+    defaultSearchProviderEnabled = true;
+    defaultSearchProviderSearchURL = "https://${hostname}/search?q={searchTerms}";
+  };
 
   flake.modules.nixos.searxng =
     {
