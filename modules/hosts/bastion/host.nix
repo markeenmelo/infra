@@ -33,6 +33,7 @@
       searxng
       miniflux
       sparkyfitness
+      mealie
       backups
       builder
       garage
