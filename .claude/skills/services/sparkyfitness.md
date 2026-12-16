@@ -6,13 +6,15 @@ tracker, at `fitness.DOMAIN` through the LAN proxy, on the LAN and the tailnet o
 ([proxy skill](../proxy/SKILL.md)), so its phone app syncs through Tailscale. Its license is
 source-available and non-commercial.
 
-It runs upstream's own NixOS module (`nix/module.nix`) from the `sparkyfitness` pin, which follows
-release tags, with the server and frontend built from that pin's expressions against bastion's
-nixpkgs: upstream publishes no binary cache, and both builds run the project's typecheck, lint
-and tests. Upstream calls the Nix files a community contribution it does not test, so a release
-can break them; its own workflow refreshes their pnpm hashes on `main`. The module's nginx is off:
-a loopback Caddy site serves the static frontend and passes `/api`, `/uploads`, `/health-data`
-and `/mcp` to the backend, as upstream's nginx does, and the LAN proxy forwards to that site.
+It runs upstream's own NixOS module (`nix/module.nix`) from the `sparkyfitness` pin, which
+follows release tags, with the server and frontend built from that pin's expressions against
+bastion's nixpkgs: upstream publishes no binary cache. Their check phases (typecheck, lint and
+the server's test suite) are off: they test upstream's code, not this build, and the suite is
+slow and timing-sensitive on bastion. Upstream calls the Nix files a community contribution
+it does not test, so a release can break them; its own workflow refreshes their pnpm hashes on
+`main`. The module's nginx is off: a loopback Caddy site serves the static frontend and passes
+`/api`, `/uploads`, `/health-data` and `/mcp` to the backend, as upstream's nginx does, and
+the LAN proxy forwards to that site.
 
 ## Sign-in
 

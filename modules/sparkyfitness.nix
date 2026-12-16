@@ -22,12 +22,13 @@ in
       pnpm = pkgs.pnpm_10;
       build =
         file:
-        pkgs.callPackage "${inputs.sparkyfitness}/nix/${file}" {
+        (pkgs.callPackage "${inputs.sparkyfitness}/nix/${file}" {
           inherit pnpm;
           nodejs = pkgs.nodejs_26;
           fetchPnpmDeps = pkgs.fetchPnpmDeps.override { inherit pnpm; };
           pnpmConfigHook = pkgs.pnpmConfigHook.override { inherit pnpm; };
-        };
+        }).overrideAttrs
+          { doCheck = false; };
       secrets = [
         "db-password"
         "app-db-password"
