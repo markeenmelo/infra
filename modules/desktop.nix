@@ -202,21 +202,21 @@ in
         })
         pkgs.wl-clipboard
       ];
-      home.activation.heliumLayout = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      home.activation.heliumPrefs = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         data="${config.xdg.configHome}/net.imput.helium"
         prefs="$data/Default/Preferences"
         if [[ -v DRY_RUN ]]; then
-          echo "Would set Helium's vertical frameless layout in $prefs"
+          echo "Would set Helium's layout and extension proxy in $prefs"
         elif [[ ! -f $prefs ]]; then
           :
         elif [[ -L $data/SingletonLock ]]; then
-          echo "Helium is running: its layout is set on the next activation" >&2
+          echo "Helium is running: its preferences are set on the next activation" >&2
         # layout 2: HeliumLayoutType::kVertical
-        elif (umask 077; ${lib.getExe pkgs.jq} '.helium.browser += {layout: 2, zen_mode: true, zen_mode_sidebar_pinned: false, zen_mode_top_chrome_pinned: false}' "$prefs" > "$prefs.nix-tmp"); then
+        elif (umask 077; ${lib.getExe pkgs.jq} '.helium.browser += {layout: 2, zen_mode: true, zen_mode_sidebar_pinned: false, zen_mode_top_chrome_pinned: false} | .helium.services.ext_proxy = true' "$prefs" > "$prefs.nix-tmp"); then
           mv "$prefs.nix-tmp" "$prefs"
         else
           rm -f "$prefs.nix-tmp"
-          echo "Helium's Preferences is not JSON: its layout is left as is" >&2
+          echo "Helium's Preferences is not JSON: it is left as is" >&2
         fi
       '';
       programs = {
