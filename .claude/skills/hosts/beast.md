@@ -55,9 +55,11 @@ sudo systemctl restart openrgb && timeout 120 sh -c 'until journalctl -u openrgb
 
 ## Network and wake
 
-beast is wired: [hardware.nix](../../../modules/hosts/beast/hardware.nix) turns the Wi-Fi radio
-off at every boot (the bar turns it back on until the next one), and NetworkManager arms
-magic-packet Wake-on-LAN on the wired connection, so the UniFi console's Wake-on-LAN powers it on,
+beast is wired and also joins `MN-Home` through the `wifi` module, which brings the SenecaNET
+profile and its login with it; NetworkManager prefers the cable while both are up. The UniFi fixed
+address and admin rights belong to the wired MAC, so Wi-Fi gets a plain DHCP lease. NetworkManager
+arms magic-packet Wake-on-LAN on the wired connection
+([hardware.nix](../../../modules/hosts/beast/hardware.nix)), so the UniFi console's Wake-on-LAN powers it on,
 suspended or off. Waking from off also needs the firmware's PCIe power-on enabled
 and its ErP / deep sleep disabled.
 
