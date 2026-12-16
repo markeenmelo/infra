@@ -55,7 +55,7 @@ in
         extraEnvironment = {
           TZ = config.time.timeZone;
           SPARKY_FITNESS_TRUSTED_PROXY_HOPS = "2";
-          SPARKY_FITNESS_DISABLE_SIGNUP = "true";
+          SPARKY_FITNESS_DISABLE_MAGIC_LINK_LOGIN = "true";
           SPARKY_FITNESS_DISABLE_EMAIL_LOGIN = "true";
           SPARKY_FITNESS_OIDC_AUTH_ENABLED = "true";
           SPARKY_FITNESS_OIDC_PROVIDER_SLUG = "authelia";
@@ -101,6 +101,10 @@ in
             import session
             request_body {
               max_size 10MB
+            }
+            @signup path /api/auth/sign-up/* /api/auth/sign-in/magic-link /api/auth/magic-link/*
+            handle @signup {
+              respond 404
             }
             handle /api/* {
               reverse_proxy ${backend}
