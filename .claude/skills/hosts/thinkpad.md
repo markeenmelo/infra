@@ -26,3 +26,9 @@ the tailnet exit node, whose policy route outranks the tunnel's, and signs in th
 `seneca-vpn down` disconnects; it and a failed `up` rerun `tailscale-exit-node` and report when no online exit node is set afterwards. A restart of
 `tailscaled-set`, as a switch does, also reruns it under a live tunnel; clear the exit node again with
 `tailscale set --exit-node=`.
+
+## Fan
+
+[hardware.nix](../../../modules/hosts/thinkpad/hardware.nix) drives the fan with
+`services.thinkfan` over thinkpad_acpi. `sudo systemctl stop thinkfan` hands the fan back to the
+firmware until the next boot.

@@ -27,6 +27,46 @@
       };
       services = {
         hardware.bolt.enable = true;
+        thinkfan = {
+          enable = true;
+          levels = [
+            [
+              0
+              0
+              60
+            ]
+            [
+              1
+              55
+              65
+            ]
+            [
+              2
+              60
+              70
+            ]
+            [
+              3
+              65
+              75
+            ]
+            [
+              5
+              70
+              80
+            ]
+            [
+              7
+              75
+              85
+            ]
+            [
+              "level auto"
+              80
+              32767
+            ]
+          ];
+        };
         udev = {
           extraHwdb = ''
             battery:BAT0:*:dmi:*
