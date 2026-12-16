@@ -52,7 +52,6 @@
       panel = action: "${lib.getExe osConfig.programs.umbriel.package} msg output-${action} eDP-1";
       translucent = [
         "^dev\\.noctalia\\.luciole$"
-        "^dev\\.shuv\\.rex-rune$"
         "^dev\\.hackr\\.rexia$"
         "^com\\.mitchellh\\.ghostty$"
       ];

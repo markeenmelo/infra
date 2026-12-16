@@ -113,6 +113,13 @@ type = "fetch"
 url = "github:noctalia-dev/community-templates"
 type = "fetch"
 
+[inputs.helium]
+url = "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage"
+type = "fixed"
+unpack = "file"
+tag = "{version}"
+tags_from = "github:imputnet/helium-linux"
+
 [inputs.jellyfin-sso]
 url = "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip"
 type = "fixed"
@@ -160,11 +167,6 @@ omit_inputs = ["flake-compat"]
 [inputs.rex]
 url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
 follows = { nixpkgs = "nixpkgs" }
-
-[inputs.rex-rune]
-url = "github:shuv1337/rex-rune"
-omit_inputs = ["flake-compat"]
-tag = "v{version}"
 
 [inputs.rexia]
 url = "github:hackrdotsh/rexia"

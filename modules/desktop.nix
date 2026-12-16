@@ -170,6 +170,10 @@ in
           '';
         }))
         (pkgs.callPackage ../pkgs/paseo-desktop.nix { src = inputs.paseo; })
+        (pkgs.callPackage ../pkgs/helium.nix {
+          src = inputs.helium;
+          inherit ((lib.importJSON ../.tack/pins.lock.json).helium) version;
+        })
         pkgs.wl-clipboard
       ];
       programs = {

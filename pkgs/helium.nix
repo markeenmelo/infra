@@ -1,0 +1,20 @@
+{
+  src,
+  version,
+  appimageTools,
+}:
+let
+  pname = "helium";
+  contents = appimageTools.extract { inherit pname version src; };
+in
+appimageTools.wrapType2 {
+  inherit pname version src;
+  extraInstallCommands = ''
+    install -Dm444 ${contents}/helium.desktop -t $out/share/applications
+    cp -r ${contents}/usr/share/icons $out/share
+  '';
+  meta = {
+    mainProgram = "helium";
+    platforms = [ "x86_64-linux" ];
+  };
+}
