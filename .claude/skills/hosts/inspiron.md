@@ -9,13 +9,15 @@ Ryzen 5000, Barcelo graphics, AX210 Wi-Fi), used for Minecraft and mostly on AC.
 
 The Minecraft launcher entry starts the Prism instance `fo`: the Fabulously Optimized modpack, fetched from
 Modrinth and pinned by `packHash` with nix-minecraft's fetcher, minus e4mc, which would open a LAN
-world to the internet. It runs on GraalVM CE with a 4 to 6 GB heap. At every boot and deploy,
+world to the internet, plus WorldEdit, pinned by its Modrinth URL and hash, for pasting schematics
+from `.minecraft/config/worldedit/schematics` in worlds with cheats on. It runs on GraalVM CE with a 4 to 6 GB heap. At every boot and deploy,
 Home Manager (`programs.prismlauncher` and an activation step in [kid-desktop.nix](../../../modules/kid-desktop.nix)) links the pack's mods and resource packs into the instance read-only, writes
 `mmc-pack.json` and the settings keys Nix declares into Prism's files while keeping the keys Prism
 adds, and copies the pack's configs only where none exist, since the mods rewrite them. A bump
-therefore moves the mods, game and loader versions together on the next deploy. To bump: set
-`version` and `url` from Modrinth, the Minecraft and loader versions from its index, and an empty
-`packHash`, build, and paste the hash the build prints. The Microsoft sign-in is the one step by
+therefore moves the pack's mods, game and loader versions together on the next deploy, while WorldEdit stays on
+its own pin. To bump: set `version` and `url` from Modrinth, the Minecraft and loader versions from
+its index, WorldEdit's `url` and `sha512` from its Modrinth build for that Minecraft version, and an
+empty `packHash`, build, and paste the hash the build prints. The Microsoft sign-in is the one step by
 hand, and the tokens Prism keeps in `accounts.json` stay out of Nix.
 
 ## Disk and boot

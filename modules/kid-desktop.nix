@@ -24,6 +24,18 @@ in
         packHash = "sha256-R/x2dCdlT9XjmR9EY4Eb1fXSOALg5TVwhdNAvW/OkME=";
         postInstall = "rm $out/mods/e4mc*";
       };
+      mods = pkgs.symlinkJoin {
+        name = "fabulously-optimized-mods";
+        paths = [
+          "${pack}/mods"
+          (pkgs.linkFarm "worldedit" {
+            "worldedit-mod-7.4.5.jar" = pkgs.fetchurl {
+              url = "https://cdn.modrinth.com/data/1u6JkXh5/versions/6YnCYPwc/worldedit-mod-7.4.5.jar";
+              sha512 = "611ff7cc00d78c63a284ef26b6fbc806af295c469375e5e71e4d7e993aa6ea3fa90945e46511c99b6157a01ed5c3868a2a6419b47a38114cc1e67b32c20f7ca3";
+            };
+          })
+        ];
+      };
       memory = {
         MinMemAlloc = 4096;
         MaxMemAlloc = 6144;
@@ -103,7 +115,7 @@ in
             };
           };
           xdg.dataFile = {
-            "${relative}/.minecraft/mods".source = "${pack}/mods";
+            "${relative}/.minecraft/mods".source = mods;
             "${relative}/.minecraft/resourcepacks".source = "${pack}/resourcepacks";
           };
           home.activation.minecraftInstance =
