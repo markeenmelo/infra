@@ -23,6 +23,12 @@
                 default = "tcp";
                 description = "Transport the ports listen on.";
               };
+              # shortcut: a bridge guard matches the port on every container of that bridge, add a destination address once a second container shares one
+              interface = lib.mkOption {
+                type = lib.types.strMatching "[A-Za-z0-9_.-]{1,15}";
+                default = "lo";
+                description = "Interface the guarded connections leave by: `lo` for this host's own addresses, a container network's bridge (`podman0` for podman's default) for its containers'.";
+              };
               users = lib.mkOption {
                 type = lib.types.listOf lib.types.str;
                 description = "Accounts whose processes may still connect; empty refuses every local process.";
@@ -36,7 +42,10 @@
           let
             claims = lib.concatLists (
               lib.mapAttrsToList (
-                owner: guard: map (port: "${guard.protocol}/${toString port} by ${owner}") (lib.unique guard.ports)
+                owner: guard:
+                map (port: "${guard.interface}/${guard.protocol}/${toString port} by ${owner}") (
+                  lib.unique guard.ports
+                )
               ) guards
             );
             clashes = lib.filter (
@@ -60,7 +69,9 @@
               ${lib.concatStrings (
                 lib.mapAttrsToList (
                   _: guard:
-                  ''oifname "lo" ${guard.protocol} dport { ${lib.concatMapStringsSep ", " toString guard.ports} } ''
+                  ''oifname "${guard.interface}" ${guard.protocol} dport { ${
+                    lib.concatMapStringsSep ", " toString guard.ports
+                  } } ''
                   +
                     lib.optionalString (guard.users != [ ])
                       "meta skuid != { ${

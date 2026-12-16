@@ -60,7 +60,9 @@ Answer each before the module is done; a reviewer will ask otherwise.
   nothing in the config disables it.
 - Exposure: ports opened, on which interface, and what admits or denies traffic. A local port
   that answers without authentication gets a `fleet.loopbackGuards` entry
-  ([loopback-guards.nix](../../../modules/loopback-guards.nix)).
+  ([loopback-guards.nix](../../../modules/loopback-guards.nix)). A container on podman's bridge
+  gets a second one on its bridge (`podman0` for podman's default network) for its in-container
+  port, which local processes reach directly.
 
 ## Nix rules
 
