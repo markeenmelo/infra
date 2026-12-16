@@ -1,6 +1,6 @@
 ---
 name: services
-description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps with their PIA VPN namespace, the JobOps container, Invidious and its companion container, the MinusPod podcast ad remover, SearXNG search, the Miniflux feed reader, the SparkyFitness tracker, the Mealie recipe book, the Wallos subscription tracker, Frigate cameras, the Dorian bot, the Xuxulo Call of Cthulhu table, the Forgejo Git forge and its CI runner, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the game download cache, niks3 and Garage, the binary cache and its object store. Use before touching modules/{authelia,postgresql,opencloud,radicale,immich,jellyfin,nixflix,arr,vpn-watch,jobops,invidious,minuspod,searxng,miniflux,sparkyfitness,mealie,wallos,frigate,dorian,xuxulo,forgejo,forgejo-runner,monitoring,ntfy,lancache,niks3,garage}.nix or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, feeds, recipes, transcoding, downloads, cameras, alerts or notifications."
+description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps with their PIA VPN namespace, the JobOps container, Invidious and its companion container, the MinusPod podcast ad remover, SearXNG search, the Miniflux feed reader, the SparkyFitness tracker, the Mealie recipe book, Home Assistant, the Wallos subscription tracker, Frigate cameras, the Dorian bot, the Xuxulo Call of Cthulhu table, the Forgejo Git forge and its CI runner, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the game download cache, niks3 and Garage, the binary cache and its object store. Use before touching modules/{authelia,postgresql,opencloud,radicale,immich,jellyfin,nixflix,arr,vpn-watch,jobops,invidious,minuspod,searxng,miniflux,sparkyfitness,mealie,home-assistant,wallos,frigate,dorian,xuxulo,forgejo,forgejo-runner,monitoring,ntfy,lancache,niks3,garage}.nix or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, feeds, recipes, transcoding, downloads, cameras, alerts or notifications."
 ---
 
 # Services
@@ -24,6 +24,7 @@ and the decisions taken against.
 | [sparkyfitness.md](sparkyfitness.md) | SparkyFitness food, weight and exercise tracker, its MCP | `sparkyfitness.nix` |
 | [mealie.md](mealie.md) | Mealie recipes and meal plans | `mealie.nix` |
 | [wallos.md](wallos.md) | Wallos subscription tracker, in a container | `wallos.nix` |
+| [home-assistant.md](home-assistant.md) | Home Assistant, the kitchen display's calendar | `home-assistant.nix` |
 | [frigate.md](frigate.md) | Frigate NVR | `frigate.nix` |
 | [dorian.md](dorian.md) | Dorian Discord dice bot | `dorian.nix`, `pkgs/dorian.nix` |
 | [xuxulo.md](xuxulo.md) | Xuxulo, the Call of Cthulhu table, behind forward-auth | `xuxulo.nix` |

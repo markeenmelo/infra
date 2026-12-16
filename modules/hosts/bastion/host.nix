@@ -34,6 +34,7 @@
       miniflux
       sparkyfitness
       mealie
+      home-assistant
       wallos
       backups
       builder

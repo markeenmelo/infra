@@ -18,7 +18,8 @@ stay signed in while its machine sleeps sets `lifespan = "sync"`, the module's l
 every other client keeps Authelia's default lifespans. A person's groups in the module become the `groups`
 claim, which is how apps such as OpenCloud and Jellyfin assign roles.
 
-People live in the module with their name, groups and `oidc`, which is false for someone who
+People live in the module with their name, groups and `oidc` (but for `kitchen`, which
+[home-assistant.nix](../../../modules/home-assistant.nix) adds for its calendar), which is false for someone who
 reaches only the apps an `access_control` rule admits them to (the Xuxulo players); their email and argon2 hash are
 `authelia/USER-email` and `authelia/USER-password-hash` in `secrets/hosts/bastion.yaml`, rendered with them into the users
 file Authelia reads read-only. So the portal offers no password reset or change: a person types
