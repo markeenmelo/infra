@@ -37,7 +37,8 @@ two sysctls powertop would (no NMI watchdog, 15 s writeback); SATA link power co
 The stock cooler cannot hold the Pentium at the firmware's sustained power limit without the CPU
 fan at full speed and the package throttling at 100 °C, so a udev rule in
 [power.nix](../../../modules/hosts/bastion/power.nix) lowers its RAPL limits. A live switch does
-not replay the `add` event; `sudo udevadm trigger -s powercap` applies a changed cap. fan2go
+not replay the `add` event; `sudo udevadm trigger --settle -s powercap` applies a changed cap, returning
+only once udev has written it. fan2go
 drives only the CPU fan, on a curve of the package temperature; the rear fan, which cools the
 drives, stays on the firmware's curve. A sweep found the CPU fan spinning at PWM 32 and stopped at
 24, so its floor sits a step above. The
