@@ -1,5 +1,46 @@
 {
   fleet.hosts.bastion.module = {
+    fleet.fan2go = {
+      sensors = [
+        {
+          id = "cpu";
+          hwmon = {
+            platform = "coretemp";
+            index = 1;
+          };
+        }
+      ];
+      curves = [
+        {
+          id = "quiet";
+          linear = {
+            sensor = "cpu";
+            steps = [
+              { "65" = "0%"; }
+              { "80" = "50%"; }
+              { "90" = "100%"; }
+            ];
+          };
+        }
+      ];
+      fans = [
+        {
+          id = "cpu";
+          hwmon = {
+            platform = "it8613";
+            rpmChannel = 2;
+            pwmChannel = 2;
+          };
+          curve = "quiet";
+          neverStop = true;
+          minPwm = 40;
+          startPwm = 128;
+          maxPwm = 255;
+          pwmMap.identity = { };
+          setPwmToGetPwmMap.identity = { };
+        }
+      ];
+    };
     boot = {
       kernelParams = [ "consoleblank=60" ];
       kernel.sysctl = {
@@ -9,8 +50,10 @@
     };
     services = {
       power-profiles-daemon.enable = true;
+      # shortcut: the 10 W RAPL cap trades build speed for a stock cooler that throttles at 18 W, raise it once the cooler is cleaned or repasted
       udev.extraRules = ''
         ACTION=="add", SUBSYSTEM=="pci", ATTR{class}!="0x020000", ATTR{power/control}="auto"
+        ACTION!="remove", SUBSYSTEM=="powercap", KERNEL=="intel-rapl:0", ATTR{constraint_0_power_limit_uw}="10000000", ATTR{constraint_1_power_limit_uw}="15000000"
       '';
     };
   };

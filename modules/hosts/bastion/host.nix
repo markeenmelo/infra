@@ -50,6 +50,7 @@
       xuxulo
       fwupd
       secure-boot
+      fan2go
       lancache
     ];
     system.stateVersion = "26.05";

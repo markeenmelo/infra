@@ -24,7 +24,9 @@ activation scripts left run only on a live switch.
 
 [fan2go.nix](../../../modules/fan2go.nix) runs fan2go on a host that imports it, from the sensors, curves and fans
 the host gives `fleet.fan2go` in fan2go's YAML schema; the module owns the unit, its database and its
-persistence. Each host's file says which fans it drives and why their floors sit where they do.
+persistence. fan2go hands each channel back to the firmware on a clean exit; after a crash or kill
+the unit writes back the automatic mode it recorded before start, which differs by chip. Each
+host's file says which fans it drives and why their floors sit where they do.
 
 [fwupd.nix](../../../modules/fwupd.nix) runs fwupd on bastion, thinkpad, beast and inspiron, not edge, whose firmware is
 Oracle's. Bastion, thinkpad, beast and inspiron boot Limine with their own Secure Boot keys (the `secure-boot` module, [secure-boot.nix](../../../modules/secure-boot.nix): signing on, sbctl, `/var/lib/sbctl` carried and preserved), so nixpkgs' Limine module signs fwupd's EFI
