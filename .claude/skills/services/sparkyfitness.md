@@ -31,7 +31,9 @@ to the token endpoint, and Authelia holds its digest `authelia/sparkyfitness-cli
 ## MCP
 
 The backend serves MCP in-process at `/mcp`, authenticated with an API key made under the app's
-settings; a read-only key gets only the tools that read.
+settings; a read-only key gets only the tools that read. The agents reach it through [_mcp.nix](../../../modules/_mcp.nix)
+with a full-access key, so they can change the diet as well as read it ([guests: agents](../guests/agents.md)); on a workstation, Claude Code passes
+`SPARKYFITNESS_API_KEY` from the shell that starts it.
 
 ## Data and secrets
 

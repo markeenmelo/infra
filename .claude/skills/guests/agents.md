@@ -57,8 +57,8 @@ and leaves the guest alone.
 
 The guest joins the tailnet as `tag:agent`
 ([main.tf](../../../opentofu/tailscale/main.tf)): admin clients reach its port 22 and the Paseo port, and the tag's one
-grant is bastion's port 443, for Grafana, the forge and SearXNG: the guest resolves `grafana.DOMAIN`,
-`git.DOMAIN` and `search.DOMAIN` to bastion's tailnet address through its hosts file. That port is the LAN proxy, which routes by host name,
+grant is bastion's port 443, for Grafana, the forge, SearXNG and SparkyFitness: the guest resolves `grafana.DOMAIN`,
+`git.DOMAIN`, `search.DOMAIN` and `fitness.DOMAIN` to bastion's tailnet address through its hosts file. That port is the LAN proxy, which routes by host name,
 so the guest reaches the sign-in page of every app it serves; each app's own login is the gate,
 except ntfy's `alerts` topic, which needs none ([services: monitoring](../services/monitoring.md)),
 and the tailnet policy's tests keep the cache, the state database and bastion's DNS out. The
@@ -96,7 +96,11 @@ the guest does something nobody started.
 `nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) gives the guest's Claude Code
 its plugins, MCP servers and model as managed settings and one generated plugin, so none of that
 depends on the agent's home. `nixos.claude` in the same file jails the same settings on the workstations ([desktop](../desktop/SKILL.md#the-linux-desktop-role)). The MCP servers, the same for all three agents, are in [_mcp.nix](../../../modules/_mcp.nix). The Grafana one is read-only, on `agents/grafana-token`, a
-Viewer service account's token. The nixos, SearXNG and OpenTofu registry servers need no credential; SearXNG is bastion's ([services: searxng](../services/searxng.md)).
+Viewer service account's token. The SparkyFitness one reaches its `/mcp` through `mcp-proxy`, which sends
+`agents/sparkyfitness-key`, a full-access API key of the operator's account, as its bearer token, by the
+operator's choice so the agents can change the diet as well as read it: an agent there can log, edit and delete
+that account's entries and goals, so a prompt injected through any page or file it reads can too. What a
+session reads there is that person's health data and goes to the provider of the model it runs on. The nixos, SearXNG and OpenTofu registry servers need no credential; SearXNG is bastion's ([services: searxng](../services/searxng.md)).
 The forge goes through `tea`, whose one login, `forge`, the `tea-login` unit writes at boot from `agents/forgejo-token` to
 `/run/tea-login/config.yml`, a tmpfs that `~/.config/tea/config.yml` links to, so the token never reaches the store or `home.img`.
 Paseo recognizes the forge, and offers its pull requests in the changes tab, only through such a login in `tea login list`:
@@ -177,7 +181,7 @@ the tailnet's WireGuard.
 ## Credentials
 
 Whatever the guest holds, an injected prompt can use or leak. Bastion decrypts the Paseo password,
-the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), the Claude token, pi's three provider keys, the TypeSafe key and the GitHub token (from `secrets/shared/agents.yaml`) into the same read-only share as the tailnet key, owned by uid 1000,
+the Grafana token, the SparkyFitness key and the forge token (from `secrets/hosts/bastion.yaml`), the Claude token, pi's three provider keys, the TypeSafe key and the GitHub token (from `secrets/shared/agents.yaml`) into the same read-only share as the tailnet key, owned by uid 1000,
 the uid of `marcos` in the guest and on bastion ([agents.nix](../../../modules/agents.nix) pins both), and every shell in the guest exports them; a changed token
 restarts the guest, through `agents-restart`.
 
