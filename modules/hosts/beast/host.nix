@@ -17,6 +17,7 @@
       telemetry
       fwupd
       secure-boot
+      fan2go
       wifi
     ];
     system.stateVersion = "26.11";

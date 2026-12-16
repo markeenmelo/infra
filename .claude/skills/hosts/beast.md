@@ -29,7 +29,8 @@ Polychrome USB controller, the DRAM, the card and the AIO cooler; its SDK port a
 authentication, so a loopback guard lets only root and `marcos` reach it, and its profiles stay in
 `/var/lib/OpenRGB`.
 
-fan2go runs from boot with one curve that follows the CPU package temperature and drives the three
+fan2go ([fan2go.nix](../../../modules/fan2go.nix), which runs it from boot on the curves a host
+gives `fleet.fan2go`) follows the CPU package temperature with one curve and drives the three
 connected channels. The AIO pump is on `CPU_FAN2/WP`, whose channel the board does not name; fan2
 and fan3 hold their own minimum speed below PWM 48, as a pump does, so both keep that floor, and
 fan1, a fan that slows on down to PWM 24, keeps PWM 32. fan2go scales the curve's percentages
