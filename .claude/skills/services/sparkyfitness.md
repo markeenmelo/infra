@@ -1,0 +1,40 @@
+# SparkyFitness
+
+[sparkyfitness.nix](../../../modules/sparkyfitness.nix) runs
+[SparkyFitness](https://github.com/CodeWithCJ/SparkyFitness), the food, weight and exercise
+tracker, at `fitness.DOMAIN` through the LAN proxy, on the LAN and the tailnet only
+([proxy skill](../proxy/SKILL.md)), so its phone app syncs through Tailscale. Its license is
+source-available and non-commercial.
+
+It runs upstream's own NixOS module (`nix/module.nix`) from the `sparkyfitness` pin, which follows
+release tags, with the server and frontend built from that pin's expressions against bastion's
+nixpkgs: upstream publishes no binary cache, and both builds run the project's typecheck, lint
+and tests. Upstream calls the Nix files a community contribution it does not test, so a release
+can break them; its own workflow refreshes their pnpm hashes on `main`. The module's nginx is off:
+a loopback Caddy site serves the static frontend and passes `/api`, `/uploads`, `/health-data`
+and `/mcp` to the backend, as upstream's nginx does, and the LAN proxy forwards to that site.
+
+## Sign-in
+
+Only Authelia signs in: email sign-up and password login are off, and the first sign-in creates
+the account. The `sparkyfitness-admins` group in [authelia.nix](../../../modules/authelia.nix)
+makes its members admins. It is a confidential client posting `sparkyfitness/oidc-client-secret`
+to the token endpoint, and Authelia holds its digest `authelia/sparkyfitness-client-secret-hash`.
+
+## MCP
+
+The backend serves MCP in-process at `/mcp`, authenticated with an API key made under the app's
+settings; a read-only key gets only the tools that read.
+
+## Data and secrets
+
+Its data is the `sparkyfitness_db` database on the shared [PostgreSQL](../../../modules/postgresql.nix),
+which the backups dump. Upstream's module creates the owner role `sparky` with a password and
+`CREATEROLE`, and the backend then creates the limited `sparky_app` role it runs queries as; both
+log in over TCP on loopback with `sparkyfitness/db-password` and `sparkyfitness/app-db-password`.
+Uploads and the app's own backups are `/srv/sparkyfitness`, owned by the pinned `sparkyfitness`
+user, on the `/srv` backup root ([backups skill](../backups/SKILL.md)).
+`sparkyfitness/encryption-key` encrypts the integration tokens (Withings, Garmin, the AI
+providers) in the database: losing it means connecting each again. `sparkyfitness/auth-secret`
+signs sessions: replacing it signs everyone out. All five reach the units through one
+`sops.templates` env file.

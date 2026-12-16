@@ -135,6 +135,7 @@ in
             "jellyfin"
             "jellyfin-admins"
             "grafana-admins"
+            "sparkyfitness-admins"
           ];
         };
         nara = {

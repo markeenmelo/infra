@@ -22,6 +22,11 @@ type = "fetch"
 url = "git+https://git.marcosmelo.dev/marcos/xuxulo.git?ref=master"
 follows = { nixpkgs = "nixpkgs-stable" }
 
+[inputs.sparkyfitness]
+url = "github:CodeWithCJ/SparkyFitness"
+type = "fetch"
+tag = "v{version}"
+
 [inputs.easynews-indexer]
 url = "github:Sanket9225/Easynews_as_indexer"
 type = "fetch"

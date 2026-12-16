@@ -1,11 +1,16 @@
 {
   flake.modules.nixos.postgresql =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       key = "fleet-postgresql";
       services.postgresql = {
         enable = true;
-        package = pkgs.postgresql_17;
+        package = lib.mkForce pkgs.postgresql_17;
         dataDir = "/srv/postgresql/${config.services.postgresql.package.psqlSchema}";
       };
       systemd.services.postgresql.unitConfig = {

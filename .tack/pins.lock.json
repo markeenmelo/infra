@@ -38,6 +38,7 @@
     "rex-rune": "github:shuv1337/rex-rune",
     "rexia": "github:hackrdotsh/rexia",
     "sops-nix": "github:Mic92/sops-nix",
+    "sparkyfitness": "github:CodeWithCJ/SparkyFitness",
     "spicetify-nix": "github:Gerg-L/spicetify-nix",
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel",
@@ -472,6 +473,21 @@
     "narHash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc=",
     "lastModified": 1796436265,
     "public": true
+  },
+  "sparkyfitness": {
+    "type": "github",
+    "owner": "CodeWithCJ",
+    "repo": "SparkyFitness",
+    "rev": "6aa67c3a352cf011717abded5b70d1d13b645af6",
+    "narHash": "sha256-VyJabD4X5wckLcbBpkSDURt6tgqRznEu3jAhOdNnUOg=",
+    "lastModified": 1796065330,
+    "archive": {
+      "hash": "sha256-uzsk1Aumy1J6v3R4P/1s/R4s4fm/JRKtXYiAcX/YhPI=",
+      "outHash": "sha256-XSRqORbQFaqgu8sefKV1BMcNwSNEn9rXGrXHDDtd4zo="
+    },
+    "public": true,
+    "tag": "v1.13.2",
+    "version": "1.13.2"
   },
   "spicetify-nix": {
     "type": "github",

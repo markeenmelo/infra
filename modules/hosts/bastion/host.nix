@@ -32,6 +32,7 @@
       minuspod
       searxng
       miniflux
+      sparkyfitness
       backups
       builder
       garage
