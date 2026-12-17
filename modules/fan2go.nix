@@ -40,9 +40,9 @@
           wantedBy = [ "multi-user.target" ];
           after = [ "systemd-modules-load.service" ];
           serviceConfig = {
-            ExecStartPre = eachChannel "fan2go-save-modes" ''read -r m < "$f"; [ "$m" -ge 2 ] && echo "$m" > "${modes}/$ch"'';
+            ExecStartPre = eachChannel "fan2go-save-modes" ''[ -e "${modes}/$ch" ] || { read -r m < "$f"; [ "$m" -ge 2 ] && read -r p < "''${f%_enable}" && echo "$m $p" > "${modes}/$ch"; }'';
             ExecStart = "${lib.getExe pkgs.fan2go} -c ${settings} --no-style";
-            ExecStopPost = eachChannel "fan2go-restore-modes" ''[ -r "${modes}/$ch" ] && cat "${modes}/$ch" > "$f"'';
+            ExecStopPost = eachChannel "fan2go-restore-modes" ''[ -r "${modes}/$ch" ] && read -r m p < "${modes}/$ch" && { [ -z "$p" ] || { echo 1 > "$f" && echo "$p" > "''${f%_enable}"; }; echo "$m" > "$f"; }'';
             Restart = "always";
             RestartSec = 10;
             StateDirectory = "fan2go";
