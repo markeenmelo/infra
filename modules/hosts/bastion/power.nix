@@ -50,10 +50,8 @@
     };
     services = {
       power-profiles-daemon.enable = true;
-      # shortcut: the 12 W RAPL cap trades build speed for a stock cooler that throttles at 18 W, raise it once the cooler is cleaned or repasted
       udev.extraRules = ''
         ACTION=="add", SUBSYSTEM=="pci", ATTR{class}!="0x020000", ATTR{power/control}="auto"
-        ACTION!="remove", SUBSYSTEM=="powercap", KERNEL=="intel-rapl:0", ATTR{constraint_0_power_limit_uw}="12000000", ATTR{constraint_1_power_limit_uw}="15000000"
       '';
     };
   };

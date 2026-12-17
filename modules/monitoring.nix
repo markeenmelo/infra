@@ -15,6 +15,9 @@ let
     );
   watched = lib.filterAttrs (_: host: host.alwaysOn) senders;
   awake = "instance!~\"${lib.concatStringsSep "|" (lib.attrNames asleep)}\"";
+  alwaysOn = "instance=~\"${
+    lib.concatStringsSep "|" (lib.attrNames (lib.filterAttrs (_: host: host.alwaysOn) hosts))
+  }\"";
   redact = ''(?i)[?&#;](?:[a-z0-9_.\[\]-]*(?:token|secret|key|password|passwd|signature|credential|session|jwt)|(?:[a-z0-9_.\[\]-]*[_.\[-])?(?:code|pass|pwd|sig|auth))\]?=([^&;#\s"]+)'';
   senderPorts = telemetry: [
     telemetry.metrics
@@ -691,6 +694,11 @@ in
                         expr = "smartctl_device_temperature{temperature_type=\"current\",device!~\"nvme.*\"}";
                         threshold = 55;
                         summary = "{{ $labels.device }} on {{ $labels.instance }} has been over 55°C for 15 minutes";
+                      }
+                      {
+                        title = "CPU throttling";
+                        expr = "sum by (instance) (rate(node_cpu_package_throttles_total{${alwaysOn}}[5m]))";
+                        summary = "{{ $labels.instance }} has been throttling its CPU for heat for 15 minutes; check its cooler";
                       }
                       {
                         title = "ZFS pool not online";

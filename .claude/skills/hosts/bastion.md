@@ -34,32 +34,22 @@ not open connections into the IoT and kids LANs, and forwards into them only fro
 [power.nix](../../../modules/hosts/bastion/power.nix) puts every PCI device but the NIC under runtime power management and sets the
 two sysctls powertop would (no NMI watchdog, 15 s writeback); SATA link power comes from `ahci.mobile_lpm_policy`, and USB devices stay awake by default.
 
-The stock cooler cannot hold the Pentium at the firmware's sustained power limit without the CPU
-fan at full speed and the package throttling at 100 °C, so a udev rule in
-[power.nix](../../../modules/hosts/bastion/power.nix) lowers its RAPL limits. A live switch does
-not replay the `add` event; `sudo udevadm trigger --settle -s powercap` applies a changed cap, returning
-only once udev has written it. fan2go
+The Pentium runs at the firmware's power limits: with the cooler clean, sustained full load draws
+about 15 W and holds the package near 80 °C with the CPU fan near 60 %. fan2go
 drives only the CPU fan, on a curve of the package temperature; the rear fan, which cools the
 drives, stays on the firmware's curve. A sweep found the CPU fan spinning at PWM 32 and stopped at
 24, so its floor sits a step above. The
 [fan2go module](SKILL.md) hands the channel back to the firmware when fan2go stops.
 
-The cap slows builds and CI, and the iGPU (Jellyfin, Frigate) shares its budget. When they feel
-slow, the cap is the cause if, during a build, the package draws the cap's wattage while
-`node_hwmon_temp_celsius{host="bastion",chip="platform_coretemp_0",sensor="temp1"}` stays well
-below 100. On bastion, the draw over five seconds (a negative figure means the counter wrapped;
-run it again), then a higher cap to try, lost at the next reboot:
+When the package reaches 100 °C under load again (`node_cpu_package_throttles_total` grows), clean
+the cooler first; a RAPL cap is the fallback. On bastion, the draw over five seconds (a negative
+figure means the counter wrapped; run it again), then a cap to try, lost at the next reboot:
 
 ```sh
 z=/sys/class/powercap/intel-rapl:0
 e=$(sudo cat $z/energy_uj); sleep 5; echo "package $(( ($(sudo cat $z/energy_uj) - e) / 5000000 )) W, cap $(( $(cat $z/constraint_0_power_limit_uw) / 1000000 )) W"
-sudo -v; echo 15000000 | sudo tee $z/constraint_0_power_limit_uw >/dev/null
+sudo -v; echo 12000000 | sudo tee $z/constraint_0_power_limit_uw >/dev/null
 ```
-
-The cap trades build speed against fan noise: a build that holds the package below the fan2go
-curve's full-speed point stays quieter, and one that reaches 100 °C throttles, so a higher cap
-buys only heat. Lower the cap in the rule when builds run the fan flat out too long, raise it when
-they are too slow; a cleaned or repasted cooler should allow up to the firmware's own limit again.
 
 The IT8613's sensors come from the out-of-tree `it87` ([hardware.nix](../../../modules/hosts/bastion/hardware.nix)); its watchdog (in-tree `it87_wdt`) is armed by systemd, so the firmware watchdog stays off;
 the UPS hooks drop to the power-saver profile on battery and cut UPS output after the pools
