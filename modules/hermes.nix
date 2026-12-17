@@ -35,9 +35,21 @@ let
     }:
     let
       inherit (config.services.hermes-agent) user group;
+      connector = "hermes-mobile-app-connector";
+      catalogSha = lib.removePrefix "sha: " (
+        lib.findFirst (lib.hasPrefix "sha: ") "" (
+          lib.splitString "\n" (builtins.readFile "${inputs.hermes-agent}/plugin-catalog/${connector}.yaml")
+        )
+      );
     in
     {
       imports = [ inputs.hermes-agent.nixosModules.default ];
+      assertions = [
+        {
+          assertion = (lib.importJSON ../.tack/pins.lock.json).hermes-official-plugins.rev == catalogSha;
+          message = "the hermes-agent pin's catalog moved ${connector} to ${catalogSha}: read its code there as .claude/skills/guests/hermes.md asks, then set ?rev=${catalogSha} on hermes-official-plugins in .tack/pins.toml and run `nix run .#tack -- update hermes-official-plugins`";
+        }
+      ];
       system.stateVersion = "26.05";
       microvm = {
         hypervisor = "cloud-hypervisor";
@@ -50,7 +62,7 @@ let
           }
         ];
         vcpu = 2;
-        mem = 4096;
+        mem = 6144;
         shares = [
           {
             proto = "virtiofs";
@@ -173,7 +185,10 @@ let
             env.API_ACCESS_TOKEN = "\${SPARKYFITNESS_API_KEY}";
           };
         };
-        extraPlugins = [ (pkgs.runCommand "hermes-baikal" { } "cp -r ${inputs.hermes-baikal} $out") ];
+        extraPlugins = [
+          (pkgs.runCommand "hermes-baikal" { } "cp -r ${inputs.hermes-baikal} $out")
+          (pkgs.runCommand connector { } "cp -r ${inputs.hermes-official-plugins}/${connector} $out")
+        ];
         settings = {
           model = {
             provider = "openai-codex";
@@ -185,8 +200,21 @@ let
             port = uiPort;
             public_url = "https://${hostname}";
           };
+          browser = {
+            executable_path = lib.getExe pkgs.chromium;
+            user_data_dir = "${config.services.hermes-agent.stateDir}/browser";
+            # shortcut: only the HTTP cache is kept off state.img; site storage still grows there, move the profile to its own volume if `df /var/lib` shows it filling
+            chromium_args = [
+              "--disk-cache-dir=/tmp/chromium-cache"
+              "--disk-cache-size=268435456"
+            ];
+          };
+          agent.disabled_toolsets = [ "mobile_device" ];
           plugins = {
-            enabled = [ "hermes-baikal" ];
+            enabled = [
+              "hermes-baikal"
+              connector
+            ];
             entries.hermes-baikal.settings.allow_write = true;
           };
           dashboard = {

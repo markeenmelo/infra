@@ -37,6 +37,25 @@ change and delete events and todos in the operator's Radicale home through OpenC
 no contact tools. It runs inside the gateway, whose environment holds every token here, so its code is read before each pin move: v0.2.0 reads only the `BAIKAL_*` variables, sends only through one HTTP client bound to the configured origin, and runs no subprocess, `exec` or socket of its own. Upstream's flake stamps the package `0.0.0`, which fails every plugin's `requires_hermes`, so
 hermes.nix sets the version by hand.
 
+## Phone notifications and the browser
+
+The `hermes-mobile-app-connector` plugin, from the `hermes-official-plugins` pin, pairs the mobile app for push
+notifications (Settings → Notifications → Set up notifications in the app). Hermes posts them to the push relay the
+pairing names, with previews encrypted end to end, so the relay and Google see only that a notification went out.
+The same plugin would let Hermes ask the paired phone for its calendar, reminders, health, contacts, location and alarms;
+hermes.nix disables that `mobile_device` toolset, because a page the browser reads could steer it and send the results out. Like `hermes-baikal`, it runs inside the gateway with every token, so its code is read
+before each pin move, which hermes.nix forces by asserting the pin matches the commit the `hermes-agent`
+pin's catalog lists: at the pinned revision it reads only its own `HERMES_MOBILE_PUSH_*` settings and the session context, posts
+only to the paired relay URL (`/notify`, `/activity`, `/devices/ID/wake`, https required), and runs no
+subprocess, `exec` or socket of its own.
+
+The browser is nixpkgs' Chromium, headless, started by Hermes for a session, with one profile kept in
+`/var/lib/hermes/browser`, so a site Hermes signs in to (Kijiji, say) stays signed in across sessions and restarts,
+and whatever reads a page can act as that account there. It browses from the guest's internet access and its tailnet node, so it
+reaches what the guest does: the internet and bastion's LAN proxy, not the LANs. Its HTTP cache sits on `/tmp`,
+capped by `chromium_args`; cookies and site storage stay in the profile on `state.img` (`df -h /var/lib`). Kijiji has no API and its terms forbid automated use, so posting through the browser risks the
+account.
+
 ## Credentials
 
 Bastion renders `hermes-env` from the agents' Grafana token, SparkyFitness key, GitHub token and Z.ai, Kimi and
