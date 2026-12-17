@@ -81,6 +81,12 @@
           outline_panel.dock = "left";
           terminal.dock = "bottom";
           title_bar.show_sign_in = false;
+          ssh_connections = [
+            {
+              host = "agents";
+              username = "marcos";
+            }
+          ];
           node = {
             path = lib.getExe pkgs.nodejs;
             npm_path = lib.getExe' pkgs.nodejs "npm";
