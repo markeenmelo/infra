@@ -22,6 +22,17 @@
             ];
           };
         }
+        {
+          id = "rear";
+          linear = {
+            sensor = "cpu";
+            steps = [
+              { "60" = "0%"; }
+              { "75" = "60%"; }
+              { "90" = "100%"; }
+            ];
+          };
+        }
       ];
       fans = [
         {
@@ -35,6 +46,21 @@
           neverStop = true;
           minPwm = 40;
           startPwm = 128;
+          maxPwm = 255;
+          pwmMap.identity = { };
+          setPwmToGetPwmMap.identity = { };
+        }
+        {
+          id = "rear";
+          hwmon = {
+            platform = "it8613";
+            rpmChannel = 3;
+            pwmChannel = 3;
+          };
+          curve = "rear";
+          neverStop = true;
+          minPwm = 96;
+          startPwm = 96;
           maxPwm = 255;
           pwmMap.identity = { };
           setPwmToGetPwmMap.identity = { };

@@ -35,11 +35,14 @@ not open connections into the IoT and kids LANs, and forwards into them only fro
 two sysctls powertop would (no NMI watchdog, 15 s writeback); SATA link power comes from `ahci.mobile_lpm_policy`, and USB devices stay awake by default.
 
 The Pentium runs at the firmware's power limits: with the cooler clean, sustained full load draws
-about 15 W and holds the package near 80 °C with the CPU fan near 60 %. fan2go
-drives only the CPU fan, on a curve of the package temperature; the rear fan, which cools the
-drives, stays on the firmware's curve. A sweep found the CPU fan spinning at PWM 32 and stopped at
-24, so its floor sits a step above. The
-[fan2go module](SKILL.md) hands the channel back to the firmware when fan2go stops.
+about 15 W. fan2go drives both fans on curves of the package temperature. A sweep found the CPU fan
+spinning at PWM 32 and stopped at 24, so its floor sits a step above. The rear fan, a Noctua that
+also cools the drives, never stops down to PWM 16 and is inaudible up to 192, so it idles at 96 and
+reaches 192 at 75 °C; at full speed under full load it held the package some 7 °C cooler and the
+CPU fan a third slower than at the firmware's floor. The
+[fan2go module](SKILL.md) hands each channel back to the firmware when fan2go stops; on the
+IT8613 a channel's manual PWM and its firmware curve's start value are one register, which is why
+the module writes back the PWM it recorded before start.
 
 When the package reaches 100 °C under load again (`node_cpu_package_throttles_total` grows), clean
 the cooler first; a RAPL cap is the fallback. On bastion, the draw over five seconds (a negative
