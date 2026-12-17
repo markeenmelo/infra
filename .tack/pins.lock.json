@@ -68,12 +68,12 @@
     "type": "github",
     "owner": "RoundRedDot",
     "repo": "better-paseo",
-    "rev": "8d368962d02a86726e7625054733c56116fce35a",
-    "narHash": "sha256-AQitc0ZshZq0VonPr+Jrq0MUAbD4pGF2AkJeBzml36k=",
-    "lastModified": 1797480193,
+    "rev": "51da5dab72516ed909128b3968742d1ed0df6d44",
+    "narHash": "sha256-LNybXHQ7adApbT92xXEt+eBTGWVhPxrkp2F4G2TMqfs=",
+    "lastModified": 1797525917,
     "archive": {
-      "hash": "sha256-qvxHNILkjnD14GxJoYOXmTdCobcphgpo4YxGj9CTegg=",
-      "outHash": "sha256-8XPXxKQCdPXIzyjRpDsG2j+ZxcasxsD85BL9ars5ZSg="
+      "hash": "sha256-t7TTj/Sb6N6SjNRbL+KsRAqKc4q0VEJTHVH7ygEzKYA=",
+      "outHash": "sha256-OcgYRi5SO5RkgC2C6CaSyHknsj7CCYpuJsQ/XQQ4IV8="
     },
     "public": true
   },
@@ -105,9 +105,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "disko",
-    "rev": "6a4d8dfe4ae5803b9a16c7312cd37376afe2cdcb",
-    "narHash": "sha256-JmALrym7jFLg1smW4prFfy1QQRjbe61HKHvqlVOuNlk=",
-    "lastModified": 1797255597,
+    "rev": "a4a30114d91417e1cb2e211418eb8a952cbfd760",
+    "narHash": "sha256-VIwO+hqaTPucB9gInsZNw3VCpLr+irPc+nq6IVZhpAc=",
+    "lastModified": 1797487853,
     "public": true
   },
   "dorian": {
@@ -192,9 +192,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "f19ebcf4135a154f5076aa3e547ba4f334587dd9",
-    "narHash": "sha256-MPueyMfI0Wz7Aq9Ln2Lbb9wY6kfk9If8o6z4Nh9C0Bg=",
-    "lastModified": 1797483317,
+    "rev": "c47d70c350b134e961918ed90d1ff6fa6caa9619",
+    "narHash": "sha256-VSnhx4ZrVT1T/oGxk4JEDS2hrcLhEaf33YY4p1ao5yM=",
+    "lastModified": 1797539616,
     "public": true
   },
   "hermes-baikal": {
@@ -238,9 +238,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "3be7d9ff828ecc71ea5f1228ccaa235e59c510a0",
-    "narHash": "sha256-zybrwawu3muLEEEariE7Jb8cQQV/UyjmL5q3OzTJVmU=",
-    "lastModified": 1797052598,
+    "rev": "51bc9304396d3db61783985de641b2b02ab02ff0",
+    "narHash": "sha256-OOuIG3z2opCga47+/GvUKIxi47Xdslk0OCxGDE6A5ng=",
+    "lastModified": 1797499535,
     "public": true
   },
   "import-tree": {
@@ -266,9 +266,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "4c38182705abbceb60ade2a401c1d912635e3dbc",
-    "narHash": "sha256-haTAgqYAvsFsKxnlyjUzSDGZiHhM/m+kA44BgQLnKvs=",
-    "lastModified": 1797484138,
+    "rev": "9a7d0a883d1da85d420eb58839fba7b857b213c7",
+    "narHash": "sha256-Ok2HCXOsiHl3UUceh8AZQFVYEk6N9x+XtvEjAAg00S4=",
+    "lastModified": 1797499250,
     "public": true
   },
   "luciole": {
@@ -323,20 +323,20 @@
     "type": "github",
     "owner": "kiriwalawren",
     "repo": "nixflix",
-    "rev": "bdac86401c94621855ae1f7e00e4d87bc42e9731",
-    "narHash": "sha256-5w7CMVJNMrpLmmYD12rPbxmHSZDFpIpqEdpM1AZaS/4=",
-    "lastModified": 1796679987,
+    "rev": "f6d1a39c0b5c818fed8164d66a18c9cd106d52d3",
+    "narHash": "sha256-NR3NsFUnBqh2E9qhQhMMpy8rDiPOuCS3vak2Xg2QQmE=",
+    "lastModified": 1797533147,
     "public": true,
-    "tag": "v6.1.0",
-    "version": "6.1.0"
+    "tag": "v7.0.0",
+    "version": "7.0.0"
   },
   "nixpkgs": {
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
-    "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
-    "lastModified": 1797333387,
+    "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+    "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+    "lastModified": 1797460341,
     "public": true
   },
   "nixpkgs-stable": {
@@ -428,16 +428,16 @@
     "type": "github",
     "owner": "getpaseo",
     "repo": "paseo",
-    "rev": "64cadf189b75995e11d61016ea9b2ec940967a97",
-    "narHash": "sha256-O6hag4+NOuojLfLJRrsfEHB1w5drHLS7buCqeFNIKS0=",
-    "lastModified": 1797355476,
+    "rev": "eed4cb7b0d5343afc1d6ece1a7b78b4a1cf60510",
+    "narHash": "sha256-qdtioybKiKponpY65lAaKs6K0EWRq4Y4P7ghGkde2gs=",
+    "lastModified": 1797470112,
     "archive": {
-      "hash": "sha256-wJl92BjSV6Q+20Y5NiQ9WsZ2ZMSLiYYho/h4DvKVzDA=",
-      "outHash": "sha256-StyP/HeJdDIvn/0pbsTm9VsVAYSc0i5H9Xi1ypiGk0Q="
+      "hash": "sha256-JJpP3E0DoiWT5E4eoeDKBceO+LtWiclzokKHCcKIvXs=",
+      "outHash": "sha256-LNwxEf7LGcwR83qaas3IWcopHpfRRs80X6YOdwqvJXI="
     },
     "public": true,
-    "tag": "v0.21.5",
-    "version": "0.21.5"
+    "tag": "v0.21.6",
+    "version": "0.21.6"
   },
   "paseo-kit": {
     "type": "github",

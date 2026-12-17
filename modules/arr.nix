@@ -93,22 +93,15 @@ let
         enable = true;
         vpnNamespace = vpn;
       };
-      withoutResponseBody =
+      rewriteScript =
         unit: rewrites:
         let
           script =
             (import "${inputs.nixflix}/modules/prowlarr/${unit}.nix" { inherit config lib pkgs; })
             .config.systemd.services."prowlarr-${unit}".content.script;
-          dump = ''cat "$RESPONSE_FILE"'';
-          from = [ dump ] ++ lib.attrNames rewrites;
         in
-        assert lib.hasInfix dump script;
         assert lib.all (part: lib.length (lib.splitString part script) == 2) (lib.attrNames rewrites);
-        lib.mkForce (
-          lib.replaceStrings from (
-            [ ''echo "Response body omitted: it may echo API keys."'' ] ++ lib.attrValues rewrites
-          ) script
-        );
+        lib.mkForce (lib.replaceStrings (lib.attrNames rewrites) (lib.attrValues rewrites) script);
       storageEfficient = {
         quality_profiles = lib.mkDefault (
           lib.mkAfter [
@@ -225,6 +218,40 @@ let
           };
         }))
       ];
+      assertions =
+        map
+          (
+            unit:
+            let
+              script = config.systemd.services."prowlarr-${unit}".script;
+              count = part: lib.length (lib.splitString part script) - 1;
+            in
+            {
+              assertion =
+                count ''prowlarr-print-error "$RESPONSE_FILE"'' > 0
+                &&
+                  count "RESPONSE_FILE" == lib.foldl' (n: part: n + count part) 0 [
+                    "RESPONSE_FILE=$(mktemp)"
+                    ''> "$RESPONSE_FILE"''
+                    ''-o "$RESPONSE_FILE"''
+                    ''rm -f "$RESPONSE_FILE"''
+                    ''prowlarr-print-error "$RESPONSE_FILE"''
+                  ];
+              message = "prowlarr-${unit} uses Prowlarr's response file other than by creating, writing, removing or passing it to nixflix's printError, so it may print API keys to the journal; check nixflix's script and redact it here. The check trusts printError's own redaction and does not see a body captured from curl's stdout.";
+            }
+          )
+          [
+            "indexers"
+            "applications"
+          ]
+        ++ [
+          {
+            assertion =
+              builtins.hashFile "sha256" "${inputs.nixflix}/modules/prowlarr/printError.nix"
+              == "bb355b12a256c4a8b190977d9d716ea82ead21d052157d8f0aa0cbb463fdfa94";
+            message = "nixflix changed printError, which the Prowlarr assertions trust to print only error messages with URLs cut to their host; read it, including what it prints for a body that is not JSON, then update this hash.";
+          }
+        ];
       systemd.services = lib.mkMerge [
         (lib.genAttrs seerrApps (_: {
           serviceConfig.BindReadOnlyPaths = [ "${authHosts}:/etc/hosts" ];
@@ -233,12 +260,11 @@ let
           prowlarr-indexers = {
             wants = [ "easynews-indexer.service" ];
             after = [ "easynews-indexer.service" ];
-            script = withoutResponseBody "indexers" {
+            script = rewriteScript "indexers" {
               "exit \"$RC\"" =
                 ''[ "$RC" -eq 0 ] || echo "<4>Some indexers failed to apply; see the errors above."'';
             };
           };
-          prowlarr-applications.script = withoutResponseBody "applications" { };
           recyclarr.vpnConfinement = confined;
           sabnzbd-categories = {
             wantedBy = [ "sabnzbd.service" ];
