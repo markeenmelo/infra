@@ -54,17 +54,19 @@ Authelia on bastion can set them, and every response, from both listeners, gets 
 admin paths (Jellyfin's, including password changes, Immich's admin areas, and OpenCloud's user,
 group and role management) are
 answered 404 by the public listener as defence in depth, each app's own authorization being the primary control:
-administering those apps happens over the LAN or the tailnet, never through the public hostname. Each app's `denied` list says which logins the public hostname still takes; bans there come from CrowdSec, and a per-address `rate_limit` zone answers 429 past a ceiling set above an Immich thumbnail burst.
+administering those apps happens over the LAN or the tailnet, never through the public hostname. Each app's `denied` list says which logins the public hostname still takes, and its `blocked`
+list names routes both proxies answer 404, for an endpoint no client should reach (an app's
+unauthenticated setup route); the public listener logs both lists as denials; bans there come from CrowdSec, and a per-address `rate_limit` zone answers 429 past a ceiling set above an Immich thumbnail burst.
 
 Requests from outside the app's `countries` (Canada unless the app names others), from the `hosting` networks (clouds and server hosts, where scanners run, Canadian addresses included) and from the `crawlers` user agents are aborted without a response before any app sees them, the answer an unpublished name gets, so a refusal reveals nothing; `/robots.txt` on a published name disallows everything. A household member abroad, or on a VPN that exits through a hosting network, uses the tailnet. The lookups use the DB-IP
 country and ASN databases packaged in nixpkgs, so they update with the nixpkgs pin and need no account.
 Tailnet clients never need the edge, even behind a foreign exit node: the split DNS sends the
 domain to bastion directly.
-An app module declares itself with `fleet.web.apps.SUBDOMAIN` (port, `public`, denied paths, `countries`, `forwardAuth`,
+An app module declares itself with `fleet.web.apps.SUBDOMAIN` (port, `public`, denied and blocked paths, `countries`, `forwardAuth`,
 [caddy.nix](../../../modules/caddy.nix)): both proxies route an app to loopback, or to its
 `address` when the app lives in another network namespace or in a guest, and only a `public` one is served by
 the public listener. No app in `fleet.web.apps` has a port open on any interface, so nothing reaches
-one past the denied paths and the country check. The wildcard record already
+one past the denied and blocked paths and the country check. The wildcard record already
 resolves it ([opentofu skill](../opentofu/SKILL.md#porkbun)), so publishing an app is a deploy of bastion. Certificates, the ACME account and the JSON access logs CrowdSec reads live
 in Caddy's data and log directories under `/persist`; the log keeps no query strings, no
 credential headers and no share tokens in paths, since the published apps carry credentials in

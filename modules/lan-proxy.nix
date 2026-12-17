@@ -27,6 +27,12 @@ in
                 ${lib.optionalString app.forwardAuth "import authelia"}
                 ${lib.optionalString app.media "import media"}
                 ${lib.optionalString (name != "auth") "import session"}
+                ${lib.concatImapStrings (i: matcher: ''
+                  @${name}-blocked-${toString i} {
+                    ${matcher}
+                  }
+                  respond @${name}-blocked-${toString i} 404
+                '') app.blocked}
                 reverse_proxy ${app.address}:${toString app.port}
               }
             '') config.fleet.web.apps

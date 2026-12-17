@@ -160,7 +160,7 @@ let
           }
           log_append @${name}-denied-${toString i} edge_denied path
           respond @${name}-denied-${toString i} 404
-        '') app.denied
+        '') (app.denied ++ app.blocked)
         + ''
             reverse_proxy ${app.address}:${toString app.port}
           }

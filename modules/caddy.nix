@@ -38,7 +38,7 @@ in
     {
       options.fleet.web.apps = lib.mkOption {
         default = { };
-        description = "Apps this host serves, by subdomain: the LAN proxy routes each to its address and port, and the public proxy does the same for the public ones, behind their denied paths.";
+        description = "Apps this host serves, by subdomain: the LAN proxy routes each to its address and port, and the public proxy does the same for the public ones, behind their denied and blocked paths.";
         type = lib.types.attrsOf (
           lib.types.submodule {
             options = {
@@ -60,6 +60,11 @@ in
                 type = lib.types.listOf lib.types.str;
                 default = [ ];
                 description = "Caddy matcher bodies the public proxy answers with 404, for admin paths that only the LAN and the tailnet reach.";
+              };
+              blocked = lib.mkOption {
+                type = lib.types.listOf lib.types.str;
+                default = [ ];
+                description = "Caddy matcher bodies both proxies answer with 404, for routes no client should reach, such as an app's unauthenticated setup endpoint.";
               };
               countries = lib.mkOption {
                 type = lib.types.nonEmptyListOf lib.types.str;
