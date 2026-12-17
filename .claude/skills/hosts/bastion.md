@@ -56,8 +56,10 @@ e=$(sudo cat $z/energy_uj); sleep 5; echo "package $(( ($(sudo cat $z/energy_uj)
 sudo -v; echo 15000000 | sudo tee $z/constraint_0_power_limit_uw >/dev/null
 ```
 
-Keep a value that holds the package below 90 °C under load by changing the rule; a cleaned or
-repasted cooler should allow up to the firmware's own limit again.
+The cap trades build speed against fan noise: a build that holds the package below the fan2go
+curve's full-speed point stays quieter, and one that reaches 100 °C throttles, so a higher cap
+buys only heat. Lower the cap in the rule when builds run the fan flat out too long, raise it when
+they are too slow; a cleaned or repasted cooler should allow up to the firmware's own limit again.
 
 The IT8613's sensors come from the out-of-tree `it87` ([hardware.nix](../../../modules/hosts/bastion/hardware.nix)); its watchdog (in-tree `it87_wdt`) is armed by systemd, so the firmware watchdog stays off;
 the UPS hooks drop to the power-saver profile on battery and cut UPS output after the pools
