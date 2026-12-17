@@ -8,7 +8,8 @@ session; the proxies strip it before any app but the portal ([proxy skill](../pr
 
 Authelia is also the OIDC provider. An app module declares its client in `fleet.oidc.clients.ID`
 (Authelia's client schema); every client gets the `people` policy (two factors, only the people
-whose `oidc` is true), S256 PKCE and `openid profile email`, and a confidential one reads its pbkdf2
+whose `oidc` is true), or with `people` set a `people-ID` policy admitting only those, S256 PKCE
+and `openid profile email`, and a confidential one reads its pbkdf2
 digest from `authelia/ID-client-secret-hash` while the app holds the plaintext under its own
 key. The tokens are signed with `authelia/oidc-signing-key` and `authelia/oidc-hmac`; replacing
 either signs every app out. The `authelia-HOST` check fails a client that drops the policy or

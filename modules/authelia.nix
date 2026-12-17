@@ -6,6 +6,7 @@ let
   port = 9091;
   credentials = "/run/credentials/${name}.service";
   hostname = "auth.${domain}";
+  policyOf = id: client: if client.people == null then "people" else "people-${id}";
   hashes =
     clients:
     map (id: "${id}-client-secret-hash") (lib.attrNames (lib.filterAttrs (_: c: !c.public) clients));
@@ -25,7 +26,9 @@ in
           oidc = instance.settings.identity_providers.oidc;
           unsafe = lib.filter (
             client:
-            client.authorization_policy != "people"
+            client.authorization_policy != policyOf client.client_id (
+              nixos.config.fleet.oidc.clients.${client.client_id} or { people = null; }
+            )
             || !client.require_pkce
             || client.pkce_challenge_method != "S256"
             || !lib.all (
@@ -40,7 +43,7 @@ in
           nixos.config.systemd.services.${name}.environment.X_AUTHELIA_CONFIG_FILTERS or null == "template"
         ) "authelia-main must run with the template filter, or OIDC client secrets stay literal templates";
         assert lib.assertMsg (unsafe == [ ])
-          "OIDC clients must keep the people policy, S256 PKCE and https or app-scheme redirects: ${
+          "OIDC clients must keep their people policy, S256 PKCE and https or app-scheme redirects: ${
             toString (map (client: client.client_id) unsafe)
           }";
         nixos.pkgs.runCommand "authelia-${host}" { } ''
@@ -110,6 +113,11 @@ in
               default = false;
               description = "Whether the client authenticates without a secret.";
             };
+            options.people = lib.mkOption {
+              type = lib.types.nullOr (lib.types.nonEmptyListOf lib.types.str);
+              default = null;
+              description = "The people the client admits, for an app where everyone who signs in acts as one owner; null admits every person whose `oidc` is true.";
+            };
           }
         );
       };
@@ -119,6 +127,12 @@ in
     { config, lib, ... }:
     let
       inherit (config.fleet) people;
+      everyone = lib.attrNames (lib.filterAttrs (_: person: person.oidc) people);
+      restricted = lib.filterAttrs (_: client: client.people != null) config.fleet.oidc.clients;
+      policies = lib.listToAttrs (
+        [ (lib.nameValuePair "people" everyone) ]
+        ++ lib.mapAttrsToList (id: client: lib.nameValuePair (policyOf id client) client.people) restricted
+      );
       secret = key: {
         key = "authelia/${key}";
         restartUnits = [ "${name}.service" ];
@@ -126,6 +140,10 @@ in
     in
     {
       imports = [ postgresql ];
+      assertions = lib.mapAttrsToList (id: client: {
+        assertion = lib.all (user: lib.elem user everyone) client.people;
+        message = "OIDC client ${id} admits people who are not in fleet.people with oidc = true: ${toString (lib.subtractLists everyone client.people)}";
+      }) restricted;
       fleet.people = {
         marcos = {
           displayname = "Marcos Melo";
@@ -233,23 +251,21 @@ in
                 ];
                 allowed_origins_from_client_redirect_uris = true;
               };
-              authorization_policies.people = {
+              authorization_policies = lib.mapAttrs (_: users: {
                 default_policy = "deny";
                 rules = [
                   {
                     policy = "two_factor";
-                    subject = map (user: "user:${user}") (
-                      lib.attrNames (lib.filterAttrs (_: person: person.oidc) people)
-                    );
+                    subject = map (user: "user:${user}") users;
                   }
                 ];
-              };
+              }) policies;
               clients = lib.mapAttrsToList (
                 client_id: client:
                 lib.mergeAttrsList [
                   {
                     inherit client_id;
-                    authorization_policy = "people";
+                    authorization_policy = policyOf client_id client;
                     pre_configured_consent_duration = "1y";
                     require_pkce = true;
                     pkce_challenge_method = "S256";
@@ -266,7 +282,10 @@ in
                   (lib.optionalAttrs (!client.public) {
                     client_secret = ''{{ secret "${credentials}/${client_id}-client-secret-hash" | trim }}'';
                   })
-                  (removeAttrs client [ "public" ])
+                  (removeAttrs client [
+                    "public"
+                    "people"
+                  ])
                 ]
               ) config.fleet.oidc.clients;
             };
