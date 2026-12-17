@@ -93,7 +93,7 @@ following its release tags, unless nixpkgs is close enough that its cached build
 nixpkgs, since the cache holds a package only as built against it, and tracks the branch upstream's CI caches when that is not a tag:
 `llm-agents` (Claude Code, pi, the Cursor CLI and rtk from numtide's cache) and
 Luciole (from Noctalia's cache, following release tags: each tag so far is an ancestor of upstream's `cachix` branch, the commits that cache has built, and a tag missing from it builds on bastion through `fallback`). Otherwise the pin is built against our nixpkgs, unless that build is too large to repeat (Zed)
-or upstream says its flake is not for consumers (Tailscale). Paseo is built here, daemon and
+or upstream says its flake is not for consumers (Tailscale), or upstream's build breaks against ours (Hermes, a `shortcut:` in [pins.toml](../../../.tack/pins.toml)). Paseo is built here, daemon and
 Electron desktop app, from its pin's own Nix files: llm-agents' cached build had to be held to
 the pin's release by hand, and nixpkgs trails it.
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often

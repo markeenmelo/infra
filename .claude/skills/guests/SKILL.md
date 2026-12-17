@@ -1,15 +1,16 @@
 ---
 name: guests
-description: "The MicroVM on bastion: the agents guest where Claude Code and the other coding agents run unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds). Use before touching modules/{agents,claude,cursor,pi,ponytail,_mcp}.nix or the microvm and paseo inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
+description: "The MicroVMs on bastion: the agents guest where Claude Code and the other coding agents run unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds) and the hermes guest running the Hermes agent with its Webapp, mobile app and ChatGPT sign-in. Use before touching modules/{agents,hermes,claude,cursor,pi,ponytail,_mcp}.nix or the microvm, paseo and hermes-agent inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
 ---
 
 # Guests
 
-[agents.md](agents.md) holds what the module cannot say.
+[agents.md](agents.md) and [hermes.md](hermes.md) hold what the modules cannot say.
 
 | File | Guest | Modules |
 |---|---|---|
 | [agents.md](agents.md) | Coding agents, Paseo, the forge token | `agents.nix`, `claude.nix`, `cursor.nix`, `pi.nix`, `ponytail.nix`, `_mcp.nix` |
+| [hermes.md](hermes.md) | Hermes agent, its Webapp and mobile app, ChatGPT | `hermes.nix` |
 
 Memory: the guest's `mem` is a ceiling, not a reservation: the balloon's free page reporting hands pages the
 guest's allocator frees back to bastion, but not its page cache or its memory-backed root, so after a

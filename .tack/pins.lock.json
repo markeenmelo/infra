@@ -12,6 +12,7 @@
     "flake-parts": "github:hercules-ci/flake-parts",
     "git-hooks": "github:cachix/git-hooks.nix",
     "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage",
+    "hermes-agent": "github:NousResearch/hermes-agent",
     "home-manager": "github:nix-community/home-manager",
     "home-manager-stable": "github:nix-community/home-manager/release-26.11",
     "import-tree": "github:denful/import-tree",
@@ -185,6 +186,15 @@
     "unpack": "file",
     "tag": "0.23.1.1",
     "version": "0.23.1.1"
+  },
+  "hermes-agent": {
+    "type": "github",
+    "owner": "NousResearch",
+    "repo": "hermes-agent",
+    "rev": "ea77042aa75b1816f7a20e865e628338f05d173f",
+    "narHash": "sha256-Ree+6mA+P1Ca5WZxYp1zGBmJu9B/jkurFndv3zu1tXU=",
+    "lastModified": 1797460016,
+    "public": true
   },
   "home-manager": {
     "type": "github",

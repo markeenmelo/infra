@@ -27,7 +27,7 @@
               interface = lib.mkOption {
                 type = lib.types.strMatching "[A-Za-z0-9_.-]{1,15}";
                 default = "lo";
-                description = "Interface the guarded connections leave by: `lo` for this host's own addresses, a container network's bridge (`podman0` for podman's default) for its containers'.";
+                description = "Interface the guarded connections leave by: `lo` for this host's own addresses, a container network's bridge (`podman0` for podman's default) for its containers', a MicroVM's tap for its guest's.";
               };
               users = lib.mkOption {
                 type = lib.types.listOf lib.types.str;

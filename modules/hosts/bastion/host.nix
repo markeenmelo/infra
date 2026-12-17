@@ -44,6 +44,7 @@
       vpn-exit
       monitoring
       agents
+      hermes
       radicale
       forgejo
       forgejo-runner
