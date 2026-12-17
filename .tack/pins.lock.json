@@ -13,6 +13,7 @@
     "git-hooks": "github:cachix/git-hooks.nix",
     "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage",
     "hermes-agent": "github:NousResearch/hermes-agent",
+    "hermes-baikal": "github:tedlefter/hermes-baikal",
     "home-manager": "github:nix-community/home-manager",
     "home-manager-stable": "github:nix-community/home-manager/release-26.11",
     "import-tree": "github:denful/import-tree",
@@ -195,6 +196,21 @@
     "narHash": "sha256-Ree+6mA+P1Ca5WZxYp1zGBmJu9B/jkurFndv3zu1tXU=",
     "lastModified": 1797460016,
     "public": true
+  },
+  "hermes-baikal": {
+    "type": "github",
+    "owner": "tedlefter",
+    "repo": "hermes-baikal",
+    "rev": "645e4a3179fd51229444f4d29c05f52eb9912e2b",
+    "narHash": "sha256-An7xIOee2k6IYni764vaBc0a40RjhqiMQYOxwIIvGNw=",
+    "lastModified": 1794710295,
+    "archive": {
+      "hash": "sha256-Ktf9ttMU5e8+6GvPrS207+4qDlFeiFzpQapPzvapsqU=",
+      "outHash": "sha256-KQRb5eqfrD5LZVQVlPdywI1FyySM5h5LxDmWrWR/UqQ="
+    },
+    "public": true,
+    "tag": "v0.2.0",
+    "version": "0.2.0"
   },
   "home-manager": {
     "type": "github",

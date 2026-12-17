@@ -1,10 +1,15 @@
 {
   config,
   inputs,
+  lib,
   ...
 }:
 let
   inherit (config.fleet) domain;
+  bastion = config.fleet.hosts.bastion.tailnetAddress;
+  mcp = import ./_mcp.nix { inherit lib domain; };
+  # the Radicale home of marcos's OpenCloud account
+  calendarHome = "https://cloud.${domain}/caldav/cd645625-c9ea-4677-8d0f-3dbc022bc776/";
   hostname = "hermes.${domain}";
   tap = "vm-hermes";
   hostAddress = "10.202.0.1";
@@ -114,6 +119,13 @@ let
         ];
       };
       systemd.services.tailscaled-autoconnect.unitConfig.RequiresMountsFor = guestSecrets;
+      # shortcut: the guest reaches these on bastion's 443, which serves every LAN-proxy app; move them to a port serving only these once agentsGrafanaPort is renamed to serve them all
+      networking.hosts.${bastion} = map (app: "${app}.${domain}") [
+        "grafana"
+        "search"
+        "fitness"
+        "cloud"
+      ];
 
       services.openssh = {
         enable = true;
@@ -141,12 +153,32 @@ let
       services.hermes-agent = {
         enable = true;
         addToSystemPackages = true;
+        # shortcut: upstream's flake stamps 0.0.0, which fails every plugin's requires_hermes; drop once the flake stamps its release
+        package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
+          version = "0.23.6";
+        };
+        mcpServers = lib.mapAttrs (_: server: removeAttrs server [ "type" ]) (mcp pkgs).mcpServers // {
+          sparkyfitness = {
+            command = lib.getExe pkgs.mcp-proxy;
+            args = [
+              "--transport"
+              "streamablehttp"
+              "https://fitness.${domain}/mcp"
+            ];
+            env.API_ACCESS_TOKEN = "\${SPARKYFITNESS_API_KEY}";
+          };
+        };
+        extraPlugins = [ (pkgs.runCommand "hermes-baikal" { } "cp -r ${inputs.hermes-baikal} $out") ];
         settings = {
           webapp = {
             enabled = true;
             host = guestAddress;
             port = uiPort;
             public_url = "https://${hostname}";
+          };
+          plugins = {
+            enabled = [ "hermes-baikal" ];
+            entries.hermes-baikal.settings.allow_write = true;
           };
           dashboard = {
             trusted_proxies = [ hostAddress ];
@@ -163,6 +195,12 @@ let
       systemd.services.hermes-agent = {
         wants = [ "network-online.target" ];
         after = [ "network-online.target" ];
+        unitConfig.RequiresMountsFor = guestSecrets;
+        environment = {
+          BAIKAL_CALDAV_URL = calendarHome;
+          BAIKAL_USERNAME = "marcos";
+        };
+        serviceConfig.EnvironmentFile = "${guestSecrets}/env";
       };
       # shortcut: upstream activation chowns before userborn creates the user, drop when it chowns in a unit after userborn
       systemd.services.hermes-config-owner = {
@@ -243,13 +281,38 @@ in
         restartIfChanged = true;
       };
 
-      sops.secrets = {
-        hermes-tailscale-auth-key.key = "hermes/tailscale-auth-key";
+      sops = {
+        secrets = {
+          hermes-tailscale-auth-key.key = "hermes/tailscale-auth-key";
+          hermes-caldav-token.key = "hermes/caldav-token";
+          hermes-grafana-token.key = "agents/grafana-token";
+          hermes-sparkyfitness-key.key = "agents/sparkyfitness-key";
+          hermes-github-token = {
+            key = "agents/github-token";
+            sopsFile = ../secrets/shared/agents.yaml;
+          };
+        };
+        templates.hermes-env = {
+          content = ''
+            GRAFANA_SERVICE_ACCOUNT_TOKEN=${config.sops.placeholder.hermes-grafana-token}
+            GITHUB_PERSONAL_ACCESS_TOKEN=${config.sops.placeholder.hermes-github-token}
+            SPARKYFITNESS_API_KEY=${config.sops.placeholder.hermes-sparkyfitness-key}
+            BAIKAL_PASSWORD=${config.sops.placeholder.hermes-caldav-token}
+          '';
+          restartUnits = [
+            "microvm-virtiofsd@hermes.service"
+            "microvm@hermes.service"
+          ];
+        };
       };
       systemd.services = {
-        "microvm-virtiofsd@hermes".serviceConfig.ExecStartPre = [
-          "${install} -m 0400 ${secret "tailscale-auth-key"} ${hostSecrets}/tailscale-auth-key"
-        ];
+        "microvm-virtiofsd@hermes".serviceConfig = {
+          RuntimeDirectory = baseNameOf hostSecrets;
+          ExecStartPre = [
+            "${install} -m 0400 ${secret "tailscale-auth-key"} ${hostSecrets}/tailscale-auth-key"
+            "${install} -m 0400 ${config.sops.templates.hermes-env.path} ${hostSecrets}/env"
+          ];
+        };
         "microvm@hermes" = {
           requires = [
             "install-microvm-hermes.service"

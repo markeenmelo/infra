@@ -12,7 +12,6 @@ let
   grafana = "grafana.${domain}";
   forge = "git.${domain}";
   search = "search.${domain}";
-  fitness = "fitness.${domain}";
   inherit (config.flake.modules.nixos)
     claude-agent
     cursor
@@ -41,7 +40,6 @@ let
       ];
       paseo-password = "PASEO_PASSWORD";
       grafana-token = "GRAFANA_SERVICE_ACCOUNT_TOKEN";
-      sparkyfitness-key = "SPARKYFITNESS_API_KEY";
       forgejo-token = "FORGEJO_TOKEN";
     }
   ];
@@ -161,12 +159,11 @@ let
         };
       };
       networking.firewall.enable = true;
-      # shortcut: the guest reaches the forge, SearXNG and SparkyFitness on bastion's 443, move them to the agents port once agentsGrafanaPort is renamed to serve them all
+      # shortcut: the guest reaches the forge and SearXNG on bastion's 443, move them to the agents port once agentsGrafanaPort is renamed to serve them all
       networking.hosts.${bastion} = [
         grafana
         forge
         search
-        fitness
       ];
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
         config.services.openssh.ports
@@ -601,12 +598,15 @@ in
             printf '%s\n' "$want" > "$seen"
           '';
         };
-        "microvm-virtiofsd@agents".serviceConfig.ExecStartPre = [
-          "${install} -m 0400 ${secret "tailscale-auth-key"} ${hostSecrets}/tailscale-auth-key"
-        ]
-        ++ map (
-          name: "${install} -o ${toString agentUid} -m 0400 ${secret name} ${hostSecrets}/${name}"
-        ) tokens;
+        "microvm-virtiofsd@agents".serviceConfig = {
+          RuntimeDirectory = baseNameOf hostSecrets;
+          ExecStartPre = [
+            "${install} -m 0400 ${secret "tailscale-auth-key"} ${hostSecrets}/tailscale-auth-key"
+          ]
+          ++ map (
+            name: "${install} -o ${toString agentUid} -m 0400 ${secret name} ${hostSecrets}/${name}"
+          ) tokens;
+        };
         agents-state = {
           description = "Create the agents MicroVM's state directory on its dataset";
           requiredBy = [ "install-microvm-agents.service" ];

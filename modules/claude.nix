@@ -218,7 +218,6 @@ in
               ))
               (try-fwd-env "COLORTERM")
               (try-fwd-env "GRAFANA_SERVICE_ACCOUNT_TOKEN")
-              (try-fwd-env "SPARKYFITNESS_API_KEY")
               (try-fwd-env "GITHUB_PERSONAL_ACCESS_TOKEN")
               (add-pkg-deps [
                 pkgs.bashInteractive

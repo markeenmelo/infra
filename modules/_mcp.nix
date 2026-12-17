@@ -29,16 +29,6 @@ in
       command = lib.getExe pkgs.mcp-searxng;
       env.SEARXNG_URL = "https://search.${domain}";
     };
-    sparkyfitness = {
-      type = "stdio";
-      command = lib.getExe pkgs.mcp-proxy;
-      args = [
-        "--transport"
-        "streamablehttp"
-        "https://fitness.${domain}/mcp"
-      ];
-      env.API_ACCESS_TOKEN = "\${SPARKYFITNESS_API_KEY}";
-    };
     opentofu = {
       type = "stdio";
       command = lib.getExe pkgs.opentofu-mcp-server;

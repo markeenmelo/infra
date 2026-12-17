@@ -5,8 +5,11 @@ way [agents.md](agents.md) describes for `agents` (cloud-hypervisor, userborn, t
 deploy that changes it restarts it, with upstream's `services.hermes-agent` module from the `hermes-agent` pin.
 Its tap's /24 is shared only with bastion, and the `hermes` nftables table lets it reach the internet alone and
 nothing reach it but bastion itself. It joins the tailnet as `tag:hermes`
-([main.tf](../../../opentofu/tailscale/main.tf)), whose one grant is admin clients to its port 22, which its
-firewall opens on the tailnet interface alone. Its key is `hermes/tailscale-auth-key` in
+([main.tf](../../../opentofu/tailscale/main.tf)): admin clients reach its port 22, which its firewall opens on the
+tailnet interface alone, and it reaches bastion's port 443, with `grafana`, `search`, `fitness` and `cloud.DOMAIN` resolved to bastion's
+tailnet address in its hosts file. That port is the LAN proxy, which routes by host name, so the guest reaches the
+sign-in page of every app it serves, and ntfy's `alerts` topic, which needs none, as the agents guest does
+([agents.md](agents.md)). Through the edge, its internet access reaches every public app as well. Its key is `hermes/tailscale-auth-key` in
 `secrets/hosts/bastion.yaml`, moved from the `enrollment_keys` output like the agents guest's and read only while
 `state.img` holds no login. Its images sit beside the agents guest's on `apps/agents`, neither snapshotted nor
 backed up, so its memory, sessions and sign-ins are lost with `state.img`.
@@ -21,8 +24,33 @@ which admits `marcos` alone with two factors ([services: identity](../services/i
 signs in acts as its one owner. A loopback guard on the tap keeps bastion's processes other than Caddy off the
 port. The Webapp trusts bastion's tap address for forwarded headers and accepts only its public host name.
 
+## Tools
+
+The MCP servers are the agents' ([_mcp.nix](../../../modules/_mcp.nix), [agents.md](agents.md)) plus SparkyFitness,
+which only Hermes gets: `mcp-proxy` sends `agents/sparkyfitness-key`, a full-access API key of the operator's
+account, so Hermes can log, edit and delete its entries and goals, and so can a prompt injected through anything
+it reads; that health data goes to the model's provider.
+
+The calendar is the `hermes-baikal` plugin (the pin of that name, from Hermes's catalog): its tools read, create,
+change and delete events and todos in the operator's Radicale home through OpenCloud's proxy at `cloud.DOMAIN`
+([services: calendar](../services/calendar.md)), `family` included, which every account shares. The plugin has
+no contact tools. It runs inside the gateway, whose environment holds every token here, so its code is read before each pin move: v0.2.0 reads only the `BAIKAL_*` variables, sends only through one HTTP client bound to the configured origin, and runs no subprocess, `exec` or socket of its own. Upstream's flake stamps the package `0.0.0`, which fails every plugin's `requires_hermes`, so
+hermes.nix sets the version by hand.
+
 ## Credentials
 
-The ChatGPT session is the one credential the guest holds: `hermes auth add openai-codex` (device code), once, as
+Bastion renders `hermes-env` from the agents' Grafana token, SparkyFitness key and GitHub token and from
+`hermes/caldav-token`, an OpenCloud app token of `marcos`, which OpenCloud accepts on every route: whatever
+holds it can read, change and delete that account's files, contacts and shares as well as its calendars. Bastion copies the file into the secrets share as root's; the
+gateway reads it as its environment, which MCP servers and plugins take their `${VAR}` values from, and a changed
+secret restarts the guest. Revoking one of the shared tokens cuts the agents guest off too. To create or replace
+the app token, create one in OpenCloud's settings and store it:
+
+```sh
+read -rs t && printf %s "$t" | jaq -R . |
+  sops set --value-stdin secrets/hosts/bastion.yaml '["hermes"]["caldav-token"]'; unset t
+```
+
+The ChatGPT session is the other credential: `hermes auth add openai-codex` (device code), once, as
 `hermes` over SSH on the tailnet (`ssh hermes@hermes`); it lands in `state.img`, and is revoked from the ChatGPT
 account's sessions. Whatever the agent reads can steer it into using or leaking it.

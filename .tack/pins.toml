@@ -237,3 +237,8 @@ tags_from = "github:WongKinYiu/yolov9"
 # shortcut: upstream's patchelfFixed patches nixpkgs' patchelf 0.19.2, which our nixpkgs took back to 0.15.2, so this keeps upstream's nixpkgs; follow ours once upstream drops the override
 url = "github:NousResearch/hermes-agent"
 omit_inputs = ["home-manager"]
+
+[inputs.hermes-baikal]
+url = "github:tedlefter/hermes-baikal"
+type = "fetch"
+tag = "v{version}"
