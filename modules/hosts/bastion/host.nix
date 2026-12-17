@@ -36,6 +36,7 @@
       mealie
       home-assistant
       wallos
+      actual
       backups
       builder
       garage
