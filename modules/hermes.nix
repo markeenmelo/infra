@@ -17,7 +17,12 @@ let
   operatorKey = import ./_operator-key.nix;
 
   guest =
-    { config, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       inherit (config.services.hermes-agent) user group;
     in
@@ -160,9 +165,25 @@ let
         after = [ "network-online.target" ];
       };
       # shortcut: upstream activation chowns before userborn creates the user, drop when it chowns in a unit after userborn
-      systemd.tmpfiles.rules = [
-        "z ${config.services.hermes-agent.stateDir}/.hermes/config.yaml 0660 ${user} ${group} - -"
-      ];
+      systemd.services.hermes-config-owner = {
+        requiredBy = [ "hermes-agent.service" ];
+        before = [ "hermes-agent.service" ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${lib.getExe' pkgs.coreutils "chown"} --no-dereference ${user}:${group} ${config.services.hermes-agent.stateDir}/.hermes/config.yaml";
+          ProtectSystem = "strict";
+          ReadWritePaths = [ config.services.hermes-agent.stateDir ];
+          ProtectHome = true;
+          PrivateTmp = true;
+          PrivateDevices = true;
+          ProtectKernelTunables = true;
+          ProtectControlGroups = true;
+          CapabilityBoundingSet = [
+            "CAP_CHOWN"
+            "CAP_DAC_READ_SEARCH"
+          ];
+        };
+      };
     };
 in
 {
