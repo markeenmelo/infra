@@ -367,7 +367,7 @@ let
           agents = {
             resumeOnStartup = false;
             providers = lib.mergeAttrsList [
-              (lib.genAttrs [ "muse" "antigravity" "copilot" "opencode" "codex" ] (_: {
+              (lib.genAttrs [ "muse" "antigravity" "copilot" "opencode" ] (_: {
                 enabled = false;
               }))
               {

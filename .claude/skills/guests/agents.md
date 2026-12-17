@@ -119,7 +119,7 @@ pin's skill directories linked under `~/.cursor/skills/`, so ponytail runs there
 picks the skill for a coding task, at the skill's own default level, not the one in `config.json`.
 
 The Cursor CLI (`cursor-agent`), pi and Codex sit beside Claude Code; no other coding agent is installed.
-Codex runs only in Zed, through `codex-acp`; Paseo's `codex` provider stays off. It gets none of the others' MCP
+Codex runs in Zed, through `codex-acp`, and in Paseo, as its built-in `codex` provider, both on the one `codex login`. It gets none of the others' MCP
 servers, ponytail or rtk: its `mcp_servers` set `env` as written and forward variables only through `env_vars`, so `_mcp.nix`'s `${VAR}` entries would need translating first.
 They and rtk come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)); Paseo's daemon, module and
 desktop app are built from the `paseo` pin's own Nix files against each host's nixpkgs. pi's configuration is [pi.nix](../../../modules/pi.nix) and Cursor's
@@ -195,7 +195,7 @@ restarts the guest, through `agents-restart`.
   `zai`, `kimi-coding` and `minimax` providers read. A `/login` credential pi stored in
   `~/.pi/agent/auth.json` wins over these variables; `pi auth logout PROVIDER` drops it. Each is a subscription key that can spend
   that plan's quota; revoke it in that provider's console. MinusPod on bastion spends the MiniMax plan
-  on the same key ([minuspod](../services/minuspod.md)). For the
+  on the same key ([minuspod](../services/minuspod.md)), and Hermes holds all three ([hermes.md](hermes.md#credentials)). For the
   operator's ChatGPT subscription the operator signs pi in once over SSH (`/login`, provider
   `openai-codex`); the session lands in that file on `home.img`, survives restarts, is usable and
   leakable like the keys above, and is revoked from that account's settings.

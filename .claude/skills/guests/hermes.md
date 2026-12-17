@@ -39,7 +39,9 @@ hermes.nix sets the version by hand.
 
 ## Credentials
 
-Bastion renders `hermes-env` from the agents' Grafana token, SparkyFitness key and GitHub token and from
+Bastion renders `hermes-env` from the agents' Grafana token, SparkyFitness key, GitHub token and Z.ai, Kimi and
+MiniMax keys (as `ZAI_API_KEY`, `KIMI_API_KEY` and `MINIMAX_API_KEY`, which Hermes's built-in `zai`, `kimi-coding` and
+`minimax` providers read, so any of them can be picked as a model beside ChatGPT, each spending that plan's quota) and from
 `hermes/caldav-token`, an OpenCloud app token of `marcos`, which OpenCloud accepts on every route: whatever
 holds it can read, change and delete that account's files, contacts and shares as well as its calendars. Bastion copies the file into the secrets share as root's; the
 gateway reads it as its environment, which MCP servers and plugins take their `${VAR}` values from, and a changed
