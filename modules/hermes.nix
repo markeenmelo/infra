@@ -175,6 +175,10 @@ let
         };
         extraPlugins = [ (pkgs.runCommand "hermes-baikal" { } "cp -r ${inputs.hermes-baikal} $out") ];
         settings = {
+          model = {
+            provider = "openai-codex";
+            default = "gpt-6.2-sol";
+          };
           webapp = {
             enabled = true;
             host = guestAddress;

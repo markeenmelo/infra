@@ -55,4 +55,6 @@ read -rs t && printf %s "$t" | jaq -R . |
 
 The ChatGPT session is the other credential: `hermes auth add openai-codex` (device code), once, as
 `hermes` over SSH on the tailnet (`ssh hermes@hermes`); it lands in `state.img`, and is revoked from the ChatGPT
-account's sessions. Whatever the agent reads can steer it into using or leaking it.
+account's sessions. Whatever the agent reads can steer it into using or leaking it. hermes.nix sets the default
+model and provider (`settings.model`), merged into `config.yaml` at each boot, so a model picked in the app or
+with `hermes model` lasts until the guest restarts; `hermes model --refresh` lists the IDs ChatGPT serves.
