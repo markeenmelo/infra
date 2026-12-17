@@ -124,8 +124,18 @@ servers, ponytail or rtk: its `mcp_servers` set `env` as written and forward var
 They and rtk come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)); Paseo's daemon, module and
 desktop app are built from the `paseo` pin's own Nix files against each host's nixpkgs. pi's configuration is [pi.nix](../../../modules/pi.nix) and Cursor's
 [cursor.nix](../../../modules/cursor.nix), which give both the same MCP servers as Claude Code's plugin: pi in its config
-directory, Cursor in `~/.cursor/mcp.json`. Its self-update (`cursor-agent update`) cannot replace a store path; the pin moves it.
-Paseo runs it over ACP as the custom provider `cursor` in agents.nix (`cursor-agent acp`), the id for which Paseo uses its own Cursor client; Cursor is not one of its built-in providers. So what a pi or Cursor session reads
+directory, Cursor in `~/.cursor/mcp.json`. Its self-update (`cursor-agent update`) cannot replace a store path; the pin moves it. An update that offers the switch to
+Grok Build leaves `~/.cursor/grok-switch.json` pending, and every later start warns that it cannot undo the switch; deleting
+that file ends the warning.
+Paseo runs it over ACP as the custom provider `cursor` in agents.nix (the id for which Paseo uses its own Cursor client;
+Cursor is not one of its built-in providers), and Zed as its `Cursor` agent, both as `cursor-agent acp --trust`: an ACP
+session cannot answer Cursor's workspace-trust prompt, so without the flag every session in an untrusted folder fails.
+The flag trusts every folder they open, but commands still go through Cursor's approval, unlike `--force`/`--yolo`, which
+skip it, and a project's own `.cursor/mcp.json` server still waits for approval (`cursor-agent mcp list` shows it as
+`needs approval`). Its rules and the skills above load from any folder it opens. No hook runs in its ACP sessions: neither a
+project's nor the user's `.cursor/hooks.json` fired on session, prompt or tool events, so `--trust` adds none. Its hook
+loader reads a project's `.cursor/hooks.json` and `.claude/settings.json` whatever the folder's trust, so if a later
+version runs hooks over ACP, a repository an agent opens runs its hooks with the guest's credentials; test that on a bump. So what a pi or Cursor session reads
 from Grafana, logs with host names, addresses, user names and request paths included, goes to the provider of
 the model it runs on. pi reads the skills through `.agents/skills` once `/trust` is given. Cursor also reads skills from
 `.claude/skills`, `.agents/skills` and Claude Code's plugins, so what an agent leaves there runs in Cursor too.

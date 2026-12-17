@@ -239,7 +239,10 @@ let
                   "Claude Code" = agent llm.claude-agent-acp [ ];
                   Codex = agent llm.codex-acp [ ];
                   Pi = agent llm.pi-acp [ ];
-                  Cursor = agent llm.cursor-agent [ "acp" ];
+                  Cursor = agent llm.cursor-agent [
+                    "acp"
+                    "--trust"
+                  ];
                 };
               };
             xdg.configFile."tea/config.yml".source =
@@ -377,6 +380,7 @@ let
                   command = [
                     "cursor-agent"
                     "acp"
+                    "--trust"
                   ];
                 };
               }
