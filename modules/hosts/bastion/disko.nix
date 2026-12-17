@@ -1,4 +1,4 @@
 {
   fleet.hosts.bastion.module.disko.devices.disk.os.device =
-    "/dev/disk/by-id/nvme-eui.6479a7a2ea200e8e";
+    "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b4aa020db";
 }
