@@ -159,6 +159,10 @@ let
         wants = [ "network-online.target" ];
         after = [ "network-online.target" ];
       };
+      # shortcut: upstream activation chowns before userborn creates the user, drop when it chowns in a unit after userborn
+      systemd.tmpfiles.rules = [
+        "z ${config.services.hermes-agent.stateDir}/.hermes/config.yaml 0660 ${user} ${group} - -"
+      ];
     };
 in
 {
