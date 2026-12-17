@@ -68,12 +68,12 @@
     "type": "github",
     "owner": "RoundRedDot",
     "repo": "better-paseo",
-    "rev": "096b90857010f2b86448434f9bc852d06e358841",
-    "narHash": "sha256-J5O4EvUImFltq37GrT05qPIecOGgdgeI3Ko1jZidXUE=",
-    "lastModified": 1797422997,
+    "rev": "54c27e6dadf3ececbda61f8fc3c86fecfe4001dd",
+    "narHash": "sha256-WEJC09BV1QoQU+d4JfZ56r6s95Q3Nd3/HY0SsSHoHlI=",
+    "lastModified": 1797465016,
     "archive": {
-      "hash": "sha256-yJg+VvqLA3VvvlTHvzKl3AA/xZ8IuzifiWkaEsH3QoQ=",
-      "outHash": "sha256-h5IEWkXadKft5HgVD3ppvsz+YBOpnrlgraC7tJsoXXQ="
+      "hash": "sha256-xr1zEIEBJcAb0amcD+wNiwbLPmk1PSULpnRdVfGw/zk=",
+      "outHash": "sha256-0mb3bb7bxdKGd7lVWzwj6dj9DcqYtcdNAGR+Ku8e/fA="
     },
     "public": true
   },
@@ -81,12 +81,12 @@
     "type": "github",
     "owner": "anthropics",
     "repo": "claude-plugins-official",
-    "rev": "2495147df4e7bba2ecf3365c8ddd2a5e0e3bf7c5",
-    "narHash": "sha256-9yB97NWDmq3i59svr3TaY/gHg0O2jiHkxL2Zwht/c7k=",
-    "lastModified": 1797364728,
+    "rev": "03ee161f621d745fa84a4b88e935cebdbf446fd3",
+    "narHash": "sha256-IYhim1zZ51UyX1V6xh3IO+0Sb1Tnh3kYG3VgPkxyTWY=",
+    "lastModified": 1797442515,
     "archive": {
-      "hash": "sha256-T/Cfo0O+Vuch+R6vzQgpC7DWtn48ymCbTYMr0OXqGwg=",
-      "outHash": "sha256-Rr6H+JAQEhwLPXnkYm8uNkRcgdmuC3W73PfcazwIm84="
+      "hash": "sha256-4uyer+asQDQP26vx2zk2FLaBt03JBZe1Ef5bZvfNOAI=",
+      "outHash": "sha256-8tIh+5bNd53BaEwnhw6ZJFTsZM5dtinnTWvEuvPiO1I="
     },
     "public": true
   },
@@ -182,19 +182,19 @@
   },
   "helium": {
     "type": "fixed",
-    "url": "https://github.com/imputnet/helium-linux/releases/download/0.23.1.1/helium-0.23.1.1-x86_64.AppImage",
-    "sha256": "sha256-wnixBfFwhBQCVGAizUwTXXyxfsbfLhK9olcHcfwMsLY=",
+    "url": "https://github.com/imputnet/helium-linux/releases/download/0.23.3.1/helium-0.23.3.1-x86_64.AppImage",
+    "sha256": "sha256-2Xxfcx017x7F1S7w1cErx8FFkMgvWcKZdZG8EKZOt7Q=",
     "unpack": "file",
-    "tag": "0.23.1.1",
-    "version": "0.23.1.1"
+    "tag": "0.23.3.1",
+    "version": "0.23.3.1"
   },
   "hermes-agent": {
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "ea77042aa75b1816f7a20e865e628338f05d173f",
-    "narHash": "sha256-Ree+6mA+P1Ca5WZxYp1zGBmJu9B/jkurFndv3zu1tXU=",
-    "lastModified": 1797460016,
+    "rev": "2f1169e7ade21d319f296c38d0d5080d37cb34a5",
+    "narHash": "sha256-JXnK+nsniy55QwGdA5X8Lyxo3rXfXGwKrI9thHzp2wI=",
+    "lastModified": 1797474017,
     "public": true
   },
   "hermes-baikal": {
@@ -261,9 +261,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "95787d2e992a3d33f8908542d1dc873c72012e02",
-    "narHash": "sha256-9rLlMG/7QfJX3/jfY4Pcw+LwRQSejqrda++hTE7+9to=",
-    "lastModified": 1797417168,
+    "rev": "b6fdccb5472fc051618892c53d1b91872a4ef796",
+    "narHash": "sha256-cd/GUxQE+ODsSgVeCuo190BjxawKL6IcI2RjtasENCw=",
+    "lastModified": 1797466257,
     "public": true
   },
   "luciole": {
@@ -347,12 +347,12 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "community-plugins",
-    "rev": "a8d4cf374391b3fdab5ab52847b5e5c803447acf",
-    "narHash": "sha256-o+1N9iiTiWh1qGqWlGmn1ZcANs0qJqoZaNqnMZcuw40=",
-    "lastModified": 1797289677,
+    "rev": "2aa247e8fcfee57e520048e02eca3e33dfebfe67",
+    "narHash": "sha256-cJDeFpjLFszUTJ5JPPT2T3RWjtG10Vxiuc1Yy/8shgM=",
+    "lastModified": 1797431404,
     "archive": {
-      "hash": "sha256-Sz9LFSimoPX7GqXuyff9K71FuNk0i0fJIJe91NpFpeE=",
-      "outHash": "sha256-HbclmZiGoYXRt0U1Avkfqd2TkyySoHu4cwQNwDJ9o9o="
+      "hash": "sha256-g1Ayvcr7FFQXJ/LMG7WChcsWO3+zThYPothbcd73OAc=",
+      "outHash": "sha256-+tZMlSzdxxOpDeMs9vXI2Radj6eaudS70D5zIZlTSE0="
     },
     "public": true
   },
