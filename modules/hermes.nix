@@ -10,6 +10,7 @@ let
   mcp = import ./_mcp.nix { inherit lib domain; };
   # the Radicale home of marcos's OpenCloud account
   calendarHome = "https://cloud.${domain}/caldav/cd645625-c9ea-4677-8d0f-3dbc022bc776/";
+  calendarUser = "marcos";
   hostname = "hermes.${domain}";
   tap = "vm-hermes";
   hostAddress = "10.202.0.1";
@@ -235,7 +236,7 @@ let
         unitConfig.RequiresMountsFor = guestSecrets;
         environment = {
           BAIKAL_CALDAV_URL = calendarHome;
-          BAIKAL_USERNAME = "marcos";
+          BAIKAL_USERNAME = calendarUser;
         };
         serviceConfig.EnvironmentFile = "${guestSecrets}/env";
       };
@@ -330,6 +331,7 @@ in
           // {
             hermes-tailscale-auth-key.key = "hermes/tailscale-auth-key";
             hermes-caldav-token.key = "hermes/caldav-token";
+            hermes-blackboard-ical-url.key = "hermes/blackboard-ical-url";
             hermes-grafana-token.key = "agents/grafana-token";
             hermes-sparkyfitness-key.key = "agents/sparkyfitness-key";
             hermes-github-token = {
@@ -384,6 +386,43 @@ in
             RemainAfterExit = true;
             ExecStart = "${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${config.microvm.stateDir}/hermes";
           };
+        };
+        hermes-college-calendar = {
+          description = "Copy the Blackboard calendar feed over the College calendar";
+          startAt = "hourly";
+          wants = [ "network-online.target" ];
+          after = [ "network-online.target" ];
+          path = [ pkgs.curl ];
+          serviceConfig = {
+            Type = "oneshot";
+            DynamicUser = true;
+            RuntimeDirectory = "hermes-college-calendar";
+            StateDirectory = "hermes-college-calendar";
+            LoadCredential = [
+              "feed-url:${secret "blackboard-ical-url"}"
+              "caldav-token:${secret "caldav-token"}"
+            ];
+          };
+          enableStrictShellChecks = true;
+          script = ''
+            feed=$RUNTIME_DIRECTORY/feed.ics
+            curl --fail --silent --show-error --max-time 120 --retry 3 --output "$feed" \
+              --config <(printf 'url = "%s"\n' "$(< "$CREDENTIALS_DIRECTORY/feed-url")")
+            dav() {
+              curl --fail --silent --show-error --max-time 60 --output /dev/null \
+                --config <(printf 'user = "${calendarUser}:%s"\n' "$(< "$CREDENTIALS_DIRECTORY/caldav-token")") \
+                "$@" ${calendarHome}college/
+            }
+            sum=$(sed '/^DTSTAMP/d' "$feed" | sha256sum)
+            if [ -e "$STATE_DIRECTORY/sum" ] && [ "$sum" = "$(< "$STATE_DIRECTORY/sum")" ] \
+              && dav --request PROPFIND --header 'Depth: 0'; then
+              exit 0
+            fi
+            dav --request PUT --header 'Content-Type: text/calendar' --data-binary @"$feed"
+            dav --request PROPPATCH --header 'Content-Type: application/xml' \
+              --data '<propertyupdate xmlns="DAV:"><set><prop><displayname>College</displayname></prop></set></propertyupdate>'
+            printf %s "$sum" > "$STATE_DIRECTORY/sum"
+          '';
         };
       };
 

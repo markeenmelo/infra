@@ -35,6 +35,7 @@ and OpenCloud's sets no forwarding header.
 
 - **Android:** DAVx⁵, "Login with URL and user name", base URL `https://cloud.DOMAIN`, the
   OpenCloud user name and an app token; it syncs calendars and contacts into the system apps.
-- **Hermes:** its calendar plugin reads and writes the operator's home with an app token ([guests: hermes](../guests/hermes.md)).
+- **Hermes:** its calendar plugin reads and writes the operator's home with an app token, and a bastion timer copies the
+  Blackboard feed into that home's `College` ([guests: hermes](../guests/hermes.md)).
 - There is no web page: Radicale's is off, and a calendar exported elsewhere comes in through
   a client's import.

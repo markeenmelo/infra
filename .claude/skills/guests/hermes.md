@@ -37,6 +37,14 @@ change and delete events and todos in the operator's Radicale home through OpenC
 no contact tools. It runs inside the gateway, whose environment holds every token here, so its code is read before each pin move: v0.2.0 reads only the `BAIKAL_*` variables, sends only through one HTTP client bound to the configured origin, and runs no subprocess, `exec` or socket of its own. Upstream's flake stamps the package `0.0.0`, which fails every plugin's `requires_hermes`, so
 hermes.nix sets the version by hand.
 
+`College` in the same home is a copy of the Blackboard calendar feed. A timer on bastion fetches the feed
+(`hermes/blackboard-ical-url`, a private link that reads the whole course calendar) every hour and, when it changed
+beyond its `DTSTAMP` lines or `College` is gone, uploads it over the collection, which Radicale takes as a replacement
+of every event and property (clients then sync it whole), then names it again. An event or color set there, by Hermes
+or a phone, lasts until the feed next changes; a failed fetch, or a page that is not a calendar, leaves the last copy
+(`systemctl status hermes-college-calendar` on bastion). Event text comes from course staff and reaches the model
+like any page the browser reads.
+
 ## Phone notifications and the browser
 
 The `hermes-mobile-app-connector` plugin, from the `hermes-official-plugins` pin, pairs the mobile app for push
