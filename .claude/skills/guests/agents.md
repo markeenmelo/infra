@@ -85,7 +85,10 @@ The guest lingers `marcos` and runs `marcos`'s Rex server, started at boot besid
 ([rex.nix](../../../modules/rex.nix)), so a Rex client adds it as a machine over that SSH and its terminals, which see every credential
 the guest holds, outlive the connection. Zed opens it as a remote project over the same SSH: `~/.zed_server` links the
 remote server of nixpkgs' Zed, the build the desktops run, so client and server versions match and Zed downloads nothing;
-the guest carries the server alone, not the editor. A Zed on the desktops ahead of or behind it finds no matching server. Lingering also starts `marcos`'s user manager at every
+the guest carries the server alone, not the editor. A Zed on the desktops ahead of or behind it finds no matching server.
+Zed's agent panel in that project runs the agents the guest's own `~/.config/zed/settings.json` declares (Claude Code,
+Codex, Pi and Cursor over ACP, in agents.nix), started by the remote server in the guest with the shell's exported tokens;
+MiniMax, Z.ai and Kimi are models of the Pi agent. Lingering also starts `marcos`'s user manager at every
 boot, so a user unit an agent enables in `~/.config/systemd/user` on `home.img` runs then, with
 those credentials and no session open; that is accepted beside what agents can already write
 that runs again, such as hooks in the mutable `~/.claude/settings.json`. Look there first when
@@ -95,7 +98,7 @@ the guest does something nobody started.
 
 `nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) gives the guest's Claude Code
 its plugins, MCP servers and model as managed settings and one generated plugin, so none of that
-depends on the agent's home. `nixos.claude` in the same file jails the same settings on the workstations ([desktop](../desktop/SKILL.md#the-linux-desktop-role)). The MCP servers, the same for all three agents, are in [_mcp.nix](../../../modules/_mcp.nix). The Grafana one is read-only, on `agents/grafana-token`, a
+depends on the agent's home. The MCP servers, the same for Claude Code, pi and Cursor, are in [_mcp.nix](../../../modules/_mcp.nix). The Grafana one is read-only, on `agents/grafana-token`, a
 Viewer service account's token; [hermes.md](hermes.md) shares it, and SparkyFitness is Hermes's alone. The nixos, SearXNG and OpenTofu registry servers need no credential; SearXNG is bastion's ([services: searxng](../services/searxng.md)).
 The forge goes through `tea`, whose one login, `forge`, the `tea-login` unit writes at boot from `agents/forgejo-token` to
 `/run/tea-login/config.yml`, a tmpfs that `~/.config/tea/config.yml` links to, so the token never reaches the store or `home.img`.
@@ -115,7 +118,9 @@ declares it. pi's package brings ponytail's six skills too. The Cursor CLI gets 
 pin's skill directories linked under `~/.cursor/skills/`, so ponytail runs there only when `/ponytail` invokes it or the agent
 picks the skill for a coding task, at the skill's own default level, not the one in `config.json`.
 
-The Cursor CLI (`cursor-agent`) and pi sit beside Claude Code; no other coding agent is installed.
+The Cursor CLI (`cursor-agent`), pi and Codex sit beside Claude Code; no other coding agent is installed.
+Codex runs only in Zed, through `codex-acp`; Paseo's `codex` provider stays off. It gets none of the others' MCP
+servers, ponytail or rtk: its `mcp_servers` set `env` as written and forward variables only through `env_vars`, so `_mcp.nix`'s `${VAR}` entries would need translating first.
 They and rtk come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)); Paseo's daemon, module and
 desktop app are built from the `paseo` pin's own Nix files against each host's nixpkgs. pi's configuration is [pi.nix](../../../modules/pi.nix) and Cursor's
 [cursor.nix](../../../modules/cursor.nix), which give both the same MCP servers as Claude Code's plugin: pi in its config
@@ -204,7 +209,8 @@ restarts the guest, through `agents-restart`.
 
 The Cursor CLI holds no secret of the repository: the operator signs it in once over SSH with the Cursor account
 (`NO_OPEN_BROWSER=1 cursor-agent login`, opening the printed link elsewhere), and the session lands in its `auth.json` in `marcos`'s home, `/home/marcos` on `home.img`,
-where it survives restarts and is not backed up. It is a whole-account session for that service,
+where it survives restarts and is not backed up. Codex is signed in the same way with the operator's ChatGPT account
+(`codex login --device-auth`), its session in `~/.codex/auth.json`. Each is a whole-account session for that service,
 usable and leakable like the tokens above; revoke it from the service's own account page.
 
 Commits made in the guest carry the operator's Git identity, which

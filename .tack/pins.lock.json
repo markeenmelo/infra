@@ -17,7 +17,6 @@
     "home-manager": "github:nix-community/home-manager",
     "home-manager-stable": "github:nix-community/home-manager/release-26.11",
     "import-tree": "github:denful/import-tree",
-    "jail-nix": "git+https://git.sr.ht/~alexdavid/jail.nix?ref=main",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
     "llm-agents": "github:numtide/llm-agents.nix",
     "luciole": "github:noctalia-dev/luciole",
@@ -240,14 +239,6 @@
     "public": true,
     "tag": "v0.3.0",
     "version": "0.3.0"
-  },
-  "jail-nix": {
-    "type": "git",
-    "url": "https://git.sr.ht/~alexdavid/jail.nix",
-    "ref": "refs/heads/main",
-    "rev": "7cd53acef3ad51b9c775be759f5643f8d3bcf6eb",
-    "narHash": "sha256-UQRytK4SsshV1CeX6aKF+P855Sbcqg9aA731eYTakNg=",
-    "lastModified": 1788928033
   },
   "jellyfin-sso": {
     "type": "fixed",

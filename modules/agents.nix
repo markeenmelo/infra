@@ -225,6 +225,23 @@ let
             home.stateVersion = osConfig.system.stateVersion;
             home.file.".zed_server/${pkgs.zed-editor.remoteServerExecutableName}".source =
               lib.getExe' pkgs.zed-editor.remote_server pkgs.zed-editor.remoteServerExecutableName;
+            xdg.configFile."zed/settings.json".source =
+              let
+                llm = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+                agent = package: args: {
+                  type = "custom";
+                  command = lib.getExe package;
+                  inherit args;
+                };
+              in
+              (pkgs.formats.json { }).generate "zed-settings.json" {
+                agent_servers = {
+                  "Claude Code" = agent llm.claude-agent-acp [ ];
+                  Codex = agent llm.codex-acp [ ];
+                  Pi = agent llm.pi-acp [ ];
+                  Cursor = agent llm.cursor-agent [ "acp" ];
+                };
+              };
             xdg.configFile."tea/config.yml".source =
               config.lib.file.mkOutOfStoreSymlink "/run/${teaLogin}/config.yml";
           };
@@ -283,6 +300,7 @@ let
       };
       environment.systemPackages = [
         pkgs.tea
+        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
         pkgs.ripgrep
         pkgs.jaq
         (pkgs.runCommand "jq" { } "mkdir -p $out/bin && ln -s ${lib.getExe pkgs.jaq} $out/bin/jq")

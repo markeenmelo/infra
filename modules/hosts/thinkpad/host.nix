@@ -10,7 +10,6 @@
   fleet.hosts.thinkpad.module = {
     imports = with config.flake.modules.nixos; [
       desktop
-      claude
       wifi
       remote-builds
       github-token
