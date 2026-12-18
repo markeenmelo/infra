@@ -24,5 +24,5 @@ and the folder pairs are set in the desktop client, whose token lives in the sys
 not declared. The desktop and mobile clients take Authelia's `sync` lifespan
 ([identity](identity.md)), so a machine that sleeps past Authelia's default refresh
 window stays signed in; the price is a lost device that keeps file access, without a second
-factor, until that token expires. The web app keeps the default. On Linux it starts with the Fusion style: Kvantum, which has no QML style, aborted it, and
-the session's adwaita-dark is untested with it.
+factor, until that token expires. The web app keeps the default. On Linux it takes the
+session's Qt theme like any Qt app: qt6ct's Fusion style and Noctalia's palette ([desktop skill](../desktop/SKILL.md)).

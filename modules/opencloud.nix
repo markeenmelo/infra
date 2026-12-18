@@ -31,23 +31,14 @@ in
 {
   flake.modules.homeManager.desktop =
     { pkgs, ... }:
-    let
-      client = pkgs.symlinkJoin {
-        inherit (pkgs.opencloud-desktop) name meta;
-        paths = [ pkgs.opencloud-desktop ];
-        nativeBuildInputs = [ pkgs.makeWrapper ];
-        # shortcut: Fusion instead of the session's adwaita-dark, untested with this client since Kvantum's missing QML style aborted it; drop once it runs under adwaita-dark
-        postBuild = "wrapProgram $out/bin/opencloud --set QT_STYLE_OVERRIDE Fusion";
-      };
-    in
     {
-      home.packages = [ client ];
+      home.packages = [ pkgs.opencloud-desktop ];
       # shortcut: owns the entry the client's own start-on-login writes with its unwrapped binary, which finds no QML modules; drop when nixpkgs patches that path
       xdg.configFile."autostart/OpenCloud.desktop".text = ''
         [Desktop Entry]
         Type=Application
         Name=OpenCloud
-        Exec=${client}/bin/opencloud
+        Exec=${pkgs.opencloud-desktop}/bin/opencloud
       '';
     };
 
