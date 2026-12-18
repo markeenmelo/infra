@@ -82,6 +82,7 @@ let
       networking.firewall.interfaces.uplink.allowedTCPPorts = [ uiPort ];
       # shortcut: the guest reaches these on bastion's 443, which serves every LAN-proxy app; move them to a port serving only these once agentsGrafanaPort is renamed to serve them all
       networking.hosts.${bastion} = map (app: "${app}.${domain}") [
+        "auth"
         "grafana"
         "search"
         "fitness"
