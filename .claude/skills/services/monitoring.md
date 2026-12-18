@@ -87,7 +87,10 @@ Provisioning never deletes a rule: a retitled or removed rule's uid goes in `del
 except the build account's and a `deploy` login from a workstation's tailnet address, so a deploy
 is quiet and any other login stands out; a stolen laptop's deploy key therefore logs in unseen.
 `Authelia mail failing` catches a broken SMTP account, which Authelia no longer tests at start
-([identity](identity.md)). `ZFS data errors` is critical: ZED logs a checksum, I/O
+([identity](identity.md)). `Cache uploads failing` fires once uploads to the binary cache have kept failing for half an
+hour: niks3's hook retries a refused path at least every 15 minutes, so a 20-minute window stays
+full through an outage, and the rule waits 50 minutes so a shorter burst stays quiet. Those uploads otherwise fail silently: builds still succeed and hosts fall back to
+cache.nixos.org or a rebuild ([niks3](niks3.md)). `ZFS data errors` is critical: ZED logs a checksum, I/O
 or data error, which a scrub or a read can find while the pool stays online and `zpool scrub`
 still exits cleanly. A checksum or I/O error on one disk of a redundant pool is repaired from
 another copy and points at a failing disk; a `data` error is a block lost for good: reading the
