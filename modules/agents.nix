@@ -307,6 +307,7 @@ let
         pkgs.ripgrep
         pkgs.jaq
         (pkgs.runCommand "jq" { } "mkdir -p $out/bin && ln -s ${lib.getExe pkgs.jaq} $out/bin/jq")
+        pkgs.python3
       ];
       assertions = lib.mapAttrsToList (id: plugin: {
         assertion =
