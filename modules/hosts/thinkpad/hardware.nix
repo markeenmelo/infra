@@ -103,7 +103,6 @@
             Restart = "on-failure";
             RestartSec = 5;
           };
-          # shortcut: the 40% brightness cap on battery is a starting point, not measured; tune after a battery baseline
           script = ''
             ac=$(cat /sys/class/power_supply/AC/online)
             held=$(systemctl is-active power-saver-on-battery || true)
@@ -124,7 +123,7 @@
                 rm -f "$bright"
               elif [ ! -s "$bright" ]; then
                 cat "$panel/brightness" > "$bright"
-                cap=$(($(cat "$panel/max_brightness") * 40 / 100))
+                cap=$(($(cat "$panel/max_brightness") * 60 / 100))
                 if [ "$(cat "$panel/brightness")" -gt "$cap" ]; then
                   echo "$cap" > "$panel/brightness"
                 fi
