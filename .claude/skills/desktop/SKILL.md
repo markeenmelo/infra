@@ -146,7 +146,7 @@ app's default but for those above:
 | Serif slots | Noto Serif |
 | Emoji | Noto Color Emoji |
 
-No other families. Glyph icons come from the Nerd Font, never from a second icon font.
+No other families: nixpkgs' default font set (CJK, Unifont, Liberation and the rest) is off. Glyph icons come from the Nerd Font, never from a second icon font.
 
 ## Cursor, icons and wallpaper
 

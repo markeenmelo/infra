@@ -10,6 +10,7 @@ in
       overwriteBackup = true;
       useGlobalPkgs = true;
       useUserPackages = true;
+      sharedModules = [ { manual.manpages.enable = false; } ];
     };
   };
 

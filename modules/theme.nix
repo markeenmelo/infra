@@ -3,6 +3,7 @@
     { pkgs, ... }:
     {
       fonts = {
+        enableDefaultPackages = false;
         packages = [
           pkgs.nerd-fonts.jetbrains-mono
           pkgs.nerd-fonts.noto

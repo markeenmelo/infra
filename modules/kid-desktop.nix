@@ -15,7 +15,7 @@ in
       ...
     }:
     let
-      java = pkgs.graalvmPackages.graalvm-ce;
+      java = pkgs.temurin-jre-bin-25;
       prism = pkgs.prismlauncher.override { jdks = [ java ]; };
       pack = pkgs.callPackage "${inputs.nix-minecraft}/pkgs/tools/fetchModrinthModpack" { } {
         pname = "fabulously-optimized";
@@ -79,6 +79,13 @@ in
         steam
         umbriel
       ];
+      fonts = {
+        enableDefaultPackages = false;
+        packages = [
+          pkgs.dejavu_fonts
+          pkgs.noto-fonts-color-emoji
+        ];
+      };
       services.displayManager.noctalia-greeter = {
         enable = true;
         settings = {

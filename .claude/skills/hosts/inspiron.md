@@ -10,7 +10,7 @@ Ryzen 5000, Barcelo graphics, AX210 Wi-Fi), used for Minecraft and mostly on AC.
 The Minecraft launcher entry starts the Prism instance `fo`: the Fabulously Optimized modpack, fetched from
 Modrinth and pinned by `packHash` with nix-minecraft's fetcher, minus e4mc, which would open a LAN
 world to the internet, plus WorldEdit, pinned by its Modrinth URL and hash, for pasting schematics
-from `.minecraft/config/worldedit/schematics` in worlds with cheats on. It runs on GraalVM CE with a 4 to 6 GB heap. At every boot and deploy,
+from `.minecraft/config/worldedit/schematics` in worlds with cheats on. It runs on the Temurin 25 JRE with a 4 to 6 GB heap, and the laptop carries only DejaVu and Noto Color Emoji, not nixpkgs' default font set. At every boot and deploy,
 Home Manager (`programs.prismlauncher` and an activation step in [kid-desktop.nix](../../../modules/kid-desktop.nix)) links the pack's mods and resource packs into the instance read-only, writes
 `mmc-pack.json` and the settings keys Nix declares into Prism's files while keeping the keys Prism
 adds, and copies the pack's configs only where none exist, since the mods rewrite them. A bump
