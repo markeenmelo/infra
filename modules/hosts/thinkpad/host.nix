@@ -1,6 +1,5 @@
 { config, ... }:
 {
-  fleet.hosts.thinkpad.nixpkgs = "nixpkgs";
   fleet.hosts.thinkpad.tailnetAddress = "100.119.79.113";
   fleet.hosts.thinkpad.alwaysOn = false;
   fleet.hosts.thinkpad.telemetry = {

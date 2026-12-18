@@ -20,7 +20,7 @@ type = "fetch"
 
 [inputs.xuxulo]
 url = "git+https://git.marcosmelo.dev/marcos/xuxulo.git?ref=master"
-follows = { nixpkgs = "nixpkgs-stable" }
+follows = { nixpkgs = "nixpkgs" }
 
 [inputs.sparkyfitness]
 url = "github:CodeWithCJ/SparkyFitness"
@@ -38,10 +38,6 @@ follows = { nixpkgs-lib = "nixpkgs" }
 [inputs.home-manager]
 url = "github:nix-community/home-manager"
 follows = { nixpkgs = "nixpkgs" }
-
-[inputs.home-manager-stable]
-url = "github:nix-community/home-manager/release-26.11"
-follows = { nixpkgs = "nixpkgs-stable" }
 
 [inputs.import-tree]
 url = "github:denful/import-tree"
@@ -71,9 +67,6 @@ omit_inputs = ["mkdocs-catppuccin", "treefmt-nix"]
 
 [inputs.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-unstable"
-
-[inputs.nixpkgs-stable]
-url = "github:NixOS/nixpkgs/nixos-26.11"
 
 [inputs.paseo]
 url = "github:getpaseo/paseo"
