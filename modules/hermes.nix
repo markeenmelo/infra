@@ -171,9 +171,18 @@ let
       services.hermes-agent = {
         enable = true;
         addToSystemPackages = true;
-        # shortcut: upstream's flake stamps 0.0.0, which fails every plugin's requires_hermes; drop once the flake stamps its release
+        # shortcut: upstream's flake stamps 0.0.0, which fails every plugin's requires_hermes; drop `version` once the flake stamps its release
         package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
           version = "0.23.6";
+          defaultDependencyGroups = [
+            "anthropic"
+            "edge-tts"
+            "exa"
+            "firecrawl"
+            "parallel-web"
+            "tts-premium"
+            "voice"
+          ];
         };
         mcpServers = lib.mapAttrs (_: server: removeAttrs server [ "type" ]) (mcp pkgs).mcpServers // {
           sparkyfitness = {
