@@ -40,13 +40,6 @@ in
             "html"
             "json"
           ];
-          # shortcut: Brave's web results link to its own /go/v1 redirects (searxng#6967), drop once the pin includes searxng#6971, which disables it upstream
-          engines = [
-            {
-              name = "brave";
-              disabled = true;
-            }
-          ];
         };
       };
       systemd.services.searx-init = {
