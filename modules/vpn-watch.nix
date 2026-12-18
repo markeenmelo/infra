@@ -77,7 +77,7 @@
                 lib.types.submodule (
                   { config, ... }:
                   {
-                    # shortcut: VPN-Confinement hides /run/nscd and /run/resolvconf without systemd's "-", so a confined unit stops before nscd removes the first; a confined unit started or stopped while nscd is down on its own, or without /run/resolvconf, still fails at namespace setup; drop when upstream prefixes both
+                    # shortcut: VPN-Confinement hides /run/nscd and /run/resolvconf without systemd's "-", so a confined unit starts after nscd creates the first, which nscd keeps by restarting in place (below); a confined unit started without /run/resolvconf still fails at namespace setup; drop both when upstream tolerates a missing path without exposing it once created
                     config.after = lib.mkIf config.vpnConfinement.enable [ "nscd.service" ];
                   }
                 )
@@ -107,61 +107,69 @@
                 restartUnits = map (namespace: "${namespace}.service") piaNamespaces;
               })
             );
-            systemd.services = perNamespace (
-              namespace:
-              let
-                inherit (config.vpnNamespaces.${namespace}) piaRegion;
-              in
+            systemd.services = lib.mkMerge [
               {
-                ${namespace} = {
-                  wants = map (name: "${name}.service") (confined namespace);
-                  startLimitIntervalSec = 3600;
-                  startLimitBurst = 120;
-                  serviceConfig = lib.mkMerge [
-                    {
-                      Restart = "on-failure";
-                      RestartSec = 30;
-                    }
-                    (lib.mkIf (piaRegion != null) {
-                      ExecStartPre = lib.getExe (pia namespace piaRegion);
-                      RestartSteps = 6;
-                      RestartMaxDelaySec = "30min";
-                      RuntimeDirectory = "pia-${namespace}";
-                      RuntimeDirectoryMode = "0700";
-                      LoadCredential = map (field: "${field}:${config.sops.secrets."pia-${field}".path}") [
-                        "username"
-                        "password"
-                      ];
-                    })
-                  ];
-                };
-                "${namespace}-watch" = {
-                  description = "Restart the ${namespace} tunnel when its handshake is stale";
-                  path = [
-                    pkgs.iproute2
-                    pkgs.iputils
-                    pkgs.wireguard-tools
-                  ];
-                  enableStrictShellChecks = true;
-                  serviceConfig.Type = "oneshot";
-                  script = ''
-                    [ -e /run/netns/${namespace} ] || exit 0
-                    since=$(systemctl show -P ActiveEnterTimestampMonotonic ${namespace}.service)
-                    (( $(cut -d. -f1 /proc/uptime) - since / 1000000 < 300 )) && exit 0
-                    stale() {
-                      latest=$(ip netns exec ${namespace} wg show ${namespace}0 latest-handshakes | cut -f2 | sort -n | tail -n1)
-                      (( $(date +%s) - ''${latest:-0} >= 300 ))
-                    }
-                    stale || exit 0
-                    ip netns exec ${namespace} ping -c 3 -W 2 1.1.1.1 > /dev/null || true
-                    if stale; then
-                      echo "last handshake ''${latest:-never}, restarting" >&2
-                      systemctl restart ${namespace}.service
-                    fi
-                  '';
+                nscd = {
+                  stopIfChanged = false;
+                  serviceConfig.RuntimeDirectoryPreserve = "restart";
                 };
               }
-            );
+              (perNamespace (
+                namespace:
+                let
+                  inherit (config.vpnNamespaces.${namespace}) piaRegion;
+                in
+                {
+                  ${namespace} = {
+                    wants = map (name: "${name}.service") (confined namespace);
+                    startLimitIntervalSec = 3600;
+                    startLimitBurst = 120;
+                    serviceConfig = lib.mkMerge [
+                      {
+                        Restart = "on-failure";
+                        RestartSec = 30;
+                      }
+                      (lib.mkIf (piaRegion != null) {
+                        ExecStartPre = lib.getExe (pia namespace piaRegion);
+                        RestartSteps = 6;
+                        RestartMaxDelaySec = "30min";
+                        RuntimeDirectory = "pia-${namespace}";
+                        RuntimeDirectoryMode = "0700";
+                        LoadCredential = map (field: "${field}:${config.sops.secrets."pia-${field}".path}") [
+                          "username"
+                          "password"
+                        ];
+                      })
+                    ];
+                  };
+                  "${namespace}-watch" = {
+                    description = "Restart the ${namespace} tunnel when its handshake is stale";
+                    path = [
+                      pkgs.iproute2
+                      pkgs.iputils
+                      pkgs.wireguard-tools
+                    ];
+                    enableStrictShellChecks = true;
+                    serviceConfig.Type = "oneshot";
+                    script = ''
+                      [ -e /run/netns/${namespace} ] || exit 0
+                      since=$(systemctl show -P ActiveEnterTimestampMonotonic ${namespace}.service)
+                      (( $(cut -d. -f1 /proc/uptime) - since / 1000000 < 300 )) && exit 0
+                      stale() {
+                        latest=$(ip netns exec ${namespace} wg show ${namespace}0 latest-handshakes | cut -f2 | sort -n | tail -n1)
+                        (( $(date +%s) - ''${latest:-0} >= 300 ))
+                      }
+                      stale || exit 0
+                      ip netns exec ${namespace} ping -c 3 -W 2 1.1.1.1 > /dev/null || true
+                      if stale; then
+                        echo "last handshake ''${latest:-never}, restarting" >&2
+                        systemctl restart ${namespace}.service
+                      fi
+                    '';
+                  };
+                }
+              ))
+            ];
             systemd.timers = perNamespace (namespace: {
               "${namespace}-watch" = {
                 wantedBy = [ "timers.target" ];

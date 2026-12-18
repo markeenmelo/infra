@@ -265,6 +265,7 @@ let
                 ''[ "$RC" -eq 0 ] || echo "<4>Some indexers failed to apply; see the errors above."'';
             };
           };
+          seerr-jellyfin.after = [ "jellyfin.service" ];
           recyclarr.vpnConfinement = confined;
           sabnzbd-categories = {
             wantedBy = [ "sabnzbd.service" ];
