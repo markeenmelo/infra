@@ -1,6 +1,5 @@
 {
   "$declared": {
-    "ayu-wallpapers": "github:Themectl/ayu",
     "better-paseo": "github:RoundRedDot/better-paseo",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
     "deploy-rs": "github:serokell/deploy-rs",
@@ -8,7 +7,6 @@
     "dorian": "github:markeenmelo/Cthulu-Dice-Roller",
     "easynews-indexer": "github:Sanket9225/Easynews_as_indexer",
     "eldritch-omarchy": "github:eldritch-theme/omarchy",
-    "eldritch-wallpapers": "github:eldritch-theme/wallpapers",
     "flake-parts": "github:hercules-ci/flake-parts",
     "git-hooks": "github:cachix/git-hooks.nix",
     "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage",
@@ -30,6 +28,9 @@
     "omarchy-ayu-dark": "github:fdidron/omarchy-ayu-dark-theme",
     "omarchy-ayu-light": "github:fdidron/omarchy-ayu-light-theme",
     "omarchy-backgrounds": "github:omacom/omarchy-themes-backgrounds",
+    "omarchy-dracula": "github:catlee/omarchy-dracula-theme",
+    "omarchy-solarized": "github:Gazler/omarchy-solarized-theme",
+    "omarchy-solarized-light": "github:dfrico/omarchy-solarized-light-theme",
     "paseo": "github:getpaseo/paseo",
     "paseo-kit": "github:a31521424/paseo-kit",
     "ponytail": "github:DietrichGebert/ponytail",
@@ -41,25 +42,11 @@
     "spicetify-nix": "github:Gerg-L/spicetify-nix",
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel",
-    "wallpapers": "github:Gandharikos/wallpapers",
     "xuxulo": "git+https://git.marcosmelo.dev/marcos/xuxulo.git?ref=master",
     "yolov9": "github:WongKinYiu/yolov9",
     "yolov9-s": "https://github.com/WongKinYiu/yolov9/releases/download/v{version}/yolov9-s-converted.pt",
     "zen-browser": "github:0xc000022070/zen-browser-flake",
     "zen-theme-store": "github:zen-browser/theme-store"
-  },
-  "ayu-wallpapers": {
-    "type": "github",
-    "owner": "Themectl",
-    "repo": "ayu",
-    "rev": "bdd9ff661f48fb33c0fe05dfba2cce80f96e8f40",
-    "narHash": "sha256-hnQytB/Gcev4sYrjCqVX0nhYzKE5Q4mbZ7gIDAZuuOk=",
-    "lastModified": 1796386153,
-    "archive": {
-      "hash": "sha256-/X/FO8BG1YqcDmnkLtYWxhS+PJeMmkQIWzhujVlt6pY=",
-      "outHash": "sha256-KyUibmnLuLrHZXzuqiQh4XB7Z7lc8G5yzjT4kXWli5c="
-    },
-    "public": true
   },
   "better-paseo": {
     "type": "github",
@@ -143,19 +130,6 @@
     "archive": {
       "hash": "sha256-vHgLGGbwdtpvebf+r7VSSXI5nRtqFW6uy2k2BqKNswI=",
       "outHash": "sha256-jMCUMopbI24AklxYG01Y8p25xOWQrL+Rvh4KaqY5Lbk="
-    },
-    "public": true
-  },
-  "eldritch-wallpapers": {
-    "type": "github",
-    "owner": "eldritch-theme",
-    "repo": "wallpapers",
-    "rev": "9d414208030f83155c17fff9db5c22ad773caf5f",
-    "narHash": "sha256-3c56o+A/z31OahU1CjOIlkJDwGIxYW04fEaYi0iR/E4=",
-    "lastModified": 1780926198,
-    "archive": {
-      "hash": "sha256-rPQZCoiWOU7na3dxhOvZ2d+oEDoGN/7wEfGYYEQQYNQ=",
-      "outHash": "sha256-XkF3Uq9hIpdJ+OWEgEBD1G6FLg2t97YP8eWE03rs8p8="
     },
     "public": true
   },
@@ -394,6 +368,45 @@
     },
     "public": true
   },
+  "omarchy-dracula": {
+    "type": "github",
+    "owner": "catlee",
+    "repo": "omarchy-dracula-theme",
+    "rev": "f776b6543119dfc8682d9eac84d934d126193be9",
+    "narHash": "sha256-3mQqeNZ3rGLTxhhgEMbyMkNr/0eQv7qFBNwNOvpSCME=",
+    "lastModified": 1790527205,
+    "archive": {
+      "hash": "sha256-/mRg2N5yw+ClHrd0vu/qhI94y9457H36sPCu1KGgWQI=",
+      "outHash": "sha256-kXHCZQnQTH3HpfKdEqzeVWirGxFNcEstp85YKNo6q40="
+    },
+    "public": true
+  },
+  "omarchy-solarized": {
+    "type": "github",
+    "owner": "Gazler",
+    "repo": "omarchy-solarized-theme",
+    "rev": "236840f05449f1becfafd1f5995c2c5c9c79ca70",
+    "narHash": "sha256-DAG2Xg+rUNNnbOe3yOH626gUCNeNBTbecLsu8vMbTfM=",
+    "lastModified": 1753709765,
+    "archive": {
+      "hash": "sha256-FuIsB8StONicB1t61+YmRLFeUr5v375FzBePEYum1BA=",
+      "outHash": "sha256-DoEDGphlx1e63Xu+rkOHepU1CGQNuXZH1hXuav16f9o="
+    },
+    "public": true
+  },
+  "omarchy-solarized-light": {
+    "type": "github",
+    "owner": "dfrico",
+    "repo": "omarchy-solarized-light-theme",
+    "rev": "e7cd8f3024f34105e31faa8d83db1852a5131850",
+    "narHash": "sha256-lCpc9ywjnT9RQQ+WBMlq+272oVUEKhjzbJjM2ypAI+I=",
+    "lastModified": 1753700674,
+    "archive": {
+      "hash": "sha256-xGed47xKoNhJzHZpm6oovO+b5SVpvf6pZnSrE3BY8RQ=",
+      "outHash": "sha256-WtOlsipXmS4Ss8RcoHsvzeZOuzAx8+k+pp3prWSf/7A="
+    },
+    "public": true
+  },
   "paseo": {
     "type": "github",
     "owner": "getpaseo",
@@ -519,19 +532,6 @@
     "public": true,
     "tag": "v1.1.0",
     "version": "1.1.0"
-  },
-  "wallpapers": {
-    "type": "github",
-    "owner": "Gandharikos",
-    "repo": "wallpapers",
-    "rev": "bd57b7ab983c2bb5b812e9a29c45502d5fa836ee",
-    "narHash": "sha256-0D9OMr9H9mZ+P+3ABXNxvniHbnIFVdPeeCwbNLc7E9g=",
-    "lastModified": 1790171864,
-    "archive": {
-      "hash": "sha256-Gmo+fWqhf0gJR/yHOQx3lld73HPHbPSDMZ9Dwm4HpAU=",
-      "outHash": "sha256-pbshfv2VXAmaecUMMX7IMtDQpyRYfW64Ir9pq3krIeg="
-    },
-    "public": true
   },
   "xuxulo": {
     "type": "git",

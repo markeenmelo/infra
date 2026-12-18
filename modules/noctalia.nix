@@ -96,7 +96,6 @@
           name = "${prefix}-${name}";
           path = "${dir}/${name}";
         }) (builtins.readDir dir);
-      dirs = dir: lib.attrNames (lib.filterAttrs (_: type: type == "directory") (builtins.readDir dir));
       wallpapersDir = "${config.xdg.userDirs.pictures}/wallpapers";
       link =
         source: palettes:
@@ -104,51 +103,27 @@
           name = "${lib.removePrefix "${config.home.homeDirectory}/" wallpapersDir}/${palette}";
           value = { inherit source; };
         }) palettes;
-      omarchyThemes = {
-        catppuccin = [
-          "catppuccin"
-          "catppuccin-latte"
-        ];
-        everforest = [ "everforest" ];
-        gruvbox = [ "gruvbox" ];
-        kanagawa = [ "kanagawa" ];
-        nordic = [ "nord" ];
-        rosepine = [ "rose-pine" ];
-        tokyonight = [ "tokyo-night" ];
-      };
-      family =
-        folder:
-        pkgs.linkFarm "wallpapers-${folder}" (
-          walls "collection" "${inputs.wallpapers}/wallpapers/${folder}"
-          ++ lib.concatMap (
-            theme:
-            lib.filter (wall: !lib.hasSuffix "omarchy.webp" wall.name) (
-              walls "omarchy-${theme}" "${inputs.omarchy-backgrounds}/${theme}"
-            )
-          ) (omarchyThemes.${folder} or [ ])
+      omarchy =
+        theme:
+        lib.filter (wall: !lib.hasSuffix "omarchy.webp" wall.name) (
+          walls "omarchy-${theme}" "${inputs.omarchy-backgrounds}/${theme}"
         );
-      ayuWalls = pkgs.linkFarm "ayu-wallpapers" (
-        walls "themectl-dark" "${inputs.ayu-wallpapers}/wallpaper/dark"
-        ++ walls "themectl-light" "${inputs.ayu-wallpapers}/wallpaper/light"
-        ++ walls "omarchy-dark" "${inputs.omarchy-ayu-dark}/backgrounds"
-        ++ walls "omarchy-light" "${inputs.omarchy-ayu-light}/backgrounds"
-      );
-      eldritchWalls = pkgs.linkFarm "eldritch-wallpapers" (
-        lib.concatMap (
-          set:
-          lib.concatMap (
-            name:
-            let
-              path = "${inputs.eldritch-wallpapers}/wallpaper/${set}/${name}/3840x2160.png";
-            in
-            lib.optional (builtins.pathExists path) {
-              name = "${set}-${name}.png";
-              inherit path;
-            }
-          ) (dirs "${inputs.eldritch-wallpapers}/wallpaper/${set}")
-        ) (dirs "${inputs.eldritch-wallpapers}/wallpaper")
-        ++ walls "omarchy" "${inputs.eldritch-omarchy}/backgrounds"
-      );
+      backgrounds = prefix: theme: walls prefix "${theme}/backgrounds";
+      sources = {
+        ayu = backgrounds "dark" inputs.omarchy-ayu-dark ++ backgrounds "light" inputs.omarchy-ayu-light;
+        catppuccin = omarchy "catppuccin" ++ omarchy "catppuccin-latte";
+        dracula = backgrounds "omarchy" inputs.omarchy-dracula;
+        eldritch = backgrounds "omarchy" inputs.eldritch-omarchy;
+        everforest = omarchy "everforest";
+        gruvbox = omarchy "gruvbox";
+        kanagawa = omarchy "kanagawa";
+        nordic = omarchy "nord";
+        rosepine = omarchy "rose-pine";
+        solarized =
+          backgrounds "dark" inputs.omarchy-solarized ++ backgrounds "light" inputs.omarchy-solarized-light;
+        tokyonight = omarchy "tokyo-night";
+      };
+      family = folder: pkgs.linkFarm "wallpapers-${folder}" sources.${folder};
       paletteWallpaper = pkgs.writeShellApplication {
         name = "palette-wallpaper";
         runtimeInputs = [
@@ -382,15 +357,15 @@
       };
       home.packages = [ pkgs.papirus-icon-theme ];
       home.file = lib.listToAttrs (
-        link ayuWalls [
-          "Ayu"
-          "Ayu Blue"
-          "Ayu Green"
-          "Ayu Red"
-        ]
-        ++ link eldritchWalls [ "Eldritch" ]
-        ++ lib.concatLists (
+        lib.concatLists (
           lib.mapAttrsToList (folder: link (family folder)) {
+            ayu = [
+              "Ayu"
+              "Ayu Blue"
+              "Ayu Green"
+              "Ayu Red"
+            ];
+            eldritch = [ "Eldritch" ];
             catppuccin = [
               "Catppuccin"
               "Cattppuccin Abyssal"

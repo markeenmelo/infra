@@ -166,29 +166,11 @@ url = "github:hackrdotsh/rexia"
 tag = "v{version}"
 follows = { nixpkgs = "nixpkgs" }
 
-[inputs.wallpapers]
-url = "github:Gandharikos/wallpapers"
-type = "fetch"
-group = "palette-wallpapers"
-frozen = "bd57b7ab983c2bb5b812e9a29c45502d5fa836ee"
-
-[inputs.eldritch-wallpapers]
-url = "github:eldritch-theme/wallpapers"
-type = "fetch"
-group = "palette-wallpapers"
-frozen = "9d414208030f83155c17fff9db5c22ad773caf5f"
-
 [inputs.eldritch-omarchy]
 url = "github:eldritch-theme/omarchy"
 type = "fetch"
 group = "palette-wallpapers"
 frozen = "714ed4420c6bc72f46b8dfc023980847169f59fe"
-
-[inputs.ayu-wallpapers]
-url = "github:Themectl/ayu"
-type = "fetch"
-group = "palette-wallpapers"
-frozen = "bdd9ff661f48fb33c0fe05dfba2cce80f96e8f40"
 
 [inputs.omarchy-ayu-dark]
 url = "github:fdidron/omarchy-ayu-dark-theme"
@@ -207,6 +189,24 @@ url = "github:omacom/omarchy-themes-backgrounds"
 type = "fetch"
 group = "palette-wallpapers"
 frozen = "9296ce85bd77913e15ec20176d72e6d57d698295"
+
+[inputs.omarchy-dracula]
+url = "github:catlee/omarchy-dracula-theme"
+type = "fetch"
+group = "palette-wallpapers"
+frozen = "f776b6543119dfc8682d9eac84d934d126193be9"
+
+[inputs.omarchy-solarized]
+url = "github:Gazler/omarchy-solarized-theme"
+type = "fetch"
+group = "palette-wallpapers"
+frozen = "236840f05449f1becfafd1f5995c2c5c9c79ca70"
+
+[inputs.omarchy-solarized-light]
+url = "github:dfrico/omarchy-solarized-light-theme"
+type = "fetch"
+group = "palette-wallpapers"
+frozen = "e7cd8f3024f34105e31faa8d83db1852a5131850"
 
 [inputs.yolov9]
 # shortcut: upstream's one tag, v0.1, predates its later fixes, so this follows the default branch; add tag = "v{version}" once it tags a newer release
