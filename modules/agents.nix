@@ -351,7 +351,10 @@ let
             path = "${betterPaseo pkgs}";
             enabled = true;
           };
-          features.dictation.enabled = false;
+          features = {
+            dictation.enabled = false;
+            webUi.enabled = true;
+          };
           daemon = {
             cors.allowedOrigins = [ ];
             relay.enabled = false;

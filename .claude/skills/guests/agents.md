@@ -121,7 +121,7 @@ picks the skill for a coding task, at the skill's own default level, not the one
 The Cursor CLI (`cursor-agent`), pi and Codex sit beside Claude Code; no other coding agent is installed.
 Codex runs in Zed, through `codex-acp`, and in Paseo, as its built-in `codex` provider, both on the one `codex login`. It gets none of the others' MCP
 servers, ponytail or rtk: its `mcp_servers` set `env` as written and forward variables only through `env_vars`, so `_mcp.nix`'s `${VAR}` entries would need translating first.
-They, rtk, Paseo's daemon and its desktop app are nixpkgs' packages; Paseo's module comes from the
+They, rtk and Paseo's daemon are nixpkgs' packages; Paseo's module comes from the
 `paseo` pin ([nix skill](../nix/SKILL.md)). pi's configuration is [pi.nix](../../../modules/pi.nix) and Cursor's
 [cursor.nix](../../../modules/cursor.nix), which give both the same MCP servers as Claude Code's plugin: pi in its config
 directory, Cursor in `~/.cursor/mcp.json`. Its self-update (`cursor-agent update`) cannot replace a store path; a nixpkgs update moves it. An update that offers the switch to
@@ -151,16 +151,15 @@ PATH as both `jaq` and `jq`, so an agent that reaches for `jq` gets jaq, which r
 and gives different results for a few others ([jaq's README](https://github.com/01mf02/jaq)).
 Python 3 (nixpkgs' `python3`, no extra modules) is on the PATH for the scripts agents write and run.
 
-The [Paseo](https://paseo.sh) daemon (`services.paseo` in agents.nix) runs any of them for its
-desktop, web and mobile clients, as `marcos` with the same tokens a shell gets. It listens on
+The [Paseo](https://paseo.sh) daemon (`services.paseo` in agents.nix) runs any of them for its web
+and mobile clients, as `marcos` with the same tokens a shell gets. It listens on
 `fleet.paseoPort`, which the guest's firewall opens on the tailnet interface only and the tailnet
 policy grants to admin clients alone ([opentofu skill](../opentofu/SKILL.md)), and asks every
 client for `agents/paseo-password`, which may not hold a single quote; without it the daemon does
-not start. The phone app connects to `agents` on that port; the desktop app as a Remote SSH host
-`ssh://marcos@agents`; a browser through `ssh -N -L 6767:127.0.0.1:6767 marcos@agents` and
-`http://localhost:6767`. The declared settings drop Paseo's default `https://app.paseo.sh`
+not start. The phone app connects to `agents` on that port, and a browser on an admin device opens the web UI
+the daemon serves there (`features.webUi`), `http://agents:6767`; no desktop app is installed. The declared settings drop Paseo's default `https://app.paseo.sh`
 origin, so a web page elsewhere cannot drive it, and keep the browser tools off, since their tabs
-live in the desktop app and would browse from the workstation, outside the guest. They also inject
+live in Paseo's desktop app and would browse from the workstation, outside the guest. They also inject
 Paseo's MCP server into every agent, so any session can start, prompt and stop other agents and
 create schedules. The unit writes those settings over `~/.paseo/config.json` at every start, so a
 setting changed in an app lasts until the next restart. Plugins follow it: one installed from an app or with `paseo plugin install` is gone after the next
