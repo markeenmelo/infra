@@ -18,7 +18,6 @@
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
-    "llm-agents": "github:numtide/llm-agents.nix",
     "luciole": "github:noctalia-dev/luciole",
     "microvm": "github:microvm-nix/microvm.nix",
     "niks3": "github:Mic92/niks3",
@@ -250,15 +249,6 @@
     "unpack": "file",
     "tag": "v5.1.1",
     "version": "5.1.1"
-  },
-  "llm-agents": {
-    "type": "github",
-    "owner": "numtide",
-    "repo": "llm-agents.nix",
-    "rev": "9a7d0a883d1da85d420eb58839fba7b857b213c7",
-    "narHash": "sha256-Ok2HCXOsiHl3UUceh8AZQFVYEk6N9x+XtvEjAAg00S4=",
-    "lastModified": 1797499250,
-    "public": true
   },
   "luciole": {
     "type": "github",

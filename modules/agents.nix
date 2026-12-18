@@ -227,7 +227,6 @@ let
               lib.getExe' pkgs.zed-editor.remote_server pkgs.zed-editor.remoteServerExecutableName;
             xdg.configFile."zed/settings.json".source =
               let
-                llm = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
                 agent = package: args: {
                   type = "custom";
                   command = lib.getExe package;
@@ -236,10 +235,10 @@ let
               in
               (pkgs.formats.json { }).generate "zed-settings.json" {
                 agent_servers = {
-                  "Claude Code" = agent llm.claude-agent-acp [ ];
-                  Codex = agent llm.codex-acp [ ];
-                  Pi = agent llm.pi-acp [ ];
-                  Cursor = agent llm.cursor-agent [
+                  "Claude Code" = agent pkgs.claude-agent-acp [ ];
+                  Codex = agent pkgs.codex-acp [ ];
+                  Pi = agent pkgs.pi-acp [ ];
+                  Cursor = agent pkgs.cursor-cli [
                     "acp"
                     "--trust"
                   ];
@@ -303,22 +302,31 @@ let
       };
       environment.systemPackages = [
         pkgs.tea
-        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
+        pkgs.codex
         pkgs.ripgrep
         pkgs.jaq
         (pkgs.runCommand "jq" { } "mkdir -p $out/bin && ln -s ${lib.getExe pkgs.jaq} $out/bin/jq")
         pkgs.python3
       ];
-      assertions = lib.mapAttrsToList (id: plugin: {
-        assertion =
-          plugin.source != "directory"
-          || lib.any (context: context ? outputs) (lib.attrValues (builtins.getContext plugin.path))
-          || builtins.pathExists "${plugin.path}/paseo-plugin.json";
-        message = "Paseo plugin ${id} points at ${plugin.path}, which holds no paseo-plugin.json; its pin moved or dropped it";
-      }) config.services.paseo.settings.plugins;
+      assertions =
+        lib.mapAttrsToList (id: plugin: {
+          assertion =
+            plugin.source != "directory"
+            || lib.any (context: context ? outputs) (lib.attrValues (builtins.getContext plugin.path))
+            || builtins.pathExists "${plugin.path}/paseo-plugin.json";
+          message = "Paseo plugin ${id} points at ${plugin.path}, which holds no paseo-plugin.json; its pin moved or dropped it";
+        }) config.services.paseo.settings.plugins
+        ++ [
+          {
+            assertion =
+              lib.versions.majorMinor config.services.paseo.package.version
+              == lib.versions.majorMinor (lib.importJSON ../.tack/pins.lock.json).paseo.version;
+            message = "Paseo's module comes from the paseo pin (${(lib.importJSON ../.tack/pins.lock.json).paseo.version}) and its daemon from nixpkgs (${config.services.paseo.package.version}): move the frozen pin only to nixpkgs' minor release";
+          }
+        ];
       services.paseo = {
         enable = true;
-        package = pkgs.callPackage ../pkgs/paseo.nix { src = inputs.paseo; };
+        package = pkgs.paseo;
         user = "marcos";
         group = "users";
         relay.enable = false;
@@ -466,6 +474,10 @@ in
     {
       imports = [ inputs.microvm.nixosModules.host ];
 
+      nixpkgs.config.allowUnfreePackages = [
+        "claude-code"
+        "cursor-cli"
+      ];
       microvm.host.installCommand = false;
       hardware.ksm.enable = false;
       security.wrappers.qemu-bridge-helper.enable = false;

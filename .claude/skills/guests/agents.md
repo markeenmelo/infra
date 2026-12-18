@@ -121,10 +121,10 @@ picks the skill for a coding task, at the skill's own default level, not the one
 The Cursor CLI (`cursor-agent`), pi and Codex sit beside Claude Code; no other coding agent is installed.
 Codex runs in Zed, through `codex-acp`, and in Paseo, as its built-in `codex` provider, both on the one `codex login`. It gets none of the others' MCP
 servers, ponytail or rtk: its `mcp_servers` set `env` as written and forward variables only through `env_vars`, so `_mcp.nix`'s `${VAR}` entries would need translating first.
-They and rtk come from the `llm-agents` pin ([nix skill](../nix/SKILL.md)); Paseo's daemon, module and
-desktop app are built from the `paseo` pin's own Nix files against each host's nixpkgs. pi's configuration is [pi.nix](../../../modules/pi.nix) and Cursor's
+They, rtk, Paseo's daemon and its desktop app are nixpkgs' packages; Paseo's module comes from the
+`paseo` pin ([nix skill](../nix/SKILL.md)). pi's configuration is [pi.nix](../../../modules/pi.nix) and Cursor's
 [cursor.nix](../../../modules/cursor.nix), which give both the same MCP servers as Claude Code's plugin: pi in its config
-directory, Cursor in `~/.cursor/mcp.json`. Its self-update (`cursor-agent update`) cannot replace a store path; the pin moves it. An update that offers the switch to
+directory, Cursor in `~/.cursor/mcp.json`. Its self-update (`cursor-agent update`) cannot replace a store path; a nixpkgs update moves it. An update that offers the switch to
 Grok Build leaves `~/.cursor/grok-switch.json` pending, and every later start warns that it cannot undo the switch; deleting
 that file ends the warning.
 Paseo runs it over ACP as the custom provider `cursor` in agents.nix (the id for which Paseo uses its own Cursor client;

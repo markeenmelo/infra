@@ -16,7 +16,7 @@ in
     {
       programs.pi-coding-agent = {
         enable = true;
-        package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi;
+        package = pkgs.pi-coding-agent;
         settings = {
           enableInstallTelemetry = false;
           defaultProvider = "kimi-coding";

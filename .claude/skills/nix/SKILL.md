@@ -80,22 +80,24 @@ Extend an upstream default list at its priority: `mkDefault (mkAfter …)`.
 
 **Inputs** — an input is a tack pin; a new one lists the transitive inputs it never uses in
 `omit_inputs`. Since the flake itself declares no inputs, flake-parts' `inputs'` and `self.inputs`
-are empty: read `inputs`. A package nixpkgs ships at the same release comes from nixpkgs, not a
-pin (`tack`, `nix-update`, Noctalia, its greeter). One whose upstream flake is ahead of nixpkgs comes from a pin (Umbriel and its portal, whose pin follows our nixpkgs)
-following its release tags, unless nixpkgs is close enough that its cached build beats compiling the pin (just-lsp). Where upstream publishes a binary cache, the pin keeps upstream's
-nixpkgs, since the cache holds a package only as built against it, and tracks the branch upstream's CI caches when that is not a tag:
-`llm-agents` (Claude Code, pi, the Cursor CLI and rtk from numtide's cache) and
-Luciole (from Noctalia's cache, following release tags: each tag so far is an ancestor of upstream's `cachix` branch, the commits that cache has built, and a tag missing from it builds on bastion through `fallback`). Otherwise the pin is built against our nixpkgs, unless that build is too large to repeat (Zed)
-or upstream says its flake is not for consumers (Tailscale), or upstream's build breaks against ours (Hermes, a `shortcut:` in [pins.toml](../../../.tack/pins.toml)). Paseo is built here, daemon and
-Electron desktop app, from its pin's own Nix files: llm-agents' cached build had to be held to
-the pin's release by hand, and nixpkgs trails it.
+are empty: read `inputs`. A package nixpkgs ships comes from nixpkgs, for cache.nixos.org's
+build, even when its upstream flake is ahead: Claude Code, Codex, pi, the Cursor CLI, their ACP
+adapters, rtk, Paseo and its desktop app, Umbriel and its portal, Luciole, niks3, deploy-rs,
+`tack`, Noctalia. A pin then supplies only what nixpkgs lacks, the module (Umbriel's and
+Luciole's Home Manager modules, set to nixpkgs' package; Paseo's and niks3's NixOS modules). The
+Paseo, Luciole and Umbriel pins are frozen, so `nix run .#update` leaves them be, and each module
+asserts its pin's minor release matches the package's (agents.nix, desktop.nix, umbriel.nix): once
+nixpkgs ships a new minor, `nix run .#tack -- update NAME` moves that pin to upstream's newest tag,
+which must be that minor. Unfree packages (Claude Code, the
+Cursor CLI) are not on cache.nixos.org: they build from upstream's binaries, on bastion, and
+niks3 serves them. A package nixpkgs lacks comes from a pin built against our nixpkgs, unless that build is too large to repeat (Zed)
+or upstream says its flake is not for consumers (Tailscale), or upstream's build breaks against ours (Hermes, a `shortcut:` in [pins.toml](../../../.tack/pins.toml)).
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
 asleep, so every host gives up on an unreachable one sooner than Nix's defaults
 (`connect-timeout`, `download-attempts` in [base.nix](../../../modules/base.nix)), and `fallback` then
 builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Every host that reads
 bastion's cache (`niks3-cache` in [niks3.nix](../../../modules/niks3.nix)) also trusts, after it and
-cache.nixos.org, the caches the pins' upstreams publish: numtide's for llm-agents, nix-community's,
-microvm's and Noctalia's. Edge builds only nixpkgs and reads neither, so a key it does not need
+cache.nixos.org, the caches the pins' upstreams publish: nix-community's and microvm's. Edge builds only nixpkgs and reads neither, so a key it does not need
 cannot sign its paths. A trusted key signs any path, not only its project's, and trusting one on the
 workstations alone buys nothing: CI builds their closures on bastion, which serves them from niks3
 first. So a cache is trusted on all those hosts or not at all.

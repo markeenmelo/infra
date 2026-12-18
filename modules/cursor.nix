@@ -16,7 +16,7 @@ in
       { pkgs, ... }:
       {
         environment.systemPackages = [
-          inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.cursor-agent
+          pkgs.cursor-cli
         ];
       };
 

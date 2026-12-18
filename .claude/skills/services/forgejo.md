@@ -79,8 +79,8 @@ runner scoped to `marcos/infra`, with the `bastion` host label, so a repository 
 cannot use it: jobs run as its dynamic `forgejo-runner-bastion` user,
 without containers, against bastion's Nix daemon, so a check built once is in the store for the
 next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and the job token
-rather than `actions/checkout`, so no third-party action runs on bastion. `review` runs Claude Code headless (`claude -p`, from the
-`llm-agents` pin on the runner's path) over the base checkout and the pull request's diff as data,
+rather than `actions/checkout`, so no third-party action runs on bastion. `review` runs Claude Code headless (`claude -p`, nixpkgs'
+package on the runner's path) over the base checkout and the pull request's diff as data,
 with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
 through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` that
 `forgejo-config` sets from `agents/claude-token` (below). `update` runs `nix run .#update` on `main` every morning and on a manual run and, when anything moved, pushes it as `feat/pin-update-RUN` and opens the pull request with `AGENTS_FORGEJO_TOKEN`, the agents account's token: Forgejo starts no workflow for an event the job token causes, so `check` and `review` would never run. It opens nothing when an open update pull request already holds the same change (same patch id), and builds the `secrets` and `pre-commit` checks before pushing. A complete run closes the agents account's older update pull requests and deletes their branches; a partial one, red and titled `(partial)`, closes only the older partial ones. One with a commit from anyone else is kept. `vulnerabilities` rewrites its report issue with the same token so the issue stays authored by `agents`, which is how the next run finds it. Forgejo reports a skipped job as `skipped`, which branch protection

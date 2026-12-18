@@ -25,19 +25,10 @@
         ''
       );
 
-  flake.modules.nixos.desktop =
-    { pkgs, ... }:
-    let
-      umbriel = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system};
-    in
-    {
-      programs.umbriel = {
-        enable = true;
-        package = umbriel.default;
-        portalPackage = umbriel.xdg-desktop-portal-umbriel;
-      };
-      environment.sessionVariables.NIXOS_OZONE_WL = "1";
-    };
+  flake.modules.nixos.desktop = {
+    programs.umbriel.enable = true;
+    environment.sessionVariables.NIXOS_OZONE_WL = "1";
+  };
 
   flake.modules.homeManager.desktop =
     {
@@ -58,6 +49,14 @@
     in
     {
       imports = [ inputs.umbriel.homeModules.default ];
+      assertions = [
+        {
+          assertion =
+            lib.versions.majorMinor osConfig.programs.umbriel.package.version
+            == lib.versions.majorMinor (lib.importJSON ../.tack/pins.lock.json).umbriel.version;
+          message = "Umbriel's Home Manager module comes from the umbriel pin and its package from nixpkgs (${osConfig.programs.umbriel.package.version}): move the frozen pin only to nixpkgs' minor release";
+        }
+      ];
       programs.umbriel = {
         enable = true;
         package = null;

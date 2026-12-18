@@ -43,12 +43,10 @@ follows = { nixpkgs = "nixpkgs" }
 url = "github:denful/import-tree"
 tag = "v{version}"
 
-[inputs.llm-agents]
-url = "github:numtide/llm-agents.nix"
-
 [inputs.luciole]
 url = "github:noctalia-dev/luciole"
 tag = "v{version}"
+frozen = "0005e9057087d3924fe3b6f061bb8d81057f8e19"
 
 [inputs.microvm]
 url = "github:microvm-nix/microvm.nix"
@@ -72,6 +70,7 @@ url = "github:NixOS/nixpkgs/nixos-unstable"
 url = "github:getpaseo/paseo"
 tag = "v{version}"
 type = "fetch"
+frozen = "eed4cb7b0d5343afc1d6ece1a7b78b4a1cf60510"
 
 [inputs.ponytail]
 url = "github:DietrichGebert/ponytail"
@@ -89,6 +88,7 @@ follows = { nixpkgs = "nixpkgs" }
 url = "github:noctalia-dev/umbriel"
 tag = "v{version}"
 follows = { nixpkgs = "nixpkgs" }
+frozen = "612abd99c7713c36c07567bd1126533b5c75dc48"
 
 [inputs.spicetify-nix]
 url = "github:Gerg-L/spicetify-nix"

@@ -77,13 +77,12 @@ let
     "skill-creator"
     "claude-md-management"
   ];
-  llm = pkgs: inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
   rtkHook = pkgs: {
     matcher = "Bash";
     hooks = [
       {
         type = "command";
-        command = "${lib.getExe (llm pkgs).rtk} hook claude";
+        command = "${lib.getExe pkgs.rtk} hook claude";
       }
     ];
   };
@@ -129,9 +128,9 @@ in
         ];
         environment = {
           systemPackages = [
-            (llm pkgs).claude-code
+            pkgs.claude-code
             pkgs.nodejs
-            (llm pkgs).rtk
+            pkgs.rtk
           ];
           etc."claude-code/managed-settings.json".text = managedSettings pkgs;
         };

@@ -190,11 +190,11 @@ and [gaming.nix](../../../modules/gaming.nix) (thinkpad, beast); the `kid-deskto
 
 - Keychron keyboards and mice open to the logged-in user through nixpkgs' QMK and Keychron udev rules, so the Keychron Launcher and VIA reach them over WebHID in Helium.
 - PipeWire's Bluetooth outputs never suspend when idle: waking one drops the first seconds of sound.
-- `programs.umbriel.settings`, from Umbriel's own Home Manager module (its package is the NixOS one, from the pin), is layered over Umbriel's packaged `config.toml` (tables merge by
+- `programs.umbriel.settings`, from Umbriel's own Home Manager module (its package is the NixOS one, nixpkgs'), is layered over Umbriel's packaged `config.toml` (tables merge by
   key, the last file wins), so only changes to stock are written; `Mod + /` lists the keybinds.
 - Apps Noctalia launches run as their own systemd units, so a shell restart does not take them
   down. The `desktop-config-HOST` check fails on any key Umbriel's or Noctalia's validator rejects or
-  warns about. Noctalia is nixpkgs' package and Umbriel and its portal build from their pin against our nixpkgs: both load the host's mesa drivers into their
+  warns about. Noctalia, Umbriel and its portal are nixpkgs' packages: they load the host's mesa drivers into their
   process (Umbriel through libgbm, Noctalia through libglvnd), where the drivers bind to the process's glibc, wayland
   and libdrm, so a build from upstream's nixpkgs breaks login whenever its mesa trails ours.
 - Umbriel and Luciole bring their own Home Manager modules, so a bump can change their options too.
