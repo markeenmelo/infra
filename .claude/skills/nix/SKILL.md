@@ -82,7 +82,7 @@ Extend an upstream default list at its priority: `mkDefault (mkAfter …)`.
 `omit_inputs`. Since the flake itself declares no inputs, flake-parts' `inputs'` and `self.inputs`
 are empty: read `inputs`. A package nixpkgs ships comes from nixpkgs, for cache.nixos.org's
 build, even when its upstream flake is ahead: Claude Code, Codex, pi, the Cursor CLI, their ACP
-adapters, rtk, Paseo, Umbriel and its portal, Luciole, niks3, deploy-rs,
+adapters, rtk, Paseo and its desktop app, Umbriel and its portal, Luciole, niks3, deploy-rs,
 `tack`, Noctalia. A pin then supplies only what nixpkgs lacks, the module (Umbriel's and
 Luciole's Home Manager modules, set to nixpkgs' package; Paseo's and niks3's NixOS modules). The
 Paseo, Luciole and Umbriel pins are frozen, so `nix run .#update` leaves them be, and each module

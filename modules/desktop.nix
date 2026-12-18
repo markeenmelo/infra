@@ -195,6 +195,7 @@ in
             ln -sf ${spotifyColors} "$extension"
           '';
         }))
+        pkgs.paseo-desktop
         (pkgs.callPackage ../pkgs/helium.nix {
           src = inputs.helium;
           inherit ((lib.importJSON ../.tack/pins.lock.json).helium) version;
