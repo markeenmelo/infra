@@ -143,7 +143,7 @@ TypeSafe's skill for writing code that calls its Jev API, from the `typesafe-ski
 pin, reaches Claude Code through the generated plugin (`/hm:typesafe-ai`) and pi through its own skills directory; Cursor
 gets none. Only the
 skill's directory is copied, never the repository's plugin manifest, so an upstream commit cannot add
-hooks, commands or MCP servers. The pin has no tags, so it follows the default branch; its moves are
+hooks, commands or MCP servers. The pin follows release tags; its moves are
 instructions those two agents follow, part of the update read.
 
 The fleet ships jaq instead of jq ([home.nix](../../../modules/home.nix)), and the guest puts it on the
@@ -172,7 +172,7 @@ in the daemon that holds the guest's credentials, so its moves are part of the u
 ([nix](../nix/SKILL.md#package-updates)). [Better Paseo](https://paseo.sh/plugins/roundreddot/better-paseo)
 (a task board across devices and a reworked chat timeline) has a build step, which Paseo never runs for a
 directory source, so [better-paseo.nix](../../../pkgs/better-paseo.nix) runs it from the `type = "fetch"` pin
-`better-paseo`, which has no tags either and follows its default branch: production `node_modules` from its lock
+`better-paseo`, which follows its plain version tags, with no `v`: production `node_modules` from its lock
 file and the client prebuilt. The `better-paseo` check is that same build, so CI builds every pin move before
 a deploy would. A built path cannot be read while evaluating, so the plugin assertion in agents.nix
 leaves a built plugin to its build, which fails without `paseo-plugin.json`. It keeps its settings, task titles

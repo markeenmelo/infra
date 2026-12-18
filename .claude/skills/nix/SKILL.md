@@ -136,7 +136,7 @@ hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [upda
 provider's constraint and lock). The `update` workflow runs it daily and opens the result as a pull request ([services: forgejo](../services/forgejo.md)). The operator reads the
 diff before committing, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
 Claude Code plugins as `marcos` in the agent guest (ponytail's also in pi and Cursor), and the Paseo plugins
-`paseo-kit` and `better-paseo`, which follow their branches, in that guest's daemon with
+`paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md));
 a provider move needs a `tofu plan` with no changes. Updates take the newest release
 at once, with no release-age cool-down: that read is the only gate. A source tree the fleet

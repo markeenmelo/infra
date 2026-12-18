@@ -52,14 +52,16 @@
     "type": "github",
     "owner": "RoundRedDot",
     "repo": "better-paseo",
-    "rev": "51da5dab72516ed909128b3968742d1ed0df6d44",
-    "narHash": "sha256-LNybXHQ7adApbT92xXEt+eBTGWVhPxrkp2F4G2TMqfs=",
-    "lastModified": 1797525917,
+    "rev": "e67ea3fd403801cae20b6fe844edae0707ef8762",
+    "narHash": "sha256-T3LlneldXytOKPwYwl0Rf9PdARu0ShrQZLQiiEpzHgI=",
+    "lastModified": 1797213219,
     "archive": {
-      "hash": "sha256-t7TTj/Sb6N6SjNRbL+KsRAqKc4q0VEJTHVH7ygEzKYA=",
-      "outHash": "sha256-OcgYRi5SO5RkgC2C6CaSyHknsj7CCYpuJsQ/XQQ4IV8="
+      "hash": "sha256-cSRjr1R9A8zcSXvp+c0bpNzayxNGxuZx8ZDBl9OxOIg=",
+      "outHash": "sha256-3Lcio+ZbxIl6J9DdL6aPJRi2c4ZVKm/KQLu8t9sAw04="
     },
-    "public": true
+    "public": true,
+    "tag": "1.9.0",
+    "version": "1.9.0"
   },
   "claude-plugins-official": {
     "type": "github",
@@ -520,7 +522,9 @@
       "hash": "sha256-nY1CLZ/1EqnL81KMzeqAF3b4EePL7y4a6eDwvcRuObw=",
       "outHash": "sha256-vdoQRe+HR+qOmQOLhovcb9XdvWp4h+6BXAtHDP6b7U0="
     },
-    "public": true
+    "public": true,
+    "tag": "v0.6.2",
+    "version": "0.6.2"
   },
   "umbriel": {
     "type": "github",
