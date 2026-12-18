@@ -39,8 +39,8 @@ in
         address = "127.0.0.1";
         domain = hostname;
         extraSettingsFile = "${keys}/settings.json";
-        # shortcut: registration is open to the LAN and the tailnet, set registration_enabled = false once the household's accounts exist
         settings = {
+          registration_enabled = false;
           https_only = true;
           external_port = 443;
           invidious_companion = [
