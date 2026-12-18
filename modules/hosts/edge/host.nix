@@ -30,6 +30,7 @@
           }:
           {
             imports = [ (modulesPath + "/profiles/perlless.nix") ];
+            # shortcut: edge has no console but the provider's, so it stays on LTS until the newest series has booted on bastion and beast; drop then
             boot.kernelPackages = pkgs.linuxPackages;
             networking.firewall = {
               allowPing = false;

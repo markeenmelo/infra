@@ -17,8 +17,9 @@ restarted on a switch, which would unmount every dataset of the pool; mounts are
 pool that fails to import leaves the host and SSH up. Sanoid snapshots only the datasets it
 names, nonrecursively, and `tank` never hourly so its disks can sleep.
 
-ZFS lags the newest kernel, so [kernel.nix](../../../modules/kernel.nix) boots nixpkgs' default
-LTS series (`linuxPackages`), which ZFS always supports.
+ZFS can lag the newest kernel, so [kernel.nix](../../../modules/kernel.nix) boots nixpkgs' newest series only
+while its ZFS module there is not marked broken, and the default LTS series (`linuxPackages`) otherwise. The it87
+and UGREEN LED modules have no such mark: a kernel they do not build for fails bastion's build in CI.
 
 ## Boot
 
