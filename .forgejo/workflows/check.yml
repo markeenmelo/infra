@@ -55,9 +55,13 @@ jobs:
       - name: Run the git hooks and the secret scan over the tree, which hold the Markdown lint, link check and credential patterns, for a Markdown-only change
         if: steps.scope.outputs.docs == 'true'
         run: nix build --keep-going --print-build-logs --option allow-import-from-derivation false .#checks.x86_64-linux.pre-commit .#checks.x86_64-linux.secrets
-      - name: Copy the sources every host evaluates into the store, which the read-only evaluation below reads and cannot add
+      - name: Copy the sources every host evaluates into the store, which the read-only evaluation below reads and cannot add, and keep the pins among them from a garbage collection until the job ends, since a read-only evaluation holds no GC roots
         if: steps.scope.outputs.docs != 'true'
         run: |
+          # shortcut: roots the pins and the flake's source, not the inputs tack resolves for a pinned flake (hermes-agent's own nixpkgs) or the sources an evaluation filters into the store; root those too if a check fails on one
+          nix eval --raw .#legacyPackages.x86_64-linux.pinSources --apply 'sources: builtins.concatStringsSep "\n" sources + "\n"' |
+            while read -r source; do [ ! -e "$source" ] || echo "$source"; done |
+            xargs nix-store --add-root "$RUNNER_TEMP/pin-sources" -r > /dev/null
           nix eval --json .#nixosConfigurations --apply 'builtins.mapAttrs (_: host: host.config.system.build.toplevel.drvPath)' > /dev/null
       - name: Evaluate every system
         if: steps.scope.outputs.docs != 'true'

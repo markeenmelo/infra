@@ -1,4 +1,5 @@
-_: {
+{ inputs, self, ... }:
+{
   perSystem =
     {
       config,
@@ -9,6 +10,13 @@ _: {
     {
       legacyPackages.caddy = pkgs.callPackage ../pkgs/caddy.nix { };
       packages.tack = pkgs.tack;
+      legacyPackages.pinSources =
+        lib.mapAttrsToList (_: input: "${input}") (
+          lib.filterAttrs (
+            name: input: !lib.hasPrefix "_" name && (lib.isString input || input ? outPath)
+          ) inputs
+        )
+        ++ [ "${self}" ];
       checks.tack-resolver = pkgs.runCommand "tack-resolver" { } ''
         cmp ${pkgs.tack.src}/.tack/default.nix ${../.tack/default.nix} || {
           echo ".tack/default.nix differs from the resolver of nixpkgs' tack: run tack init --resolver" >&2

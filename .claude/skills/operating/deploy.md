@@ -50,8 +50,14 @@ Every host keeps its two newest system generations and collects the rest weekly
 Bastion collects daily in the early hours in Toronto, away from the evening merges whose pull
 request checks it would cut into ([builder.nix](../../../modules/builder.nix)), and the CI crons,
 which Forgejo also reads in UTC, are scheduled after it, so their builds begin on a collected store
-and the collection Nix starts on its own below `min-free` stays rare. Any collection, the scheduled one included, deletes paths a running CI
-evaluation is reading without a GC root; a check that fails on a missing store path is re-run.
+and the collection Nix starts on its own below `min-free` stays rare. Any collection, the scheduled
+one included, can delete paths a running CI evaluation reads, since `nix flake check --no-build`
+evaluates read-only and holds no GC root; the `check` job roots the pins and the flake's source for
+its length (`pinSources` in [pins.nix](../../../modules/pins.nix)), registering each source as a
+root rather than building anything, so the cache uploads nothing for it. The inputs tack resolves
+for a pinned flake and the sources an evaluation filters into the store stay exposed (the
+`shortcut:` in [check.yml](../../../.forgejo/workflows/check.yml)), and a check that fails on such a
+missing store path is re-run.
 The binary cache ([services: niks3](../services/niks3.md)) keeps what
 bastion built, since builds are uploaded as they finish.
 
