@@ -23,16 +23,16 @@
       services.udev.extraRules = ''
         SUBSYSTEM=="drm", KERNEL=="renderD*", DRIVERS=="i915|xe", TAG+="systemd", SYMLINK+="${lib.removePrefix "/dev/" config.fleet.renderDevice}"
       '';
+      system.checks = [
+        (pkgs.runCommand "it87-in-updates" { } ''
+          shopt -s nullglob
+          modules=(${config.boot.kernelPackages.it87}/lib/modules/*/updates/it87.ko*)
+          test "''${#modules[@]}" -gt 0
+          touch $out
+        '')
+      ];
       boot = {
-        # shortcut: nixpkgs' it87 installs over the in-tree it87.ko.xz, drop when nixpkgs installs it under updates/
-        extraModulePackages = [
-          (config.boot.kernelPackages.it87.overrideAttrs (old: {
-            makeFlags = old.makeFlags ++ [ "INSTALL_MOD_DIR=updates" ];
-            postInstall = (old.postInstall or "") + ''
-              ls $out/lib/modules/*/updates/it87.ko*
-            '';
-          }))
-        ];
+        extraModulePackages = [ config.boot.kernelPackages.it87 ];
         kernelModules = [
           "it87"
           "it87_wdt"
