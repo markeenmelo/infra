@@ -36,9 +36,9 @@ change and delete events and todos in the operator's Radicale home through OpenC
 ([services: calendar](../services/calendar.md)), `family` included, which every account shares. The plugin has
 no contact tools. It runs inside the gateway, whose environment holds every token here, so its code is read before each pin move: v0.2.0 reads only the `BAIKAL_*` variables, sends only through one HTTP client bound to the configured origin, and runs no subprocess, `exec` or socket of its own. Upstream's flake stamps the package `0.0.0`, which fails every plugin's `requires_hermes`, so
 hermes.nix sets the version by hand. The same override replaces the package's optional dependency groups with a chosen list: the Anthropic SDK and the
-speech, TTS and web search backends stay, so a key added later needs no rebuild; the chat platforms (Telegram,
-Discord, Slack, Matrix, Feishu), the cloud terminal backends and the AWS, Azure and FAL clients, which this guest does
-not run, are left out, so adding one means adding its group in hermes.nix. The gateway's own HTTP stack (aiohttp,
+web search backends stay, so a key added later needs no rebuild; the chat platforms (Telegram,
+Discord, Slack, Matrix, Feishu), speech (local speech-to-text and the Edge and ElevenLabs voices), the cloud terminal
+backends and the AWS, Azure and FAL clients, which this guest does not run, are left out, so adding one means adding its group in hermes.nix. With speech gone, hermes.nix also disables the `tts` toolset, so bringing a speech group back means re-enabling it. The gateway's own HTTP stack (aiohttp,
 FastAPI, uvicorn) is a core dependency on its Python 3.14, not part of any group.
 
 `College` in the same home is a copy of the Blackboard calendar feed. A timer on bastion fetches the feed

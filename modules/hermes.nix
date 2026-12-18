@@ -176,12 +176,9 @@ let
           version = "0.23.6";
           defaultDependencyGroups = [
             "anthropic"
-            "edge-tts"
             "exa"
             "firecrawl"
             "parallel-web"
-            "tts-premium"
-            "voice"
           ];
         };
         mcpServers = lib.mapAttrs (_: server: removeAttrs server [ "type" ]) (mcp pkgs).mcpServers // {
@@ -219,7 +216,10 @@ let
               "--disk-cache-size=268435456"
             ];
           };
-          agent.disabled_toolsets = [ "mobile_device" ];
+          agent.disabled_toolsets = [
+            "mobile_device"
+            "tts"
+          ];
           plugins = {
             enabled = [
               "hermes-baikal"
