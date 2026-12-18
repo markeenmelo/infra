@@ -165,9 +165,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "c47d70c350b134e961918ed90d1ff6fa6caa9619",
-    "narHash": "sha256-VSnhx4ZrVT1T/oGxk4JEDS2hrcLhEaf33YY4p1ao5yM=",
-    "lastModified": 1797539616,
+    "rev": "364f6582025d4c9c85690e1030924699f175b02d",
+    "narHash": "sha256-xIsPgLsek3ENd3+cc/o81KDv131vQP8DZAQv9eHuoTA=",
+    "lastModified": 1797570519,
     "public": true
   },
   "hermes-baikal": {
@@ -265,12 +265,12 @@
     "type": "github",
     "owner": "Infinidoge",
     "repo": "nix-minecraft",
-    "rev": "8e3f76ea0c3706cdaef792c7056467e564e637e6",
-    "narHash": "sha256-ngNHhfqsNKIMm0EWvp92P6QMStLfl+N3Kqqcqv30j5I=",
-    "lastModified": 1797485472,
+    "rev": "7f650b0abd7be36eeee3351e9b6737e982a0615a",
+    "narHash": "sha256-J/EsVbr2hJtXeGSdgayG2XBUaSf4vYfZcl+h92ATVxg=",
+    "lastModified": 1797569756,
     "archive": {
-      "hash": "sha256-tWQcnelp9DhgQqQDV9LwYxgZEHBZWFdo+36FTGNkx1E=",
-      "outHash": "sha256-pxh+R8VCbSJGEwc3vUDMLIt8Rb4YE/EneuilCmC0ynQ="
+      "hash": "sha256-n2xxhXL0vgyCpkdTmahlnvVvEWx8o2X3PhoS537ki3g=",
+      "outHash": "sha256-bafH1/hoaTh0VbjtLdNtuq0aAmBeZp9ymBLqAz5JXV0="
     },
     "public": true
   },
@@ -311,12 +311,12 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "community-templates",
-    "rev": "b5b2a09bc7dc81f68548d95631233b02105f9b28",
-    "narHash": "sha256-ZYIcsvOdVKesF0ljltE9/rEaTqiv8DQbimj7AZSbegw=",
-    "lastModified": 1797353950,
+    "rev": "a86865816f37812fd2838dea73a7b859d2b34832",
+    "narHash": "sha256-Wc5LnxAbM6Mk4tmAsotbnnuJ9JsXchkyF72T8AVvNaY=",
+    "lastModified": 1797540955,
     "archive": {
-      "hash": "sha256-wPZYUzW2ExS2KJEZNzZuUCZkPYJpU0yW+six77H8W/E=",
-      "outHash": "sha256-BUg6EufLcq1cMfL8xvH7yZ8xYDMXbyHMPSELT2zK84E="
+      "hash": "sha256-nrJ3UOWY1sYc8E176jkSAtM9sxGI3957O2vYw0DWmXM=",
+      "outHash": "sha256-uGtXtJ2BaK6OKMMxW5PzC6F+1wWMgJDvhu9ZLnPXK8w="
     },
     "public": true
   },
@@ -570,9 +570,9 @@
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "4e50f8583c504ec76f270d7ad481f6e63ada0b30",
-    "narHash": "sha256-MjWVhhPcmJ4XR01ZtWt2qhhk7b/wcNjwQWZZK71N4Xk=",
-    "lastModified": 1797404252,
+    "rev": "39d32b6d85a017ded83395cf74b350c4589cdf1b",
+    "narHash": "sha256-orxftB6R2Y8RGMtcNyvl6rDz81o6MlTXODvMnaL+CqM=",
+    "lastModified": 1797556629,
     "public": true
   },
   "zen-theme-store": {
