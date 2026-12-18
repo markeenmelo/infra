@@ -6,9 +6,10 @@
   writeShellApplication,
 }:
 let
-  py-cord = python3.pkgs.buildPythonPackage rec {
+  version = "2.8.1";
+  py-cord = python3.pkgs.buildPythonPackage {
     pname = "py-cord";
-    version = "2.8.1";
+    inherit version;
     pyproject = true;
 
     src = fetchPypi {

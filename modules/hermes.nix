@@ -181,17 +181,20 @@ let
             "parallel-web"
           ];
         };
-        mcpServers = lib.mapAttrs (_: server: removeAttrs server [ "type" ]) (mcp pkgs).mcpServers // {
-          sparkyfitness = {
-            command = lib.getExe pkgs.mcp-proxy;
-            args = [
-              "--transport"
-              "streamablehttp"
-              "https://fitness.${domain}/mcp"
-            ];
-            env.API_ACCESS_TOKEN = "\${SPARKYFITNESS_API_KEY}";
-          };
-        };
+        mcpServers = lib.mkMerge [
+          (lib.mapAttrs (_: server: removeAttrs server [ "type" ]) (mcp pkgs).mcpServers)
+          {
+            sparkyfitness = {
+              command = lib.getExe pkgs.mcp-proxy;
+              args = [
+                "--transport"
+                "streamablehttp"
+                "https://fitness.${domain}/mcp"
+              ];
+              env.API_ACCESS_TOKEN = "\${SPARKYFITNESS_API_KEY}";
+            };
+          }
+        ];
         extraPlugins = [
           (pkgs.runCommand "hermes-baikal" { } "cp -r ${inputs.hermes-baikal} $out")
           (pkgs.runCommand connector { } "cp -r ${inputs.hermes-official-plugins}/${connector} $out")
@@ -309,11 +312,7 @@ in
             type filter hook forward priority -10; policy accept;
             iifname "${tap}" meta nfproto ipv6 drop
             oifname "${tap}" ct state new drop
-            iifname "${tap}" ip daddr { ${
-              lib.concatStringsSep ", " (
-                lib.sort lib.lessThan (import ./_private-ranges.nix ++ [ "127.0.0.0/8" ])
-              )
-            } } drop
+            iifname "${tap}" ip daddr { ${import ./_local-destinations.nix lib} } drop
             iifname "${tap}" oifname "${config.services.tailscale.interfaceName}" drop
           }
           chain postrouting {
@@ -329,15 +328,15 @@ in
       };
 
       sops = {
-        secrets =
-          lib.mapAttrs' (
+        secrets = lib.mkMerge [
+          (lib.mapAttrs' (
             name: _:
             lib.nameValuePair "hermes-${name}" {
               key = "agents/${name}";
               sopsFile = ../secrets/shared/agents.yaml;
             }
-          ) providerKeys
-          // {
+          ) providerKeys)
+          {
             hermes-tailscale-auth-key.key = "hermes/tailscale-auth-key";
             hermes-caldav-token.key = "hermes/caldav-token";
             hermes-blackboard-ical-url.key = "hermes/blackboard-ical-url";
@@ -347,7 +346,8 @@ in
               key = "agents/github-token";
               sopsFile = ../secrets/shared/agents.yaml;
             };
-          };
+          }
+        ];
         templates.hermes-env = {
           content = ''
             GRAFANA_SERVICE_ACCOUNT_TOKEN=${config.sops.placeholder.hermes-grafana-token}

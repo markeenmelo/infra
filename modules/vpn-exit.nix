@@ -64,11 +64,7 @@ in
             type filter hook forward priority filter; policy accept;
             ip saddr { ${
               lib.concatMapStringsSep ", " (ns: config.vpnNamespaces.${ns}.namespaceAddress) namespaces
-            } } ip daddr { ${
-              lib.concatStringsSep ", " (
-                lib.sort lib.lessThan (import ./_private-ranges.nix ++ [ "127.0.0.0/8" ])
-              )
-            } } drop
+            } } ip daddr { ${import ./_local-destinations.nix lib} } drop
           }
           chain postrouting {
             type nat hook postrouting priority srcnat; policy accept;
