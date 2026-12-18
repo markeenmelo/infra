@@ -10,25 +10,34 @@
       (nixos: nixos.config.programs.umbriel.enable)
       (
         host: nixos:
-        let
-          home = nixos.config.home-manager.users.marcos;
-        in
         nixos.pkgs.runCommand "desktop-config-${host}" { } ''
-          ${lib.getExe nixos.config.programs.umbriel.package} config validate -c ${
-            home.xdg.configFile."umbriel/config.toml".source
+          touch log
+          ${lib.concatMapStrings
+            (home: ''
+              ${lib.getExe nixos.config.programs.umbriel.package} config validate -c ${
+                home.xdg.configFile."umbriel/config.toml".source
+              }
+              ${lib.getExe home.programs.noctalia.package} config validate ${
+                home.xdg.configFile."noctalia/config.toml".source
+              } 2>&1 | tee -a log
+            '')
+            (
+              lib.filter (home: home.programs.umbriel.enable or false) (
+                lib.attrValues nixos.config.home-manager.users
+              )
+            )
           }
-          ${lib.getExe home.programs.noctalia.package} config validate ${
-            home.xdg.configFile."noctalia/config.toml".source
-          } 2>&1 | tee log
           [ -z "$(grep WARN log)" ]
           touch $out
         ''
       );
 
-  flake.modules.nixos.desktop = {
+  flake.modules.nixos.umbriel = {
     programs.umbriel.enable = true;
     environment.sessionVariables.NIXOS_OZONE_WL = "1";
   };
+
+  flake.modules.nixos.desktop.imports = [ config.flake.modules.nixos.umbriel ];
 
   flake.modules.homeManager.desktop =
     {

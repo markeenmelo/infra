@@ -186,7 +186,7 @@ launcher, notifications, lock, idle, polkit agent, greeter), [printing.nix](../.
 [bitwarden.nix](../../../modules/bitwarden.nix) (the SSH agent). No coding agent is installed on a workstation: Zed's agent panel serves the agents of the agents guest, opened as a remote project ([guests: agents](../guests/agents.md#access)). Zed lists only the external agents `agent_servers` declares, none on the workstations, and its immutable settings keep the agent registry from adding one; its own agent still runs on any provider signed in through its keychain, so none stays signed in there. A host imports
 [wifi.nix](../../../modules/wifi.nix) beside the role (thinkpad and beast), so a host without it holds no Wi-Fi secrets,
 and [gaming.nix](../../../modules/gaming.nix) (thinkpad, beast); the `kid-desktop` module (inspiron) imports only its
-`steam` module.
+`steam` module and `umbriel`, the compositor and its Wayland default for Chromium apps that `desktop` also imports.
 
 - Keychron keyboards and mice open to the logged-in user through nixpkgs' QMK and Keychron udev rules, so the Keychron Launcher and VIA reach them over WebHID in Helium.
 - PipeWire's Bluetooth outputs never suspend when idle: waking one drops the first seconds of sound.

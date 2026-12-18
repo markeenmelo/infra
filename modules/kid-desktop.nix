@@ -3,6 +3,7 @@ let
   inherit (config.flake.modules.nixos)
     operator-login
     steam
+    umbriel
     ;
 in
 {
@@ -76,18 +77,18 @@ in
       imports = [
         operator-login
         steam
+        umbriel
       ];
-      services.displayManager = {
-        sddm = {
-          enable = true;
-          wayland.enable = true;
-          autoLogin.relogin = true;
+      services.displayManager.noctalia-greeter = {
+        enable = true;
+        settings = {
+          session.default = "Umbriel";
+          user.default = "ian";
         };
-        autoLogin = {
-          enable = true;
-          user = "ian";
-        };
-        defaultSession = "plasma";
+      };
+      services.greetd.settings.initial_session = {
+        user = "ian";
+        command = lib.getExe' config.programs.umbriel.package "start-umbriel";
       };
       home-manager.users.ian =
         hm:
@@ -97,7 +98,89 @@ in
           game = "${instanceDir}/.minecraft";
         in
         {
+          imports = [ inputs.umbriel.homeModules.default ];
           home.stateVersion = config.system.stateVersion;
+          home.packages = [ pkgs.luciole ];
+          programs.umbriel = {
+            enable = true;
+            package = null;
+            settings = {
+              layout.mode = "stacking";
+              appearance.title_bar.mode = "on";
+              input.touchpad.gestures = lib.genAttrs [ "three_finger" "four_finger" ] (
+                _:
+                lib.genAttrs [
+                  "up"
+                  "down"
+                  "left"
+                  "right"
+                ] (_: "none")
+              );
+              keybinds =
+                let
+                  noctalia = args: "spawn ${lib.getExe hm.config.programs.noctalia.package} msg ${args}";
+                  key = args: {
+                    action = noctalia args;
+                    allow_when_locked = true;
+                  };
+                in
+                {
+                  "Mod" = noctalia "panel-toggle launcher";
+                  "Alt+Tab" = noctalia "window-switcher hold";
+                  "Alt+F4" = {
+                    action = "window-close";
+                    repeat = false;
+                  };
+                  "XF86AudioRaiseVolume" = key "volume-up";
+                  "XF86AudioLowerVolume" = key "volume-down";
+                  "XF86AudioMute" = {
+                    action = noctalia "volume-mute";
+                    allow_when_locked = true;
+                    repeat = false;
+                  };
+                  "XF86MonBrightnessUp" = key "brightness-up";
+                  "XF86MonBrightnessDown" = key "brightness-down";
+                };
+            };
+          };
+          programs.noctalia = {
+            enable = true;
+            systemd.enable = true;
+            settings = {
+              wallpaper.default.path = "${../assets/wallpaper.jpg}";
+              shell.session.actions = [
+                {
+                  action = "shutdown";
+                  shortcut = "1";
+                }
+                {
+                  action = "reboot";
+                  shortcut = "2";
+                }
+              ];
+              bar.default = {
+                start = [ "launcher" ];
+                center = [ "clock" ];
+                end = [
+                  "tray"
+                  "bluetooth"
+                  "volume"
+                  "brightness"
+                  "battery"
+                  "session"
+                ];
+              };
+              dock = {
+                enabled = true;
+                pinned = [
+                  "brave-origin"
+                  "steam"
+                  "minecraft"
+                  "dev.noctalia.luciole"
+                ];
+              };
+            };
+          };
           xdg.desktopEntries.minecraft = {
             name = "Minecraft";
             exec = "${lib.getExe prism} --launch fo";
@@ -150,21 +233,6 @@ in
         "/var/lib/NetworkManager"
       ];
       programs.gamemode.enable = true;
-      services.desktopManager.plasma6.enable = true;
-      environment.plasma6.excludePackages = with pkgs.kdePackages; [
-        ark
-        discover
-        elisa
-        gwenview
-        kate
-        khelpcenter
-        konsole
-        krdp
-        ktexteditor
-        okular
-        plasma-browser-integration
-        spectacle
-      ];
       programs.brave = {
         enable = true;
         package = pkgs.brave-origin;
@@ -174,17 +242,11 @@ in
           BraveVPNDisabled = true;
         };
       };
-      services.power-profiles-daemon.enable = false;
-      services.upower.criticalPowerAction = "PowerOff";
-      environment.etc."xdg/kdeglobals".text = ''
-        [KDE Action Restrictions][$i]
-        action/lock_screen=false
-      '';
-      environment.etc."xdg/kscreenlockerrc".text = ''
-        [Daemon][$i]
-        Autolock=false
-        LockOnResume=false
-      '';
+      services.upower = {
+        enable = true;
+        criticalPowerAction = "PowerOff";
+      };
+      services.gvfs.enable = true;
       security.polkit.extraConfig = lib.mkBefore ''
         polkit.addRule(function (action, subject) {
           if (subject.user == "ian" && action.id.indexOf("org.freedesktop.NetworkManager.") == 0) {
