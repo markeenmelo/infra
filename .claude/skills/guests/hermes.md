@@ -1,7 +1,7 @@
 # Hermes
 
 [hermes.nix](../../../modules/hermes.nix) runs the guest `hermes` as `microvm@hermes` on bastion, built the
-way [agents.md](agents.md) describes for `agents` (cloud-hypervisor, userborn, the secrets share), except that a
+way [agents.md](agents.md) describes for `agents` (cloud-hypervisor, userborn, the secrets share, from [_microvm-guest.nix](../../../modules/_microvm-guest.nix)), except that a
 deploy that changes it restarts it, with upstream's `services.hermes-agent` module from the `hermes-agent` pin.
 Its tap's /24 is shared only with bastion, and the `hermes` nftables table lets it reach the internet alone and
 nothing reach it but bastion itself. It joins the tailnet as `tag:hermes`

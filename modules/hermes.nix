@@ -44,35 +44,27 @@ let
       );
     in
     {
-      imports = [ inputs.hermes-agent.nixosModules.default ];
+      imports = [
+        inputs.hermes-agent.nixosModules.default
+        (import ./_microvm-guest.nix {
+          inherit
+            tap
+            mac
+            hostSecrets
+            guestSecrets
+            hostAddress
+            guestAddress
+            ;
+        })
+      ];
       assertions = [
         {
           assertion = (lib.importJSON ../.tack/pins.lock.json).hermes-official-plugins.rev == catalogSha;
           message = "the hermes-agent pin's catalog moved ${connector} to ${catalogSha}: read its code there as .claude/skills/guests/hermes.md asks, then set ?rev=${catalogSha} on hermes-official-plugins in .tack/pins.toml and run `nix run .#tack -- update hermes-official-plugins`";
         }
       ];
-      system.stateVersion = "26.05";
       microvm = {
-        hypervisor = "cloud-hypervisor";
-        balloon = true;
-        interfaces = [
-          {
-            type = "tap";
-            id = tap;
-            inherit mac;
-          }
-        ];
-        vcpu = 2;
         mem = 6144;
-        shares = [
-          {
-            proto = "virtiofs";
-            tag = "secrets";
-            source = hostSecrets;
-            mountPoint = guestSecrets;
-            readOnly = true;
-          }
-        ];
         volumes = [
           {
             image = "state.img";
@@ -82,61 +74,12 @@ let
           }
         ];
       };
-      fileSystems = {
-        "/var/lib".neededForBoot = true;
-        ${guestSecrets}.options = [
-          "nosuid"
-          "nodev"
-          "noexec"
-        ];
-      };
-      services.journald.settings.Journal.ForwardToConsole = false;
-      zramSwap.enable = true;
-      users = {
-        mutableUsers = false;
-        allowNoPasswordLogin = true;
-      };
-      system.etc.overlay.enable = true;
-      services.userborn = {
-        enable = true;
-        passwordFilesLocation = "/var/lib/accounts";
-        importLegacyState = false;
-      };
-
-      networking.useDHCP = false;
-      # the tailnet's global resolvers, as in opentofu/tailscale
-      networking.nameservers = [
-        "76.76.2.2"
-        "76.76.10.2"
-      ];
       systemd.network.links."10-uplink" = {
         matchConfig.MACAddress = mac;
         linkConfig.Name = "uplink";
       };
-      systemd.network.networks."10-uplink" = {
-        matchConfig.Name = "uplink";
-        address = [ "${guestAddress}/24" ];
-        gateway = [ hostAddress ];
-        networkConfig = {
-          IPv6AcceptRA = false;
-          LinkLocalAddressing = "no";
-        };
-      };
+      systemd.network.networks."10-uplink".matchConfig.Name = "uplink";
       networking.firewall.interfaces.uplink.allowedTCPPorts = [ uiPort ];
-      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
-        config.services.openssh.ports;
-
-      services.tailscale = {
-        enable = true;
-        openFirewall = true;
-        authKeyFile = "${guestSecrets}/tailscale-auth-key";
-        disableTaildrop = true;
-        extraUpFlags = [
-          "--reset"
-          "--accept-dns=false"
-        ];
-      };
-      systemd.services.tailscaled-autoconnect.unitConfig.RequiresMountsFor = guestSecrets;
       # shortcut: the guest reaches these on bastion's 443, which serves every LAN-proxy app; move them to a port serving only these once agentsGrafanaPort is renamed to serve them all
       networking.hosts.${bastion} = map (app: "${app}.${domain}") [
         "grafana"
@@ -144,24 +87,7 @@ let
         "fitness"
         "cloud"
       ];
-
-      services.openssh = {
-        enable = true;
-        openFirewall = false;
-        authorizedKeysInHomedir = false;
-        settings = {
-          PasswordAuthentication = false;
-          KbdInteractiveAuthentication = false;
-          PermitRootLogin = "no";
-          AllowUsers = [ user ];
-        };
-        hostKeys = [
-          {
-            path = "/var/lib/ssh/ssh_host_ed25519_key";
-            type = "ed25519";
-          }
-        ];
-      };
+      services.openssh.settings.AllowUsers = [ user ];
       users.users.${user} = {
         uid = hermesId;
         openssh.authorizedKeys.keys = [ operatorKey ];

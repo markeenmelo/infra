@@ -73,29 +73,19 @@ let
         cursor
         git
         rex
+        (import ./_microvm-guest.nix {
+          inherit
+            tap
+            mac
+            hostSecrets
+            guestSecrets
+            hostAddress
+            guestAddress
+            ;
+        })
       ];
-      system.stateVersion = "26.05";
       microvm = {
-        hypervisor = "cloud-hypervisor";
-        balloon = true;
-        interfaces = [
-          {
-            type = "tap";
-            id = tap;
-            inherit mac;
-          }
-        ];
-        vcpu = 2;
         mem = 8192;
-        shares = [
-          {
-            proto = "virtiofs";
-            tag = "secrets";
-            source = hostSecrets;
-            mountPoint = guestSecrets;
-            readOnly = true;
-          }
-        ];
         writableStoreOverlay = "/nix/.rw-store";
         volumes = [
           {
@@ -118,46 +108,8 @@ let
           }
         ];
       };
-      fileSystems = lib.mkMerge [
-        (lib.genAttrs [ "/var/lib" "/home" ] (_: {
-          neededForBoot = true;
-        }))
-        {
-          ${guestSecrets}.options = [
-            "nosuid"
-            "nodev"
-            "noexec"
-          ];
-        }
-      ];
-      services.journald.settings.Journal.ForwardToConsole = false;
-      zramSwap.enable = true;
-      users = {
-        mutableUsers = false;
-        allowNoPasswordLogin = true;
-      };
-      system.etc.overlay.enable = true;
-      services.userborn = {
-        enable = true;
-        passwordFilesLocation = "/var/lib/accounts";
-        importLegacyState = false;
-      };
-
-      networking.useDHCP = false;
-      # the tailnet's global resolvers, as in opentofu/tailscale
-      networking.nameservers = [
-        "76.76.2.2"
-        "76.76.10.2"
-      ];
-      systemd.network.networks."10-uplink" = {
-        matchConfig.MACAddress = mac;
-        address = [ "${guestAddress}/24" ];
-        gateway = [ hostAddress ];
-        networkConfig = {
-          IPv6AcceptRA = false;
-          LinkLocalAddressing = "no";
-        };
-      };
+      fileSystems."/home".neededForBoot = true;
+      systemd.network.networks."10-uplink".matchConfig.MACAddress = mac;
       networking.firewall.enable = true;
       # shortcut: the guest reaches the forge and SearXNG on bastion's 443, move them to the agents port once agentsGrafanaPort is renamed to serve them all
       networking.hosts.${bastion} = [
@@ -165,39 +117,10 @@ let
         forge
         search
       ];
-      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
-        config.services.openssh.ports
-        ++ [ paseoPort ];
-
-      services.tailscale = {
-        enable = true;
-        openFirewall = true;
-        authKeyFile = "${guestSecrets}/tailscale-auth-key";
-        disableTaildrop = true;
-        extraUpFlags = [
-          "--reset"
-          "--accept-dns=false"
-        ];
-      };
-      systemd.services.tailscaled-autoconnect.unitConfig.RequiresMountsFor = guestSecrets;
-
-      services.openssh = {
-        enable = true;
-        openFirewall = false;
-        authorizedKeysInHomedir = false;
-        settings = {
-          PasswordAuthentication = false;
-          KbdInteractiveAuthentication = false;
-          PermitRootLogin = "no";
-          AllowUsers = [ "marcos" ];
-        };
-        hostKeys = [
-          {
-            path = "/var/lib/ssh/ssh_host_ed25519_key";
-            type = "ed25519";
-          }
-        ];
-      };
+      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
+        paseoPort
+      ];
+      services.openssh.settings.AllowUsers = [ "marcos" ];
 
       programs.zsh.enable = true;
       users.users.marcos = {
@@ -467,6 +390,7 @@ in
       scope = lib.concatStringsSep " " (
         map (builtins.hashFile "sha256") [
           ./agents.nix
+          ./_microvm-guest.nix
           ./rex.nix
           ./_agent-keys.nix
           ./_operator-key.nix
