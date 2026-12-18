@@ -97,13 +97,17 @@ the plugin maps to Opus 5.5. Claude runs on the agents' subscription through the
 `claude-subscription-directsdk-experimental`). Each turn starts nixpkgs' `claude` (named by
 `CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND`) with `CLAUDE_CODE_OAUTH_TOKEN`, with no tools
 and an MCP server that refuses every call, so Hermes still runs every tool; the plugin relays the one request through
-a listener on 127.0.0.1 to api.anthropic.com and drops other providers' keys from the child's environment. Turns
+a listener on 127.0.0.1 to api.anthropic.com. It drops Anthropic API keys from the child's environment, but its
+wider scrub calls a core module the pinned Hermes moved, so it logs that and the child inherits the gateway's other
+tokens, which a tool-less `claude` has no way to use. Turns
 draw on the same plan as the agents guest, JobOps and the forge's reviewer, at up to four `claude` processes of
 about 250 MB each. Hermes's built-in `anthropic` provider reads the same variable: picking it instead bills the
 account's extra usage, not the plan. The token sits in the gateway's environment beside the others, and Hermes passes it on
 to the agent's shell on purpose, so the agent can run any Claude Code, tools included, on the plan, and what it reads can
-steer it into leaking the token. Revoking it cuts off the agents guest, JobOps and the reviewer too. The
-plugin is a `kind: model-provider`, which Hermes imports from its plugins directory without `plugins.enabled`. It is
+steer it into leaking the token. Revoking it cuts off the agents guest, JobOps and the reviewer too. Hermes
+imports a provider plugin from `plugins/model-providers/` without `plugins.enabled`, through a copy it moves into
+place, which fails on a read-only store tree, so the gateway's `preStart` copies this one there writable at each start
+rather than `extraPlugins` linking it. It is
 read before each pin move like the connector above. The assertion that stops a pin move names both plugins, but it
 compares the pin with the connector's catalog commit alone: the catalog lists this plugin at a newer one, whose releases
 change sign-in and pooling, not the turn.

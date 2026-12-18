@@ -127,9 +127,6 @@ let
         extraPlugins = [
           (pkgs.runCommand "hermes-baikal" { } "cp -r ${inputs.hermes-baikal} $out")
           (pkgs.runCommand connector { } "cp -r ${inputs.hermes-official-plugins}/${connector} $out")
-          (pkgs.runCommand claudeProvider { }
-            "cp -r ${inputs.hermes-official-plugins}/${claudeProvider} $out"
-          )
         ];
         settings = {
           model = {
@@ -184,6 +181,13 @@ let
           CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND = lib.getExe pkgs.claude-code;
         };
         serviceConfig.EnvironmentFile = "${guestSecrets}/env";
+        # shortcut: Hermes imports a provider plugin from a copy it moves into place, and moving a copy of a read-only store tree fails with EACCES, so the plugin is copied writable here; list it in extraPlugins once upstream's providers/plugin_reload.py makes its snapshot writable
+        preStart = ''
+          plugin=${config.services.hermes-agent.stateDir}/.hermes/plugins/model-providers/${claudeProvider}
+          rm -rf "$plugin"
+          mkdir -p "$(dirname "$plugin")"
+          cp -r --no-preserve=mode ${inputs.hermes-official-plugins}/${claudeProvider} "$plugin"
+        '';
       };
       # shortcut: upstream activation chowns before userborn creates the user, drop when it chowns in a unit after userborn
       systemd.services.hermes-config-owner = {
