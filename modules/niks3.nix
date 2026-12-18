@@ -71,6 +71,7 @@ in
           enable = true;
           redirectTTL = "15m";
         };
+        gc.olderThan = "168h";
       };
       systemd.services = {
         niks3 = {
