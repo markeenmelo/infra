@@ -73,7 +73,7 @@ service restarts, `tailscale serve`, file changes).
   has something to run. The body stays true as commits land.
 - After each push, wait for the `review / claude-code (pull_request)` status to succeed on the
   head commit (`tea api '/repos/{owner}/{repo}/commits/SHA/status'`) with its summary updated
-  after it, and read its review (`/repos/{owner}/{repo}/pulls/N/reviews`). A pull request that changes only `TODO.md` gets no review ([review.yml](.forgejo/workflows/review.yml) passes it unread). Otherwise, a reviewer that failed or cut its
+  after it, and read its review (`/repos/{owner}/{repo}/pulls/N/reviews`). A reviewer that failed or cut its
   coverage short is not a clean round: report it. Check every finding against the code, an
   evaluation or an experiment; fix what holds and reply on each with the fixing commit or the
   evidence that nothing needs to change.
