@@ -74,7 +74,7 @@ in
     imports = [ buildHost ];
     nix = {
       gc = {
-        dates = "03:15 UTC";
+        dates = "10:00 UTC";
         persistent = false;
       };
       settings = {
