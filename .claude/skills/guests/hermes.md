@@ -70,9 +70,10 @@ account.
 
 ## Credentials
 
-Bastion renders `hermes-env` from the agents' Grafana token, SparkyFitness key, GitHub token and Z.ai, Kimi and
+Bastion renders `hermes-env` from the agents' Grafana token, SparkyFitness key, GitHub token, Claude token and Z.ai, Kimi and
 MiniMax keys (as `ZAI_API_KEY`, `KIMI_API_KEY` and `MINIMAX_API_KEY`, which Hermes's built-in `zai`, `kimi-coding` and
-`minimax` providers read, so any of them can be picked as a model beside ChatGPT, each spending that plan's quota) and from
+`minimax` providers read, so any of them can be picked as a model beside Claude and ChatGPT, each spending that plan's quota;
+the Claude token as `CLAUDE_CODE_OAUTH_TOKEN`, below) and from
 `hermes/caldav-token`, an OpenCloud app token of `marcos`, which OpenCloud accepts on every route: whatever
 holds it can read, change and delete that account's files, contacts and shares as well as its calendars. Bastion copies the file into the secrets share as root's; the
 gateway reads it as its environment, which MCP servers and plugins take their `${VAR}` values from, and a changed
@@ -86,6 +87,23 @@ read -rs t && printf %s "$t" | jaq -R . |
 
 The ChatGPT session is the other credential: `hermes auth add openai-codex` (device code), once, as
 `hermes` over SSH on the tailnet (`ssh hermes@hermes`); it lands in `state.img`, and is revoked from the ChatGPT
-account's sessions. Whatever the agent reads can steer it into using or leaking it. hermes.nix sets the default
-model and provider (`settings.model`), merged into `config.yaml` at each boot, so a model picked in the app or
-with `hermes model` lasts until the guest restarts; `hermes model --refresh` lists the IDs ChatGPT serves.
+account's sessions. Whatever the agent reads can steer it into using or leaking it; `hermes model --refresh` lists
+the IDs ChatGPT serves.
+
+hermes.nix sets the default model and provider (`settings.model`), merged into `config.yaml` at each boot, so a
+model picked in the app or with `hermes model` lasts until the guest restarts. The default is Claude's `opus`, which
+the plugin maps to Opus 5.5. Claude runs on the agents' subscription through the `claude-subscription-directsdk` plugin from the
+`hermes-official-plugins` pin, picked as "Claude Code (subscription)" (provider
+`claude-subscription-directsdk-experimental`). Each turn starts nixpkgs' `claude` (named by
+`CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND`) with `CLAUDE_CODE_OAUTH_TOKEN`, with no tools
+and an MCP server that refuses every call, so Hermes still runs every tool; the plugin relays the one request through
+a listener on 127.0.0.1 to api.anthropic.com and drops other providers' keys from the child's environment. Turns
+draw on the same plan as the agents guest, JobOps and the forge's reviewer, at up to four `claude` processes of
+about 250 MB each. Hermes's built-in `anthropic` provider reads the same variable: picking it instead bills the
+account's extra usage, not the plan. The token sits in the gateway's environment beside the others, and Hermes passes it on
+to the agent's shell on purpose, so the agent can run any Claude Code, tools included, on the plan, and what it reads can
+steer it into leaking the token. Revoking it cuts off the agents guest, JobOps and the reviewer too. The
+plugin is a `kind: model-provider`, which Hermes imports from its plugins directory without `plugins.enabled`. It is
+read before each pin move like the connector above. The assertion that stops a pin move names both plugins, but it
+compares the pin with the connector's catalog commit alone: the catalog lists this plugin at a newer one, whose releases
+change sign-in and pooling, not the turn.

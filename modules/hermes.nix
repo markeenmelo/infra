@@ -22,6 +22,7 @@ let
   hermesId = 1100;
   operatorKey = import ./_operator-key.nix;
   providerKeys = lib.getAttrs [
+    "claude-token"
     "zai-api-key"
     "kimi-api-key"
     "minimax-api-key"
@@ -37,6 +38,7 @@ let
     let
       inherit (config.services.hermes-agent) user group;
       connector = "hermes-mobile-app-connector";
+      claudeProvider = "claude-subscription-directsdk";
       catalogSha = lib.removePrefix "sha: " (
         lib.findFirst (lib.hasPrefix "sha: ") "" (
           lib.splitString "\n" (builtins.readFile "${inputs.hermes-agent}/plugin-catalog/${connector}.yaml")
@@ -60,7 +62,7 @@ let
       assertions = [
         {
           assertion = (lib.importJSON ../.tack/pins.lock.json).hermes-official-plugins.rev == catalogSha;
-          message = "the hermes-agent pin's catalog moved ${connector} to ${catalogSha}: read its code there as .claude/skills/guests/hermes.md asks, then set ?rev=${catalogSha} on hermes-official-plugins in .tack/pins.toml and run `nix run .#tack -- update hermes-official-plugins`";
+          message = "the hermes-agent pin's catalog moved ${connector} to ${catalogSha}: read its code and ${claudeProvider}'s at that commit as .claude/skills/guests/hermes.md asks, then set ?rev=${catalogSha} on hermes-official-plugins in .tack/pins.toml and run `nix run .#tack -- update hermes-official-plugins`";
         }
       ];
       microvm = {
@@ -125,11 +127,14 @@ let
         extraPlugins = [
           (pkgs.runCommand "hermes-baikal" { } "cp -r ${inputs.hermes-baikal} $out")
           (pkgs.runCommand connector { } "cp -r ${inputs.hermes-official-plugins}/${connector} $out")
+          (pkgs.runCommand claudeProvider { }
+            "cp -r ${inputs.hermes-official-plugins}/${claudeProvider} $out"
+          )
         ];
         settings = {
           model = {
-            provider = "openai-codex";
-            default = "gpt-6.2-sol";
+            provider = "claude-subscription-directsdk-experimental";
+            default = "opus";
           };
           webapp = {
             enabled = true;
@@ -176,6 +181,7 @@ let
         environment = {
           BAIKAL_CALDAV_URL = calendarHome;
           BAIKAL_USERNAME = calendarUser;
+          CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND = lib.getExe pkgs.claude-code;
         };
         serviceConfig.EnvironmentFile = "${guestSecrets}/env";
       };
@@ -215,6 +221,7 @@ in
     in
     {
       imports = [ inputs.microvm.nixosModules.host ];
+      nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
 
       microvm.host.installCommand = false;
       boot.kernel.sysctl."net.ipv4.conf.all.forwarding" = lib.mkDefault true;
