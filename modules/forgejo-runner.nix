@@ -29,6 +29,28 @@ in
         ];
       };
       nix.settings.allowed-users = [ unit ];
+      users.users.${unit} = {
+        isSystemUser = true;
+        group = unit;
+        uid = 367;
+      };
+      users.groups.${unit}.gid = 367;
+      networking.nftables.tables.runner-loopback = {
+        family = "inet";
+        content =
+          let
+            runner = "meta skuid ${toString config.users.users.${unit}.uid}";
+          in
+          ''
+            chain output {
+              type filter hook output priority -150; policy accept;
+              ${runner} oifname "lo" ct state established,related accept
+              ${runner} oifname "lo" ip daddr 127.0.0.53 meta l4proto { tcp, udp } th dport 53 accept
+              ${runner} oifname "lo" tcp dport 443 accept
+              ${runner} oifname "lo" reject
+            }
+          '';
+      };
       systemd.services.forgejo = {
         serviceConfig.LoadCredential = [ "runner-${name}:${secret}" ];
         preStart = lib.mkAfter ''
@@ -84,6 +106,13 @@ in
           ProtectSystem = "strict";
           ProtectHome = true;
           NoNewPrivileges = true;
+          RemoveIPC = true;
+          CacheDirectoryMode = "0700";
+          StateDirectoryMode = "0700";
+          RestrictSUIDSGID = true;
+          DynamicUser = lib.mkForce false;
+          User = unit;
+          Group = unit;
           IPAddressAllow = "localhost";
           IPAddressDeny = private ++ [ "::/0" ];
         };

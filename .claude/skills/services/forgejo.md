@@ -76,7 +76,7 @@ unset t
 
 [forgejo-runner.nix](../../../modules/forgejo-runner.nix) runs nixpkgs' `services.forgejo-runner` instance `bastion` (unit `forgejo-runner-bastion`) as a
 runner scoped to `marcos/infra`, with the `bastion` host label, so a repository anyone else creates
-cannot use it: jobs run as its dynamic `forgejo-runner-bastion` user,
+cannot use it: jobs run as its fixed `forgejo-runner-bastion` account,
 without containers, against bastion's Nix daemon, so a check built once is in the store for the
 next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and the job token
 rather than `actions/checkout`, so no third-party action runs on bastion. `review` runs Claude Code headless (`claude -p`, nixpkgs'
@@ -86,7 +86,7 @@ through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of 
 `forgejo-config` sets from `agents/claude-token` (below). `update` runs `nix run .#update` on `main` every morning and on a manual run and, when anything moved, pushes it as `feat/pin-update-RUN` and opens the pull request with `AGENTS_FORGEJO_TOKEN`, the agents account's token: Forgejo starts no workflow for an event the job token causes, so `check` and `review` would never run. It opens nothing when an open update pull request already holds the same change (same patch id) and is up to date with `main`, and builds the `secrets` and `format` checks before pushing. A complete run closes the agents account's older update pull requests and deletes their branches; a partial one, red and titled `(partial)`, closes only the older partial ones. One with a commit from anyone else is kept, an Update branch merge included, so a pin pull request that falls behind `main` is left for the next run, which replaces it (a partial run leaves a complete one alone); one the operator updated by hand counts as holding its change, so no duplicate opens beside it. `vulnerabilities` rewrites its report issue with the same token so the issue stays authored by `agents`, which is how the next run finds it. Forgejo reports a skipped job as `skipped`, which branch protection
 counts as passing, so `review` never skips itself on a pull request that could merge: it fails on
 a draft, whose review runs on the first push after it is marked ready, and on a fork's pull request (advisory: a fork can drop that step from its copy of the workflow), and runs on every push. Jobs work under `/var/cache/forgejo-runner`, which
-systemd mounts `noexec` for a dynamic user's cache directory, so the unit lists it in `ExecPaths`:
+the unit lists in `ExecPaths`, so
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy. The runner is `PartOf`, `BindsTo` and `WantedBy` `forgejo.service`: it kept polling a restarted Forgejo without picking up jobs, so it stops whenever Forgejo leaves the active state, a crash included, and starts and restarts with it; a job running then is lost.
 
@@ -101,8 +101,9 @@ nftables table rejects the same ranges for the `nixbld` group, since a fixed-out
 the daemon for runs in the host's network namespace as a build user, outside the unit, and returns
 what it fetched in its log. That holds for every build on bastion, the workstations' remote builds
 included. No LAN, guest or namespace address and no tailnet peer, bastion's own tailnet address
-included, is reached directly. What jobs still reach is the internet, every loopback port that no
-`fleet.loopbackGuards` entry closes to them, the Nix daemon and any Unix socket the user may open:
+included, is reached directly. The runner runs as a fixed account, not a dynamic one, so the `runner-loopback` table can
+name it: on loopback, jobs reach only DNS and port 443. What jobs still reach is the internet, the
+Nix daemon and any Unix socket the user may open:
 the forge and its API through `git.DOMAIN`, which bastion resolves to loopback, DNS through
 resolved's loopback stub, and through the LAN proxy on `127.0.0.1:443` every app in
 `fleet.web.apps`, those in another namespace and the LAN-only ones included, each behind its own
