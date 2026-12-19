@@ -155,14 +155,6 @@ in
           content = "CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.minuspod-claude-token}";
           restartUnits = [ "podman-minuspod-claude.service" ];
         };
-        secrets.minuspod-claude-token = {
-          key = "agents/claude-token";
-          sopsFile = ../secrets/shared/agents.yaml;
-        };
-        templates."minuspod-claude.env" = {
-          content = "CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.minuspod-claude-token}";
-          restartUnits = [ "podman-minuspod-claude.service" ];
-        };
       };
       fleet = {
         web.apps.podcasts = { inherit port; };
