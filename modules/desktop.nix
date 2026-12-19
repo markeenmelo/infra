@@ -260,9 +260,7 @@ in
           fullAlbumDate
         ]);
         noctalia.settings.theme.templates.user.spicetify = {
-          input_path =
-            pkgs.runCommand "spicetify-noctalia.js" { nativeBuildInputs = [ pkgs.nodejs ]; }
-              ''node --check ${../assets/spicetify-noctalia.js} && cp ${../assets/spicetify-noctalia.js} "$out"'';
+          input_path = ../assets/spicetify-noctalia.js;
           output_path = spotifyColors;
         };
       };

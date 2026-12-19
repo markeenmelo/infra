@@ -7,8 +7,6 @@ stdenvNoCC.mkDerivation {
   version = "0-unstable";
   inherit src;
   postPatch = ''
-    substituteInPlace tailnet/bar.luau \
-      --replace-fail '["running"] = "primary"' '["running"] = "on_surface"'
     substituteInPlace zed-provider/plugin.toml --replace-fail '"zed", "nohup"' '"zeditor", "nohup"'
     substituteInPlace zed-provider/zed_provider.luau \
       --replace-fail 'sqlite3 -separator' 'sqlite3 -readonly -separator' \

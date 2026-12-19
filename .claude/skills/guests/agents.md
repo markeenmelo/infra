@@ -122,9 +122,8 @@ names and request paths included, goes to Anthropic. TypeSafe's skill for writin
 is copied, never the repository's plugin manifest, so an upstream commit cannot add hooks, commands or MCP servers. The
 pin follows release tags; its moves are instructions Claude Code follows, part of the update read.
 
-The fleet ships jaq instead of jq ([home.nix](../../../modules/home.nix)), and the guest puts it on the
-PATH as both `jaq` and `jq`, so an agent that reaches for `jq` gets jaq, which rejects some jq filters
-and gives different results for a few others ([jaq's README](https://github.com/01mf02/jaq)).
+The fleet ships jaq instead of jq ([home.nix](../../../modules/home.nix)); the guest carries both, so
+an agent that reaches for `jq` gets jq itself.
 Python 3 (nixpkgs' `python3`, no extra modules) is on the PATH for the scripts agents write and run.
 
 The [Paseo](https://paseo.sh) daemon (`services.paseo` in agents.nix) runs any of them for its desktop,

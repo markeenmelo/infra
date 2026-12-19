@@ -217,7 +217,7 @@ let
         pkgs.tea
         pkgs.ripgrep
         pkgs.jaq
-        (pkgs.runCommand "jq" { } "mkdir -p $out/bin && ln -s ${lib.getExe pkgs.jaq} $out/bin/jq")
+        pkgs.jq
         pkgs.python3
       ];
       assertions =
