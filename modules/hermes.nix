@@ -105,7 +105,9 @@ let
           ];
         };
         mcpServers = lib.mkMerge [
-          (lib.mapAttrs (_: server: removeAttrs server [ "type" ]) (mcp pkgs).mcpServers)
+          (lib.mapAttrs (_: server: removeAttrs server [ "type" ]) (
+            lib.getAttrs [ "grafana" "searxng" ] (mcp pkgs).mcpServers
+          ))
           {
             sparkyfitness = {
               command = lib.getExe pkgs.mcp-proxy;
@@ -270,15 +272,10 @@ in
           hermes-blackboard-ical-url.key = "hermes/blackboard-ical-url";
           hermes-grafana-token.key = "agents/grafana-token";
           hermes-sparkyfitness-key.key = "agents/sparkyfitness-key";
-          hermes-github-token = {
-            key = "agents/github-token";
-            sopsFile = ../secrets/shared/agents.yaml;
-          };
         };
         templates.hermes-env = {
           content = ''
             GRAFANA_SERVICE_ACCOUNT_TOKEN=${config.sops.placeholder.hermes-grafana-token}
-            GITHUB_PERSONAL_ACCESS_TOKEN=${config.sops.placeholder.hermes-github-token}
             SPARKYFITNESS_API_KEY=${config.sops.placeholder.hermes-sparkyfitness-key}
             BAIKAL_PASSWORD=${config.sops.placeholder.hermes-caldav-token}
             CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.hermes-claude-token}

@@ -361,6 +361,9 @@ in
           ./agents.nix
           ./_microvm-guest.nix
           ./rex.nix
+          ./claude.nix
+          ./_mcp.nix
+          ./ponytail.nix
           ./_agent-keys.nix
           ./_operator-key.nix
         ]

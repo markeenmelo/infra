@@ -11,8 +11,10 @@ tailnet address in its hosts file. That port is the LAN proxy, which routes by h
 sign-in page of every app it serves, and ntfy's `alerts` topic, which needs none, as the agents guest does
 ([agents.md](agents.md)). Through the edge, its internet access reaches every public app as well. Its key is `hermes/tailscale-auth-key` in
 `secrets/hosts/bastion.yaml`, moved from the `enrollment_keys` output like the agents guest's and read only while
-`state.img` holds no login. Its images sit beside the agents guest's on `apps/agents`, neither snapshotted nor
-backed up, so its memory, sessions and sign-ins are lost with `state.img`.
+`state.img` holds no login. Its images sit beside the agents guest's on `apps/agents`, which is not
+snapshotted between backups; the nightly restic runs ([backups](../backups/SKILL.md)) take `state.img` from their
+own snapshot while the guest runs, as after a power cut, with its memory, sessions, sign-ins and tailnet node, and
+leave the agents guest out.
 
 ## Web UI and the mobile app
 
@@ -26,7 +28,7 @@ port. The Webapp trusts bastion's tap address for forwarded headers and accepts 
 
 ## Tools
 
-The MCP servers are the agents' ([_mcp.nix](../../../modules/_mcp.nix), [agents.md](agents.md)) plus SparkyFitness,
+The MCP servers are Grafana and SearXNG from the agents' ([_mcp.nix](../../../modules/_mcp.nix), [agents.md](agents.md)) plus SparkyFitness,
 which only Hermes gets: `mcp-proxy` sends `agents/sparkyfitness-key`, a full-access API key of the operator's
 account, so Hermes can log, edit and delete its entries and goals, and so can a prompt injected through anything
 it reads; that health data goes to the model's provider.
@@ -70,7 +72,7 @@ account.
 
 ## Credentials
 
-Bastion renders `hermes-env` from the agents' Grafana token, SparkyFitness key, GitHub token and Claude token
+Bastion renders `hermes-env` from the agents' Grafana token, SparkyFitness key and Claude token
 (as `CLAUDE_CODE_OAUTH_TOKEN`, below) and from
 `hermes/caldav-token`, an OpenCloud app token of `marcos`, which OpenCloud accepts on every route: whatever
 holds it can read, change and delete that account's files, contacts and shares as well as its calendars. Bastion copies the file into the secrets share as root's; the

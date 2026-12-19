@@ -32,6 +32,7 @@
         "/srv/nixflix-state"
         "/srv/forgejo"
         "/srv/forgejo/repositories"
+        config.microvm.stateDir
       ];
       datasets = map (root: config.fileSystems.${root}.device) roots;
       inSnapshot =
@@ -128,6 +129,7 @@
           (inSnapshot name "/srv/immich" "/srv/immich/library/encoded-video")
           (inSnapshot name "/srv" "/srv/minuspod/podcasts/*/episodes")
           (inSnapshot name "/srv" "/srv/minuspod/.cache")
+          (inSnapshot name config.microvm.stateDir "${config.microvm.stateDir}/agents")
         ]
         ++ persisted name;
         extraBackupArgs = [ "--retry-lock 30m" ];

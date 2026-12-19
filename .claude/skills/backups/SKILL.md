@@ -14,7 +14,8 @@ dataset is consistent and no app stops. The dumps finish before the snapshots, s
 (an Immich upload) can leave its database and files a moment apart; Immich's own repair jobs
 reconcile that after a restore. Every path the install carries (`fleet.carry`: the SSH host key,
 the sops age key, `/persist/zfs`, sbctl, the tailnet nodes) stays out, so a restore does not bring
-back a host's keys.
+back a host's keys. The hermes guest's `state.img` is the exception: it holds that guest's tailnet node and
+sign-ins, and it is copied while the guest runs, so it restores as after a power cut, and only with the guest stopped.
 
 The repositories open with `backups/restic-password`. bastion reaches pCloud directly with
 `backups/rclone-pcloud`, a full rclone config, so a compromised bastion can delete the off-site

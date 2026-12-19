@@ -24,7 +24,7 @@ store's database with.
 
 The guest's Nix store is a read-only image built with bastion, under a writable overlay, so
 `nix build` works inside. `/var/lib/microvms` is the dataset `apps/agents`
-([data.nix](../../../modules/hosts/bastion/data.nix)), neither snapshotted nor backed up: work
+([data.nix](../../../modules/hosts/bastion/data.nix)); the backups take only the hermes guest from it, so nothing of this guest is kept: work
 that matters is pushed. Three images live there: `store.img` (the overlay, deleted before every
 start because the guest's Nix database starts empty), `state.img` (`/var/lib`: the tailnet node, the accounts userborn makes under `/var/lib/accounts`,
 the SSH host key) and `home.img` (`/home`). The root is memory and is lost on restart; builds write their temporary files to the store overlay's disk instead, are capped in CPU and memory and are the OOM killer's first choice, so a large build fails rather than the agents ([agents.nix](../../../modules/agents.nix)). Evaluating
