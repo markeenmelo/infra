@@ -172,25 +172,9 @@ No other families: nixpkgs' default font set (CJK, Unifont, Liberation and the r
   to Papirus icons in the store and inherit Papirus-Dark or Papirus for everything else.
   [noctalia.nix](../../../modules/noctalia.nix) uses the same match for qtct and the GTK
   icon name in dconf. Bar and status glyphs stay Nerd Font.
-- **Wallpaper:** [wallpaper.jpg](../../../assets/wallpaper.jpg) is the greeter and desktop default.
-  Pick a theme with `Mod + Ctrl + Space`. For built-in, community and custom palettes,
-  [noctalia.nix](../../../modules/noctalia.nix) matches the primary accent and light or dark mode
-  to two images in `~/Pictures/wallpapers`. Keep the subject inside both the horizontal
-  center strip on the Odyssey and the narrower center crop on the laptop. The same image fills
-  all outputs. The user timer alternates the pair every 30 minutes. Changing palettes picks a
-  different image even when two palettes share a pair. Wallpaper-generated palettes keep their
-  source image.
-  The accent template hook catches mode changes. The `colors_changed` hook also catches palette
-  changes that leave the rendered accent unchanged. Both and the timer share a lock and remember
-  the last selection under `~/.cache/noctalia`.
-  Picking a default outside the pair pauses rotation. Changing palettes resumes it.
-  Switching light or dark mode also resumes it for picks inside `~/Pictures/wallpapers`.
-  A manual default outside that directory survives a mode switch.
-  Per-monitor overrides alone do not change the default and a global rotation replaces them.
-  Home Manager links the individual files in that one directory. A missing default from an old
-  folder is replaced by the active pair, or by the mountains for a wallpaper-generated palette.
-  The `omarchy-backgrounds` pin is frozen. After `nix run .#tack -- update omarchy-backgrounds`,
-  check the curated filenames and framing again.
+- **Wallpaper:** [wallpaper.jpg](../../../assets/wallpaper.jpg) is the greeter and desktop default
+  ([noctalia.nix](../../../modules/noctalia.nix)), the same image on every output. Another one picked
+  in the wallpaper panel (`Mod + Ctrl + Space`) stays until the next pick.
 - **Lock screen:** a tinted, blurred wallpaper, with time and date in the upper left of each configured Umbriel output. Noctalia places the login box.
 
 ## Toolkits and sound

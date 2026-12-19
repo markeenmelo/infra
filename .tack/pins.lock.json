@@ -24,7 +24,6 @@
     "noctalia-shaders": "github:noctalia-dev/community-umbriel-shaders",
     "noctalia-templates": "github:noctalia-dev/community-templates",
     "nvf": "github:NotAShelf/nvf",
-    "omarchy-backgrounds": "github:omacom/omarchy-themes-backgrounds",
     "paseo": "github:getpaseo/paseo",
     "paseo-kit": "github:a31521424/paseo-kit",
     "ponytail": "github:DietrichGebert/ponytail",
@@ -315,19 +314,6 @@
     "public": true,
     "tag": "v26.07",
     "version": "26.07"
-  },
-  "omarchy-backgrounds": {
-    "type": "github",
-    "owner": "omacom",
-    "repo": "omarchy-themes-backgrounds",
-    "rev": "9296ce85bd77913e15ec20176d72e6d57d698295",
-    "narHash": "sha256-L21F5bg6/A1Fjy1yEtdoakQRO3EXQ7zpgr0lPMR8LNg=",
-    "lastModified": 1796135485,
-    "archive": {
-      "hash": "sha256-P/REx1uG6TBZEr9iEEyPI1BxYkDjarxvptYCgmLU1HM=",
-      "outHash": "sha256-ucMfQvYKmlpL0DohjqbHFOCvEuEEkU7RrtMDn7TV5Pc="
-    },
-    "public": true
   },
   "paseo": {
     "type": "github",
