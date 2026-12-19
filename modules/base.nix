@@ -1,18 +1,4 @@
-_:
-let
-  common = {
-    nix.settings = {
-      experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
-      connect-timeout = 2;
-      download-attempts = 2;
-      fallback = true;
-    };
-  };
-in
-{
+_: {
   flake.modules.nixos.base =
     {
       config,
@@ -20,10 +6,16 @@ in
       ...
     }:
     {
-      imports = [ common ];
       nix = {
         channel.enable = false;
         settings = {
+          experimental-features = [
+            "nix-command"
+            "flakes"
+          ];
+          connect-timeout = 2;
+          download-attempts = 2;
+          fallback = true;
           allowed-users = [ "@wheel" ];
           auto-optimise-store = true;
         };

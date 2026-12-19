@@ -38,7 +38,7 @@ cannot reach bastion's store. A build key is a trusted user on bastion, and what
 and served to every workstation, so a stolen build key is root on bastion without the deploy key's
 Bitwarden prompt. That is accepted: Nix refuses remote builds from an untrusted user
 (`you are not privileged to build input-addressed derivations`), and the key is readable only by root on
-an admin client. `cache-client` and `remote-builds` read bastion's niks3 cache, so a cleaned store refills
+an admin client. `niks3-cache` and `remote-builds` read bastion's niks3 cache, so a cleaned store refills
 from bastion instead of rebuilding.
 Bastion's daemon runs every remote build, the agents guest's store image and CI under one CPU share, one
 memory cap and one pool of build users, so only `max-jobs` builds run at once across all clients

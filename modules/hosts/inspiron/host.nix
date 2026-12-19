@@ -10,7 +10,7 @@
     module = {
       imports = with config.flake.modules.nixos; [
         kid-desktop
-        cache-client
+        niks3-cache
         secure-boot
         fwupd
         telemetry

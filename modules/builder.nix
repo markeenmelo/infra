@@ -14,7 +14,36 @@ let
     thinkpad = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEDFHuli2Hq2SXHpI0ssAe+F/No0lEGfGXnh/0F3hEsf";
     beast = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGCsa2+ytntO4vN0twxqwH4jcygfniekz6Ydwbl6JtYb";
   };
-  remoteBuilds =
+in
+{
+  config.flake.modules.nixos.builder = {
+    imports = [
+      niks3-cache
+      niks3-upload
+    ];
+    services.openssh.settings.AllowUsers = [ "nix-ssh" ];
+    nix = {
+      sshServe = {
+        enable = true;
+        protocol = "ssh-ng";
+        write = true;
+        trusted = true;
+        keys = lib.mapAttrsToList (
+          name: key: ''restrict,from="${hosts.${name}.tailnetAddress}" ${key}''
+        ) builderKeys;
+      };
+      gc = {
+        dates = "10:00 UTC";
+        persistent = false;
+      };
+      settings = {
+        min-free = 20 * 1024 * 1024 * 1024;
+        max-free = 40 * 1024 * 1024 * 1024;
+      };
+    };
+  };
+
+  config.flake.modules.nixos.remote-builds =
     { config, lib, ... }:
     {
       imports = [ niks3-cache ];
@@ -33,6 +62,7 @@ let
         distributedBuilds = true;
         settings = {
           builders-use-substitutes = true;
+          max-jobs = 0;
         };
         buildMachines = lib.mapAttrsToList (name: builder: {
           hostName = hosts.${name}.tailnetAddress;
@@ -52,42 +82,4 @@ let
         }) builders;
       };
     };
-  buildHost = _: {
-    imports = [
-      niks3-cache
-      niks3-upload
-    ];
-    nix.sshServe = {
-      enable = true;
-      protocol = "ssh-ng";
-      write = true;
-      trusted = true;
-      keys = lib.mapAttrsToList (
-        name: key: ''restrict,from="${hosts.${name}.tailnetAddress}" ${key}''
-      ) builderKeys;
-    };
-    services.openssh.settings.AllowUsers = [ "nix-ssh" ];
-  };
-in
-{
-  config.flake.modules.nixos.builder = {
-    imports = [ buildHost ];
-    nix = {
-      gc = {
-        dates = "10:00 UTC";
-        persistent = false;
-      };
-      settings = {
-        min-free = 20 * 1024 * 1024 * 1024;
-        max-free = 40 * 1024 * 1024 * 1024;
-      };
-    };
-  };
-
-  config.flake.modules.nixos.cache-client = niks3-cache;
-
-  config.flake.modules.nixos.remote-builds = {
-    imports = [ remoteBuilds ];
-    nix.settings.max-jobs = 0;
-  };
 }
