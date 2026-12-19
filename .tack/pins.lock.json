@@ -67,12 +67,12 @@
     "type": "github",
     "owner": "anthropics",
     "repo": "claude-plugins-official",
-    "rev": "03ee161f621d745fa84a4b88e935cebdbf446fd3",
-    "narHash": "sha256-IYhim1zZ51UyX1V6xh3IO+0Sb1Tnh3kYG3VgPkxyTWY=",
-    "lastModified": 1797442515,
+    "rev": "c9308d8f85c0dd11919e9c9620743e5246980241",
+    "narHash": "sha256-URuxIAZKCaFV7MkCvO2aEQgp2JZGwfwFx2S6+on+L1Y=",
+    "lastModified": 1797625748,
     "archive": {
-      "hash": "sha256-4uyer+asQDQP26vx2zk2FLaBt03JBZe1Ef5bZvfNOAI=",
-      "outHash": "sha256-8tIh+5bNd53BaEwnhw6ZJFTsZM5dtinnTWvEuvPiO1I="
+      "hash": "sha256-XAwECe3XFvxjZtlsgdBdN63eqCDivkqdUtGJ1PFEgvc=",
+      "outHash": "sha256-T7FBmRNy5FqxUbeBr/eO4zo44sPb3rcM2R1vC8zdyg4="
     },
     "public": true
   },
@@ -155,19 +155,19 @@
   },
   "helium": {
     "type": "fixed",
-    "url": "https://github.com/imputnet/helium-linux/releases/download/0.23.3.1/helium-0.23.3.1-x86_64.AppImage",
-    "sha256": "sha256-2Xxfcx017x7F1S7w1cErx8FFkMgvWcKZdZG8EKZOt7Q=",
+    "url": "https://github.com/imputnet/helium-linux/releases/download/0.23.4.1/helium-0.23.4.1-x86_64.AppImage",
+    "sha256": "sha256-6ZR36v3U5pecXNxpZRzKapBGi9h7g8PgeKO6KVoDaZs=",
     "unpack": "file",
-    "tag": "0.23.3.1",
-    "version": "0.23.3.1"
+    "tag": "0.23.4.1",
+    "version": "0.23.4.1"
   },
   "hermes-agent": {
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "364f6582025d4c9c85690e1030924699f175b02d",
-    "narHash": "sha256-xIsPgLsek3ENd3+cc/o81KDv131vQP8DZAQv9eHuoTA=",
-    "lastModified": 1797570519,
+    "rev": "db233300833e0a3db4927e59171af5df15e2b3fd",
+    "narHash": "sha256-HStTK2ZH3GY5dp8CuVSEqV427+bBEzz8XF5EeIWQ8iA=",
+    "lastModified": 1797643095,
     "public": true
   },
   "hermes-baikal": {
@@ -202,9 +202,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
-    "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
-    "lastModified": 1797414674,
+    "rev": "6249d08823f93dc35cb6fdfaeab58acce9de216a",
+    "narHash": "sha256-c9rrvbLgGgexQwot/5DPVymKy+qTZk0YuGo+g38OV9I=",
+    "lastModified": 1797631142,
     "public": true
   },
   "import-tree": {
@@ -241,9 +241,9 @@
     "type": "github",
     "owner": "microvm-nix",
     "repo": "microvm.nix",
-    "rev": "c6b40aba8af7524390a4010e403786e6215ac9e6",
-    "narHash": "sha256-z6iS3gawT+X1deq0xGuvsC/CPSCrfWxQ0pFCUDlQHuU=",
-    "lastModified": 1797352853,
+    "rev": "030f2256cafaefee7b3545829b563a4ac86244dc",
+    "narHash": "sha256-H2MTAnCg0ecyRrriZ/UvtreedaiS6qh+MiV72o62284=",
+    "lastModified": 1797609489,
     "public": true
   },
   "niks3": {
@@ -570,9 +570,9 @@
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "39d32b6d85a017ded83395cf74b350c4589cdf1b",
-    "narHash": "sha256-orxftB6R2Y8RGMtcNyvl6rDz81o6MlTXODvMnaL+CqM=",
-    "lastModified": 1797556629,
+    "rev": "2e27449e3ca1550adde849956ac91284d6c13a1b",
+    "narHash": "sha256-N9EsT9fDfc4i9XtcPgtedXXsgvvCHXayUJEZDqlxlEQ=",
+    "lastModified": 1797605202,
     "public": true
   },
   "zen-theme-store": {
