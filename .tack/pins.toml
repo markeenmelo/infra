@@ -208,5 +208,5 @@ tag = "v{version}"
 
 [inputs.hermes-official-plugins]
 # shortcut: upstream has no tags, so this is a fixed rev that hermes.nix asserts equals the hermes-agent catalog's; follow a tag if upstream starts tagging
-url = "github:NousResearch/hermes-official-plugins?rev=b9edfe2e231aa896917703dc7c968cf51a7ac322"
+url = "github:NousResearch/hermes-official-plugins?rev=104633dfa7e0f3a8e9fe20462ddc7dd3f16c0060"
 type = "fetch"

@@ -11,7 +11,7 @@
     "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage",
     "hermes-agent": "github:NousResearch/hermes-agent",
     "hermes-baikal": "github:tedlefter/hermes-baikal",
-    "hermes-official-plugins": "github:NousResearch/hermes-official-plugins?rev=b9edfe2e231aa896917703dc7c968cf51a7ac322",
+    "hermes-official-plugins": "github:NousResearch/hermes-official-plugins?rev=104633dfa7e0f3a8e9fe20462ddc7dd3f16c0060",
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
@@ -148,9 +148,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "db233300833e0a3db4927e59171af5df15e2b3fd",
-    "narHash": "sha256-HStTK2ZH3GY5dp8CuVSEqV427+bBEzz8XF5EeIWQ8iA=",
-    "lastModified": 1797643095,
+    "rev": "ed4f0e502b7bd81fc336b909868b1aa76098d07b",
+    "narHash": "sha256-MUKcOQMKM5BesqSY+j3zW7Vn2kOgy3Q6RoJWeoI75k4=",
+    "lastModified": 1797683656,
     "public": true
   },
   "hermes-baikal": {
@@ -172,12 +172,12 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-official-plugins",
-    "rev": "b9edfe2e231aa896917703dc7c968cf51a7ac322",
-    "narHash": "sha256-ZLeG7vCARJj4WED2fgToGDdSEQ38zdMjXG7BaJ1vnAg=",
-    "lastModified": 1797128680,
+    "rev": "104633dfa7e0f3a8e9fe20462ddc7dd3f16c0060",
+    "narHash": "sha256-WxZpnCg/JB0vYRdTt9ApMKxvHQ6d4g6FyDLwe2CIXk8=",
+    "lastModified": 1797664317,
     "archive": {
-      "hash": "sha256-ijLsVh366mGroU94mzsolPlCeDd3snS1jF9efhlbVbQ=",
-      "outHash": "sha256-p8P1nBhCREGOXyvcF/o4qBFEE7oow2oE82Lr8weRGfg="
+      "hash": "sha256-kCy0ffzVBlJ+VtFOTWnSMj7pDV2SUPwt65/B6GvGyv0=",
+      "outHash": "sha256-4Ou9BAKbB8jptdx8O1uszH3uOqWtVR6yPMO9l7kixig="
     },
     "public": true
   },
@@ -248,12 +248,12 @@
     "type": "github",
     "owner": "Infinidoge",
     "repo": "nix-minecraft",
-    "rev": "7f650b0abd7be36eeee3351e9b6737e982a0615a",
-    "narHash": "sha256-J/EsVbr2hJtXeGSdgayG2XBUaSf4vYfZcl+h92ATVxg=",
-    "lastModified": 1797569756,
+    "rev": "7696b3bb7beb5c19386679811cd1a318a62fac39",
+    "narHash": "sha256-S8yjC8WbtQ7WjpmK/CESab7bcPfTArRPh5tThv2RN00=",
+    "lastModified": 1797655726,
     "archive": {
-      "hash": "sha256-n2xxhXL0vgyCpkdTmahlnvVvEWx8o2X3PhoS537ki3g=",
-      "outHash": "sha256-bafH1/hoaTh0VbjtLdNtuq0aAmBeZp9ymBLqAz5JXV0="
+      "hash": "sha256-RrhnPF1tuBkOm14cUbXQEw7RwwsIK94OP14DoTAU+Fo=",
+      "outHash": "sha256-E+QSlipIQo0Jm+eG65DgFvRn7vHc8/YUByoFgRPnGXk="
     },
     "public": true
   },
@@ -445,9 +445,9 @@
     "type": "github",
     "owner": "Gerg-L",
     "repo": "spicetify-nix",
-    "rev": "3f1de6e16cf7dced099c9d011cd1f00e4ce5eb4a",
-    "narHash": "sha256-xux4PnqXHsPaSGIo/3b+VozEPooAhzmcZc783TJl9wg=",
-    "lastModified": 1797276068,
+    "rev": "ae2bd073ff77af37f751f4e291d4af0efc7d6939",
+    "narHash": "sha256-bxygHuy27V0yWPBJocs1wbrAou3EOeuFejYqYveQALk=",
+    "lastModified": 1797651034,
     "public": true
   },
   "typesafe-skills": {
@@ -509,9 +509,9 @@
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "2e27449e3ca1550adde849956ac91284d6c13a1b",
-    "narHash": "sha256-N9EsT9fDfc4i9XtcPgtedXXsgvvCHXayUJEZDqlxlEQ=",
-    "lastModified": 1797605202,
+    "rev": "1c7bcb5438d054a4b617b4ec66243a1f74fa1b20",
+    "narHash": "sha256-mJpY8usW1BSEApaM87T8qPTCXXkeQBxUvCUh9eKEnhg=",
+    "lastModified": 1797653390,
     "public": true
   },
   "zen-theme-store": {
