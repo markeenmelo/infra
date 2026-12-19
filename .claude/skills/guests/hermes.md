@@ -77,7 +77,7 @@ the Claude token as `CLAUDE_CODE_OAUTH_TOKEN`, below) and from
 `hermes/caldav-token`, an OpenCloud app token of `marcos`, which OpenCloud accepts on every route: whatever
 holds it can read, change and delete that account's files, contacts and shares as well as its calendars. Bastion copies the file into the secrets share as root's; the
 gateway reads it as its environment, which MCP servers and plugins take their `${VAR}` values from, and a changed
-secret restarts the guest. Revoking one of the shared tokens cuts the agents guest off too. To create or replace
+secret restarts the guest. Revoking one of the shared tokens other than the Claude token cuts the agents guest off too. To create or replace
 the app token, create one in OpenCloud's settings and store it:
 
 ```sh
@@ -104,7 +104,7 @@ draw on the same plan as the agents guest, JobOps and the forge's reviewer, at u
 about 250 MB each. Hermes's built-in `anthropic` provider reads the same variable: picking it instead bills the
 account's extra usage, not the plan. The token sits in the gateway's environment beside the others, and Hermes passes it on
 to the agent's shell on purpose, so the agent can run any Claude Code, tools included, on the plan, and what it reads can
-steer it into leaking the token. Revoking it cuts off the agents guest, JobOps and the reviewer too. Hermes
+steer it into leaking the token. Revoking it cuts off JobOps and the reviewer too; the agents guest signs in on its own session. Hermes
 imports a provider plugin from `plugins/model-providers/` without `plugins.enabled`, through a copy it moves into
 place, which fails on a read-only store tree, so the gateway's `preStart` copies this one there writable at each start
 rather than `extraPlugins` linking it. It is

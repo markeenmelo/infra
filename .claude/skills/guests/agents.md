@@ -192,14 +192,16 @@ the tailnet's WireGuard.
 ## Credentials
 
 Whatever the guest holds, an injected prompt can use or leak. Bastion decrypts the Paseo password,
-the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), the Claude token, pi's three provider keys, the TypeSafe key and the GitHub token (from `secrets/shared/agents.yaml`) into the same read-only share as the tailnet key, owned by uid 1000,
+the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), pi's three provider keys, the TypeSafe key and the GitHub token (from `secrets/shared/agents.yaml`) into the same read-only share as the tailnet key, owned by uid 1000,
 the uid of `marcos` in the guest and on bastion ([agents.nix](../../../modules/agents.nix) pins both), and every shell in the guest exports them; a changed token
 restarts the guest, through `agents-restart`.
 
-- `agents/claude-token`: the token from `claude setup-token`, exported
-  as `CLAUDE_CODE_OAUTH_TOKEN`. It makes model requests only. `/login` instead would hand the
-  guest Remote Control and the account's connectors. JobOps on bastion and the hermes guest run Claude Code on the same token
-  ([jobops](../services/jobops.md), [hermes](hermes.md#credentials)).
+- Claude Code: the operator signs in once over SSH (`claude`, then `/login`); the session lands in
+  `~/.claude` on `home.img` and survives restarts. Unlike a `claude setup-token` token it carries
+  Remote Control and the account's connectors, and is revoked from the account's settings.
+  `agents/claude-token` stays out of the guest: bastion decrypts it only for JobOps, the hermes
+  guest and the reviewer's Actions secret ([jobops](../services/jobops.md),
+  [hermes](hermes.md#credentials), [forgejo](../services/forgejo.md)).
 - `agents/{zai,kimi,minimax}-api-key`: pi's keys for the Z.ai Coding Plan, Kimi For Coding and
   MiniMax, exported as `ZAI_API_KEY`, `KIMI_API_KEY` and `MINIMAX_API_KEY`, which pi's built-in
   `zai`, `kimi-coding` and `minimax` providers read. A `/login` credential pi stored in

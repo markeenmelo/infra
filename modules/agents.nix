@@ -517,7 +517,11 @@ in
       sops.secrets = lib.mkMerge [
         {
           agents-tailscale-auth-key.key = "agents/tailscale-auth-key";
-          agents-claude-token.restartUnits = [ "forgejo-config.timer" ];
+          agents-claude-token = {
+            key = "agents/claude-token";
+            sopsFile = ../secrets/shared/agents.yaml;
+            restartUnits = [ "forgejo-config.timer" ];
+          };
           agents-forgejo-token.restartUnits = [ "forgejo-config.timer" ];
         }
         (lib.listToAttrs (

@@ -37,8 +37,8 @@ their consumers (`grep -rn sopsFile modules` finds the shared files' readers).
   so neither holds the hash that opens sudo elsewhere.
 - `shared/agents.yaml`: the hosted model credentials of the agents guest, and its scope-less
   GitHub token, which reads public repositories alone
-  ([guests: agents](../guests/agents.md#credentials)); JobOps on bastion and the hermes guest read its Claude token too
-  ([jobops](../services/jobops.md), [hermes](../guests/hermes.md#credentials)).
+  ([guests: agents](../guests/agents.md#credentials)); its Claude token goes to JobOps on bastion, the hermes guest and the reviewer's
+  Actions secret, not to the agents guest ([jobops](../services/jobops.md), [hermes](../guests/hermes.md#credentials)).
 - `shared/github.yaml`: the workstations' `nix-access-tokens` line
   ([github-token.nix](../../../modules/github-token.nix)); the agent guest does not hold it.
 - `shared/crowdsec.yaml`: the edge bouncer's read-only key ([proxy skill](../proxy/SKILL.md)).

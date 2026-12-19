@@ -41,7 +41,7 @@ operator's choice not taken.
 
 Its model provider defaults to the bundled Claude Code CLI (`LLM_PROVIDER=claude_cli`, a default
 only: the provider its settings store in `jobs.db`, from onboarding or the UI, wins), on the
-subscription token the agents guest uses ([guests: agents](../guests/agents.md#credentials)): bastion
+subscription token the hermes guest and the CI reviewer use: bastion
 decrypts `agents/claude-token` from `secrets/shared/agents.yaml` into a `sops.templates` file that
 podman reads as the container's env file, `CLAUDE_CODE_OAUTH_TOKEN`, and a changed token restarts
 it. The token makes model requests only, but every process in the container can read it. JobOps
@@ -56,9 +56,9 @@ its `StructuredOutput` tool. The list holds bare names only: by Claude Code's ch
 unknown tool name only warns, which holds for the version the image comment names (read from
 the `CLAUDE_CLI_VERSION` the image's build history records for its `npm install`). `update` holds a release that moves that version until the list is read against it; it reads
 nothing else, so a release that starts the CLI another way shows only in the tool-list check after
-deploying, which every deploy of a new image reruns. A leak would reach the agents guest and the CI reviewer, which hold the same token, as the
+deploying, which every deploy of a new image reruns. A leak would reach the hermes guest and the CI reviewer, which hold the same token, as the
 operator chose over a JobOps-only `claude setup-token`. Its use counts against the same
-subscription limits as the agents and the reviewer. Gmail tracking and search settings are set in
+subscription limits as the agents, Hermes and the reviewer. Gmail tracking and search settings are set in
 its UI and kept in its SQLite database.
 
 Its data (`jobs.db` and the generated PDFs) is `/srv/jobops`, on the `/srv` backup root

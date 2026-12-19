@@ -21,12 +21,15 @@ let
   uiPort = 9120;
   hermesId = 1100;
   operatorKey = import ./_operator-key.nix;
-  providerKeys = lib.getAttrs [
-    "claude-token"
-    "zai-api-key"
-    "kimi-api-key"
-    "minimax-api-key"
-  ] (import ./_agent-keys.nix);
+  providerKeys =
+    lib.getAttrs [
+      "zai-api-key"
+      "kimi-api-key"
+      "minimax-api-key"
+    ] (import ./_agent-keys.nix)
+    // {
+      claude-token = "CLAUDE_CODE_OAUTH_TOKEN";
+    };
 
   guest =
     {
