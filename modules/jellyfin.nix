@@ -190,6 +190,7 @@ in
       fleet = {
         web.apps.jellyfin = {
           inherit port;
+          localClients = [ "root" ] ++ lib.optional config.nixflix.seerr.enable config.nixflix.seerr.user;
           denied = [
             "path_regexp ${api}(Backup|Devices|Plugins|Packages|Repositories|Environment|ScheduledTasks|Startup|Auth/Keys|Library/(VirtualFolders|Refresh)|LiveTv/(TunerHosts|ListingProviders)|Items/(RemoteSearch/Apply|[^/]+/(Refresh|ContentType|RemoteImages/Download))|Videos/(MergeVersions|[^/]+/AlternateSources)|Library/(Media|Movies|Series)/(Added|Updated)|System/(ActivityLog|Configuration|Restart|Shutdown|Logs)|Users/(New|Password|Policy|[^/]+/(Policy|Password))|sso/((OID|SAML)/((Add|Del)/|(Get|States)/?$)|Unregister/))"
             "path_regexp ${api}Users/(AuthenticateByName|[^/]+/Authenticate)/?$"

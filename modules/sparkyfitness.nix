@@ -161,10 +161,7 @@ in
       fleet = {
         web.apps.fitness.port = frontendPort;
         loopbackGuards.sparkyfitness = {
-          ports = [
-            port
-            frontendPort
-          ];
+          ports = [ port ];
           users = [ config.services.caddy.user ];
         };
         oidc.clients.sparkyfitness = {

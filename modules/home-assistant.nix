@@ -35,10 +35,6 @@ in
       ];
       fleet = {
         web.apps.home = { inherit port; };
-        loopbackGuards.home-assistant = {
-          ports = [ port ];
-          users = [ config.services.caddy.user ];
-        };
       };
     };
 }

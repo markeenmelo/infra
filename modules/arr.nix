@@ -397,7 +397,10 @@ let
             inherit (config.nixflix.usenetClients.sabnzbd.settings.misc) port;
             address = namespaceAddress;
           };
-          seerr = { inherit (config.nixflix.seerr) port; };
+          seerr = {
+            inherit (config.nixflix.seerr) port;
+            localClients = [ "root" ];
+          };
         }
       ];
       fleet.oidc.clients = lib.genAttrs seerrApps (name: {

@@ -97,7 +97,8 @@ guest's `agents` account included, so an injected prompt in the guest reaches ba
 the guest's own firewall. [forgejo-runner.nix](../../../modules/forgejo-runner.nix) keeps its jobs to loopback and public IPv4
 addresses, with no IPv6 but `::1`, on both paths a job has to the network: the unit's
 `IPAddressAllow` and `IPAddressDeny` cover every process the runner starts, and the `build-egress`
-nftables table rejects the same ranges for the `nixbld` group, since a fixed-output build a job asks
+nftables table in [builder.nix](../../../modules/builder.nix) rejects the same ranges for the `nixbld`
+group and, on loopback, everything but DNS and Caddy's 443, since a fixed-output build a job asks
 the daemon for runs in the host's network namespace as a build user, outside the unit, and returns
 what it fetched in its log. That holds for every build on bastion, the workstations' remote builds
 included. No LAN, guest or namespace address and no tailnet peer, bastion's own tailnet address

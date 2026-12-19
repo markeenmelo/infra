@@ -59,10 +59,6 @@ in
       ];
       fleet = {
         web.apps.recipes = { inherit port; };
-        loopbackGuards.mealie = {
-          ports = [ port ];
-          users = [ config.services.caddy.user ];
-        };
         oidc.clients.mealie = {
           client_name = "Mealie";
           token_endpoint_auth_method = "client_secret_basic";

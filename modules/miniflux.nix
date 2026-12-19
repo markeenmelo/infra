@@ -153,7 +153,11 @@ in
         };
       };
       fleet = {
-        web.apps.news = { inherit port; };
+        web.apps.news = {
+          inherit port;
+          # shortcut: miniflux and its feed import run as dynamic users the guard cannot name, so its login alone guards the port; guard it once both run as a fixed account
+          localClients = null;
+        };
         oidc.clients.miniflux = {
           client_name = "Miniflux";
           token_endpoint_auth_method = "client_secret_basic";

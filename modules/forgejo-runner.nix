@@ -29,6 +29,12 @@ in
         ];
       };
       nix.settings.allowed-users = [ unit ];
+      assertions = [
+        {
+          assertion = config.networking.nftables.tables ? build-egress;
+          message = "forgejo-runner: the fixed-output builds its jobs ask for are confined by builder.nix's build-egress table; import builder on this host.";
+        }
+      ];
       users.users.${unit} = {
         isSystemUser = true;
         group = unit;
@@ -116,16 +122,6 @@ in
           IPAddressAllow = "localhost";
           IPAddressDeny = private ++ [ "::/0" ];
         };
-      };
-      networking.nftables.tables.build-egress = {
-        family = "inet";
-        content = ''
-          chain output {
-            type filter hook output priority -150; policy accept;
-            meta skgid ${toString config.users.groups.nixbld.gid} ip daddr { ${lib.concatStringsSep ", " private} } reject
-            meta skgid ${toString config.users.groups.nixbld.gid} meta nfproto ipv6 ip6 daddr != ::1 reject
-          }
-        '';
       };
     };
 }

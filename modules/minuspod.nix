@@ -120,6 +120,7 @@ in
         content =
           let
             wrapper = "meta skuid ${toString claudeUidBase}-${toString (claudeUidBase + 65535)}";
+            app = "meta skuid ${toString uid}";
           in
           ''
             chain output {
@@ -129,6 +130,10 @@ in
               ${wrapper} ip daddr { 160.79.104.0/23, 153.61.224.0/22 } tcp dport 443 accept
               ${wrapper} ip6 daddr 2607:6bc0::/48 tcp dport 443 accept
               ${wrapper} reject
+              ${app} oifname "lo" ct state established,related accept
+              ${app} oifname "lo" ip daddr 127.0.0.53 meta l4proto { tcp, udp } th dport 53 accept
+              ${app} oifname "lo" tcp dport ${toString claudeApiPort} accept
+              ${app} oifname "lo" reject
             }
           '';
       };
@@ -156,13 +161,9 @@ in
         };
       };
       fleet = {
-        web.apps.podcasts = { inherit port; };
-        loopbackGuards.minuspod = {
-          ports = [ port ];
-          users = [
-            config.services.caddy.user
-            "root"
-          ];
+        web.apps.podcasts = {
+          inherit port;
+          localClients = [ "root" ];
         };
         loopbackGuards.minuspod-claude = {
           ports = [ claudePort ];

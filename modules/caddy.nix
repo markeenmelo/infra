@@ -81,6 +81,11 @@ in
                 default = false;
                 description = "Whether the app's own pages may use the camera and microphone, which the default Permissions-Policy denies.";
               };
+              localClients = lib.mkOption {
+                type = lib.types.nullOr (lib.types.listOf lib.types.str);
+                default = [ ];
+                description = "Accounts besides Caddy whose processes may connect to an app on `127.0.0.1`: its port gets a loopback guard admitting Caddy and these. `null` leaves the port unguarded, for an app whose login guards every route or whose clients have no fixed account.";
+              };
             };
           }
         );
@@ -148,13 +153,31 @@ in
         }
       ];
       fleet.scrapeTargets.caddy = 19290;
-      fleet.loopbackGuards.caddy-admin = {
-        ports = [ 2019 ];
-        users = [
-          "root"
-          config.services.caddy.user
-        ];
-      };
+      fleet.loopbackGuards = lib.mkMerge [
+        {
+          caddy-admin = {
+            ports = [ 2019 ];
+            users = [
+              "root"
+              config.services.caddy.user
+            ];
+          };
+        }
+        (lib.mapAttrs'
+          (
+            name: app:
+            lib.nameValuePair "web-${name}" {
+              ports = [ app.port ];
+              users = [ config.services.caddy.user ] ++ app.localClients;
+            }
+          )
+          (
+            lib.filterAttrs (
+              _: app: app.address == "127.0.0.1" && app.localClients != null
+            ) config.fleet.web.apps
+          )
+        )
+      ];
       sops = {
         secrets = lib.genAttrs [ "PORKBUN_API_KEY" "PORKBUN_SECRET_KEY" ] (_: {
           sopsFile = ../secrets/porkbun/api.yaml;

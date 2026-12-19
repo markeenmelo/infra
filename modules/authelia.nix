@@ -322,7 +322,10 @@ in
           ];
         };
       };
-      fleet.web.apps.auth.port = port;
+      fleet.web.apps.auth = {
+        inherit port;
+        localClients = null;
+      };
       systemd.services.${name} = {
         requires = [ "postgresql.target" ];
         after = [ "postgresql.target" ];

@@ -13,6 +13,9 @@ The image is the newest `X.Y.Z-cpu` release's linux/amd64 manifest fetched by di
 store (`dockerTools.pullImage`), about 3 GB, so a boot needs neither Docker Hub nor the tag.
 `nix run .#update` moves the pin and its hash. The container runs as the pinned
 `minuspod` user with no capabilities, on the host network, and gunicorn listens on loopback only.
+The host network would let it reach every local port, so the `minuspod-claude` nftables table lets its
+uid reach, on any local address, only DNS and the wrapper's Caddy site; the internet stays open
+for feeds and audio.
 
 Transcription runs Parakeet on bastion's CPU. bastion has no GPU, and Parakeet is upstream's
 recommended local backend. Its weights download on first use into `.cache` under the data

@@ -90,8 +90,85 @@ in
         ];
       };
       fleet = {
+        # shortcut: the internal services' ports as OpenCloud listened on them (`ss -ltnp`), add a new one when an upgrade adds a service
+        loopbackGuards.opencloud-services = {
+          ports = [
+            9100
+            9104
+            9110
+            9114
+            9115
+            9119
+            9120
+            9124
+            9135
+            9139
+            9140
+            9141
+            9142
+            9143
+            9144
+            9145
+            9146
+            9147
+            9150
+            9151
+            9154
+            9156
+            9157
+            9158
+            9159
+            9160
+            9161
+            9164
+            9165
+            9166
+            9167
+            9178
+            9179
+            9185
+            9186
+            9189
+            9190
+            9191
+            9194
+            9195
+            9197
+            9198
+            9199
+            9205
+            9210
+            9214
+            9215
+            9216
+            9217
+            9220
+            9224
+            9233
+            9234
+            9236
+            9239
+            9242
+            9243
+            9245
+            9246
+            9247
+            9250
+            9255
+            9260
+            9270
+            9274
+            9275
+            9279
+            9280
+            9281
+            9282
+          ];
+          users = [ "opencloud" ];
+        };
         web.apps.cloud = {
           inherit port;
+          localClients = [ "opencloud" ];
           denied = [
             "method POST PATCH DELETE\n  path /graph/v1.0/users /graph/v1.0/users/* /graph/v1.0/groups /graph/v1.0/groups/* /graph/v1.0/education /graph/v1.0/education/*"
             "path /api/v0/settings/assignments-add /api/v0/settings/assignments-remove /admin-settings /admin-settings/*"

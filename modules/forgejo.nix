@@ -308,7 +308,10 @@ in
       ];
       fleet = {
         people.marcos.groups = [ admins ];
-        web.apps.git = { inherit port; };
+        web.apps.git = {
+          inherit port;
+          localClients = [ config.services.forgejo.user ];
+        };
         oidc.clients.${name} = {
           client_name = "Forgejo";
           token_endpoint_auth_method = "client_secret_basic";

@@ -44,12 +44,10 @@ in
           parent.mode = "0700";
         }
       ];
-      fleet.web.apps.ntfy.port = port;
-      fleet.loopbackGuards.ntfy = {
-        ports = [ port ];
-        users = [
+      fleet.web.apps.ntfy = {
+        inherit port;
+        localClients = [
           "root"
-          config.services.caddy.user
           "grafana"
         ];
       };

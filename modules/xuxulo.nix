@@ -83,10 +83,6 @@ in
           public = true;
           inherit countries;
         };
-        loopbackGuards.xuxulo = {
-          ports = [ port ];
-          users = [ config.services.caddy.user ];
-        };
       };
       services.authelia.instances.main.settings.access_control.rules = [
         {

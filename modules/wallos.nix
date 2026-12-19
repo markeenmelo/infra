@@ -61,15 +61,11 @@ in
         "${root}/logos" = dir "0755";
       };
       fleet = {
-        web.apps.wallos = { inherit port; };
+        web.apps.wallos = {
+          inherit port;
+          localClients = [ "root" ];
+        };
         loopbackGuards = {
-          wallos = {
-            ports = [ port ];
-            users = [
-              config.services.caddy.user
-              "root"
-            ];
-          };
           wallos-bridge = {
             interface = "podman0";
             ports = [ 80 ];

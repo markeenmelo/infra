@@ -16,32 +16,52 @@ let
   };
 in
 {
-  config.flake.modules.nixos.builder = {
-    imports = [
-      niks3-cache
-      niks3-upload
-    ];
-    services.openssh.settings.AllowUsers = [ "nix-ssh" ];
-    nix = {
-      sshServe = {
-        enable = true;
-        protocol = "ssh-ng";
-        write = true;
-        trusted = true;
-        keys = lib.mapAttrsToList (
-          name: key: ''restrict,from="${hosts.${name}.tailnetAddress}" ${key}''
-        ) builderKeys;
+  config.flake.modules.nixos.builder =
+    { config, lib, ... }:
+    let
+      private = import ./_private-ranges.nix;
+      builds = "meta skgid ${toString config.users.groups.nixbld.gid}";
+    in
+    {
+      imports = [
+        niks3-cache
+        niks3-upload
+      ];
+      networking.nftables.tables.build-egress = {
+        family = "inet";
+        content = ''
+          chain output {
+            type filter hook output priority -150; policy accept;
+            ${builds} ip daddr { ${lib.concatStringsSep ", " private} } reject
+            ${builds} meta nfproto ipv6 ip6 daddr != ::1 reject
+            ${builds} oifname "lo" ct state established,related accept
+            ${builds} oifname "lo" ip daddr 127.0.0.53 meta l4proto { tcp, udp } th dport 53 accept
+            ${builds} oifname "lo" tcp dport 443 accept
+            ${builds} oifname "lo" reject
+          }
+        '';
       };
-      gc = {
-        dates = "10:00 UTC";
-        persistent = false;
-      };
-      settings = {
-        min-free = 20 * 1024 * 1024 * 1024;
-        max-free = 40 * 1024 * 1024 * 1024;
+      services.openssh.settings.AllowUsers = [ "nix-ssh" ];
+      nix = {
+        sshServe = {
+          enable = true;
+          protocol = "ssh-ng";
+          write = true;
+          trusted = true;
+          keys = lib.mapAttrsToList (
+            name: key: ''restrict,from="${hosts.${name}.tailnetAddress}" ${key}''
+          ) builderKeys;
+        };
+        gc = {
+          dates = "10:00 UTC";
+          persistent = false;
+        };
+        settings = {
+          min-free = 20 * 1024 * 1024 * 1024;
+          max-free = 40 * 1024 * 1024 * 1024;
+        };
       };
     };
-  };
 
   config.flake.modules.nixos.remote-builds =
     { config, lib, ... }:

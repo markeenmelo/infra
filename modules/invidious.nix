@@ -109,15 +109,9 @@ in
       ];
       fleet = {
         web.apps.youtube = { inherit port; };
-        loopbackGuards = {
-          invidious = {
-            ports = [ port ];
-            users = [ config.services.caddy.user ];
-          };
-          invidious-companion = {
-            ports = [ companionPort ];
-            users = [ user ];
-          };
+        loopbackGuards.invidious-companion = {
+          ports = [ companionPort ];
+          users = [ user ];
         };
       };
     };

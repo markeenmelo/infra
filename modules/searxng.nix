@@ -51,10 +51,6 @@ in
       };
       fleet = {
         web.apps.search = { inherit port; };
-        loopbackGuards.searxng = {
-          ports = [ port ];
-          users = [ config.services.caddy.user ];
-        };
       };
     };
 }

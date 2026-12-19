@@ -62,10 +62,6 @@ in
           inherit port;
           blocked = [ "path /account/bootstrap*" ];
         };
-        loopbackGuards.actual = {
-          ports = [ port ];
-          users = [ config.services.caddy.user ];
-        };
         oidc.clients.actual = {
           client_name = "Actual";
           people = [ "marcos" ];
