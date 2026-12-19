@@ -62,7 +62,7 @@ The binary cache ([services: niks3](../services/niks3.md)) keeps what
 bastion built, since builds are uploaded as they finish.
 
 ```sh
-nix run .#deploy -- HOST            # after checks pass on the committed revision
+nix run .#deploy -- HOST            # a revision on main whose check passed
 nix run .#deploy -- HOST --boot     # set the boot default only, no activation
 nix run .#deploy -- servers         # bastion and edge; also workstations, or all
 nix run .#reboot -- HOST            # reboot as deploy, e.g. after --boot
@@ -71,7 +71,7 @@ nix run .#wake -- edge              # edge through the Oracle API; bastion and b
 nix run .#unlock -- HOST            # send the disk passphrase to a host waiting in its initrd (hosts skill, edge.md)
 ```
 
-The `deploy` app refuses a run that names no host or group, has uncommitted tracked changes, or passes
+The `deploy` app refuses a run that names no host or group, has uncommitted tracked changes, deploys a revision not on `origin`'s `main` (it does not read check statuses: the issue a failing `main` opens says not to deploy it; `--dry-activate` included, since a dry activation still runs the revision's activation script as root; when a merge breaks the forge itself, deploy bastion at the last good revision of `main`, which is still on it, and fix forward once the forge is back), or passes
 any flag outside its allow list, so none can skip the checks, turn a rollback off, stretch the confirm timeout or set SSH options; `nix-gc` keeps the newest two generations, so
 the previous one stays in the Limine menu. Each node carries a deploy-rs group, `servers` for an
 `alwaysOn` host and `workstations` for the rest; a group deploys its online hosts in one run with

@@ -183,7 +183,7 @@ in
     in
     {
       apps.deploy = {
-        meta.description = "deploy TARGET [--boot]: activate the committed configuration with magic rollback on a host, or on the online hosts of a deploy group (servers, workstations or all), over the tailnet; --boot sets the boot default only and has no rollback";
+        meta.description = "deploy TARGET [--boot]: activate the committed configuration, which must be on origin's main, with magic rollback on a host, or on the online hosts of a deploy group (servers, workstations or all), over the tailnet; --boot sets the boot default only and has no rollback";
         program = pkgs.writeShellApplication {
           name = "deploy";
           runtimeInputs = [
@@ -202,8 +202,16 @@ in
             git diff --quiet HEAD || { echo "deploy: commit the tracked changes first" >&2; exit 1; }
             deploy=${lib.getExe pkgs.deploy-rs}
             case $target in
-            ${deployCases}  servers | workstations | all) ;;
+              ${lib.concatStringsSep " | " (lib.attrNames hosts)} | servers | workstations | all) ;;
               *) echo "deploy: name a host or a group (servers, workstations, all), not '$target'" >&2; exit 1 ;;
+            esac
+            git fetch -q origin main || echo "deploy: could not fetch origin's main, judging by the last fetched one" >&2
+            git merge-base --is-ancestor HEAD refs/remotes/origin/main || {
+              echo "deploy: HEAD is not on origin's main; deploy only a merged revision, whose check ran" >&2
+              exit 1
+            }
+            case $target in
+            ${deployCases}  *) ;;
             esac
             online=$(tailscale status --json | jaq -r '[.Self] + [.Peer[]?] | .[] | select(.Online) | .TailscaleIPs[]?')
             targets=()

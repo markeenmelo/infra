@@ -37,7 +37,7 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           docs=false
@@ -76,3 +76,36 @@ jobs:
             nix shell .#opentofu --command sh -c \
               'tofu -chdir="$1" init -backend=false -input=false -lockfile=readonly && tofu -chdir="$1" validate' _ "$project"
           done
+      - name: Open an issue when main fails check, comment on it while main stays red, and close it once main passes
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (job.status == 'success' || job.status == 'failure' || job.status == 'cancelled')
+        continue-on-error: true
+        env:
+          TOKEN: ${{ secrets.AGENTS_FORGEJO_TOKEN }}
+          STATUS: ${{ job.status }}
+          SHA: ${{ github.sha }}
+          RUN: ${{ github.run_number }}
+        run: |
+          api="$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY"
+          auth=$(mktemp)
+          trap 'rm -f "$auth"' EXIT
+          printf 'Authorization: token %s\n' "$TOKEN" > "$auth"
+          call() { curl -fsS -H @"$auth" -H 'Content-Type: application/json' "$@"; }
+          head=$(call "$api/branches/main" | jaq -r .commit.id)
+          if [ "$head" != "$SHA" ]; then
+            echo "check: main moved on to $head; its own run reports"
+            exit 0
+          fi
+          title="main fails check"
+          body=$(printf 'main at %s fails or did not finish [run %s](%s/%s/actions/runs/%s). Do not deploy it.' "$SHA" "$RUN" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$RUN")
+          numbers=$(call "$api/issues?state=open&type=issues&created_by=agents&limit=50" | jaq -r --arg title "$title" '.[] | select(.title == $title) | .number')
+          number=$(head -n1 <<< "$numbers")
+          if [ "$STATUS" = success ]; then
+            for number in $numbers; do
+              jaq -n --arg body "main passes again at $SHA." '{body: $body}' | call -X POST "$api/issues/$number/comments" --data @- > /dev/null
+              call -X PATCH "$api/issues/$number" --data '{"state": "closed"}' > /dev/null
+            done
+          elif [ -n "$number" ]; then
+            jaq -n --arg body "$body" '{body: $body}' | call -X POST "$api/issues/$number/comments" --data @- > /dev/null
+          else
+            jaq -n --arg title "$title" --arg body "$body" '{title: $title, body: $body}' | call -X POST "$api/issues" --data @- > /dev/null
+          fi

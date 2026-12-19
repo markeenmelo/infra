@@ -75,7 +75,11 @@ jobs:
           for old in $(jaq -r '.[].number' <<< "$open"); do
             forge fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "refs/pull/$old/head"
             theirs=$(git diff "$(git merge-base HEAD FETCH_HEAD)" FETCH_HEAD | git patch-id --stable | cut -d' ' -f1)
-            if [ "$mine" = "$theirs" ]; then
+            complete=$(jaq -r --argjson n "$old" '.[] | select(.number == $n) | .title | endswith("(partial)") | not' <<< "$open")
+            if [ "$mine" = "$theirs" ] && {
+              git merge-base --is-ancestor HEAD~1 FETCH_HEAD || { [ -n "$partial" ] && [ "$complete" = true ]; } ||
+                ! call "$api/pulls/$old/commits" | jaq -e 'all(.[]; .author.login == "agents")' > /dev/null
+            }; then
               echo "update: #$old already holds this update"
               exit "$STATUS"
             fi

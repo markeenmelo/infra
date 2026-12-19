@@ -57,6 +57,7 @@ let
     ];
   protections = {
     main = rule "main" {
+      block_on_outdated_branch = true;
       enable_merge_whitelist = true;
       merge_whitelist_usernames = [ operator ];
       status_check_contexts = checks;
