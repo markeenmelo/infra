@@ -156,23 +156,25 @@ No other families: nixpkgs' default font set (CJK, Unifont, Liberation and the r
 - **Icons:** Papirus-Dark, or Papirus in light mode, for GTK and Qt apps on the workstations, switched with
   Noctalia's mode ([noctalia.nix](../../../modules/noctalia.nix)): its templates write the qtct configs and the icon
   name, which a hook writes to dconf, so Home Manager sets no icon theme; bar and status glyphs stay Nerd Font (see Rules).
-- **Wallpaper:** [wallpaper.jpg](../../../assets/wallpaper.jpg), Noctalia's and its greeter's
-  default, until another is picked in Noctalia's wallpaper panel (`Mod + Ctrl + Space`), which
-  lists `~/Pictures`. Colors come from the picture only when a
-  wallpaper-generated palette is picked there. Picking any other palette sets a random image from
-  `~/Pictures/wallpapers/NAME/`, NAME being the palette's name as `noctalia msg color-scheme-get` prints it (`Gruvbox`,
-  `Rosé Pine`), through the `colors_changed` hook in noctalia.nix. Noctalia fires that hook at login and on every light or dark switch too, so it remembers the mode and palette in `~/.cache/noctalia/palette`. Ayu, Catppuccin and Solarized
-  select from the matching light or dark backgrounds. A mode change replaces an out-of-mode image
-  from that palette's folder and leaves a manual choice outside it alone. If Noctalia cannot report
-  the wallpaper or resolved mode, the hook and timer leave the wallpaper and cache alone.
-  Every 30 minutes the user timer (`palette-wallpaper`) rotates the default wallpaper across all
-  monitors when its saved path belongs to that palette's folder. A per-monitor override does not
-  change the default. Noctalia fades between wallpapers in 500 ms.
-  The manual `Ultrawide` folder groups the default panorama with wide Omarchy images.
-  The palette folders use the `omarchy-backgrounds` pin and, for Ayu, Dracula, Eldritch and Solarized,
-  a community Omarchy theme pinned beside it. [noctalia.nix](../../../modules/noctalia.nix) links
-  each folder under `~/Pictures/wallpapers`. Noctalia saves the link path, so a pin bump keeps that
-  path valid and the same image picked from two folders counts as two distinct choices. The pins form the frozen tack group `palette-wallpapers`, so `nix run .#update` leaves them be; `nix run .#tack -- update palette-wallpapers` moves them.
+- **Wallpaper:** [wallpaper.jpg](../../../assets/wallpaper.jpg) is the greeter and desktop default.
+  Pick a theme with `Mod + Ctrl + Space`. For built-in, community and custom palettes,
+  [noctalia.nix](../../../modules/noctalia.nix) matches the primary accent and light or dark mode
+  to two images in `~/Pictures/wallpapers`. Keep the subject inside both the horizontal
+  center strip on the Odyssey and the narrower center crop on the laptop. The same image fills
+  all outputs. The user timer alternates the pair every 30 minutes. Changing palettes picks a
+  different image even when two palettes share a pair. Wallpaper-generated palettes keep their
+  source image.
+  The accent template hook catches mode changes. The `colors_changed` hook also catches palette
+  changes that leave the rendered accent unchanged. Both and the timer share a lock and remember
+  the last selection under `~/.cache/noctalia`.
+  Picking a default outside the pair pauses rotation. Changing palettes resumes it.
+  Switching light or dark mode also resumes it for picks inside `~/Pictures/wallpapers`.
+  A manual default outside that directory survives a mode switch.
+  Per-monitor overrides alone do not change the default and a global rotation replaces them.
+  Home Manager links the individual files in that one directory. A missing default from an old
+  folder is replaced by the active pair, or by the mountains for a wallpaper-generated palette.
+  The `omarchy-backgrounds` pin is frozen. After `nix run .#tack -- update omarchy-backgrounds`,
+  check the curated filenames and framing again.
 - **Lock screen:** a tinted, blurred wallpaper, with time and date in the upper left of each configured Umbriel output. Noctalia places the login box.
 
 ## Toolkits and sound

@@ -90,87 +90,105 @@
       };
       iconFile = "${config.xdg.cacheHome}/noctalia/icon-theme";
       mono = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
-      walls =
-        prefix: dir:
-        lib.mapAttrsToList (name: _: {
-          name = "${prefix}-${name}";
-          path = "${dir}/${name}";
-        }) (builtins.readDir dir);
       wallpapersDir = "${config.xdg.userDirs.pictures}/wallpapers";
-      link =
-        source: palettes:
-        map (palette: {
-          name = "${lib.removePrefix "${config.home.homeDirectory}/" wallpapersDir}/${palette}";
-          value = { inherit source; };
-        }) palettes;
-      omarchy =
-        theme:
-        lib.filter (wall: !lib.hasSuffix "omarchy.webp" wall.name) (
-          walls "omarchy-${theme}" "${inputs.omarchy-backgrounds}/${theme}"
-        );
-      backgrounds = prefix: theme: walls prefix "${theme}/backgrounds";
-      sources = {
-        ultrawide = {
-          "mountains.jpg" = ../assets/wallpaper.jpg;
-          "zen-boat.webp" = "${inputs.omarchy-backgrounds}/retro-82/5-zen-boat.webp";
-          "swirl-buck.webp" = "${inputs.omarchy-backgrounds}/tokyo-night/3-swirl-buck.webp";
-          "sunset-lake.webp" = "${inputs.omarchy-backgrounds}/tokyo-night/4-sunset-lake.webp";
-        };
-        ayu = backgrounds "dark" inputs.omarchy-ayu-dark ++ backgrounds "light" inputs.omarchy-ayu-light;
-        catppuccin = omarchy "catppuccin" ++ omarchy "catppuccin-latte";
-        dracula = backgrounds "omarchy" inputs.omarchy-dracula;
-        eldritch = backgrounds "omarchy" inputs.eldritch-omarchy;
-        everforest = omarchy "everforest";
-        gruvbox = omarchy "gruvbox";
-        kanagawa = omarchy "kanagawa";
-        nordic = omarchy "nord";
-        rosepine = omarchy "rose-pine";
-        solarized =
-          backgrounds "dark" inputs.omarchy-solarized ++ backgrounds "light" inputs.omarchy-solarized-light;
-        tokyonight = omarchy "tokyo-night";
+      accentFile = "${config.xdg.cacheHome}/noctalia/wallpaper-accent";
+      wallpapers = {
+        "mountains.jpg" = ../assets/wallpaper.jpg;
+        "cosmic.webp" = "${inputs.omarchy-backgrounds}/ethereal/1-cosmic.webp";
+        "meadow.webp" = "${inputs.omarchy-backgrounds}/ethereal/2-meadow.webp";
+        "mist.webp" = "${inputs.omarchy-backgrounds}/jade-horse/01-mountain-horses.webp";
+        "ink.webp" = "${inputs.omarchy-backgrounds}/jade-horse/02-ink-horse.webp";
+        "blossoms.webp" = "${inputs.omarchy-backgrounds}/lupine/01-cherry-blossom-bokeh.webp";
+        "clouds.webp" = "${inputs.omarchy-backgrounds}/lupine/03-pastel-clouds.webp";
+        "nighthawks.webp" = "${inputs.omarchy-backgrounds}/nord/2-night-hawks.webp";
+        "pyramids.webp" = "${inputs.omarchy-backgrounds}/retro-82/6-abstract-pyramids.webp";
+        "lines.webp" = "${inputs.omarchy-backgrounds}/retro-82/3-glassy-lines.webp";
+        "journey.webp" = "${inputs.omarchy-backgrounds}/retro-82/7-the-journey.webp";
+        "launch.webp" = "${inputs.omarchy-backgrounds}/ristretto/0-launch.webp";
+        "road.webp" = "${inputs.omarchy-backgrounds}/tokyo-night/1-winding-road.webp";
+        "swirl-buck.webp" = "${inputs.omarchy-backgrounds}/tokyo-night/3-swirl-buck.webp";
+        "sunset-lake.webp" = "${inputs.omarchy-backgrounds}/tokyo-night/4-sunset-lake.webp";
+        "stairs.webp" = "${inputs.omarchy-backgrounds}/vantablack/1-twisted-stairs.webp";
+        "layers.webp" = "${inputs.omarchy-backgrounds}/vantablack/3-layers-stacked.webp";
+        "paper.webp" = "${inputs.omarchy-backgrounds}/white/1-white.webp";
+        "folds.webp" = "${inputs.omarchy-backgrounds}/white/3-white.webp";
       };
-      family = folder: pkgs.linkFarm "wallpapers-${folder}" sources.${folder};
       paletteWallpaper = pkgs.writeShellApplication {
         name = "palette-wallpaper";
         runtimeInputs = [
           pkgs.coreutils
+          pkgs.util-linux
           config.programs.noctalia.package
         ];
         text = ''
-          read -r source name <<<"$(noctalia msg color-scheme-get)"
-          [[ -n $name ]] || exit 0
-          dir="${config.xdg.userDirs.pictures}/wallpapers/$name"
+          state="${config.xdg.cacheHome}/noctalia/palette"
+          mkdir -p -- "''${state%/*}"
+          exec 9>"$state.lock"
+          flock 9
+          scheme=$(noctalia msg color-scheme-get) || exit 0
+          dir="${wallpapersDir}"
           cur=$(noctalia msg wallpaper-get) || exit 0
-          mode=$(noctalia msg theme-mode-get) || exit 0
-          [[ $mode == dark || $mode == light ]] || exit 0
-          if [[ ''${1-} == rotate ]]; then
-            [[ $source != wallpaper && $cur == "$dir/"* ]] || exit 0
-          else
-            state="${config.xdg.cacheHome}/noctalia/palette"
-            last=$(cat -- "$state" 2>/dev/null) || last=
-            mkdir -p -- "''${state%/*}"
-            printf '%s\n' "$mode $source $name" >"$state"
-            [[ -n $last && $source != wallpaper && $last != "$mode $source $name" ]] || exit 0
-            case "$last" in
-              "$source $name") exit 0 ;;
-              "dark $source $name"|"light $source $name") [[ $cur == "$dir/"* ]] || exit 0 ;;
-            esac
+          action=''${1-change}
+          if [[ $cur == "$dir/"* && ! -f $cur ]]; then
+            action=restore
           fi
-          shopt -s nullglob nocaseglob
-          walls=()
-          for wall in "$dir"/*.{jpg,jpeg,png,webp}; do
-            case "$mode:''${wall##*/}" in
-              light:omarchy-catppuccin-latte-*) ;;
-              light:dark-*|light:omarchy-catppuccin-*|dark:light-*|dark:omarchy-catppuccin-latte-*) continue ;;
-            esac
-            if [[ $wall == "$cur" ]]; then
-              [[ ''${1-} == rotate ]] || exit 0
-            else
-              walls+=("$wall")
+          case "$scheme" in
+            "wallpaper "?*)
+              if [[ $action == restore ]]; then noctalia msg wallpaper-set "$dir/mountains.jpg"; fi
+              printf '%s\n' "$scheme" >"$state"
+              exit 0
+              ;;
+            "builtin "?*|"community "?*|"custom "?*) ;;
+            *) exit 0 ;;
+          esac
+
+          read -r mode hue saturation < "${accentFile}" || exit 0
+          [[ $mode == dark || $mode == light ]] || exit 0
+          [[ $hue =~ ^[0-9]{1,3}$ && $saturation =~ ^[0-9]{1,3}$ ]] || exit 0
+          if (( saturation < 10 )); then family=neutral
+          elif (( hue < 15 || hue >= 345 )); then family=red
+          elif (( hue < 58 )); then family=gold
+          elif (( hue < 158 )); then family=green
+          elif (( hue < 198 )); then family=teal
+          elif (( hue < 252 )); then family=blue
+          elif (( hue < 295 )); then family=violet
+          else family=pink
+          fi
+          case "$mode:$family" in
+            dark:neutral) pair=(stairs.webp layers.webp) ;;
+            dark:red)     pair=(pyramids.webp journey.webp) ;;
+            dark:gold)    pair=(launch.webp lines.webp) ;;
+            dark:green)   pair=(ink.webp mist.webp) ;;
+            dark:teal)    pair=(nighthawks.webp mountains.jpg) ;;
+            dark:blue)    pair=(cosmic.webp nighthawks.webp) ;;
+            dark:violet)  pair=(cosmic.webp sunset-lake.webp) ;;
+            dark:pink)    pair=(road.webp swirl-buck.webp) ;;
+            light:neutral) pair=(paper.webp folds.webp) ;;
+            light:red)     pair=(clouds.webp journey.webp) ;;
+            light:gold)    pair=(meadow.webp mountains.jpg) ;;
+            light:green)   pair=(mist.webp mountains.jpg) ;;
+            light:teal)    pair=(mist.webp blossoms.webp) ;;
+            light:blue)    pair=(blossoms.webp meadow.webp) ;;
+            light:violet)  pair=(clouds.webp meadow.webp) ;;
+            light:pink)    pair=(clouds.webp blossoms.webp) ;;
+          esac
+
+          selection="$family $mode $scheme"
+          last=$(cat -- "$state" 2>/dev/null) || last=
+          if [[ $action == rotate ]]; then
+            [[ $last == "$selection" ]] || exit 0
+            [[ $cur == "$dir/''${pair[0]}" || $cur == "$dir/''${pair[1]}" ]] || exit 0
+          elif [[ $action == change ]]; then
+            [[ $last != "$selection" ]] || exit 0
+            if [[ $last == *" $scheme" && $cur != "$dir/"* ]]; then
+              printf '%s\n' "$selection" >"$state"
+              exit 0
             fi
-          done
-          (( ''${#walls[@]} )) || exit 0
-          noctalia msg wallpaper-set "''${walls[RANDOM % ''${#walls[@]}]}"
+          fi
+          next="$dir/''${pair[0]}"
+          if [[ $cur -ef $next ]]; then next="$dir/''${pair[1]}"; fi
+          noctalia msg wallpaper-set "$next"
+          printf '%s\n' "$selection" >"$state"
         '';
       };
     in
@@ -391,7 +409,7 @@
       };
       systemd.user = {
         services.palette-wallpaper = {
-          Unit.Description = "Next wallpaper from the palette's folder";
+          Unit.Description = "Next wallpaper in the active pair";
           Service = {
             Type = "oneshot";
             ExecStart = "${lib.getExe paletteWallpaper} rotate";
@@ -399,7 +417,7 @@
         };
         timers.palette-wallpaper = {
           Unit = {
-            Description = "Rotate the wallpaper within the palette's folder";
+            Description = "Alternate the active wallpaper pair";
             After = [ "graphical-session.target" ];
             PartOf = [ "graphical-session.target" ];
           };
@@ -411,87 +429,12 @@
         };
       };
       home.packages = [ pkgs.papirus-icon-theme ];
-      home.file = lib.listToAttrs (
-        lib.concatLists (
-          lib.mapAttrsToList (folder: link (family folder)) {
-            ultrawide = [ "Ultrawide" ];
-            ayu = [
-              "Ayu"
-              "Ayu Blue"
-              "Ayu Green"
-              "Ayu Red"
-            ];
-            eldritch = [ "Eldritch" ];
-            catppuccin = [
-              "Catppuccin"
-              "Cattppuccin Abyssal"
-              "Catppuccin Frappe Blue"
-              "Catppuccin Frappe Green"
-              "Catppuccin Frappe Lavender"
-              "Catppuccin Frappe Mauve"
-              "Catppuccin Frappe Peach"
-              "Catppuccin Frappe Pink"
-              "Catppuccin Frappe Rosewater"
-              "Catppuccin Frappe Sapphire"
-              "Catppuccin Macchiato Blue"
-              "Catppuccin Macchiato Green"
-              "Catppuccin Macchiato Lavender"
-              "Catppuccin Macchiato Mauve"
-              "Catppuccin Macchiato Peach"
-              "Catppuccin Macchiato Pink"
-              "Catppuccin Macchiato Rosewater"
-              "Catppuccin Macchiato Sapphire"
-              "Catppuccin Mocha Blue"
-              "Catppuccin Mocha Green"
-              "Catppuccin Mocha Lavender"
-              "Catppuccin Mocha Maroon"
-              "Catppuccin Mocha Mauve-Lavender"
-              "Catppuccin Mocha Peach"
-              "Catppuccin Mocha Pink"
-              "Catppuccin Mocha Rosewater"
-              "Catppuccin Mocha Sapphire"
-            ];
-            dracula = [ "Dracula" ];
-            everforest = [
-              "Everforest"
-              "Everforest Alt"
-              "Everforest Material"
-            ];
-            gruvbox = [
-              "Gruvbox"
-              "GruvboxAlt"
-              "Gruvbox Material"
-              "Gruvbox Material Hard"
-              "Gruvbox Material Medium"
-            ];
-            kanagawa = [
-              "Kanagawa"
-              "Kanagawa Dragon"
-              "Kanagawa Kasumi"
-              "Kanagawa Paper"
-            ];
-            nordic = [
-              "Nord"
-              "Nord Aurora"
-            ];
-            rosepine = [
-              "Rosé Pine"
-              "Rose Pine Alt"
-              "Rose Pine Moon"
-              "Rose Pine Moon Alt"
-            ];
-            solarized = [
-              "Solarized"
-              "Solarized Osaka"
-            ];
-            tokyonight = [
-              "Tokyo-Night"
-              "Tokyo Night Moon"
-              "Tokyo Night Storm"
-            ];
-          }
-        )
-      );
+      home.file = lib.mapAttrs' (
+        name: source:
+        lib.nameValuePair "${lib.removePrefix "${config.home.homeDirectory}/" wallpapersDir}/${name}" {
+          inherit source;
+        }
+      ) wallpapers;
       programs.noctalia.settings.theme.templates = {
         builtin_ids = [
           "gtk3"
@@ -501,6 +444,13 @@
         enable_community_templates = false;
         user = lib.mkMerge [
           {
+            wallpaper-accent = {
+              input_path = pkgs.writeText "wallpaper-accent" ''
+                {{mode}} {{colors.primary.default.hue}} {{colors.primary.default.saturation}}
+              '';
+              output_path = accentFile;
+              post_hook = lib.getExe paletteWallpaper;
+            };
             icon-theme = {
               input_path_modes = lib.mapAttrs (mode: pkgs.writeText "icon-theme-${mode}") icons;
               output_path = iconFile;

@@ -6,7 +6,6 @@
     "disko": "github:nix-community/disko",
     "dorian": "github:markeenmelo/Cthulu-Dice-Roller",
     "easynews-indexer": "github:Sanket9225/Easynews_as_indexer",
-    "eldritch-omarchy": "github:eldritch-theme/omarchy",
     "flake-parts": "github:hercules-ci/flake-parts",
     "git-hooks": "github:cachix/git-hooks.nix",
     "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage",
@@ -25,12 +24,7 @@
     "noctalia-plugins": "github:noctalia-dev/community-plugins",
     "noctalia-templates": "github:noctalia-dev/community-templates",
     "nvf": "github:NotAShelf/nvf",
-    "omarchy-ayu-dark": "github:fdidron/omarchy-ayu-dark-theme",
-    "omarchy-ayu-light": "github:fdidron/omarchy-ayu-light-theme",
     "omarchy-backgrounds": "github:omacom/omarchy-themes-backgrounds",
-    "omarchy-dracula": "github:catlee/omarchy-dracula-theme",
-    "omarchy-solarized": "github:Gazler/omarchy-solarized-theme",
-    "omarchy-solarized-light": "github:dfrico/omarchy-solarized-light-theme",
     "paseo": "github:getpaseo/paseo",
     "paseo-kit": "github:a31521424/paseo-kit",
     "ponytail": "github:DietrichGebert/ponytail",
@@ -119,19 +113,6 @@
     "archive": {
       "hash": "sha256-xckmRWT/J9wvdzwKJvMHVVfjXPdsHLko5Ku18j3mkEw=",
       "outHash": "sha256-ayoVB1oMCg8DThuQ2meQjcVY+TyY6zWrpqUUXa43NqE="
-    },
-    "public": true
-  },
-  "eldritch-omarchy": {
-    "type": "github",
-    "owner": "eldritch-theme",
-    "repo": "omarchy",
-    "rev": "714ed4420c6bc72f46b8dfc023980847169f59fe",
-    "narHash": "sha256-pnpw6z+Gy522BbV2lofMrm4goafhgRVjjZhC9rdk22g=",
-    "lastModified": 1771613822,
-    "archive": {
-      "hash": "sha256-vHgLGGbwdtpvebf+r7VSSXI5nRtqFW6uy2k2BqKNswI=",
-      "outHash": "sha256-jMCUMopbI24AklxYG01Y8p25xOWQrL+Rvh4KaqY5Lbk="
     },
     "public": true
   },
@@ -331,32 +312,6 @@
     "tag": "v26.07",
     "version": "26.07"
   },
-  "omarchy-ayu-dark": {
-    "type": "github",
-    "owner": "fdidron",
-    "repo": "omarchy-ayu-dark-theme",
-    "rev": "419ee27040f330f74e7487f391ecca65975bac26",
-    "narHash": "sha256-RljRw+M4RfT0WlJ4MFlgtuA1Nhmg3Mn8eMwifhZT/Ew=",
-    "lastModified": 1755489927,
-    "archive": {
-      "hash": "sha256-oQ8gQ1H3csK68Hto+dE3auQ6C8V2Ide5DtjL+HVZIcU=",
-      "outHash": "sha256-4plCACgZbuxUSUY4Guw4hRaDGEcQuKMuAKqee/nF7hY="
-    },
-    "public": true
-  },
-  "omarchy-ayu-light": {
-    "type": "github",
-    "owner": "fdidron",
-    "repo": "omarchy-ayu-light-theme",
-    "rev": "fca0566c4e34c750fa4c09174927d4fae17a9785",
-    "narHash": "sha256-D9MYQZ/u4oJSkQ9+6ABYLtQ/XhGtV7+8tTmrjm0IOvs=",
-    "lastModified": 1762785727,
-    "archive": {
-      "hash": "sha256-QEcly5PrEJopO/M/8FHoN0l9WoaCx1dtL4jCzNzi9js=",
-      "outHash": "sha256-PGErAkRAqnGKa1jc/KcyfPedxp0DjR7r6ObysCJpimg="
-    },
-    "public": true
-  },
   "omarchy-backgrounds": {
     "type": "github",
     "owner": "omacom",
@@ -367,45 +322,6 @@
     "archive": {
       "hash": "sha256-P/REx1uG6TBZEr9iEEyPI1BxYkDjarxvptYCgmLU1HM=",
       "outHash": "sha256-ucMfQvYKmlpL0DohjqbHFOCvEuEEkU7RrtMDn7TV5Pc="
-    },
-    "public": true
-  },
-  "omarchy-dracula": {
-    "type": "github",
-    "owner": "catlee",
-    "repo": "omarchy-dracula-theme",
-    "rev": "f776b6543119dfc8682d9eac84d934d126193be9",
-    "narHash": "sha256-3mQqeNZ3rGLTxhhgEMbyMkNr/0eQv7qFBNwNOvpSCME=",
-    "lastModified": 1790527205,
-    "archive": {
-      "hash": "sha256-/mRg2N5yw+ClHrd0vu/qhI94y9457H36sPCu1KGgWQI=",
-      "outHash": "sha256-kXHCZQnQTH3HpfKdEqzeVWirGxFNcEstp85YKNo6q40="
-    },
-    "public": true
-  },
-  "omarchy-solarized": {
-    "type": "github",
-    "owner": "Gazler",
-    "repo": "omarchy-solarized-theme",
-    "rev": "236840f05449f1becfafd1f5995c2c5c9c79ca70",
-    "narHash": "sha256-DAG2Xg+rUNNnbOe3yOH626gUCNeNBTbecLsu8vMbTfM=",
-    "lastModified": 1753709765,
-    "archive": {
-      "hash": "sha256-FuIsB8StONicB1t61+YmRLFeUr5v375FzBePEYum1BA=",
-      "outHash": "sha256-DoEDGphlx1e63Xu+rkOHepU1CGQNuXZH1hXuav16f9o="
-    },
-    "public": true
-  },
-  "omarchy-solarized-light": {
-    "type": "github",
-    "owner": "dfrico",
-    "repo": "omarchy-solarized-light-theme",
-    "rev": "e7cd8f3024f34105e31faa8d83db1852a5131850",
-    "narHash": "sha256-lCpc9ywjnT9RQQ+WBMlq+272oVUEKhjzbJjM2ypAI+I=",
-    "lastModified": 1753700674,
-    "archive": {
-      "hash": "sha256-xGed47xKoNhJzHZpm6oovO+b5SVpvf6pZnSrE3BY8RQ=",
-      "outHash": "sha256-WtOlsipXmS4Ss8RcoHsvzeZOuzAx8+k+pp3prWSf/7A="
     },
     "public": true
   },
