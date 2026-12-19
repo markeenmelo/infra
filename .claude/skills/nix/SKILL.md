@@ -134,7 +134,7 @@ GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), t
 hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
 (Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, the JobOps, invidious-companion, MinusPod and Wallos image digests, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The `update` workflow runs it daily and opens the result as a pull request ([services: forgejo](../services/forgejo.md)). The operator reads the
-diff before committing, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
+diff before committing, above all `pins.lock.json` and plugin moves: the vendor-built `open-code-review` executable on bastion’s Forgejo runner, the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
 Claude Code plugins as `marcos` in the agent guest (ponytail's also in pi and Cursor), and the Paseo plugins
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md));

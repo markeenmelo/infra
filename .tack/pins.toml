@@ -117,6 +117,13 @@ unpack = "file"
 tag = "{version}"
 tags_from = "github:imputnet/helium-linux"
 
+[inputs.open-code-review]
+url = "https://github.com/alibaba/open-code-review/releases/download/v{version}/opencodereview-linux-amd64"
+type = "fixed"
+unpack = "file"
+tag = "v{version}"
+tags_from = "github:alibaba/open-code-review"
+
 [inputs.jellyfin-sso]
 url = "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip"
 type = "fixed"

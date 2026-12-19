@@ -1,12 +1,31 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config.fleet) domain;
   name = "bastion";
+  ocr = pkgs: pkgs.callPackage ../pkgs/open-code-review.nix { src = inputs.open-code-review; };
   repository = "marcos/infra";
   # derived from the first 16 characters of forgejo/runner-bastion in secrets/hosts/bastion.yaml
   uuid = "61393039-3962-6333-3832-356361396538";
 in
 {
+  perSystem = { pkgs, ... }: {
+    packages.open-code-review = ocr pkgs;
+    checks.ocr-delegation =
+      pkgs.runCommand "ocr-delegation"
+        {
+          nativeBuildInputs = [
+            (ocr pkgs)
+            pkgs.git
+            pkgs.python3
+          ];
+        }
+        ''
+          export HOME=$TMPDIR
+          python3 ${../assets/test-ocr.py}
+          touch "$out"
+        '';
+  };
+
   flake.modules.nixos.forgejo-runner =
     {
       config,
@@ -55,6 +74,8 @@ in
         secrets.server.connections.forgejo.token_url = secret;
         hostPackages = [
           config.nix.package
+          (ocr pkgs)
+          pkgs.python3
           pkgs.claude-code
           pkgs.bash
           pkgs.coreutils

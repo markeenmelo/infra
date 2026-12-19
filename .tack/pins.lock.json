@@ -26,6 +26,7 @@
     "noctalia-templates": "github:noctalia-dev/community-templates",
     "nvf": "github:NotAShelf/nvf",
     "omarchy-backgrounds": "github:omacom/omarchy-themes-backgrounds",
+    "open-code-review": "https://github.com/alibaba/open-code-review/releases/download/v{version}/opencodereview-linux-amd64",
     "paseo": "github:getpaseo/paseo",
     "paseo-kit": "github:a31521424/paseo-kit",
     "ponytail": "github:DietrichGebert/ponytail",
@@ -338,6 +339,14 @@
       "outHash": "sha256-ucMfQvYKmlpL0DohjqbHFOCvEuEEkU7RrtMDn7TV5Pc="
     },
     "public": true
+  },
+  "open-code-review": {
+    "type": "fixed",
+    "url": "https://github.com/alibaba/open-code-review/releases/download/v1.14.15/opencodereview-linux-amd64",
+    "sha256": "sha256-QgUCz+PJhHzsYJEAtZTnJOMbwFBBlZ6L1Zr9eQwYLd8=",
+    "unpack": "file",
+    "tag": "v1.14.15",
+    "version": "1.14.15"
   },
   "paseo": {
     "type": "github",
