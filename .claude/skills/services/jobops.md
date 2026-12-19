@@ -47,7 +47,7 @@ podman reads as the container's env file, `CLAUDE_CODE_OAUTH_TOKEN`, and a chang
 it. The token makes model requests only, but every process in the container can read it. JobOps
 runs `claude -p` in plan mode with no tool limit of its own, and plan mode still allows read-only
 tools, so a job posting could steer the model to read the token from the environment and fetch a
-URL carrying it. A managed settings file mounted read-only at `/etc/claude-code/managed-settings.json`,
+URL carrying it. A managed settings file ([_claude-sealed-policy.nix](../../../modules/_claude-sealed-policy.nix)) mounted read-only at `/etc/claude-code/managed-settings.json`,
 which no flag or lower settings file overrides, denies by name every tool that reads files, runs
 commands, starts agents or reaches the network; the container configures no MCP server and the policy's empty `allowedMcpServers` admits none, and Claude Code's self-updates are off (`DISABLE_UPDATES`, in the container and the policy's `env`) so the CLI stays the one the list was read against. It cannot deny
 everything with `"*"`: JobOps asks for JSON with `--json-schema`, which Claude Code answers through
