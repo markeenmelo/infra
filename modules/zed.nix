@@ -28,7 +28,6 @@
           "marksman"
           "basher"
           "just"
-          "material-icon-theme"
           "git-firefly"
           "svelte"
         ];
@@ -49,11 +48,6 @@
           ui_font_size = 19;
           agent_buffer_font_size = 15;
           ui_font_family = config.gtk.font.name;
-          icon_theme = {
-            mode = "dark";
-            dark = "Material Icon Theme";
-            light = "Material Icon Theme";
-          };
           agent = {
             dock = "right";
             sidebar_side = "right";

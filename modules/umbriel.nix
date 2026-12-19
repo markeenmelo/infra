@@ -87,24 +87,24 @@
                 ];
               };
               curve = "easeOutQuint";
-              duration_ms = 300;
+              duration_ms = 200;
               overview.workspace_curve = "easeOutQuint";
-              border.duration_ms = 431;
-              layers.duration_ms = 320;
+              border.duration_ms = 150;
+              layers.duration_ms = 200;
               windows_in = {
                 style = "popin";
-                scale = 0.87;
-                duration_ms = 328;
+                scale = 0.94;
+                duration_ms = 220;
               };
               windows_out = {
                 style = "popin";
-                scale = 0.87;
+                scale = 0.94;
                 curve = "linear";
-                duration_ms = 119;
+                duration_ms = 120;
               };
               windows_opacity = {
                 curve = "quick";
-                duration_ms = 242;
+                duration_ms = 180;
               };
               workspaces.enabled = false;
             };
@@ -198,6 +198,9 @@
                 action = spawn config.programs.ghostty.package;
                 repeat = false;
               };
+              "Mod+Alt+2" = "window-set-primary-extent 0.5";
+              "Mod+Alt+3" = "window-set-primary-extent 0.333";
+              "Mod+Alt+4" = "window-set-primary-extent 0.25";
               "Mod+B" = spawn config.programs.zen-browser.package;
               "Mod+E" = spawn config.programs.luciole.package;
               "Mod+Escape" = noctalia "panel-toggle session";

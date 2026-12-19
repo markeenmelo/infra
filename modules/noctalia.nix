@@ -110,6 +110,12 @@
         );
       backgrounds = prefix: theme: walls prefix "${theme}/backgrounds";
       sources = {
+        ultrawide = {
+          "mountains.jpg" = ../assets/wallpaper.jpg;
+          "zen-boat.webp" = "${inputs.omarchy-backgrounds}/retro-82/5-zen-boat.webp";
+          "swirl-buck.webp" = "${inputs.omarchy-backgrounds}/tokyo-night/3-swirl-buck.webp";
+          "sunset-lake.webp" = "${inputs.omarchy-backgrounds}/tokyo-night/4-sunset-lake.webp";
+        };
         ayu = backgrounds "dark" inputs.omarchy-ayu-dark ++ backgrounds "light" inputs.omarchy-ayu-light;
         catppuccin = omarchy "catppuccin" ++ omarchy "catppuccin-latte";
         dracula = backgrounds "omarchy" inputs.omarchy-dracula;
@@ -134,37 +140,34 @@
           read -r source name <<<"$(noctalia msg color-scheme-get)"
           [[ -n $name ]] || exit 0
           dir="${config.xdg.userDirs.pictures}/wallpapers/$name"
-          cur=$(noctalia msg wallpaper-get) || cur=
-          shopt -s nullglob nocaseglob
-          files=("$dir"/*.{jpg,jpeg,png,webp})
-          inside=
-          same=
-          if [[ -n $cur ]] && (( ''${#files[@]} )); then
-            curreal=$(realpath -m -- "$cur")
-            mapfile -t reals < <(realpath -m -- "''${files[@]}")
-            for i in "''${!files[@]}"; do
-              if [[ ''${reals[i]} == "$curreal" ]]; then
-                inside=1
-                same=''${files[i]}
-                break
-              fi
-            done
-          fi
-          if [[ -z $inside && -n $cur && ! -e $cur && $(realpath -m -- "''${cur%/*}") == "$(realpath -m -- "$dir")" ]]; then
-            inside=1
-          fi
+          cur=$(noctalia msg wallpaper-get) || exit 0
+          mode=$(noctalia msg theme-mode-get) || exit 0
+          [[ $mode == dark || $mode == light ]] || exit 0
           if [[ ''${1-} == rotate ]]; then
-            [[ $source != wallpaper && -n $inside ]] || exit 0
+            [[ $source != wallpaper && $cur == "$dir/"* ]] || exit 0
           else
             state="${config.xdg.cacheHome}/noctalia/palette"
             last=$(cat -- "$state" 2>/dev/null) || last=
             mkdir -p -- "''${state%/*}"
-            printf '%s\n' "$source $name" >"$state"
-            [[ -n $last && $last != "$source $name" && $source != wallpaper && -z $inside ]] || exit 0
+            printf '%s\n' "$mode $source $name" >"$state"
+            [[ -n $last && $source != wallpaper && $last != "$mode $source $name" ]] || exit 0
+            case "$last" in
+              "$source $name") exit 0 ;;
+              "dark $source $name"|"light $source $name") [[ $cur == "$dir/"* ]] || exit 0 ;;
+            esac
           fi
+          shopt -s nullglob nocaseglob
           walls=()
-          for wall in "''${files[@]}"; do
-            [[ $wall == "$same" ]] || walls+=("$wall")
+          for wall in "$dir"/*.{jpg,jpeg,png,webp}; do
+            case "$mode:''${wall##*/}" in
+              light:omarchy-catppuccin-latte-*) ;;
+              light:dark-*|light:omarchy-catppuccin-*|dark:light-*|dark:omarchy-catppuccin-latte-*) continue ;;
+            esac
+            if [[ $wall == "$cur" ]]; then
+              [[ ''${1-} == rotate ]] || exit 0
+            else
+              walls+=("$wall")
+            fi
           done
           (( ''${#walls[@]} )) || exit 0
           noctalia msg wallpaper-set "''${walls[RANDOM % ''${#walls[@]}]}"
@@ -197,6 +200,13 @@
             umbriel_overview_close_on_launch_enabled = true;
             corner_radius_scale = 0;
             font_family = config.gtk.font.name;
+            launcher = {
+              layout = "simple";
+              compact = true;
+              categories = false;
+              colorize_icons = true;
+              show_app_origin_indicator = false;
+            };
             panel = {
               open_near_click_control_center = true;
               open_near_click_session = true;
@@ -222,14 +232,14 @@
             start = [
               "launcher"
               "workspaces"
-            ];
-            center = [
-              "clock"
               "agenda"
-              "weather"
+              "media"
             ];
+            center = [ "clock" ];
             end = [
+              "weather"
               "tray"
+              "privacy"
               "tailnet"
               "bluetooth"
               "volume"
@@ -245,6 +255,16 @@
               style = "minimal";
               focused_output_only = true;
             };
+            media = {
+              hide_when_no_media = true;
+              hide_when_idle = true;
+              hide_album_art = true;
+              hide_artist = true;
+              max_length = 180;
+            };
+            privacy.hide_inactive = true;
+            bluetooth.hide_when_no_connected_device = true;
+            notifications.hide_when_no_unread = true;
             sysmon.visualization = "none";
             weather.show_condition = false;
             network.show_label = false;
@@ -289,7 +309,35 @@
               }
             ];
           };
-          lockscreen.transition = [ ];
+          lockscreen = {
+            transition = [ ];
+            blur_intensity = 0.35;
+            tint_intensity = 0.45;
+          };
+          lockscreen_widgets = {
+            enabled = true;
+            widget = lib.concatMapAttrs (
+              output: _:
+              let
+                clock = format: cy: height: {
+                  type = "clock";
+                  inherit output cy;
+                  cx = 260.0;
+                  box_width = 400.0;
+                  box_height = height;
+                  settings = {
+                    inherit format;
+                    background = false;
+                    center_text = true;
+                  };
+                };
+              in
+              {
+                "time-${output}" = clock "{:%H:%M}" 150.0 140.0;
+                "date-${output}" = clock "{:%a %d %b}" 250.0 44.0;
+              }
+            ) config.programs.umbriel.settings.output;
+          };
           nightlight = {
             enabled = true;
             temperature_night = 3400;
@@ -326,7 +374,14 @@
       systemd.user.services.noctalia.Unit.X-RestartIfChanged = false;
       programs.noctalia.settings = {
         hooks.colors_changed = [ (lib.getExe paletteWallpaper) ];
-        notification.background_opacity = 0.92;
+        notification = {
+          background_opacity = 0.92;
+          border_color = "primary";
+          border_width = 2;
+          colorize_icons = true;
+          offset_x = 10;
+          offset_y = 10;
+        };
         osd.background_opacity = 0.92;
         wallpaper = {
           default.path = "${../assets/wallpaper.jpg}";
@@ -359,6 +414,7 @@
       home.file = lib.listToAttrs (
         lib.concatLists (
           lib.mapAttrsToList (folder: link (family folder)) {
+            ultrawide = [ "Ultrawide" ];
             ayu = [
               "Ayu"
               "Ayu Blue"

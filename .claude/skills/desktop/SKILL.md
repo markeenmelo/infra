@@ -33,8 +33,8 @@ Neovim's `matugen` module, Zen's `userChrome.css` and `userContent.css` imports,
 none of the community templates' `apply.sh` runs. Neovim's template is neovim.nix's own, since Neovim runs it as code: no pin supplies code an app runs. It reloads on
 the template's `SIGUSR1` and falls back to its own Everforest where no template ran; Zen and MangoHud take a switch on their next start, and Vesktop at once, since Vencord reloads a theme file that changes. Vesktop's template ([vesktop-noctalia.css](../../../assets/vesktop-noctalia.css)) is Stylix's Discord color theme with Noctalia's
 color placeholders, kept with its license, since the community Discord templates import unpinned CSS from the web into the signed-in page. Telegram is the exception to an included file: its pinned template writes `~/.config/telegram-desktop/themes/noctalia.tdesktop-theme`, which Telegram reads only when imported through its theme settings, so a palette switch reaches it on the next import. Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
-community template is read from the `noctalia-templates` pin instead, as a user template. The command-line tools in [shell.nix](../../../modules/shell.nix) (fzf, starship, vivid, bat, delta, btop, lazygit, yazi) take the terminal's
-ANSI colors, which Ghostty gets from Noctalia, and a tool added later does too, never a fixed palette; yazi's file icons, whose colors are fixed in its preset, take the text color.
+community template is read from the `noctalia-templates` pin instead, as a user template. The command-line tools in [shell.nix](../../../modules/shell.nix) (fzf, starship, vivid, bat, delta, btop, fastfetch, lazygit, yazi) take the terminal's
+ANSI colors, which Ghostty gets from Noctalia, and a tool added later does too, never a fixed palette. Yazi uses flat separators and its file icons take the text color. On the workstations, `fastfetch` shows a small NixOS logo and system summary on demand, and `p` in btop cycles the full view and two process layouts, one with CPU and the other with memory and network.
 Websites follow only Noctalia's mode: Zen passes the system color scheme to sites with their own dark mode, and Dark Reader
 ([zen.nix](../../../modules/zen.nix)) darkens the rest. It takes no settings from policies, so its Automation is set to the system color
 scheme once by hand, after which it is off in light mode. Nothing recolors pages from the palette: Pywalfox needs Zen's
@@ -52,12 +52,12 @@ page: anything running as `marcos` can act as the Spotify session, as it already
 extension adds no isolation beyond the user account.
 
 `Mod + Return` opens Ghostty. Helium, the Chromium browser from the `helium` pin (upstream's AppImage, [helium.nix](../../../pkgs/helium.nix)), opens from the launcher beside Zen and takes no palette. Its extensions and settings are Zen's where Chromium has them, as Chromium policies (`programs.chromium` in [desktop.nix](../../../modules/desktop.nix), the search engine in [searxng.nix](../../../modules/searxng.nix)), which the package binds into its sandbox's `/etc`; LibRedirect is not in the Chrome Web Store and stays out, and uBlock Origin is built into Helium. No policy sets Helium's own layout, so a Home Manager activation step merges the vertical layout and its frameless mode, both bars unpinned (Zen's compact mode, though Helium still shows them when the pointer reaches the window edge), into the `Default` profile's `Preferences`, with Helium's extension proxy (`helium.services.ext_proxy`), without which Helium skips every force-installed Web Store extension, skipping it while Helium runs, since Helium writes that file back on exit. Rexia, the GPUI Rex client from the `rexia` pin built against our nixpkgs, also opens from the launcher and follows Noctalia live through the template [rexia.nix](../../../modules/rexia.nix) registers; its package still ships the `rexia-bind-port` helper and polkit action, but from the Home Manager profile polkit never reads that action, so binding a privileged port is unavailable. Ghostty ([ghostty.nix](../../../modules/ghostty.nix)) is the plain terminal, with Zellij ([zellij.nix](../../../modules/zellij.nix)) for panes, which Ghostty runs as its command and no shell starts
-(`enableZshIntegration` off). Zellij and Rex share one tmux-style keymap behind `Ctrl a` (Zellij's tmux mode; for Rex, the `init.lua` of every host's server in [rex.nix](../../../modules/rex.nix), since Rexia's own shortcuts take no arguments, so the keys follow whichever server Rexia attaches to): `v` and `-` split, `h j k l` focus, `H J K L` resize, `c n p` and `1`–`9` tabs, `Ctrl a` sends itself; `s` opens Session mode in Zellij but the session switcher in Rex, `[` opens Scroll mode in Zellij but copy mode in Rex, `P t r m` exist only in Zellij, and `(` and `)` (the previous and next session, as in tmux) only in Rex. A running server reads a changed `init.lua` on `rex config reload`. Every Ghostty window attaches to the one Zellij session `main`, creating it if it is gone, and closing a window only detaches from it; the bar leaves the session name out (`hide_session_name`), and `Ctrl a s w` still opens the session manager. Ghostty includes the colors its template writes as an optional `config-file`, so a missing file
+(`enableZshIntegration` off). Zellij and Rex share one tmux-style keymap behind `Ctrl a` (Zellij's tmux mode; for Rex, the `init.lua` of every host's server in [rex.nix](../../../modules/rex.nix), since Rexia's own shortcuts take no arguments, so the keys follow whichever server Rexia attaches to): `v` and `-` split, `h j k l` focus, `H J K L` resize, `c n p` and `1`–`9` tabs, `Ctrl a` sends itself; `s` opens Session mode in Zellij but the session switcher in Rex, `[` opens Scroll mode in Zellij but copy mode in Rex, `P t r m` exist only in Zellij, and `(` and `)` (the previous and next session, as in tmux) only in Rex. A running server reads a changed `init.lua` on `rex config reload`. Every Ghostty window attaches to the one Zellij session `main`, creating it if it is gone, and closing a window only detaches from it; the compact bar uses plain separators and omits the session name and indicator for other sessions, and `Ctrl a s w` still opens the session manager. Ghostty includes the colors its template writes as an optional `config-file`, so a missing file
 before the first palette pick fails neither Home Manager's `+validate-config` nor Ghostty's start; the template is the
 repository's own since Noctalia's built-in one appends to Ghostty's config, and Ghostty reloads it on the template's `SIGUSR2`; Zellij takes the `noctalia`
 theme the pinned community template writes, which a new session reads. Every host the operator logs in to, and the agents
 guest, lingers `marcos` ([rex.nix](../../../modules/rex.nix)) and runs `marcos`'s Rex server, the Rex flake's Home Manager `services.rex` (`homeManager.rex`), started at boot so a Rex client finds it running. Its unit gains an `ExecCondition` that skips it while a server answers and unsets the session's `__NIXOS_SET_ENVIRONMENT_DONE` and `__HM_SESS_VARS_SOURCED`, which would keep Rex shells from adding the Home Manager profile to `PATH`; the flake's NixOS `sshGuard` already covers SSH, so the Home Manager one is off. A server keeps only `~/.local/state/rex` (Rex's sessions) of `marcos`'s home across the rollback, a desktop the whole home. The Rex flake's login server
-([rex.nix](../../../modules/rex.nix)) hands that same server to the operator's untagged tailnet devices (PocketRex's own node on the phone) through Tailscale Serve on `fleet.rexPort`. Zed's settings file is
+([rex.nix](../../../modules/rex.nix)) hands that same server to the operator's untagged tailnet devices (PocketRex's own node on the phone) through Tailscale Serve on `fleet.rexPort`. Zed uses its built-in file icons. Its settings file is
 immutable; its extensions, language servers, keymaps and remote servers (the agents guest) are declared in zed.nix, while the folders opened on a server are kept as Zed's recent projects, outside the settings file. Neovim is nvf's build (the `nvf` pin), its plugins, language servers and formatters declared in neovim.nix; it formats on save only through conform with the formatter treefmt uses for that language, never a language server's (`lsp_format = 'never'`), and `mkForce` resets nixfmt's and stylua's `args`, which nvf derives from the buffer's indent, to their defaults as treefmt runs them, so a save never fights `nix fmt`. Its app name stays `nvim`, so the user config Noctalia writes into is still `~/.config/nvim`, and its process is the wrapper's `.nvim-wrapped`, which the template's `SIGUSR1` targets. Home Manager's `base`
 holds zsh, the prompt and the everyday command-line tools ([shell.nix](../../../modules/shell.nix),
 [home.nix](../../../modules/home.nix)) and the Rex server; `dev` holds Git and its tools, devenv, direnv, yazi and Neovim
@@ -83,13 +83,14 @@ and the prompt, one Starship line with where you are on the left (host, director
   Ghostty on its own Zellij session `scratchpad`, launched when the pad is empty
   ([umbriel.nix](../../../modules/umbriel.nix)). Naming it drops Umbriel's implicit `default` pad, whose
   stock binds stay parked there.
-- **Launcher:** `Mod + Space` or the bar's launcher button, on the Linux laptops only; Umbriel's stock tap on `Mod` is parked
+- **Launcher:** Noctalia's compact list with tinted icons and no category row, opened by `Mod + Space` or the bar's launcher button, on both workstations. Umbriel's stock tap on `Mod` is parked
   in [umbriel.nix](../../../modules/umbriel.nix) with the scratchpad binds.
-- **Motion:** Omarchy's curves and timings, quick ease-out with no bounce: windows pop in from
-  87% and pop out faster, and switching workspaces is instant
+- **Motion:** a quick ease-out with no bounce. Windows pop in from
+  94% and pop out faster, and switching workspaces is instant
   ([umbriel.nix](../../../modules/umbriel.nix)).
 - **Spacing:** 10 px between windows and to the screen edge (the bar's edge counts as the
-  screen's). Terminal padding 10 px across, 8 px down.
+  screen's). Ghostty padding 14 across and 12 down.
+- **Column widths:** `Mod + Alt + 2/3/4` sets the focused column to a half, third or quarter, so a quarter, half and quarter fit across the Odyssey. `Mod + R` cycles all presets.
 - **Borders:** 2 px around windows; the palette's primary on the focused one, its surface variant
   on the others, from Noctalia's Umbriel template. Umbriel
   takes one color per border, so focus is a solid accent, not a gradient.
@@ -102,11 +103,11 @@ and the prompt, one Starship line with where you are on the left (host, director
 - **Grouping:** none: items sit flat on the bar, 8 px apart. An item shows only while it carries
   news (an event within two hours); a steady "all fine" state stays out of the bar and in its
   tooltip; only the CPU load always shows, as Omarchy's monitor does.
-- **Bar items:** on the left the launcher and the workspaces as plain numbers; in the center the
-  clock (`%A %H:%M`), agenda and weather; on the right the tray, tailnet, bluetooth, volume,
-  network, CPU (as text), battery and notifications. Noctalia holds them
-  ([noctalia.nix](../../../modules/noctalia.nix)), the agenda through this repository's own plugin
-  ([agenda](../../../assets/noctalia-plugins/agenda/widget.luau)). An item that holds more opens a
+- **Bar items:** launcher, numbered workspaces, [agenda](../../../assets/noctalia-plugins/agenda/widget.luau)
+  and the playing track on the left. The clock (`%A %H:%M`) sits alone in the center. Weather, tray,
+  active captures, tailnet, connected Bluetooth, volume, network, CPU, battery and unread notifications
+  sit on the right. [noctalia.nix](../../../modules/noctalia.nix) sets their order. Click the track
+  to open media controls, or right-click to pause. With Bluetooth hidden, use `Mod + N` to connect. An item that holds more opens a
   `base01` popup next to it on click: the clock lists today's events, volume has a slider, and
   tailnet lists the exit nodes to switch to. The bar between items is a target too: a left click opens the launcher, scrolling
   steps through the workspaces and a right click opens the control center.
@@ -152,7 +153,7 @@ No other families: nixpkgs' default font set (CJK, Unifont, Liberation and the r
 
 - **Cursor:** Bibata Modern Classic, 24 px, Home Manager's `home.pointerCursor` in
   [theme.nix](../../../modules/theme.nix), which the greeter reads too.
-- **Icons:** Papirus-Dark, or Papirus in light mode, for GTK and Qt apps on the Linux laptops, switched with
+- **Icons:** Papirus-Dark, or Papirus in light mode, for GTK and Qt apps on the workstations, switched with
   Noctalia's mode ([noctalia.nix](../../../modules/noctalia.nix)): its templates write the qtct configs and the icon
   name, which a hook writes to dconf, so Home Manager sets no icon theme; bar and status glyphs stay Nerd Font (see Rules).
 - **Wallpaper:** [wallpaper.jpg](../../../assets/wallpaper.jpg), Noctalia's and its greeter's
@@ -160,10 +161,19 @@ No other families: nixpkgs' default font set (CJK, Unifont, Liberation and the r
   lists `~/Pictures`. Colors come from the picture only when a
   wallpaper-generated palette is picked there. Picking any other palette sets a random image from
   `~/Pictures/wallpapers/NAME/`, NAME being the palette's name as `noctalia msg color-scheme-get` prints it (`Gruvbox`,
-  `Rosé Pine`), through the `colors_changed` hook in noctalia.nix. Noctalia fires that hook at login and on every light or dark switch too, so it acts only when the palette differs from the last one it saw
-  (kept in `~/.cache/noctalia/palette`), and leaves the wallpaper alone when that folder is missing or already holds the current one. Every 30 minutes a user timer (`palette-wallpaper`) moves to another image of the same folder, only while the current wallpaper is from it, so a hand-picked one stays; Noctalia fades between wallpapers in 500 ms. The images are Omarchy's only: its theme backgrounds pin (`omarchy-backgrounds`) and, for the palettes it lacks (Ayu, Dracula, Eldritch, Solarized), the `backgrounds` of a community Omarchy theme pinned beside it. noctalia.nix links each folder into `~/Pictures/wallpapers/NAME` (the palette-to-folder mapping is there), so that directory is Home Manager's and holds no clone of its own. The hook sets paths under that directory, never the store's, so a pin bump leaves the saved wallpaper valid, and it matches the resolved current wallpaper against the resolved images of the palette's folder, so it holds whether Noctalia keeps the link path or resolves it, and for a linkFarm folder. The pins form the frozen tack group `palette-wallpapers`, so `nix run .#update` leaves them be; `nix run .#tack -- update palette-wallpapers` moves them.
-- **Lock screen:** the wallpaper, blurred, with the clock in NotoSans Nerd Font Propo and the password field on a
-  square `base01` panel.
+  `Rosé Pine`), through the `colors_changed` hook in noctalia.nix. Noctalia fires that hook at login and on every light or dark switch too, so it remembers the mode and palette in `~/.cache/noctalia/palette`. Ayu, Catppuccin and Solarized
+  select from the matching light or dark backgrounds. A mode change replaces an out-of-mode image
+  from that palette's folder and leaves a manual choice outside it alone. If Noctalia cannot report
+  the wallpaper or resolved mode, the hook and timer leave the wallpaper and cache alone.
+  Every 30 minutes the user timer (`palette-wallpaper`) rotates the default wallpaper across all
+  monitors when its saved path belongs to that palette's folder. A per-monitor override does not
+  change the default. Noctalia fades between wallpapers in 500 ms.
+  The manual `Ultrawide` folder groups the default panorama with wide Omarchy images.
+  The palette folders use the `omarchy-backgrounds` pin and, for Ayu, Dracula, Eldritch and Solarized,
+  a community Omarchy theme pinned beside it. [noctalia.nix](../../../modules/noctalia.nix) links
+  each folder under `~/Pictures/wallpapers`. Noctalia saves the link path, so a pin bump keeps that
+  path valid and the same image picked from two folders counts as two distinct choices. The pins form the frozen tack group `palette-wallpapers`, so `nix run .#update` leaves them be; `nix run .#tack -- update palette-wallpapers` moves them.
+- **Lock screen:** a tinted, blurred wallpaper, with time and date in the upper left of each configured Umbriel output. Noctalia places the login box.
 
 ## Toolkits and sound
 

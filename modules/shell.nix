@@ -137,10 +137,36 @@ in
     };
 
   flake.modules.homeManager.dev =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       programs = {
         neovim.enable = false;
+        btop.settings = {
+          rounded_corners = false;
+          presets = "cpu:0:default,proc:0:default mem:0:default,net:0:default,proc:0:default";
+        };
+        fastfetch = {
+          enable = true;
+          settings = {
+            logo = {
+              source = "nixos_small";
+              color = lib.genAttrs [ "1" "2" "3" "4" "5" "6" ] (_: "default");
+            };
+            display = {
+              color = "default";
+              separator = "  ";
+            };
+            modules = [
+              "title"
+              "os"
+              "kernel"
+              "wm"
+              "terminal"
+              "memory"
+              "uptime"
+            ];
+          };
+        };
         devenv.enable = true;
         direnv = {
           enable = true;
@@ -165,9 +191,21 @@ in
         };
       };
       xdg.configFile."yazi/theme.toml".source = pkgs.runCommand "yazi-theme.toml" { } ''
+        cat >"$out" <<'EOF'
+        [tabs]
+        sep_inner = { open = " ", close = " " }
+        sep_outer = { open = " ", close = " " }
+
+        [indicator]
+        padding = { open = " ", close = " " }
+
+        [status]
+        sep_left = { open = " ", close = " " }
+        sep_right = { open = " ", close = " " }
+        EOF
         awk '/^\[/ { icon = $0 == "[icon]" } icon' \
           ${pkgs.yazi-unwrapped.srcs.code_src}/yazi-config/preset/theme-dark.toml |
-          sed -E 's/, fg = "#[0-9a-fA-F]{6}"//' >"$out"
+          sed -E 's/, fg = "#[0-9a-fA-F]{6}"//' >>"$out"
         grep -q '^dirs' "$out"
         if grep -q '#[0-9a-fA-F]\{6\}' "$out"; then exit 1; fi
       '';

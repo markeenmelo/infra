@@ -8,6 +8,8 @@
         theme = "noctalia";
         default_layout = "compact";
         pane_frames = false;
+        simplified_ui = true;
+        session_indicator = false;
         scroll_buffer_size = 50000;
         copy_on_select = true;
         show_startup_tips = false;

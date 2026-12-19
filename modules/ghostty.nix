@@ -36,8 +36,8 @@
           config-file = "?${config.xdg.configHome}/ghostty/themes/noctalia";
           font-family = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
           font-size = 15;
-          window-padding-x = 10;
-          window-padding-y = 8;
+          window-padding-x = 14;
+          window-padding-y = 12;
           window-decoration = false;
           confirm-close-surface = false;
         };
