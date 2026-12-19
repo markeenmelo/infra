@@ -3,8 +3,8 @@
 [niks3.nix](../../../modules/niks3.nix) runs niks3 on bastion, the write path and the reader of
 the fleet's binary cache in [Garage](garage.md)'s `nix-cache` bucket. A builder asks it for an
 upload, gets presigned URLs and puts the NARs straight into Garage; niks3 signs each narinfo with
-`niks3/sign-key`, records the closure in its PostgreSQL database (`niks3`, dumped by the backups
-like the others) and, once a day, deletes from the bucket what no upload of the last 5 days
+`niks3/sign-key`, records the closure in its PostgreSQL database (`niks3`, which the backups skip
+like the bucket: the cache rebuilds from the builds) and, once a day, deletes from the bucket what no upload of the last 5 days
 still references (`services.niks3.gc`). Garage's bucket quota stays the hard cap.
 
 Bastion's `builder` imports `niks3-upload`: Nix's post-build hook hands

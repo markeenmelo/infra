@@ -114,6 +114,7 @@ in
               fi
             done
             cd "$(git rev-parse --show-toplevel)"
+            unset "''${!TF_CLI_ARGS@}"
             export PG_CONN_STR=${lib.escapeShellArg "postgres://tofu@${config.fleet.hosts.bastion.tailnetAddress}:${toString statePort}/tofu?sslmode=disable"}
             export PG_SCHEMA_NAME=$project
             export TF_VAR_fleet=${lib.escapeShellArg fleet}

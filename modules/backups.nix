@@ -47,7 +47,12 @@
       recorded = lib.attrNames jobs ++ [ "drill-usb" ];
       dumps = config.services.postgresqlBackup;
       dumpDir = dumps.location;
-      databases = config.services.postgresql.ensureDatabases;
+      databases = lib.subtractLists [
+        "sonarr-logs"
+        "radarr-logs"
+        "prowlarr-logs"
+        "niks3"
+      ] config.services.postgresql.ensureDatabases;
       databaseDumps = map (db: "${dumpDir}/${db}") databases;
       persisted =
         name:

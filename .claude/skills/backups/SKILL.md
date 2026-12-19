@@ -9,7 +9,7 @@ description: "bastion's backups: the nightly restic runs to the USB disk and to 
 `/mnt/backup` ([data.nix](../../../modules/hosts/bastion/data.nix)) and then to pCloud; the module
 holds the times, roots, exclusions, retention and the monthly drill. Retention groups by host only
 (`--group-by host`), so snapshots from older backup paths age out too. Before each run it dumps
-PostgreSQL and snapshots the ZFS roots and `/persist`, and restic reads those snapshots, so each
+PostgreSQL (all but the databases `backups.nix` lists as regenerable: logs and the cache index) and snapshots the ZFS roots and `/persist`, and restic reads those snapshots, so each
 dataset is consistent and no app stops. The dumps finish before the snapshots, so an app writing in between
 (an Immich upload) can leave its database and files a moment apart; Immich's own repair jobs
 reconcile that after a restore. Every path the install carries (`fleet.carry`: the SSH host key,
