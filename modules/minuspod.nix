@@ -51,14 +51,13 @@ in
           GUNICORN_BIND = "127.0.0.1:${toString port}";
           MINUSPOD_REQUIRE_AUTH = "true";
           MINUSPOD_TRUSTED_PROXY_COUNT = "1";
-          LLM_PROVIDER = "anthropic";
-          ANTHROPIC_BASE_URL = "https://api.minimax.io/anthropic";
-          OPENAI_MODEL = "MiniMax-M4";
+          LLM_PROVIDER = "openai-compatible";
+          OPENAI_BASE_URL = "http://127.0.0.1:${toString claudeApiPort}/v1";
+          OPENAI_MODEL = "claude-haiku-5-5";
           WHISPER_BACKEND = "parakeet";
           WHISPER_DEVICE = "cpu";
           WHISPER_LANGUAGE = "auto";
         };
-        environmentFiles = [ config.sops.templates."minuspod.env".path ];
         volumes = [ "${root}:/app/data" ];
         extraOptions = [
           "--network=host"
@@ -135,6 +134,8 @@ in
           '';
       };
       systemd.services.podman-minuspod = {
+        wants = [ "podman-minuspod-claude.service" ];
+        after = [ "podman-minuspod-claude.service" ];
         unitConfig.RequiresMountsFor = root;
         serviceConfig.ExecStartPre = [
           "+${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}"
@@ -146,13 +147,13 @@ in
         mode = "0700";
       };
       sops = {
-        secrets.minuspod-minimax-key = {
-          key = "agents/minimax-api-key";
+        secrets.minuspod-claude-token = {
+          key = "agents/claude-token";
           sopsFile = ../secrets/shared/agents.yaml;
         };
-        templates."minuspod.env" = {
-          content = "ANTHROPIC_API_KEY=${config.sops.placeholder.minuspod-minimax-key}";
-          restartUnits = [ "podman-minuspod.service" ];
+        templates."minuspod-claude.env" = {
+          content = "CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.minuspod-claude-token}";
+          restartUnits = [ "podman-minuspod-claude.service" ];
         };
         secrets.minuspod-claude-token = {
           key = "agents/claude-token";
