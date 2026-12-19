@@ -1,4 +1,4 @@
-{ config, inputs, ... }:
+{ config, ... }:
 let
   inherit (config.fleet) domain;
   port = 8971;
@@ -24,10 +24,6 @@ in
     }:
     let
       gpu = "${utils.escapeSystemdPath config.fleet.renderDevice}.device";
-      model = pkgs.callPackage ../pkgs/yolov9-onnx.nix {
-        src = inputs.yolov9;
-        weights = inputs.yolov9-s;
-      };
       credentials = lib.mapAttrsToList (
         name: secret: "${name}:${config.sops.secrets.${secret}.path}"
       ) secrets;
@@ -83,22 +79,13 @@ in
               type = "openvino";
               device = "GPU";
             };
-            model = {
-              model_type = "yolo-generic";
-              width = model.size;
-              height = model.size;
-              input_tensor = "nchw";
-              input_dtype = "float";
-              path = "${model}/model.onnx";
-              labelmap_path = "${model}/labelmap.txt";
-            };
             ffmpeg = {
               path = pkgs.jellyfin-ffmpeg;
               hwaccel_args = "preset-intel-qsv-h264";
             };
             detect = {
               enabled = true;
-              fps = 3;
+              fps = 5;
             };
             objects.track = [ "person" ];
             record = {
@@ -122,6 +109,7 @@ in
               zones.person_area = {
                 coordinates = "0,1,0.997,0.997,0.999,0.199,0.754,0.167,0.451,0.198,0.21,0.288,0.152,0.337,0.13,0.201,0.002,0.358";
                 objects = [ "person" ];
+                inertia = 5;
               };
               review = {
                 alerts.required_zones = [ "person_area" ];
@@ -181,15 +169,39 @@ in
           "nginx"
         ];
       };
+      systemd.tmpfiles.rules = [ "d /run/frigate-log 0750 root frigate -" ];
       systemd.services = {
         frigate = {
           wants = [ gpu ];
           after = [ gpu ];
           unitConfig.RequiresMountsFor = "/var/lib/frigate";
           serviceConfig = {
+            BindReadOnlyPaths = [ "-/run/frigate-log:/dev/shm/logs/frigate" ];
             KillMode = "mixed";
             TimeoutStopSec = "30s";
             LoadCredential = credentials;
+          };
+        };
+        # shortcut: the NixOS module has no s6 to write the file Frigate's Logs page reads, so this copies the journal there; drop it once nixpkgs or Frigate provides that file or reads the journal
+        frigate-log = {
+          wantedBy = [ "frigate.service" ];
+          before = [ "frigate.service" ];
+          partOf = [ "frigate.service" ];
+          path = [
+            config.systemd.package
+            pkgs.jq
+          ];
+          script = ''
+            set -o pipefail
+            journalctl --follow --lines=2000 --output=json --unit=frigate.service |
+              jq -r --unbuffered 'select(.MESSAGE | type == "string") | "\(.__REALTIME_TIMESTAMP | tonumber / 1000000 | strflocaltime("%Y-%m-%d %H:%M:%S"))  \(.MESSAGE)"'
+          '';
+          serviceConfig = {
+            StandardOutput = "truncate:/run/frigate-log/current";
+            RuntimeMaxSec = "1d";
+            Restart = "always";
+            DynamicUser = true;
+            SupplementaryGroups = [ "systemd-journal" ];
           };
         };
         go2rtc.serviceConfig.LoadCredential = credentials;

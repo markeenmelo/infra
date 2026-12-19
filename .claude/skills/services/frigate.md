@@ -14,7 +14,15 @@ records the main stream and detects on the sub stream. The stream URLs carry the
 credentials: `frigate-main` and `frigate-sub` in `secrets/hosts/bastion.yaml`, so rotating the
 camera's password means updating both.
 
-No object filter is set; the knobs for false positives are person object
-filters (`min_area`, `min_ratio`/`max_ratio`, `threshold`) and zone `inertia`. Recordings,
-snapshots and the database live on `scratch/frigate` at `/var/lib/frigate`, rebuildable and not
+Detection runs OpenVINO on the iGPU with the model Frigate ships: with no `model` block, Frigate fills in its
+defaults, which nixpkgs points at the store, so no model is built here. False positives are held back by the zone's
+`inertia` and the detect rate ([frigate.nix](../../../modules/frigate.nix)); the person filter keeps Frigate's
+default scores until real ones from the debug view justify raising `min_score` and `threshold`, and the next knobs
+after those are `min_area`, `min_ratio`/`max_ratio` and masks drawn in the UI.
+
+Frigate's Logs page reads a file s6 writes in upstream's container; the module has no s6, so `frigate-log` copies
+Frigate's journal there in that format. go2rtc's and nginx's tabs stay empty (their logs are in the journal and
+Loki).
+
+Recordings, snapshots and the database live on `scratch/frigate` at `/var/lib/frigate`, rebuildable and not
 snapshotted; Frigate refuses to start without that mount.

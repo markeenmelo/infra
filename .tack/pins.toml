@@ -159,18 +159,6 @@ url = "github:hackrdotsh/rexia"
 tag = "v{version}"
 follows = { nixpkgs = "nixpkgs" }
 
-[inputs.yolov9]
-# shortcut: upstream's one tag, v0.1, predates its later fixes, so this follows the default branch; add tag = "v{version}" once it tags a newer release
-url = "github:WongKinYiu/yolov9"
-type = "fetch"
-
-[inputs.yolov9-s]
-url = "https://github.com/WongKinYiu/yolov9/releases/download/v{version}/yolov9-s-converted.pt"
-type = "fixed"
-unpack = "file"
-tag = "v{version}"
-tags_from = "github:WongKinYiu/yolov9"
-
 [inputs.hermes-agent]
 # shortcut: upstream's tags are release-candidate names no template matches, so this follows the default branch; add tag = "v{version}" once it tags plain versions
 # shortcut: upstream's patchelfFixed patches nixpkgs' patchelf 0.19.2, which our nixpkgs took back to 0.15.2, so this keeps upstream's nixpkgs; follow ours once upstream drops the override
