@@ -2,191 +2,164 @@
 
 [agents.nix](../../../modules/agents.nix) runs one guest, `agents`, as `microvm@agents` on
 bastion ([microvm.nix](https://microvm-nix.github.io/microvm.nix/) host module, cloud-hypervisor).
-The guest is the boundary for unattended agents: its own kernel, no fleet secret, no route to
-the LANs or the tailnet's hosts. It is not a `fleet.hosts` entry: it builds inside bastion's
-closure. A bastion deploy installs the guest's new system but does not restart it, since a nixpkgs
-or plugin bump would end every session in it on each update; `agents-restart` in agents.nix names
-what does restart it, and anything else reaches the guest at its next restart. `microvm@agents`
-requires `install-microvm-agents`: upstream only orders the
-two, so a restart could boot the guest into the previous system before the link moved.
+The guest is the boundary for unattended agents: its own kernel, no fleet secret, no route to the
+LANs or the tailnet's hosts. It is not a `fleet.hosts` entry: it builds inside bastion's closure. A
+bastion deploy installs the guest's new system without restarting it, since a bump would end every
+session on each update; `agents-restart` names what does restart it, and anything else lands at the
+next restart. `microvm@agents` requires `install-microvm-agents` because upstream only orders the
+two, so a restart could boot the previous system.
 
 cloud-hypervisor, not QEMU: the QEMU runner opens its disks with io_uring, which
-[server.nix](../../../modules/server.nix) disables. It cannot pass systemd credentials, so the
-secrets the guest gets come over a read-only virtiofs share. `microvm.vsock.cid` stays unset,
-at the cost of an evaluation warning, so the guest has no channel to the host's systemd.
-Activation runs no Perl: `/etc` is an overlay and userborn makes the accounts, as on the hosts,
-but from an empty directory instead of the Perl activation's `uid-map`: that map still held `agent`,
-a former name of `marcos`, on uid 1000, and userborn skips a pinned account whose id is taken.
-It does not boot through nixos-init, which refuses the `postBootCommands` microvm.nix loads the
-store's database with.
+[server.nix](../../../modules/server.nix) disables. It cannot pass systemd credentials, so secrets
+come over a read-only virtiofs share. `microvm.vsock.cid` stays unset, despite the evaluation
+warning, so the guest has no channel to the host's systemd. Userborn starts from an empty directory
+because it skips a pinned account whose id an old `uid-map` holds. The guest does not boot through
+nixos-init, which refuses the `postBootCommands` microvm.nix loads the store's database with.
 
 ## Disks
 
-The guest's Nix store is a read-only image built with bastion, under a writable overlay, so
-`nix build` works inside. `/var/lib/microvms` is the dataset `apps/agents`
-([data.nix](../../../modules/hosts/bastion/data.nix)); the backups take only the hermes guest from it, so nothing of this guest is kept: work
-that matters is pushed. Three images live there: `store.img` (the overlay, deleted before every
-start because the guest's Nix database starts empty), `state.img` (`/var/lib`: the tailnet node, the accounts userborn makes under `/var/lib/accounts`,
-the SSH host key) and `home.img` (`/home`). The root is memory and is lost on restart; builds write their temporary files to the store overlay's disk instead, are capped in CPU and memory and are the OOM killer's first choice, so a large build fails rather than the agents ([agents.nix](../../../modules/agents.nix)). Evaluating
-the whole flake (the README's check commands) fits in the guest's memory only while no build runs and few agent sessions are busy, and never several evaluations at once; a large build may not, so where the whole check cannot run here,
-[CLAUDE.md](../../../CLAUDE.md#method) says what to run instead.
+`/var/lib/microvms` is the dataset `apps/agents` ([data.nix](../../../modules/hosts/bastion/data.nix));
+the backups take only the hermes guest from it, so nothing of this guest is kept: work that matters is pushed. `store.img`, the overlay over the
+read-only store, is deleted before every start because the guest's Nix database starts empty;
+`state.img` holds `/var/lib` (tailnet node, accounts, SSH host key); `home.img` holds `/home`; the
+root is memory. Builds are capped and the OOM killer's first choice, so a large build fails rather
+than the agents. Evaluating the whole flake fits only while no build runs and few sessions are busy,
+never several at once; [CLAUDE.md](../../../CLAUDE.md#method) says what to run instead.
 
-`home.img` outlives every restart, and everything in it is the agent's to write: Claude Code's
-memory, Paseo's schedules, shell startup files, Git hooks, programs under `~/.local/bin` or in a
-checkout. A session steered by something it read can leave any of those behind for the sessions
-after it, and nothing in the guest tells a planted one from a kept one. The reset is deleting `home.img` with the guest
-stopped: the next start makes an empty one, as it does for `store.img`. The checkouts, Paseo's
-state, the memory and the Claude Code sign-in go with it; the tailnet login and the SSH host
-key, in `state.img`, stay.
+Everything in `home.img` is the agent's to write and outlives restarts: Claude Code's memory, Paseo's
+schedules, shell startup files, Git hooks, programs. A session steered by something it read can leave
+any of those behind for later sessions, and nothing tells a planted one from a kept one. The reset
+is deleting `home.img` with the guest stopped; checkouts, Paseo's state, the memory and the Claude
+Code sign-in go with it, while the tailnet login and SSH host key in `state.img` stay.
 
-Home Manager makes its links again at every restart (ponytail's `config.json`). A file an agent left in one's way is moved aside as `.backup`, so an edit of one lasts
-until then; a link left in the way fails that activation, as it would on a workstation.
+Home Manager remakes its links at every restart. A file an agent left in one's way is moved aside as
+`.backup`; a link left in the way fails that activation.
 
 ## Network
 
-The guest's tap carries a /24 that only
-bastion and the guest sit on. The `agents` nftables table drops everything the guest sends to
-bastion itself, to any private, CGNAT, link-local or multicast address, to the tailnet interface
-and over IPv6, and new connections forwarded towards it, and masquerades the rest to the
-internet. The guest resolves through the tailnet's public resolvers. It keeps its journal off the console (`services.journald.settings.Journal.ForwardToConsole` is
-off), so nothing a process in it logs lands in bastion's journal. `microvm@agents` requires
-`nftables.service`, so the guest does not run without the ruleset: a firewall that fails to load
-keeps it down, and one that is stopped or restarted takes it along. A switch reloads the ruleset
-and leaves the guest alone.
+The guest's tap carries a /24 that only bastion and the guest sit on. The `agents` nftables table
+lets the guest reach only the internet, masqueraded: nothing to bastion itself, private, CGNAT,
+link-local or multicast addresses, the tailnet interface or IPv6, and it drops new connections
+forwarded towards the guest. Its journal stays off the console,
+so nothing it logs lands in bastion's journal. `microvm@agents` requires `nftables.service`: a
+firewall that fails to load keeps the guest down, and one that is stopped or restarted takes it
+along. A switch reloads the ruleset and leaves the guest alone.
 
-The guest joins the tailnet as `tag:agent`
-([main.tf](../../../opentofu/tailscale/main.tf)): admin clients reach its port 22 and the Paseo port, and the tag's one
-grant is bastion's port 443, for Grafana, the forge and SearXNG: the guest resolves `grafana.DOMAIN`,
-`git.DOMAIN` and `search.DOMAIN` to bastion's tailnet address through its hosts file. That port is the LAN proxy, which routes by host name,
-so the guest reaches the sign-in page of every app it serves; each app's own login is the gate,
-except ntfy's `alerts` topic, which needs none ([services: monitoring](../services/monitoring.md)),
-and the tailnet policy's tests keep the cache, the state database and bastion's DNS out. The
-guest is to leave that port: the LAN proxy also listens on `fleet.agentsGrafanaPort`, where it
-serves `grafana.DOMAIN` and aborts every other name, the tag is granted that port too, and
-bastion's firewall admits it on the tailnet interface alone. Its key is `agents/tailscale-auth-key` in `secrets/hosts/bastion.yaml`,
-moved from the `enrollment_keys` output like a host's ([operating: tailnet](../operating/tailnet.md)) and
-read once, when `state.img` holds no login, so a refreshed key does not restart the guest.
+The guest joins the tailnet as `tag:agent` ([main.tf](../../../opentofu/tailscale/main.tf)): admin
+clients reach its port 22 and the Paseo port, and the tag's grant is bastion's port 443 for Grafana,
+the forge and SearXNG. That port is the LAN proxy, which routes by host name, so the guest reaches
+the sign-in page of every app it serves; each app's login is the gate, except ntfy's `alerts` topic,
+which needs none ([services: monitoring](../services/monitoring.md)), and the policy's tests keep the
+cache, the state database and bastion's DNS out. The guest is to leave 443 for
+`fleet.agentsGrafanaPort`, which serves `grafana.DOMAIN` alone. Its auth key,
+`agents/tailscale-auth-key` in `secrets/hosts/bastion.yaml`, is moved from the `enrollment_keys`
+output like a host's ([operating: tailnet](../operating/tailnet.md)) and read only while `state.img`
+holds no login, so a refreshed key does not restart the guest.
 
 Two limits of filtering by destination address:
 
-- The home gateway's own WAN address is public, so the guest reaches the gateway there,
-  masqueraded as bastion: its DNS, NTP and the sign-in page of its HTTPS interface, which the
-  LAN firewall ([opentofu skill](../opentofu/SKILL.md)) admits from bastion for the tailnet's
-  admin clients. Accepted: the guest holds no gateway credential.
-- A tailnet peer on a home LAN cannot reach the guest directly, so its SSH and Paseo sessions go
-  through a relay.
+- The home gateway's WAN address is public, so the guest reaches the gateway there, masqueraded as
+  bastion: its DNS, NTP and the sign-in page of its HTTPS interface, which the LAN firewall
+  ([opentofu skill](../opentofu/SKILL.md)) admits from bastion. Accepted: the guest holds no gateway
+  credential.
+- A tailnet peer on a home LAN cannot reach the guest directly, so its sessions go through a relay.
 
 ## Access
 
-`ssh marcos@agents` with the operator's login key; `marcos` has no sudo and the guest has no root
-login, so a change to the guest is a change to agents.nix. Agent sessions run under Paseo (below).
-The guest lingers `marcos` and runs `marcos`'s Rex server, started at boot beside the Rex login server
-([rex.nix](../../../modules/rex.nix)), so a Rex client adds it as a machine over that SSH and its terminals, which see every credential
-the guest holds, outlive the connection. Zed opens it as a remote project over the same SSH: `~/.zed_server` links the
-remote server of nixpkgs' Zed, the build the desktops run, so client and server versions match and Zed downloads nothing;
-the guest carries the server alone, not the editor. A Zed on the desktops ahead of or behind it finds no matching server.
-Zed's agent panel in that project runs the agent the guest's own `~/.config/zed/settings.json` declares (Claude Code
-over ACP, in agents.nix), started by the remote server in the guest with the shell's exported tokens. Lingering also starts `marcos`'s user manager at every
-boot, so a user unit an agent enables in `~/.config/systemd/user` on `home.img` runs then, with
-those credentials and no session open; that is accepted beside what agents can already write
-that runs again, such as hooks in the mutable `~/.claude/settings.json`. Look there first when
-the guest does something nobody started.
+`ssh marcos@agents` with the operator's login key; `marcos` has no sudo and there is no root login,
+so a change to the guest is a change to agents.nix. The guest runs `marcos`'s Rex server
+([rex.nix](../../../modules/rex.nix)), so its terminals, which see every credential the guest holds,
+outlive the connection. Zed opens it as a remote project over SSH: `~/.zed_server` links nixpkgs'
+Zed server, the desktops' build, so Zed downloads nothing, and a desktop Zed of another version finds
+no matching server. Zed's agent panel in that project runs the Claude Code agent (over ACP) that the
+guest's own Zed settings declare, started by the remote server with the shell's exported tokens.
+
+Lingering starts `marcos`'s user manager at boot, so a user unit an agent enables on `home.img` runs
+with those credentials and no session open; that is accepted beside what agents can already write
+that runs again, such as hooks in the mutable `~/.claude/settings.json`. Look there first when the
+guest does something nobody started.
 
 ## Claude
 
-`nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) gives the guest's Claude Code
-its plugins, MCP servers and model as managed settings and one generated plugin, so none of that
-depends on the agent's home. The MCP servers are in [_mcp.nix](../../../modules/_mcp.nix). The Grafana one is read-only, on `agents/grafana-token`, a
-Viewer service account's token; [hermes.md](hermes.md) shares it, and SparkyFitness is Hermes's alone. The nixos, SearXNG and OpenTofu registry servers need no credential; SearXNG is bastion's ([services: searxng](../services/searxng.md)).
-The forge goes through `tea`, whose one login, `forge`, the `tea-login` unit writes at boot from `agents/forgejo-token` to
-`/run/tea-login/config.yml`, a tmpfs that `~/.config/tea/config.yml` links to, so the token never reaches the store or `home.img`.
-Paseo recognizes the forge, and offers its pull requests in the changes tab, only through such a login in `tea login list`:
-it makes no anonymous requests, and a token passed in the environment does not count. Git over HTTPS goes through a
-credential helper that reads the same token as the user `agents`. The guest has no Bash
-sandbox: the guest itself is the boundary. The account's connectors stay out.
+`nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) sets Claude Code's plugins, MCP
+servers ([_mcp.nix](../../../modules/_mcp.nix)) and model as managed settings, so none depends on the
+agent's home. The Grafana server is read-only, on a Viewer token that [hermes.md](hermes.md) shares;
+SearXNG is bastion's ([services: searxng](../services/searxng.md)). The forge token reaches `tea` through
+a login file on tmpfs and Git through a credential helper reading the share, never the store or
+`home.img`. Paseo offers the forge's pull requests
+only through a login in `tea login list`, not a token in the environment. There is no Bash sandbox:
+the guest is the boundary. The account's connectors stay out.
 
 ## Paseo
 
-Claude Code is the only coding agent installed. Paseo's other built-in providers are turned off in
-agents.nix, and its one terminal profile is Claude Code. Claude Code runs under ponytail
-([ponytail](https://github.com/DietrichGebert/ponytail), the `ponytail` pin, which has a tag template) as a plugin loaded
-from the pin's store path. The level is `~/.config/ponytail/config.json`, a link the Home Manager module in
-[ponytail.nix](../../../modules/ponytail.nix) makes. `/ponytail lite`, `full`, `ultra` or `off` changes it for the
-session; `/ponytail default LEVEL` cannot save it through the read-only link, and a file an agent puts in its place is
-replaced at the next activation. `claude-agent` asserts that some Home Manager user declares it.
+Claude Code is the only coding agent installed, under ponytail
+([ponytail](https://github.com/DietrichGebert/ponytail), the `ponytail` pin). Its level is a
+read-only link from [ponytail.nix](../../../modules/ponytail.nix): `/ponytail LEVEL` changes it for
+the session, `/ponytail default LEVEL` cannot save it, and a file put in its place is replaced at the
+next activation.
 
-Claude Code, its ACP adapter, rtk, Paseo's daemon and its desktop app are nixpkgs' packages; Paseo's module comes from the
-`paseo` pin ([nix skill](../nix/SKILL.md)). What a session reads from Grafana, logs with host names, addresses, user
-names and request paths included, goes to Anthropic. TypeSafe's skill for writing code that calls its Jev API, from the
-`typesafe-skills` pin, reaches Claude Code through the generated plugin (`/hm:typesafe-ai`). Only the skill's directory
-is copied, never the repository's plugin manifest, so an upstream commit cannot add hooks, commands or MCP servers. The
-pin follows release tags; its moves are instructions Claude Code follows, part of the update read.
+Paseo's module comes from the `paseo` pin ([nix skill](../nix/SKILL.md)). What a session reads from
+Grafana, logs with host names, addresses, user names and request paths, goes to Anthropic. Only the
+skill directory of the `typesafe-skills` pin is copied, never its plugin manifest, so an upstream
+commit cannot add hooks, commands or MCP servers; its moves are instructions Claude Code follows,
+part of the update read.
 
 The fleet ships jaq instead of jq ([home.nix](../../../modules/home.nix)); the guest carries both, so
 an agent that reaches for `jq` gets jq itself.
 Python 3 (nixpkgs' `python3`, no extra modules) is on the PATH for the scripts agents write and run.
 
-The [Paseo](https://paseo.sh) daemon (`services.paseo` in agents.nix) runs any of them for its desktop,
-web and mobile clients, as `marcos` with the same tokens a shell gets. It listens on
-`fleet.paseoPort`, which the guest's firewall opens on the tailnet interface only and the tailnet
-policy grants to admin clients alone ([opentofu skill](../opentofu/SKILL.md)), and asks every
-client for `agents/paseo-password`, which may not hold a single quote; without it the daemon does
-not start. The phone app connects to `agents` on that port, and a browser on an admin device opens the web UI
-the daemon serves there (`features.webUi`), `http://agents:6767` (only that short name: the daemon refuses the full tailnet name), and the desktop app connects as a Remote SSH host `ssh://marcos@agents`. The declared settings drop Paseo's default `https://app.paseo.sh`
-origin, so a web page elsewhere cannot drive it, and keep the browser tools off, since their tabs
-live in Paseo's desktop app and would browse from the workstation, outside the guest. They also inject
-Paseo's MCP server into every agent, so any session can start, prompt and stop other agents and
-create schedules. The unit writes those settings over `~/.paseo/config.json` at every start, so a
-setting changed in an app lasts until the next restart. Plugins follow it: one installed from an app or with `paseo plugin install` is gone after the next
-restart, so a plugin is a `plugins.ID` directory source in those settings, with `pluginsEnabled`.
-[Host monitor](https://paseo.sh/plugins/a31521424/host-monitor) (the guest's CPU, memory, disk and
-network in the sidebar footer, read from `/proc` and `statfs`) needs no build, so its source is
-the `type = "fetch"` pin `paseo-kit` (`plugins/host-monitor`). `paseo-kit` has no tags, so
-its pin follows the default branch: every update brings whatever was pushed there. It runs
-in the daemon that holds the guest's credentials, so its moves are part of the update read
-([nix](../nix/SKILL.md#package-updates)). [Better Paseo](https://paseo.sh/plugins/roundreddot/better-paseo)
-(a task board across devices and a reworked chat timeline) has a build step, which Paseo never runs for a
-directory source, so [better-paseo.nix](../../../pkgs/better-paseo.nix) runs it from the `type = "fetch"` pin
-`better-paseo`, which follows its plain version tags, with no `v`: production `node_modules` from its lock
-file and the client prebuilt. The `better-paseo` check is that same build, so CI builds every pin move before
-a deploy would. A built path cannot be read while evaluating, so the plugin assertion in agents.nix
-leaves a built plugin to its build, which fails without `paseo-plugin.json`. It keeps its settings, task titles
-and an optional translation API key (a `0600` file, unencrypted) under `~/.paseo/plugin-data/better-paseo`, and
-checks plugins.paseo.sh, GitHub and npm for updates to itself and the agent CLIs without installing any,
-and fetches link favicons through Google's favicon service. PDF files open in a panel from upstream's
-`pdf-panel` example, taken from the `paseo` pin itself, so it moves with the daemon; Markdown,
-HTML and images are built in, and Android cannot show a PDF inline. Paseo's built-ins run regardless, except voice: dictation
-is turned off, and voice mode stays at its default of off, so the daemon downloads no speech model. Its usage sources feed the Usage card that `daemon.usage.enabled` turns on. Its
-opt-in providers (Hermes, goose, fx, Hoplite) stay off until `agents.providers.ID` names one, and
-Hermes would also need its CLI and credentials in this guest. Its tunnel providers publish nothing:
-the tailnet policy gives no node the `funnel` attribute, and the guest has no `cloudflared`, though an
-agent that installs one could open a quick tunnel from its shell, as it can any outbound connection. Traffic to the daemon is plain HTTP inside
-the tailnet's WireGuard.
+The [Paseo](https://paseo.sh) daemon runs agents as `marcos` with the same tokens a shell gets. Its
+port is open on the tailnet interface only and granted to admin clients alone
+([opentofu skill](../opentofu/SKILL.md)); it asks every client for `agents/paseo-password`, which may
+not hold a single quote, and does not start without it. The phone app connects to `agents` on that
+port, a browser on an admin device opens `http://agents:6767` (the daemon refuses the full tailnet
+name), and the desktop app connects as `ssh://marcos@agents`. Traffic is plain HTTP inside
+WireGuard.
+
+- The `https://app.paseo.sh` origin is dropped, so a web page elsewhere cannot drive the daemon, and
+  the browser tools are off, since their tabs would browse from the workstation, outside the guest.
+- Paseo's MCP server is in every agent, so any session can start, prompt and stop other agents and
+  create schedules.
+- The unit rewrites `~/.paseo/config.json` at every start, so an app's setting or installed plugin
+  lasts until the next restart: a plugin is a `plugins.ID` source in agents.nix.
+- `paseo-kit` ([Host monitor](https://paseo.sh/plugins/a31521424/host-monitor)) has no tags and follows the default branch, and runs in the daemon that
+  holds the credentials, so its moves are part of the update read
+  ([nix](../nix/SKILL.md#package-updates)).
+- Paseo never runs a directory source's build step, so
+  [better-paseo.nix](../../../pkgs/better-paseo.nix) builds [Better Paseo](https://paseo.sh/plugins/roundreddot/better-paseo), which follows plain version
+  tags with no `v`, and its check builds every
+  pin move in CI. A built path cannot be read while evaluating, so agents.nix's plugin assertion
+  leaves it to the build. It keeps an optional translation API key unencrypted under
+  `~/.paseo/plugin-data/better-paseo`, checks plugins.paseo.sh, GitHub and npm for updates without
+  installing, and fetches favicons through Google.
+- PDF files open in a panel from upstream's `pdf-panel` example, taken from the `paseo` pin itself,
+  so it moves with the daemon.
+- Voice is off, so no speech model is downloaded. Opt-in providers stay off until
+  `agents.providers.ID` names one; Hermes would also need its CLI and credentials here.
+- No node has the `funnel` attribute and the guest has no `cloudflared`, though an agent that
+  installs one could open a quick tunnel, as it can any outbound connection.
 
 ## Credentials
 
 Whatever the guest holds, an injected prompt can use or leak. Bastion decrypts the Paseo password,
-the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), the TypeSafe key and the GitHub token (from `secrets/shared/agents.yaml`) into the same read-only share as the tailnet key, owned by uid 1000,
-the uid of `marcos` in the guest and on bastion ([agents.nix](../../../modules/agents.nix) pins both), and every shell in the guest exports them; a changed token
-restarts the guest, through `agents-restart`.
+the Grafana and forge tokens (`secrets/hosts/bastion.yaml`), the TypeSafe key and the GitHub token
+(`secrets/shared/agents.yaml`) into the read-only share beside the tailnet key, owned by uid 1000,
+which [agents.nix](../../../modules/agents.nix) pins for `marcos` in the guest and on bastion. Every
+shell exports them; a changed token restarts the guest through `agents-restart`.
 
-- Claude Code: the operator signs in once over SSH (`claude`, then `/login`); the session lands in
-  `~/.claude` on `home.img` and survives restarts. Unlike a `claude setup-token` token it carries
-  Remote Control and the account's connectors, and is revoked from the account's settings.
-  `agents/claude-token` stays out of the guest: bastion decrypts it only for JobOps, MinusPod's
-  Claude wrapper, the hermes guest and the reviewer's Actions secret ([jobops](../services/jobops.md),
-  [minuspod](../services/minuspod.md), [hermes](hermes.md#credentials), [forgejo](../services/forgejo.md)).
-- `agents/typesafe-api-key`: the TypeSafe key, exported as `TYPESAFE_API_KEY`, which code the
-  agents write against Jev reads. Every call is billed per token; revoke it in TypeSafe's console.
-- `agents/github-token`: a classic GitHub token with no scopes, so it reads public repositories
-  and nothing else, exported as `GITHUB_PERSONAL_ACCESS_TOKEN` for the GitHub MCP server, which the
-  agents get read-only (context, repos, issues and pull requests), and as `GITHUB_TOKEN`, which
-  tack, `gh` and `update-pins` read for their GitHub calls. `GITHUB_TOKEN` overrides any stored
-  `gh auth login` session in the guest, which has none. Revoke it in GitHub's settings.
+- Claude Code: the operator signs in once over SSH (`claude`, then `/login`); the session lives in
+  `~/.claude` on `home.img`. Unlike a `claude setup-token` token it carries Remote Control and the
+  account's connectors, and is revoked from the account's settings. `agents/claude-token` stays out
+  of the guest: bastion decrypts it only for JobOps, MinusPod, the hermes guest and the reviewer
+  ([jobops](../services/jobops.md), [minuspod](../services/minuspod.md),
+  [hermes](hermes.md#credentials), [forgejo](../services/forgejo.md)).
+- `agents/typesafe-api-key`: billed per token; revoke it in TypeSafe's console.
+- `agents/github-token`: a classic token with no scopes, so it reads public repositories and nothing
+  else, for the read-only GitHub MCP server and as `GITHUB_TOKEN` for tack, `gh` and `update-pins`.
+  Revoke it in GitHub's settings.
 
-Commits made in the guest carry the operator's Git identity, which
-[git.nix](../../../modules/git.nix) gives the guest and the workstations alike, and no Claude
-attribution, which the managed settings blank.
+Commits from the guest carry the operator's Git identity ([git.nix](../../../modules/git.nix)) and
+no Claude attribution, which the managed settings blank.
 
-The share holds nothing else of bastion's. No sops identity, deploy key, build key or cache write
-access goes in.
+The share holds nothing else of bastion's: no sops identity, deploy key, build key or cache write
+access.

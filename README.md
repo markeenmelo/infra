@@ -16,7 +16,7 @@ to be read; nothing here is meant to be reused as is.
 
 ## Quick start
 
-The dev shell provides `sops`, `openssl`, `mkpasswd`, `jaq` (jq in Rust), and the formatter (`nix fmt`); it installs no git hooks. Each task
+The dev shell provides `sops`, `openssl`, `mkpasswd`, `jaq` (jq in Rust), and the formatter (`nix fmt`). Each task
 is a flake app (`nix flake show` lists them with a description) or a Nix command:
 
 ```sh

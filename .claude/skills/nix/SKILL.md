@@ -27,7 +27,7 @@ Background: [dendritic pattern](https://github.com/mightyiam/dendritic),
 | Cross-concern facts | Typed `fleet.*` options beside their owner; never `specialArgs` or `_module.args` |
 | Package expression or pin set | `pkgs/NAME.nix`, outside `modules/`; other imported Nix is `modules/_NAME.nix`, and data a module reads sits in `assets/` |
 | Apps, tests | Beside the feature they serve |
-| Dev shell | `modules/dev-shell.nix`, plain `mkShellNoCC`; `nix fmt` through treefmt, which the `format` check runs on the whole tree; no git hooks |
+| Dev shell | `modules/dev-shell.nix`, plain `mkShellNoCC`; `nix fmt` through treefmt, which the `format` check runs on the whole tree |
 
 Rules:
 
