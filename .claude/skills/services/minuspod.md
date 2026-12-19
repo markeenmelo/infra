@@ -20,11 +20,9 @@ directory. On the Pentium's single performance core a long episode takes a while
 works through new episodes in the background.
 
 The model is MiniMax, reached through its Anthropic-compatible endpoint. That endpoint returns
-the model's always-on thinking as separate blocks, which MinusPod's Anthropic client skips. It uses the agents' MiniMax plan key
-([guests: agents](../guests/agents.md#credentials)). bastion decrypts `agents/minimax-api-key` from
+the model's always-on thinking as separate blocks, which MinusPod's Anthropic client skips. Nothing else reads its key: bastion decrypts `agents/minimax-api-key` from
 `secrets/shared/agents.yaml` into a `sops.templates` env file as `ANTHROPIC_API_KEY`, and a
-changed key restarts the container. Its calls draw on the same plan quota as pi in the agents
-guest. A leak would let someone spend that quota until the key is revoked in MiniMax's console.
+changed key restarts the container. A leak would let someone spend the MiniMax plan's quota until the key is revoked in MiniMax's console.
 MinusPod reads the key from the environment and stores no copy unless one is typed into its UI, so
 `MINUSPOD_MASTER_PASSPHRASE` is not set. The model id and the provider are only seeds: once
 MinusPod stores a value under Settings > AI and transcription, that value wins over the

@@ -36,11 +36,10 @@ memory, Paseo's schedules, shell startup files, Git hooks, programs under `~/.lo
 checkout. A session steered by something it read can leave any of those behind for the sessions
 after it, and nothing in the guest tells a planted one from a kept one. The reset is deleting `home.img` with the guest
 stopped: the next start makes an empty one, as it does for `store.img`. The checkouts, Paseo's
-state, the memory and the Cursor and pi sign-ins go with it; the tailnet login and the SSH host
+state, the memory and the Claude Code sign-in go with it; the tailnet login and the SSH host
 key, in `state.img`, stay.
 
-Home Manager makes its links again at every restart (pi's settings, skill and `mcp.json`, Cursor's `mcp.json` and
-ponytail skills). A file an agent left in one's way is moved aside as `.backup`, so an edit of one lasts
+Home Manager makes its links again at every restart (ponytail's `config.json`). A file an agent left in one's way is moved aside as `.backup`, so an edit of one lasts
 until then; a link left in the way fails that activation, as it would on a workstation.
 
 ## Network
@@ -86,9 +85,8 @@ The guest lingers `marcos` and runs `marcos`'s Rex server, started at boot besid
 the guest holds, outlive the connection. Zed opens it as a remote project over the same SSH: `~/.zed_server` links the
 remote server of nixpkgs' Zed, the build the desktops run, so client and server versions match and Zed downloads nothing;
 the guest carries the server alone, not the editor. A Zed on the desktops ahead of or behind it finds no matching server.
-Zed's agent panel in that project runs the agents the guest's own `~/.config/zed/settings.json` declares (Claude Code,
-Codex, Pi and Cursor over ACP, in agents.nix), started by the remote server in the guest with the shell's exported tokens;
-MiniMax, Z.ai and Kimi are models of the Pi agent. Lingering also starts `marcos`'s user manager at every
+Zed's agent panel in that project runs the agent the guest's own `~/.config/zed/settings.json` declares (Claude Code
+over ACP, in agents.nix), started by the remote server in the guest with the shell's exported tokens. Lingering also starts `marcos`'s user manager at every
 boot, so a user unit an agent enables in `~/.config/systemd/user` on `home.img` runs then, with
 those credentials and no session open; that is accepted beside what agents can already write
 that runs again, such as hooks in the mutable `~/.claude/settings.json`. Look there first when
@@ -98,7 +96,7 @@ the guest does something nobody started.
 
 `nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) gives the guest's Claude Code
 its plugins, MCP servers and model as managed settings and one generated plugin, so none of that
-depends on the agent's home. The MCP servers, the same for Claude Code, pi and Cursor, are in [_mcp.nix](../../../modules/_mcp.nix). The Grafana one is read-only, on `agents/grafana-token`, a
+depends on the agent's home. The MCP servers are in [_mcp.nix](../../../modules/_mcp.nix). The Grafana one is read-only, on `agents/grafana-token`, a
 Viewer service account's token; [hermes.md](hermes.md) shares it, and SparkyFitness is Hermes's alone. The nixos, SearXNG and OpenTofu registry servers need no credential; SearXNG is bastion's ([services: searxng](../services/searxng.md)).
 The forge goes through `tea`, whose one login, `forge`, the `tea-login` unit writes at boot from `agents/forgejo-token` to
 `/run/tea-login/config.yml`, a tmpfs that `~/.config/tea/config.yml` links to, so the token never reaches the store or `home.img`.
@@ -107,44 +105,22 @@ it makes no anonymous requests, and a token passed in the environment does not c
 credential helper that reads the same token as the user `agents`. The guest has no Bash
 sandbox: the guest itself is the boundary. The account's connectors stay out.
 
-## Paseo and the other agents
+## Paseo
 
-Claude Code and pi run under ponytail ([ponytail](https://github.com/DietrichGebert/ponytail), the `ponytail` pin,
-which has a tag template): Claude Code as a plugin, pi as a package in its settings, both loaded from the pin's store path.
-The level is `~/.config/ponytail/config.json`, a link the Home Manager module in [ponytail.nix](../../../modules/ponytail.nix) makes and the one place both read it. `/ponytail lite`,
-`full`, `ultra` or `off` changes it for the session in either; `/ponytail default LEVEL` cannot save it through the read-only
-link, and a file an agent puts in its place is replaced at the next activation. `claude-agent` asserts that some Home Manager user
-declares it. pi's package brings ponytail's six skills too. The Cursor CLI gets those six skills alone, each of the
-pin's skill directories linked under `~/.cursor/skills/`, so ponytail runs there only when `/ponytail` invokes it or the agent
-picks the skill for a coding task, at the skill's own default level, not the one in `config.json`.
+Claude Code is the only coding agent installed. Paseo's other built-in providers are turned off in
+agents.nix, and its one terminal profile is Claude Code. Claude Code runs under ponytail
+([ponytail](https://github.com/DietrichGebert/ponytail), the `ponytail` pin, which has a tag template) as a plugin loaded
+from the pin's store path. The level is `~/.config/ponytail/config.json`, a link the Home Manager module in
+[ponytail.nix](../../../modules/ponytail.nix) makes. `/ponytail lite`, `full`, `ultra` or `off` changes it for the
+session; `/ponytail default LEVEL` cannot save it through the read-only link, and a file an agent puts in its place is
+replaced at the next activation. `claude-agent` asserts that some Home Manager user declares it.
 
-The Cursor CLI (`cursor-agent`), pi and Codex sit beside Claude Code; no other coding agent is installed.
-Codex runs in Zed, through `codex-acp`, and in Paseo, as its built-in `codex` provider, both on the one `codex login`. It gets none of the others' MCP
-servers, ponytail or rtk: its `mcp_servers` set `env` as written and forward variables only through `env_vars`, so `_mcp.nix`'s `${VAR}` entries would need translating first.
-They, rtk, Paseo's daemon and its desktop app are nixpkgs' packages; Paseo's module comes from the
-`paseo` pin ([nix skill](../nix/SKILL.md)). pi's configuration is [pi.nix](../../../modules/pi.nix) and Cursor's
-[cursor.nix](../../../modules/cursor.nix), which give both the same MCP servers as Claude Code's plugin: pi in its config
-directory, Cursor in `~/.cursor/mcp.json`. Its self-update (`cursor-agent update`) cannot replace a store path; a nixpkgs update moves it. An update that offers the switch to
-Grok Build leaves `~/.cursor/grok-switch.json` pending, and every later start warns that it cannot undo the switch; deleting
-that file ends the warning.
-Paseo runs it over ACP as the custom provider `cursor` in agents.nix (the id for which Paseo uses its own Cursor client;
-Cursor is not one of its built-in providers), and Zed as its `Cursor` agent, both as `cursor-agent acp --trust`: an ACP
-session cannot answer Cursor's workspace-trust prompt, so without the flag every session in an untrusted folder fails.
-The flag trusts every folder they open, but commands still go through Cursor's approval, unlike `--force`/`--yolo`, which
-skip it, and a project's own `.cursor/mcp.json` server still waits for approval (`cursor-agent mcp list` shows it as
-`needs approval`). Its rules and the skills above load from any folder it opens. No hook runs in its ACP sessions: neither a
-project's nor the user's `.cursor/hooks.json` fired on session, prompt or tool events, so `--trust` adds none. Its hook
-loader reads a project's `.cursor/hooks.json` and `.claude/settings.json` whatever the folder's trust, so if a later
-version runs hooks over ACP, a repository an agent opens runs its hooks with the guest's credentials; test that on a bump. So what a pi or Cursor session reads
-from Grafana, logs with host names, addresses, user names and request paths included, goes to the provider of
-the model it runs on. pi reads the skills through `.agents/skills` once `/trust` is given. Cursor also reads skills from
-`.claude/skills`, `.agents/skills` and Claude Code's plugins, so what an agent leaves there runs in Cursor too.
-TypeSafe's skill for writing code that calls its Jev API, from the `typesafe-skills`
-pin, reaches Claude Code through the generated plugin (`/hm:typesafe-ai`) and pi through its own skills directory; Cursor
-gets none. Only the
-skill's directory is copied, never the repository's plugin manifest, so an upstream commit cannot add
-hooks, commands or MCP servers. The pin follows release tags; its moves are
-instructions those two agents follow, part of the update read.
+Claude Code, its ACP adapter, rtk, Paseo's daemon and its desktop app are nixpkgs' packages; Paseo's module comes from the
+`paseo` pin ([nix skill](../nix/SKILL.md)). What a session reads from Grafana, logs with host names, addresses, user
+names and request paths included, goes to Anthropic. TypeSafe's skill for writing code that calls its Jev API, from the
+`typesafe-skills` pin, reaches Claude Code through the generated plugin (`/hm:typesafe-ai`). Only the skill's directory
+is copied, never the repository's plugin manifest, so an upstream commit cannot add hooks, commands or MCP servers. The
+pin follows release tags; its moves are instructions Claude Code follows, part of the update read.
 
 The fleet ships jaq instead of jq ([home.nix](../../../modules/home.nix)), and the guest puts it on the
 PATH as both `jaq` and `jq`, so an agent that reaches for `jq` gets jaq, which rejects some jq filters
@@ -181,8 +157,7 @@ checks plugins.paseo.sh, GitHub and npm for updates to itself and the agent CLIs
 and fetches link favicons through Google's favicon service. PDF files open in a panel from upstream's
 `pdf-panel` example, taken from the `paseo` pin itself, so it moves with the daemon; Markdown,
 HTML and images are built in, and Android cannot show a PDF inline. Paseo's built-ins run regardless, except voice: dictation
-is turned off, and voice mode stays at its default of off, so the daemon downloads no speech model. Its usage sources (Claude,
-Codex, Z.ai, Kimi, MiniMax, Cursor) feed the Usage card that `daemon.usage.enabled` turns on. Its
+is turned off, and voice mode stays at its default of off, so the daemon downloads no speech model. Its usage sources feed the Usage card that `daemon.usage.enabled` turns on. Its
 opt-in providers (Hermes, goose, fx, Hoplite) stay off until `agents.providers.ID` names one, and
 Hermes would also need its CLI and credentials in this guest. Its tunnel providers publish nothing:
 the tailnet policy gives no node the `funnel` attribute, and the guest has no `cloudflared`, though an
@@ -192,7 +167,7 @@ the tailnet's WireGuard.
 ## Credentials
 
 Whatever the guest holds, an injected prompt can use or leak. Bastion decrypts the Paseo password,
-the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), pi's three provider keys, the TypeSafe key and the GitHub token (from `secrets/shared/agents.yaml`) into the same read-only share as the tailnet key, owned by uid 1000,
+the Grafana token and the forge token (from `secrets/hosts/bastion.yaml`), the TypeSafe key and the GitHub token (from `secrets/shared/agents.yaml`) into the same read-only share as the tailnet key, owned by uid 1000,
 the uid of `marcos` in the guest and on bastion ([agents.nix](../../../modules/agents.nix) pins both), and every shell in the guest exports them; a changed token
 restarts the guest, through `agents-restart`.
 
@@ -202,15 +177,6 @@ restarts the guest, through `agents-restart`.
   `agents/claude-token` stays out of the guest: bastion decrypts it only for JobOps, the hermes
   guest and the reviewer's Actions secret ([jobops](../services/jobops.md),
   [hermes](hermes.md#credentials), [forgejo](../services/forgejo.md)).
-- `agents/{zai,kimi,minimax}-api-key`: pi's keys for the Z.ai Coding Plan, Kimi For Coding and
-  MiniMax, exported as `ZAI_API_KEY`, `KIMI_API_KEY` and `MINIMAX_API_KEY`, which pi's built-in
-  `zai`, `kimi-coding` and `minimax` providers read. A `/login` credential pi stored in
-  `~/.pi/agent/auth.json` wins over these variables; `pi auth logout PROVIDER` drops it. Each is a subscription key that can spend
-  that plan's quota; revoke it in that provider's console. MinusPod on bastion spends the MiniMax plan
-  on the same key ([minuspod](../services/minuspod.md)), and Hermes holds all three ([hermes.md](hermes.md#credentials)). For the
-  operator's ChatGPT subscription the operator signs pi in once over SSH (`/login`, provider
-  `openai-codex`); the session lands in that file on `home.img`, survives restarts, is usable and
-  leakable like the keys above, and is revoked from that account's settings.
 - `agents/typesafe-api-key`: the TypeSafe key, exported as `TYPESAFE_API_KEY`, which code the
   agents write against Jev reads. Every call is billed per token; revoke it in TypeSafe's console.
 - `agents/github-token`: a classic GitHub token with no scopes, so it reads public repositories
@@ -218,12 +184,6 @@ restarts the guest, through `agents-restart`.
   agents get read-only (context, repos, issues and pull requests), and as `GITHUB_TOKEN`, which
   tack, `gh` and `update-pins` read for their GitHub calls. `GITHUB_TOKEN` overrides any stored
   `gh auth login` session in the guest, which has none. Revoke it in GitHub's settings.
-
-The Cursor CLI holds no secret of the repository: the operator signs it in once over SSH with the Cursor account
-(`NO_OPEN_BROWSER=1 cursor-agent login`, opening the printed link elsewhere), and the session lands in its `auth.json` in `marcos`'s home, `/home/marcos` on `home.img`,
-where it survives restarts and is not backed up. Codex is signed in the same way with the operator's ChatGPT account
-(`codex login --device-auth`), its session in `~/.codex/auth.json`. Each is a whole-account session for that service,
-usable and leakable like the tokens above; revoke it from the service's own account page.
 
 Commits made in the guest carry the operator's Git identity, which
 [git.nix](../../../modules/git.nix) gives the guest and the workstations alike, and no Claude

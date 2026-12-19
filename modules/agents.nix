@@ -14,7 +14,6 @@ let
   search = "search.${domain}";
   inherit (config.flake.modules.nixos)
     claude-agent
-    cursor
     git
     home-manager
     rex
@@ -70,7 +69,6 @@ let
         home-manager
         "${inputs.paseo}/nix/module.nix"
         claude-agent
-        cursor
         git
         rex
         (import ./_microvm-guest.nix {
@@ -140,8 +138,6 @@ let
           }:
           {
             imports = [
-              hm.cursor
-              hm.pi
               hm.ponytail
               hm.base
             ];
@@ -159,12 +155,6 @@ let
               (pkgs.formats.json { }).generate "zed-settings.json" {
                 agent_servers = {
                   "Claude Code" = agent pkgs.claude-agent-acp [ ];
-                  Codex = agent pkgs.codex-acp [ ];
-                  Pi = agent pkgs.pi-acp [ ];
-                  Cursor = agent pkgs.cursor-cli [
-                    "acp"
-                    "--trust"
-                  ];
                 };
               };
             xdg.configFile."tea/config.yml".source =
@@ -225,7 +215,6 @@ let
       };
       environment.systemPackages = [
         pkgs.tea
-        pkgs.codex
         pkgs.ripgrep
         pkgs.jaq
         (pkgs.runCommand "jq" { } "mkdir -p $out/bin && ln -s ${lib.getExe pkgs.jaq} $out/bin/jq")
@@ -293,33 +282,13 @@ let
                 args = [ "{{{prompt}}}" ];
                 icon = "claude";
               }
-              {
-                id = "pi";
-                name = "Pi";
-                command = "pi";
-                args = [ "{{{prompt}}}" ];
-                icon = "pi";
-              }
             ];
           };
           agents = {
             resumeOnStartup = false;
-            providers = lib.mergeAttrsList [
-              (lib.genAttrs [ "muse" "antigravity" "copilot" "opencode" ] (_: {
-                enabled = false;
-              }))
-              {
-                cursor = {
-                  extends = "acp";
-                  label = "Cursor";
-                  command = [
-                    "cursor-agent"
-                    "acp"
-                    "--trust"
-                  ];
-                };
-              }
-            ];
+            providers = lib.genAttrs [ "codex" "pi" "muse" "antigravity" "copilot" "opencode" ] (_: {
+              enabled = false;
+            });
           };
         };
       };
@@ -401,10 +370,7 @@ in
     {
       imports = [ inputs.microvm.nixosModules.host ];
 
-      nixpkgs.config.allowUnfreePackages = [
-        "claude-code"
-        "cursor-cli"
-      ];
+      nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
       microvm.host.installCommand = false;
       hardware.ksm.enable = false;
       security.wrappers.qemu-bridge-helper.enable = false;

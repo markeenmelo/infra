@@ -70,10 +70,8 @@ account.
 
 ## Credentials
 
-Bastion renders `hermes-env` from the agents' Grafana token, SparkyFitness key, GitHub token, Claude token and Z.ai, Kimi and
-MiniMax keys (as `ZAI_API_KEY`, `KIMI_API_KEY` and `MINIMAX_API_KEY`, which Hermes's built-in `zai`, `kimi-coding` and
-`minimax` providers read, so any of them can be picked as a model beside Claude and ChatGPT, each spending that plan's quota;
-the Claude token as `CLAUDE_CODE_OAUTH_TOKEN`, below) and from
+Bastion renders `hermes-env` from the agents' Grafana token, SparkyFitness key, GitHub token and Claude token
+(as `CLAUDE_CODE_OAUTH_TOKEN`, below) and from
 `hermes/caldav-token`, an OpenCloud app token of `marcos`, which OpenCloud accepts on every route: whatever
 holds it can read, change and delete that account's files, contacts and shares as well as its calendars. Bastion copies the file into the secrets share as root's; the
 gateway reads it as its environment, which MCP servers and plugins take their `${VAR}` values from, and a changed
@@ -84,11 +82,6 @@ the app token, create one in OpenCloud's settings and store it:
 read -rs t && printf %s "$t" | jaq -R . |
   sops set --value-stdin secrets/hosts/bastion.yaml '["hermes"]["caldav-token"]'; unset t
 ```
-
-The ChatGPT session is the other credential: `hermes auth add openai-codex` (device code), once, as
-`hermes` over SSH on the tailnet (`ssh hermes@hermes`); it lands in `state.img`, and is revoked from the ChatGPT
-account's sessions. Whatever the agent reads can steer it into using or leaking it; `hermes model --refresh` lists
-the IDs ChatGPT serves.
 
 hermes.nix sets the default model and provider (`settings.model`), merged into `config.yaml` at each boot, so a
 model picked in the app or with `hermes model` lasts until the guest restarts. The default is Claude's `opus`, which

@@ -1,6 +1,6 @@
 ---
 name: guests
-description: "The MicroVMs on bastion: the agents guest where Claude Code and the other coding agents run unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds) and the hermes guest running the Hermes agent with its Webapp, mobile app, ChatGPT sign-in, MCP servers and calendar plugin. Use before touching modules/{agents,hermes,_microvm-guest,claude,cursor,pi,ponytail,_mcp}.nix or the microvm, paseo, hermes-agent and hermes-baikal inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
+description: "The MicroVMs on bastion: the agents guest where Claude Code runs unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds) and the hermes guest running the Hermes agent with its Webapp, mobile app, Claude subscription, MCP servers and calendar plugin. Use before touching modules/{agents,hermes,_microvm-guest,claude,ponytail,_mcp}.nix or the microvm, paseo, hermes-agent and hermes-baikal inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
 ---
 
 # Guests
@@ -9,8 +9,8 @@ description: "The MicroVMs on bastion: the agents guest where Claude Code and th
 
 | File | Guest | Modules |
 |---|---|---|
-| [agents.md](agents.md) | Coding agents, Paseo, the forge token | `agents.nix`, `_microvm-guest.nix`, `claude.nix`, `cursor.nix`, `pi.nix`, `ponytail.nix`, `_mcp.nix` |
-| [hermes.md](hermes.md) | Hermes agent, its Webapp and mobile app, MCP servers, calendar, ChatGPT | `hermes.nix`, `_microvm-guest.nix` |
+| [agents.md](agents.md) | Claude Code, Paseo, the forge token | `agents.nix`, `_microvm-guest.nix`, `claude.nix`, `ponytail.nix`, `_mcp.nix` |
+| [hermes.md](hermes.md) | Hermes agent, its Webapp and mobile app, MCP servers, calendar | `hermes.nix`, `_microvm-guest.nix` |
 
 Memory: the guest's `mem` is a ceiling, not a reservation: the balloon's free page reporting hands pages the
 guest's allocator frees back to bastion, but not its page cache or its memory-backed root, so after a

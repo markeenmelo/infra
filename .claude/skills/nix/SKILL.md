@@ -81,15 +81,14 @@ Extend an upstream default list at its priority: `mkDefault (mkAfter …)`.
 **Inputs** — an input is a tack pin; a new one lists the transitive inputs it never uses in
 `omit_inputs`. Since the flake itself declares no inputs, flake-parts' `inputs'` and `self.inputs`
 are empty: read `inputs`. A package nixpkgs ships comes from nixpkgs, for cache.nixos.org's
-build, even when its upstream flake is ahead: Claude Code, Codex, pi, the Cursor CLI, their ACP
-adapters, rtk, Paseo and its desktop app, Umbriel and its portal, Luciole, niks3, deploy-rs,
+build, even when its upstream flake is ahead: Claude Code, its ACP
+adapter, rtk, Paseo and its desktop app, Umbriel and its portal, Luciole, niks3, deploy-rs,
 `tack`, Noctalia. A pin then supplies only what nixpkgs lacks, the module (Umbriel's and
 Luciole's Home Manager modules, set to nixpkgs' package; Paseo's and niks3's NixOS modules). The
 Paseo, Luciole and Umbriel pins are frozen, so `nix run .#update` leaves them be, and each module
 asserts its pin's minor release matches the package's (agents.nix, desktop.nix, umbriel.nix): once
 nixpkgs ships a new minor, `nix run .#tack -- update NAME` moves that pin to upstream's newest tag,
-which must be that minor. Unfree packages (Claude Code, the
-Cursor CLI) are not on cache.nixos.org: they build from upstream's binaries, on bastion, and
+which must be that minor. Unfree packages (Claude Code) are not on cache.nixos.org: they build from upstream's binaries, on bastion, and
 niks3 serves them. A package nixpkgs lacks comes from a pin built against our nixpkgs, unless that build is too large to repeat (Zed)
 or upstream says its flake is not for consumers (Tailscale), or upstream's build breaks against ours (Hermes, a `shortcut:` in [pins.toml](../../../.tack/pins.toml)).
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
@@ -135,7 +134,7 @@ hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [upda
 (Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, the JobOps, invidious-companion, MinusPod and Wallos image digests, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The `update` workflow runs it daily and opens the result as a pull request ([services: forgejo](../services/forgejo.md)). The operator reads the
 diff before committing, above all `pins.lock.json` and plugin moves: the vendor-built `open-code-review` executable on bastion’s Forgejo runner, the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
-Claude Code plugins as `marcos` in the agent guest (ponytail's also in pi and Cursor), and the Paseo plugins
+Claude Code plugins as `marcos` in the agent guest, and the Paseo plugins
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md));
 a provider move needs a `tofu plan` with no changes. Updates take the newest release

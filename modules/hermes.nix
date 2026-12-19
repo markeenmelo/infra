@@ -21,15 +21,6 @@ let
   uiPort = 9120;
   hermesId = 1100;
   operatorKey = import ./_operator-key.nix;
-  providerKeys =
-    lib.getAttrs [
-      "zai-api-key"
-      "kimi-api-key"
-      "minimax-api-key"
-    ] (import ./_agent-keys.nix)
-    // {
-      claude-token = "CLAUDE_CODE_OAUTH_TOKEN";
-    };
 
   guest =
     {
@@ -269,37 +260,29 @@ in
       };
 
       sops = {
-        secrets = lib.mkMerge [
-          (lib.mapAttrs' (
-            name: _:
-            lib.nameValuePair "hermes-${name}" {
-              key = "agents/${name}";
-              sopsFile = ../secrets/shared/agents.yaml;
-            }
-          ) providerKeys)
-          {
-            hermes-tailscale-auth-key.key = "hermes/tailscale-auth-key";
-            hermes-caldav-token.key = "hermes/caldav-token";
-            hermes-blackboard-ical-url.key = "hermes/blackboard-ical-url";
-            hermes-grafana-token.key = "agents/grafana-token";
-            hermes-sparkyfitness-key.key = "agents/sparkyfitness-key";
-            hermes-github-token = {
-              key = "agents/github-token";
-              sopsFile = ../secrets/shared/agents.yaml;
-            };
-          }
-        ];
+        secrets = {
+          hermes-claude-token = {
+            key = "agents/claude-token";
+            sopsFile = ../secrets/shared/agents.yaml;
+          };
+          hermes-tailscale-auth-key.key = "hermes/tailscale-auth-key";
+          hermes-caldav-token.key = "hermes/caldav-token";
+          hermes-blackboard-ical-url.key = "hermes/blackboard-ical-url";
+          hermes-grafana-token.key = "agents/grafana-token";
+          hermes-sparkyfitness-key.key = "agents/sparkyfitness-key";
+          hermes-github-token = {
+            key = "agents/github-token";
+            sopsFile = ../secrets/shared/agents.yaml;
+          };
+        };
         templates.hermes-env = {
           content = ''
             GRAFANA_SERVICE_ACCOUNT_TOKEN=${config.sops.placeholder.hermes-grafana-token}
             GITHUB_PERSONAL_ACCESS_TOKEN=${config.sops.placeholder.hermes-github-token}
             SPARKYFITNESS_API_KEY=${config.sops.placeholder.hermes-sparkyfitness-key}
             BAIKAL_PASSWORD=${config.sops.placeholder.hermes-caldav-token}
-            ${lib.concatStrings (
-              lib.mapAttrsToList (
-                name: variable: "${variable}=${config.sops.placeholder."hermes-${name}"}\n"
-              ) providerKeys
-            )}'';
+            CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.hermes-claude-token}
+          '';
           restartUnits = [
             "microvm-virtiofsd@hermes.service"
             "microvm@hermes.service"
