@@ -79,6 +79,14 @@ in
               type = "openvino";
               device = "GPU";
             };
+            model = {
+              width = 300;
+              height = 300;
+              input_tensor = "nhwc";
+              input_pixel_format = "bgr";
+              path = "${pkgs.frigate.models.openvino.ssdlite_mobilenet_v2_coco.model}";
+              labelmap_path = "${pkgs.frigate.models.openvino.ssdlite_mobilenet_v2_coco.labelmap}";
+            };
             ffmpeg = {
               path = pkgs.jellyfin-ffmpeg;
               hwaccel_args = "preset-intel-qsv-h264";

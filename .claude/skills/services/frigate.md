@@ -14,8 +14,9 @@ records the main stream and detects on the sub stream. The stream URLs carry the
 credentials: `frigate-main` and `frigate-sub` in `secrets/hosts/bastion.yaml`, so rotating the
 camera's password means updating both.
 
-Detection runs OpenVINO on the iGPU with the model Frigate ships: with no `model` block, Frigate fills in its
-defaults, which nixpkgs points at the store, so no model is built here. False positives are held back by the zone's
+Detection runs OpenVINO on the iGPU with the SSDLite model Frigate ships, from nixpkgs' store copy, so no model is
+built here. The `model` block is spelled out because Frigate's implicit OpenVINO defaults reach only the detector,
+while the camera reads the top-level block, and their input sizes must match. False positives are held back by the zone's
 `inertia` and the detect rate ([frigate.nix](../../../modules/frigate.nix)); the person filter keeps Frigate's
 default scores until real ones from the debug view justify raising `min_score` and `threshold`, and the next knobs
 after those are `min_area`, `min_ratio`/`max_ratio` and masks drawn in the UI.
