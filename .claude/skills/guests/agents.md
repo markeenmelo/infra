@@ -46,12 +46,12 @@ firewall that fails to load keeps the guest down, and one that is stopped or res
 along. A switch reloads the ruleset and leaves the guest alone.
 
 The guest joins the tailnet as `tag:agent` ([main.tf](../../../opentofu/tailscale/main.tf)): admin
-clients reach its port 22 and the Paseo port, and the tag's grant is bastion's port 443 for Grafana,
-the forge and SearXNG. That port is the LAN proxy, which routes by host name, so the guest reaches
-the sign-in page of every app it serves; each app's login is the gate, except ntfy's `alerts` topic,
-which needs none ([services: monitoring](../services/monitoring.md)), and the policy's tests keep the
-cache, the state database and bastion's DNS out. The guest is to leave 443 for
-`fleet.agentsGrafanaPort`, which serves `grafana.DOMAIN` alone. Its auth key,
+clients reach its port 22 and the Paseo port, and the tag's one grant is bastion's port 443, the LAN
+proxy. The guest resolves the names `reaches` lists in agents.nix (Grafana, the forge, SearXNG) to
+bastion through its hosts file, and the proxy aborts every other name from the guest's tailnet
+addresses, which agents.nix pins. A guest that rejoins the tailnet with new addresses (its
+`state.img` deleted) gets them written there, or the proxy serves it every app's sign-in page again.
+The policy's tests keep the cache, the state database and bastion's DNS out. Its auth key,
 `agents/tailscale-auth-key` in `secrets/hosts/bastion.yaml`, is moved from the `enrollment_keys`
 output like a host's ([operating: tailnet](../operating/tailnet.md)) and read only while `state.img`
 holds no login, so a refreshed key does not restart the guest.

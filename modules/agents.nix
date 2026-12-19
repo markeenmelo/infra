@@ -6,12 +6,18 @@
 }:
 let
   paseoPort = config.fleet.paseoPort;
-  grafanaPort = config.fleet.agentsGrafanaPort;
   bastion = config.fleet.hosts.bastion.tailnetAddress;
   inherit (config.fleet) domain;
-  grafana = "grafana.${domain}";
   forge = "git.${domain}";
-  search = "search.${domain}";
+  tailnetAddresses = [
+    "100.77.30.95"
+    "fd7a:115c:a1e0::862c:1e60"
+  ];
+  reaches = map (app: "${app}.${domain}") [
+    "grafana"
+    "git"
+    "search"
+  ];
   inherit (config.flake.modules.nixos)
     claude-agent
     git
@@ -109,12 +115,7 @@ let
       fileSystems."/home".neededForBoot = true;
       systemd.network.networks."10-uplink".matchConfig.MACAddress = mac;
       networking.firewall.enable = true;
-      # shortcut: the guest reaches the forge and SearXNG on bastion's 443, move them to the agents port once agentsGrafanaPort is renamed to serve them all
-      networking.hosts.${bastion} = [
-        grafana
-        forge
-        search
-      ];
+      networking.hosts.${bastion} = reaches;
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
         paseoPort
       ];
@@ -336,11 +337,6 @@ in
     description = "Port on the agents guest where the Paseo daemon takes clients: it binds every interface and the guest's firewall admits the port on the tailnet interface alone; the `tofu` app hands it to `opentofu/tailscale` as `fleet.ports.paseo`.";
   };
   config.fleet.paseoPort = 6767;
-  options.fleet.agentsGrafanaPort = lib.mkOption {
-    type = lib.types.port;
-    description = "Bastion port where the LAN proxy serves Grafana and nothing else, for the agents guest: the firewall admits it on the tailnet interface alone; the `tofu` app hands it to `opentofu/tailscale` as `fleet.ports.agents_grafana`.";
-  };
-  config.fleet.agentsGrafanaPort = 4443;
   config.flake.checks.${config.fleet.hosts.bastion.system}.better-paseo =
     betterPaseo config.flake.nixosConfigurations.bastion.pkgs;
 
@@ -463,25 +459,15 @@ in
       systemd.tmpfiles.settings.agents."/nix/var/nix/gcroots/agents-booted"."L+".argument =
         "${stateDir}/agents/booted";
 
-      services.caddy.virtualHosts."*.${domain}:${toString grafanaPort}" = {
-        logFormat = null;
-        extraConfig = ''
-          import porkbun
-          import identity
-          import headers
-          @grafana host ${grafana}
-          handle @grafana {
-            import session
-            reverse_proxy ${config.fleet.web.apps.grafana.address}:${toString config.fleet.web.apps.grafana.port}
-          }
-          handle {
-            abort
-          }
-        '';
-      };
-      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
-        grafanaPort
-      ];
+      services.caddy.virtualHosts."*.${domain}".extraConfig = lib.mkBefore ''
+        @agents-guest {
+          remote_ip ${toString tailnetAddresses}
+          not host ${toString reaches}
+        }
+        handle @agents-guest {
+          abort
+        }
+      '';
 
       sops.secrets = lib.mkMerge [
         {

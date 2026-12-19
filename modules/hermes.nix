@@ -7,6 +7,17 @@
 let
   inherit (config.fleet) domain;
   bastion = config.fleet.hosts.bastion.tailnetAddress;
+  tailnetAddresses = [
+    "100.99.65.37"
+    "fd7a:115c:a1e0::312c:4126"
+  ];
+  reaches = map (app: "${app}.${domain}") [
+    "auth"
+    "grafana"
+    "search"
+    "fitness"
+    "cloud"
+  ];
   mcp = import ./_mcp.nix { inherit lib domain; };
   # the Radicale home of marcos's OpenCloud account
   calendarHome = "https://cloud.${domain}/caldav/cd645625-c9ea-4677-8d0f-3dbc022bc776/";
@@ -76,14 +87,7 @@ let
       };
       systemd.network.networks."10-uplink".matchConfig.Name = "uplink";
       networking.firewall.interfaces.uplink.allowedTCPPorts = [ uiPort ];
-      # shortcut: the guest reaches these on bastion's 443, which serves every LAN-proxy app; move them to a port serving only these once agentsGrafanaPort is renamed to serve them all
-      networking.hosts.${bastion} = map (app: "${app}.${domain}") [
-        "auth"
-        "grafana"
-        "search"
-        "fitness"
-        "cloud"
-      ];
+      networking.hosts.${bastion} = reaches;
       services.openssh.settings.AllowUsers = [ user ];
       users.users.${user} = {
         uid = hermesId;
@@ -222,6 +226,15 @@ in
     {
       imports = [ inputs.microvm.nixosModules.host ];
       nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
+      services.caddy.virtualHosts."*.${domain}".extraConfig = lib.mkBefore ''
+        @hermes-guest {
+          remote_ip ${toString tailnetAddresses}
+          not host ${toString reaches}
+        }
+        handle @hermes-guest {
+          abort
+        }
+      '';
 
       microvm.host.installCommand = false;
       boot.kernel.sysctl."net.ipv4.conf.all.forwarding" = lib.mkDefault true;

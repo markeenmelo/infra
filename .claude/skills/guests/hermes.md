@@ -6,10 +6,9 @@ deploy that changes it restarts it, with upstream's `services.hermes-agent` modu
 Its tap's /24 is shared only with bastion, and the `hermes` nftables table lets it reach the internet alone and
 nothing reach it but bastion itself. It joins the tailnet as `tag:hermes`
 ([main.tf](../../../opentofu/tailscale/main.tf)): admin clients reach its port 22, which its firewall opens on the
-tailnet interface alone, and it reaches bastion's port 443, with `auth`, `grafana`, `search`, `fitness` and `cloud.DOMAIN` resolved to bastion's
-tailnet address in its hosts file. That port is the LAN proxy, which routes by host name, so the guest reaches the
-sign-in page of every app it serves, and ntfy's `alerts` topic, which needs none, as the agents guest does
-([agents.md](agents.md)). Through the edge, its internet access reaches every public app as well. Its key is `hermes/tailscale-auth-key` in
+tailnet interface alone, and it reaches bastion's port 443, the LAN proxy, for the names `reaches` lists in
+hermes.nix, resolved to bastion's tailnet address in its hosts file; the proxy aborts every other name from the
+guest's pinned tailnet addresses, as for the agents guest ([agents.md](agents.md)). Through the edge, its internet access reaches every public app as well. Its key is `hermes/tailscale-auth-key` in
 `secrets/hosts/bastion.yaml`, moved from the `enrollment_keys` output like the agents guest's and read only while
 `state.img` holds no login. Its images sit beside the agents guest's on `apps/agents`, which is not
 snapshotted between backups; the nightly restic runs ([backups](../backups/SKILL.md)) take `state.img` from their
