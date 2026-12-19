@@ -107,6 +107,11 @@
                 duration_ms = 180;
               };
               workspaces.enabled = false;
+              scratchpad = {
+                effect = "scratchpad-fade";
+                duration_ms = 200;
+                curve = "easeoutcubic";
+              };
             };
             general.show_cheatsheet = false;
             appearance.corner_radius = 0;
@@ -176,7 +181,10 @@
             ];
           }
           {
-            include.files = [ "${osConfig.programs.umbriel.package}/share/umbriel/config.toml" ];
+            include.files = [
+              "${osConfig.programs.umbriel.package}/share/umbriel/config.toml"
+              "${inputs.noctalia-shaders}/animation/scratchpad-fade/effect.toml"
+            ];
             include.optional.files = [ "noctalia.toml" ];
             events = {
               lid_close = panel "disable";

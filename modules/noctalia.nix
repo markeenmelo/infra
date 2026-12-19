@@ -84,10 +84,34 @@
       onBattery = "${lib.getExe' osConfig.systemd.package "systemd-ac-power"} ||";
       umbriel = lib.getExe osConfig.programs.umbriel.package;
       building = "${lib.getExe' pkgs.procps "pgrep"} -f 'nix-daemon --[s]tdio' >/dev/null ||";
-      icons = {
+      papirus = {
         dark = "Papirus-Dark";
         light = "Papirus";
       };
+      icons = lib.mapAttrs (_: theme: "${theme}-{{closest_color}}") papirus;
+      compare_to = "{{colors.primary.default.hex}}";
+      colors_to_compare =
+        map
+          (match: {
+            name = lib.head match;
+            color = "#${lib.last match}";
+          })
+          (
+            lib.filter builtins.isList (
+              builtins.split "([a-z]+):([0-9a-f]{6})" (
+                builtins.readFile "${inputs.noctalia-templates}/papirus-icons/colors"
+              )
+            )
+          );
+      folders =
+        pkgs.runCommand "papirus-accents"
+          {
+            colors = map (entry: entry.name) colors_to_compare;
+            themes = lib.attrValues papirus;
+          }
+          ''
+            ${lib.getExe pkgs.python3} ${../assets/papirus-folders.py} ${pkgs.papirus-icon-theme}/share/icons
+          '';
       iconFile = "${config.xdg.cacheHome}/noctalia/icon-theme";
       mono = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
       wallpapersDir = "${config.xdg.userDirs.pictures}/wallpapers";
@@ -311,6 +335,8 @@
             enabled = [
               "rylos/tailnet"
               "marcos/agenda"
+              "cleboost/zed-provider"
+              "knyrps/nix-search"
             ];
             source = [
               {
@@ -428,7 +454,12 @@
           Install.WantedBy = [ "graphical-session.target" ];
         };
       };
-      home.packages = [ pkgs.papirus-icon-theme ];
+      home.packages = [
+        pkgs.papirus-icon-theme
+        folders
+        pkgs.sqlite
+        pkgs.nix-search-tv
+      ];
       home.file = lib.mapAttrs' (
         name: source:
         lib.nameValuePair "${lib.removePrefix "${config.home.homeDirectory}/" wallpapersDir}/${name}" {
@@ -452,12 +483,14 @@
               post_hook = lib.getExe paletteWallpaper;
             };
             icon-theme = {
+              inherit compare_to colors_to_compare;
               input_path_modes = lib.mapAttrs (mode: pkgs.writeText "icon-theme-${mode}") icons;
               output_path = iconFile;
               post_hook = ''${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/icon-theme "'$(cat ${iconFile})'"'';
             };
           }
           (lib.genAttrs [ "qt5ct" "qt6ct" ] (ct: {
+            inherit compare_to colors_to_compare;
             input_path_modes = lib.mapAttrs (
               mode: icon:
               pkgs.writeText "${ct}-${mode}.conf" (

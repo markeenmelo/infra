@@ -106,6 +106,10 @@ type = "fetch"
 url = "github:noctalia-dev/community-templates"
 type = "fetch"
 
+[inputs.noctalia-shaders]
+url = "github:noctalia-dev/community-umbriel-shaders"
+type = "fetch"
+
 [inputs.helium]
 url = "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage"
 type = "fixed"

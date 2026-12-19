@@ -82,9 +82,16 @@ and the prompt, one Starship line with where you are on the left (host, director
 - **Quick terminal:** `Mod + Shift + Return` shows or hides Umbriel's `terminal` scratchpad, a floating
   Ghostty on its own Zellij session `scratchpad`, launched when the pad is empty
   ([umbriel.nix](../../../modules/umbriel.nix)). Naming it drops Umbriel's implicit `default` pad, whose
-  stock binds stay parked there.
+  stock binds stay parked there. The Scratchpad Fade preset from the `noctalia-shaders` pin
+  fades the terminal and its backdrop together on show and hide.
 - **Launcher:** Noctalia's compact list with tinted icons and no category row, opened by `Mod + Space` or the bar's launcher button, on both workstations. Umbriel's stock tap on `Mod` is parked
   in [umbriel.nix](../../../modules/umbriel.nix) with the scratchpad binds.
+  The pinned [launcher plugins](../../../pkgs/noctalia-plugins.nix) add `/zed` for recent
+  local and SSH projects and `/nix` followed by at least two characters for package and option
+  search. The provider opens Zed's database read-only. For multi-folder workspaces it opens
+  the first path in lexicographic order with the workspace's SSH details. Nix Search indexes
+  public catalogs through nix-search-tv on first use of the service. Check results against
+  the fleet pins before using them.
 - **Motion:** a quick ease-out with no bounce. Windows pop in from
   94% and pop out faster, and switching workspaces is instant
   ([umbriel.nix](../../../modules/umbriel.nix)).
@@ -153,9 +160,11 @@ No other families: nixpkgs' default font set (CJK, Unifont, Liberation and the r
 
 - **Cursor:** Bibata Modern Classic, 24 px, Home Manager's `home.pointerCursor` in
   [theme.nix](../../../modules/theme.nix), which the greeter reads too.
-- **Icons:** Papirus-Dark, or Papirus in light mode, for GTK and Qt apps on the workstations, switched with
-  Noctalia's mode ([noctalia.nix](../../../modules/noctalia.nix)): its templates write the qtct configs and the icon
-  name, which a hook writes to dconf, so Home Manager sets no icon theme; bar and status glyphs stay Nerd Font (see Rules).
+- **Icons:** Noctalia picks the closest Papirus folder color to the active primary accent from
+  the pinned template's swatches. The [folder themes](../../../assets/papirus-folders.py) link
+  to Papirus icons in the store and inherit Papirus-Dark or Papirus for everything else.
+  [noctalia.nix](../../../modules/noctalia.nix) uses the same match for qtct and the GTK
+  icon name in dconf. Bar and status glyphs stay Nerd Font.
 - **Wallpaper:** [wallpaper.jpg](../../../assets/wallpaper.jpg) is the greeter and desktop default.
   Pick a theme with `Mod + Ctrl + Space`. For built-in, community and custom palettes,
   [noctalia.nix](../../../modules/noctalia.nix) matches the primary accent and light or dark mode
