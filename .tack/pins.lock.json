@@ -21,7 +21,6 @@
     "nixflix": "github:kiriwalawren/nixflix",
     "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
     "noctalia-plugins": "github:noctalia-dev/community-plugins",
-    "noctalia-shaders": "github:noctalia-dev/community-umbriel-shaders",
     "noctalia-templates": "github:noctalia-dev/community-templates",
     "nvf": "github:NotAShelf/nvf",
     "paseo": "github:getpaseo/paseo",
@@ -275,19 +274,6 @@
     "archive": {
       "hash": "sha256-g1Ayvcr7FFQXJ/LMG7WChcsWO3+zThYPothbcd73OAc=",
       "outHash": "sha256-+tZMlSzdxxOpDeMs9vXI2Radj6eaudS70D5zIZlTSE0="
-    },
-    "public": true
-  },
-  "noctalia-shaders": {
-    "type": "github",
-    "owner": "noctalia-dev",
-    "repo": "community-umbriel-shaders",
-    "rev": "9abb3730d6626e04da01462114ac688fccf7192e",
-    "narHash": "sha256-eh4hWXPgf57Ud5uaK2QZ6HNhffMZQhM/T+CnMbXAMOQ=",
-    "lastModified": 1797193827,
-    "archive": {
-      "hash": "sha256-8YJg8RrI5to5T4YDEi2aN6aEvg3WYriK1HFwFgZLE6c=",
-      "outHash": "sha256-JKtM+HC1RsWUucFsPWg/IHasvh7vkmUtTvxunfDt6Pk="
     },
     "public": true
   },

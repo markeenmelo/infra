@@ -1,26 +1,4 @@
-{ config, lib, ... }:
-let
-  thinkpad = config.flake.nixosConfigurations.thinkpad;
-  acEffects = "/run/umbriel-ac.toml";
-  runner =
-    pkgs:
-    pkgs.writeText "umbriel-ac.toml" ''
-      [effects]
-      border = "accent-runner"
-    '';
-in
 {
-  flake.checks.${config.fleet.hosts.thinkpad.system}.desktop-config-thinkpad-ac =
-    thinkpad.pkgs.runCommand "desktop-config-thinkpad-ac" { }
-      ''
-        substitute ${
-          thinkpad.config.home-manager.users.marcos.xdg.configFile."umbriel/config.toml".source
-        } config.toml \
-          --replace-fail ${acEffects} ${runner thinkpad.pkgs}
-        ${lib.getExe thinkpad.config.programs.umbriel.package} config validate -c "$PWD/config.toml"
-        touch "$out"
-      '';
-
   fleet.hosts.thinkpad.module =
     {
       config,
@@ -151,12 +129,6 @@ in
                 fi
               fi
             done
-            if [ "$ac" = 1 ]; then
-              install -m 0644 ${runner pkgs} ${acEffects}.tmp
-              mv -fT ${acEffects}.tmp ${acEffects}
-            else
-              rm -f ${acEffects}
-            fi
           '';
         };
       };
@@ -174,7 +146,6 @@ in
         "/var/lib/boltd"
         "/var/lib/power-profile-ac"
       ];
-      home-manager.users.marcos.programs.umbriel.settings.include.optional.files = [ acEffects ];
       home-manager.users.marcos.programs.umbriel.settings.output =
         let
           above = width: height: [
