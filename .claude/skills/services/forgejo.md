@@ -78,9 +78,7 @@ unset t
 runner scoped to `marcos/infra`, with the `bastion` host label, so a repository anyone else creates
 cannot use it: jobs run as its dynamic `forgejo-runner-bastion` user,
 without containers, against bastion's Nix daemon, so a check built once is in the store for the
-next run. The runner supplies Python and the tack-pinned [Alibaba Open Code Review](https://github.com/alibaba/open-code-review)
-CLI. The [offline delegation check](../../../assets/test-ocr.py) exercises its Git range and rule output without a model or credentials.
-The workflows are in `.forgejo/workflows/`; they fetch with `git` and the job token
+next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and the job token
 rather than `actions/checkout`, so no third-party action runs on bastion. `review` runs Claude Code headless (`claude -p`, nixpkgs'
 package on the runner's path) over the base checkout and the pull request's diff as data,
 with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
