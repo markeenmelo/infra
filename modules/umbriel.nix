@@ -44,12 +44,21 @@
       config,
       lib,
       osConfig,
+      pkgs,
       ...
     }:
     let
       spawn = package: "spawn ${lib.getExe package}";
       noctalia = args: "${spawn config.programs.noctalia.package} msg ${args}";
       panel = action: "${lib.getExe osConfig.programs.umbriel.package} msg output-${action} eDP-1";
+      shaders = pkgs.runCommand "umbriel-shaders" { } ''
+        mkdir "$out"
+        cp -r ${inputs.noctalia-shaders}/LICENSES "$out/"
+        substitute ${inputs.noctalia-shaders}/cursor/shake-locator/shader.glsl "$out/locator.glsl" \
+          --replace-fail 'mix(kInnerColour, kOuterColour,' 'mix(umbriel_palette_at(0.0).rgb, umbriel_palette_at(0.25).rgb,'
+        substitute ${inputs.noctalia-shaders}/border/accent-runner/shader.glsl "$out/runner.glsl" \
+          --replace-fail 'vec4(color, native.a)' 'vec4(mix(native.rgb, color, 0.28), native.a)'
+      '';
       translucent = [
         "^dev\\.noctalia\\.luciole$"
         "^dev\\.hackr\\.rexia$"
@@ -90,7 +99,12 @@
               duration_ms = 200;
               overview.workspace_curve = "easeOutQuint";
               border.duration_ms = 150;
-              layers.duration_ms = 200;
+              layers = {
+                enabled = true;
+                effect = "panel-glide";
+                duration_ms = 200;
+                curve = "easeoutcubic";
+              };
               windows_in = {
                 style = "popin";
                 scale = 0.94;
@@ -111,6 +125,23 @@
                 effect = "scratchpad-fade";
                 duration_ms = 200;
                 curve = "easeoutcubic";
+              };
+            };
+            effects = {
+              cursor = "shake-locator";
+              max_fps = 30;
+              preset = {
+                shake-locator = {
+                  kind = "cursor";
+                  shader = "${shaders}/locator.glsl";
+                  palette = true;
+                  radius = 132;
+                };
+                accent-runner = {
+                  kind = "border";
+                  shader = "${shaders}/runner.glsl";
+                  palette = true;
+                };
               };
             };
             general.show_cheatsheet = false;
@@ -183,6 +214,7 @@
           {
             include.files = [
               "${osConfig.programs.umbriel.package}/share/umbriel/config.toml"
+              "${inputs.noctalia-shaders}/animation/panel-glide/effect.toml"
               "${inputs.noctalia-shaders}/animation/scratchpad-fade/effect.toml"
             ];
             include.optional.files = [ "noctalia.toml" ];

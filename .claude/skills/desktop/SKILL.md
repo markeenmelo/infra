@@ -93,14 +93,19 @@ and the prompt, one Starship line with where you are on the left (host, director
   public catalogs through nix-search-tv on first use of the service. Check results against
   the fleet pins before using them.
 - **Motion:** a quick ease-out with no bounce. Windows pop in from
-  94% and pop out faster, and switching workspaces is instant
-  ([umbriel.nix](../../../modules/umbriel.nix)).
+  94% and pop out faster. Panel Glide fades and slides layer surfaces on show and hide.
+  Workspace switches stay instant. [umbriel.nix](../../../modules/umbriel.nix) caps
+  frames requested solely by effects at 30 per second.
 - **Spacing:** 10 px between windows and to the screen edge (the bar's edge counts as the
   screen's). Ghostty padding 14 across and 12 down.
 - **Column widths:** `Mod + Alt + 2/3/4` sets the focused column to a half, third or quarter, so a quarter, half and quarter fit across the Odyssey. `Mod + R` cycles all presets.
-- **Borders:** 2 px around windows; the palette's primary on the focused one, its surface variant
-  on the others, from Noctalia's Umbriel template. Umbriel
-  takes one color per border, so focus is a solid accent, not a gradient.
+- **Borders:** 2 px around windows, the palette's primary on the focused one and its surface
+  variant on the others. Accent Runner blends a moving highlight into the focused border
+  without light spill. [Beast](../../../modules/hosts/beast/display.nix) uses it by default.
+  The [ThinkPad's power service](../../../modules/hosts/thinkpad/hardware.nix) writes an optional
+  Umbriel include under `/run` on AC and removes it on battery, restoring the static accent.
+  Umbriel watches the resolved path, so the include is a regular file.
+  `desktop-config-thinkpad-ac` validates the same config with that include present.
 - **Rounding:** none: windows, bar items, buttons, notifications and popups are square (Noctalia's
   `corner_radius_scale = 0`). Only the lock screen's password field keeps a radius, Noctalia's 6 px `input_radius`, which the scale does not reach.
 - **Bar:** top, 32 px tall, `base00`, monospace semibold, flush with the
@@ -159,7 +164,9 @@ No other families: nixpkgs' default font set (CJK, Unifont, Liberation and the r
 ## Cursor, icons and wallpaper
 
 - **Cursor:** Bibata Modern Classic, 24 px, Home Manager's `home.pointerCursor` in
-  [theme.nix](../../../modules/theme.nix), which the greeter reads too.
+  [theme.nix](../../../modules/theme.nix), which the greeter reads too. Shake the pointer
+  back and forth on one display for locator rings in the primary and secondary accents.
+  The cursor shader can prevent direct scanout while active.
 - **Icons:** Noctalia picks the closest Papirus folder color to the active primary accent from
   the pinned template's swatches. The [folder themes](../../../assets/papirus-folders.py) link
   to Papirus icons in the store and inherit Papirus-Dark or Papirus for everything else.
