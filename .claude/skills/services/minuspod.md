@@ -34,7 +34,7 @@ root) to the wrapper's port and only `minuspod` (and root) to Caddy's, so no Min
 included, can reach `/v1/messages`; the wrapper sets no `API_KEY` of its own; and the same managed policy that seals JobOps ([_claude-sealed-policy.nix](../../../modules/_claude-sealed-policy.nix),
 [jobops](jobops.md)) is mounted into it, denying every tool by name whatever a request asks and downgrading a session that asks for
 bypass mode, which neither MinusPod's route nor JobOps' plan mode uses. The wrapper bundles its own Claude Code, the one its
-`claude-agent-sdk` pin ships, named in the image comment; `update` reads it from the `BUILD_INFO` the image's build
+`claude-agent-sdk` pin ships, the version the module passes to the policy; `update` reads it from the `BUILD_INFO` the image's build
 writes and holds a release that moves it until the list is read against the new CLI's tools, as for [JobOps](jobops.md).
 The wrapper runs as the image's root, mapped onto an unused range of bastion's uids, so on the host its processes
 and sockets belong to no account and the loopback guards that admit root do not admit it; it has no capabilities and

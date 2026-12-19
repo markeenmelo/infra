@@ -26,18 +26,30 @@ pin_image() {
     pinned "finalImageTag = \"$tag\""
 }
 
+newest_tag() {
+  tag=$(skopeo list-tags "docker://$1" | jaq -er --arg pattern "$2" '.Tags[] | select(test($pattern))' | sort -V | tail -n1)
+}
+
+amd64_digest() {
+  digest=$(skopeo inspect --raw "docker://$1" |
+    jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest') &&
+    [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+}
+
+read_against() {
+  grep -oP '_claude-sealed-policy\.nix pkgs "\K[0-9][0-9A-Za-z.-]*' "$1"
+}
+
 update_jobops() {
   local jobops=modules/jobops.nix image=ghcr.io/dakheera47/job-ops tag digest claude current
-  tag=$(skopeo list-tags "docker://$image" | jaq -er '.Tags[] | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' | sort -V | tail -n1) || return 1
-  digest=$(skopeo inspect --raw "docker://$image:$tag" |
-    jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest') || return 1
-  [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
+  newest_tag "$image" '^v[0-9]+\.[0-9]+\.[0-9]+$' || return 1
+  amd64_digest "$image:$tag" || return 1
   claude=$(skopeo inspect --config "docker://$image@$digest" | jaq -r '.history[].created_by' |
     grep -F 'npm install -g @anthropic-ai/claude-code@' | grep -oP 'CLAUDE_CLI_VERSION=\K[0-9][0-9A-Za-z.-]*' | sort -u) || return 1
   [[ $claude =~ ^[0-9][0-9A-Za-z.-]*$ ]] || return 1
-  current=$(grep -oP '# Claude Code \K[0-9][0-9A-Za-z.-]*' "$jobops") || return 1
+  current=$(read_against "$jobops") || return 1
   if [ "$claude" != "$current" ]; then
-    echo "update-pins: JobOps $tag bundles Claude Code $claude, not $current; left at its pin until the deny list in $jobops is read against the new CLI's tools (services/jobops.md)" >&2
+    echo "update-pins: JobOps $tag bundles Claude Code $claude, not $current; left at its pin until modules/_claude-sealed-policy.nix is read against the new CLI's tools and lists it (services/jobops.md)" >&2
     return 1
   fi
   pin_image "$jobops" "$image" "$digest" "$tag"
@@ -50,9 +62,7 @@ update_jobops || {
 
 update_companion() {
   local invidious=modules/invidious.nix image=quay.io/invidious/invidious-companion digest revision tag
-  digest=$(skopeo inspect --raw "docker://$image:latest" |
-    jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest') || return 1
-  [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
+  amd64_digest "$image:latest" || return 1
   revision=$(skopeo inspect "docker://$image@$digest" | jaq -er '.Labels."org.opencontainers.image.revision"') || return 1
   [[ $revision =~ ^[0-9a-f]{40}$ ]] || return 1
   tag=${revision:0:7}
@@ -65,10 +75,8 @@ update_companion || {
 
 update_minuspod() {
   local minuspod=modules/minuspod.nix image=docker.io/ttlequals0/minuspod tag digest
-  tag=$(skopeo list-tags "docker://$image" | jaq -er '.Tags[] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+-cpu$"))' | sort -V | tail -n1) || return 1
-  digest=$(skopeo inspect --raw "docker://$image:$tag" |
-    jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest') || return 1
-  [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
+  newest_tag "$image" '^[0-9]+\.[0-9]+\.[0-9]+-cpu$' || return 1
+  amd64_digest "$image:$tag" || return 1
   pin_image "$minuspod" "$image" "$digest" "$tag"
 }
 update_minuspod || {
@@ -78,10 +86,8 @@ update_minuspod || {
 
 update_minuspod_claude() {
   local minuspod=modules/minuspod.nix image=docker.io/ttlequals0/claude-code-openai-wrapper tag digest token manifest layer claude current
-  tag=$(skopeo list-tags "docker://$image" | jaq -er '.Tags[] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' | sort -V | tail -n1) || return 1
-  digest=$(skopeo inspect --raw "docker://$image:$tag" |
-    jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest') || return 1
-  [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
+  newest_tag "$image" '^[0-9]+\.[0-9]+\.[0-9]+$' || return 1
+  amd64_digest "$image:$tag" || return 1
   token=$(curl -fsSL "https://auth.docker.io/token?service=registry.docker.io&scope=repository:${image#docker.io/}:pull" | jaq -er .token) || return 1
   registry() { curl -fsSL -L -H "Authorization: Bearer $token" -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' "https://registry-1.docker.io/v2/${image#docker.io/}/$1"; }
   manifest=$(registry "manifests/$digest") || return 1
@@ -92,9 +98,9 @@ update_minuspod_claude() {
       echo "update-pins: no Claude Code version in app/BUILD_INFO of $image $tag's layer $layer, a gzip tar as expected" >&2
       return 1
     }
-  current=$(grep -oP '# Claude Code \K[0-9][0-9A-Za-z.-]*' "$minuspod") || return 1
+  current=$(read_against "$minuspod") || return 1
   if [ "$claude" != "$current" ]; then
-    echo "update-pins: MinusPod's Claude wrapper $tag bundles Claude Code $claude, not $current; left at its pin until modules/_claude-sealed-policy.nix is read against the new CLI's tools (services/minuspod.md)" >&2
+    echo "update-pins: MinusPod's Claude wrapper $tag bundles Claude Code $claude, not $current; left at its pin until modules/_claude-sealed-policy.nix is read against the new CLI's tools and lists it (services/minuspod.md)" >&2
     return 1
   fi
   pin_image "$minuspod" "$image" "$digest" "$tag"
@@ -106,10 +112,8 @@ update_minuspod_claude || {
 
 update_wallos() {
   local wallos=modules/wallos.nix image=docker.io/bellamy/wallos tag digest
-  tag=$(skopeo list-tags "docker://$image" | jaq -er '.Tags[] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' | sort -V | tail -n1) || return 1
-  digest=$(skopeo inspect --raw "docker://$image:$tag" |
-    jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest') || return 1
-  [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
+  newest_tag "$image" '^[0-9]+\.[0-9]+\.[0-9]+$' || return 1
+  amd64_digest "$image:$tag" || return 1
   pin_image "$wallos" "$image" "$digest" "$tag"
 }
 update_wallos || {
@@ -131,7 +135,7 @@ done <<< "$names"
 tack init --resolver
 
 update_providers() {
-  local failed=0 project main lock before saved sources source latest
+  local failed=0 project main lock before saved sources source latest fetched
   for project in opentofu/*/; do
     main=${project}main.tf
     lock=${project}.terraform.lock.hcl
@@ -140,20 +144,24 @@ update_providers() {
     cp "$main" "$saved/main.tf"
     [ ! -e "$lock" ] || cp "$lock" "$saved/lock"
     sources=$(grep -oP '^\s*source\s*=\s*"\K[^"]+' "$main")
+    fetched=1
     while read -r source; do
-      latest=$(curl -fsS "https://registry.opentofu.org/v1/providers/$source/versions" |
-        jaq -er '[.versions[].version | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))] | sort_by(split(".") | map(tonumber)) | last')
-      sed -i "\|source *= \"$source\"|{n;s|version *= \"~> [^\"]*\"|version = \"~> $latest\"|}" "$main"
-      grep -qF "version = \"~> $latest\"" "$main"
+      if ! latest=$(curl -fsS "https://registry.opentofu.org/v1/providers/$source/versions" |
+        jaq -er '[.versions[].version | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))] | sort_by(split(".") | map(tonumber)) | last') ||
+        ! sed -i "\|source *= \"$source\"|{n;s|version *= \"~> [^\"]*\"|version = \"~> $latest\"|}" "$main" ||
+        ! grep -qF "version = \"~> $latest\"" "$main"; then
+        echo "update-pins: could not read or set the newest version of $source" >&2
+        fetched=0
+      fi
     done <<< "$sources"
     [ "$(cat "$main")" = "$before" ] || rm -f "$lock"
-    if ! tofu -chdir="$project" providers lock -platform=linux_amd64 -platform=linux_arm64 ||
+    if [ "$fetched" = 0 ] || ! tofu -chdir="$project" providers lock -platform=linux_amd64 -platform=linux_arm64 ||
       ! tofu -chdir="$project" init -backend=false -input=false -lockfile=readonly ||
       ! tofu -chdir="$project" validate; then
       cp "$saved/main.tf" "$main"
       rm -f "$lock"
       [ ! -e "$saved/lock" ] || cp "$saved/lock" "$lock"
-      echo "update-pins: ${project} does not validate after the provider bump; reverted it, edit main.tf by hand" >&2
+      echo "update-pins: ${project} was not bumped or does not validate after the bump; reverted it, edit main.tf by hand" >&2
       failed=1
     fi
     rm -rf "$saved"

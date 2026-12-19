@@ -15,7 +15,6 @@ in
     }:
     let
       vpn = config.nixflix.vpn.namespace;
-      # Claude Code 2.1.211
       image = pkgs.dockerTools.pullImage {
         imageName = "ghcr.io/dakheera47/job-ops";
         imageDigest = "sha256:48b629cd26eb8a6040792f548293e664c5a075908bed858b1c9ba6c89308fa19";
@@ -24,7 +23,7 @@ in
         arch = "amd64";
       };
       inherit (config.vpnNamespaces.${vpn}) namespaceAddress bridgeAddress;
-      claudePolicy = import ./_claude-sealed-policy.nix pkgs;
+      claudePolicy = import ./_claude-sealed-policy.nix pkgs "2.1.211";
     in
     {
       assertions = [

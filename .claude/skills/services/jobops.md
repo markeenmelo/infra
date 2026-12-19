@@ -11,7 +11,7 @@ Typst and the Claude and Codex CLIs. The image is a release's linux/amd64 manife
 digest into the store (`dockerTools.pullImage`), so a boot loads it from there or the binary cache
 and needs neither ghcr.io nor its tag; at several gigabytes it weighs on every bastion closure and
 the cache, and podman loads it again at each start. `nix run .#update` moves it to the newest
-release tag's amd64 digest with its hash, downloading it only when the digest or tag moves, and names the Claude Code the image installed (from its build history) in the comment beside it ([nix skill](../nix/SKILL.md#package-updates)). A release that bundles another Claude Code, or a step that fails, is left at its pin with a message, the other updates go on and `update` exits non-zero; that bump is by hand, after the deny list below is read against the new CLI.
+release tag's amd64 digest with its hash, downloading it only when the digest or tag moves, and checks the Claude Code the image installed (from its build history) against the version the module passes to the sealed policy ([nix skill](../nix/SKILL.md#package-updates)). A release that bundles another Claude Code, or a step that fails, is left at its pin with a message, the other updates go on and `update` exits non-zero; that bump is by hand, after the deny list below is read against the new CLI and the policy's `readAgainst` lists it, which evaluation enforces.
 
 The container runs in the arr apps' PIA namespace ([arr](arr.md)), so its scraping leaves only
 through the tunnel and the home address never touches the boards; it needs `arr` on the same host,
@@ -53,7 +53,7 @@ commands, starts agents or reaches the network; the container configures no MCP 
 everything with `"*"`: JobOps asks for JSON with `--json-schema`, which Claude Code answers through
 its `StructuredOutput` tool. The list holds bare names only: by Claude Code's changelog, before
 2.1.282 one invalid entry switched a managed `permissions` block off whole, and since 2.1.166 an
-unknown tool name only warns, which holds for the version the image comment names (read from
+unknown tool name only warns, which holds for the version the module passes to the policy (read from
 the `CLAUDE_CLI_VERSION` the image's build history records for its `npm install`). `update` holds a release that moves that version until the list is read against it; it reads
 nothing else, so a release that starts the CLI another way shows only in the tool-list check after
 deploying, which every deploy of a new image reruns. A leak would reach the hermes guest and the CI reviewer, which hold the same token, as the

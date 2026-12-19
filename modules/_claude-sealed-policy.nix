@@ -1,4 +1,12 @@
-pkgs:
+pkgs: claudeCode:
+let
+  readAgainst = [
+    "2.1.211"
+    "2.1.337"
+  ];
+in
+assert pkgs.lib.assertMsg (builtins.elem claudeCode readAgainst)
+  "_claude-sealed-policy.nix: Claude Code ${claudeCode} is not one the deny list was read against; read its tools (services/jobops.md) and add it to readAgainst";
 pkgs.writeText "managed-settings.json" (
   builtins.toJSON {
     env = {

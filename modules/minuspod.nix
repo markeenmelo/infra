@@ -20,12 +20,11 @@ in
     let
       image = pkgs.dockerTools.pullImage {
         imageName = "docker.io/ttlequals0/minuspod";
-        imageDigest = "sha256:6afea5a8a73af86c05dab063066809992b5a743d0152ddd759eb27adf7ca29e9";
-        hash = "sha256-rkjiROd05PDTsEZFfWyea76gMyFEZ2NeP/gv/q5FIDc=";
-        finalImageTag = "2.104.30-cpu";
+        imageDigest = "sha256:279d28758d279062414d278520e9e59930f02e7f5c5854ef30958c113cd7be30";
+        hash = "sha256-EUlodd3w3OUnEO8dSyFXX+l2UuA1SDVpkQmk1dO9C90=";
+        finalImageTag = "2.104.31-cpu";
         arch = "amd64";
       };
-      # Claude Code 2.1.337
       claudeImage = pkgs.dockerTools.pullImage {
         imageName = "docker.io/ttlequals0/claude-code-openai-wrapper";
         imageDigest = "sha256:608b43f24597dd157ac39573b256ad82a6b02b8747b091f83e568be09fa4bc9a";
@@ -85,7 +84,7 @@ in
         environmentFiles = [ config.sops.templates."minuspod-claude.env".path ];
         volumes = [
           "${pkgs.writeText "resolv.conf" "nameserver 127.0.0.53\n"}:/etc/resolv.conf:ro"
-          "${import ./_claude-sealed-policy.nix pkgs}:/etc/claude-code/managed-settings.json:ro"
+          "${import ./_claude-sealed-policy.nix pkgs "2.1.337"}:/etc/claude-code/managed-settings.json:ro"
         ];
         extraOptions = [
           "--network=host"
