@@ -14,14 +14,16 @@ sed -i "s/hub_branch = \"[0-9a-f]*\"/hub_branch = \"$hub\"/" modules/crowdsec.ni
 grep -qF "hub_branch = \"$hub\"" modules/crowdsec.nix
 
 pin_image() {
-  local file=$1 image=$2 digest=$3 tag=$4 hash
-  grep -qF "imageDigest = \"$digest\"" "$file" && grep -qF "finalImageTag = \"$tag\"" "$file" && return 0
+  local file=$1 image=$2 digest=$3 tag=$4 hash range
+  range="\|imageName = \"$image\";|,/};/"
+  pinned() { sed -n "${range}p" "$file" | grep -qF "$1"; }
+  pinned "imageDigest = \"$digest\"" && pinned "finalImageTag = \"$tag\"" && return 0
   hash=$(nix-prefetch-docker --quiet --json --os linux --arch amd64 --image-name "$image" --image-digest "$digest" --final-image-tag "$tag" | jaq -er .hash) || return 1
   [[ $hash =~ ^sha256-[A-Za-z0-9+/]{43}=$ ]] || return 1
-  sed -i -e "s|imageDigest = \"sha256:[0-9a-f]*\"|imageDigest = \"$digest\"|" -e "s|hash = \"sha256-[A-Za-z0-9+/=]*\"|hash = \"$hash\"|" -e "s|finalImageTag = \"[^\"]*\"|finalImageTag = \"$tag\"|" "$file" &&
-    grep -qF "imageDigest = \"$digest\"" "$file" &&
-    grep -qF "hash = \"$hash\"" "$file" &&
-    grep -qF "finalImageTag = \"$tag\"" "$file"
+  sed -i -e "${range}{s|imageDigest = \"sha256:[0-9a-f]*\"|imageDigest = \"$digest\"|;s|hash = \"sha256-[A-Za-z0-9+/=]*\"|hash = \"$hash\"|;s|finalImageTag = \"[^\"]*\"|finalImageTag = \"$tag\"|}" "$file" &&
+    pinned "imageDigest = \"$digest\"" &&
+    pinned "hash = \"$hash\"" &&
+    pinned "finalImageTag = \"$tag\""
 }
 
 update_jobops() {
@@ -71,6 +73,34 @@ update_minuspod() {
 }
 update_minuspod || {
   echo "update-pins: the MinusPod image was not bumped" >&2
+  images_failed=1
+}
+
+update_minuspod_claude() {
+  local minuspod=modules/minuspod.nix image=docker.io/ttlequals0/claude-code-openai-wrapper tag digest token manifest layer claude current
+  tag=$(skopeo list-tags "docker://$image" | jaq -er '.Tags[] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' | sort -V | tail -n1) || return 1
+  digest=$(skopeo inspect --raw "docker://$image:$tag" |
+    jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest') || return 1
+  [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || return 1
+  token=$(curl -fsSL "https://auth.docker.io/token?service=registry.docker.io&scope=repository:${image#docker.io/}:pull" | jaq -er .token) || return 1
+  registry() { curl -fsSL -L -H "Authorization: Bearer $token" -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' "https://registry-1.docker.io/v2/${image#docker.io/}/$1"; }
+  manifest=$(registry "manifests/$digest") || return 1
+  layer=$(registry "blobs/$(jaq -er .config.digest <<< "$manifest")" |
+    jaq -er '[.history[] | select(.empty_layer != true)] | [to_entries[] | select(.value.created_by | test("BUILD_INFO"))] | if length == 1 then .[0].key else error("one layer must write BUILD_INFO") end') || return 1
+  claude=$(registry "blobs/$(jaq -er ".layers[$layer].digest" <<< "$manifest")" | tar -xzOf - app/BUILD_INFO |
+    grep -oP '^bundled_cli_version=\K[0-9][0-9A-Za-z.-]*(?= \(Claude Code\)$)') || {
+      echo "update-pins: no Claude Code version in app/BUILD_INFO of $image $tag's layer $layer, a gzip tar as expected" >&2
+      return 1
+    }
+  current=$(grep -oP '# Claude Code \K[0-9][0-9A-Za-z.-]*' "$minuspod") || return 1
+  if [ "$claude" != "$current" ]; then
+    echo "update-pins: MinusPod's Claude wrapper $tag bundles Claude Code $claude, not $current; left at its pin until modules/_claude-sealed-policy.nix is read against the new CLI's tools (services/minuspod.md)" >&2
+    return 1
+  fi
+  pin_image "$minuspod" "$image" "$digest" "$tag"
+}
+update_minuspod_claude || {
+  echo "update-pins: MinusPod's Claude wrapper image was not bumped" >&2
   images_failed=1
 }
 

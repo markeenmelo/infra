@@ -6,6 +6,7 @@ pkgs.writeText "managed-settings.json" (
       DISABLE_AUTOUPDATER = "1";
     };
     allowedMcpServers = [ ];
+    permissions.disableBypassPermissionsMode = "disable";
     permissions.deny = [
       "Agent"
       "Bash"
@@ -24,14 +25,17 @@ pkgs.writeText "managed-settings.json" (
       "ListAgents"
       "ListMcpResourcesTool"
       "LS"
+      "McpTaskCheck"
       "Monitor"
       "MultiEdit"
       "NotebookEdit"
       "NotebookRead"
       "PushNotification"
       "Read"
+      "ReadMcpResourceDirTool"
       "ReadMcpResourceTool"
       "RemoteTrigger"
+      "ReportFindings"
       "ScheduleWakeup"
       "SendMessage"
       "Skill"

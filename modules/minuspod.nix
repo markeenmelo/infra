@@ -2,6 +2,10 @@
 let
   inherit (config.fleet) domain;
   port = 8000;
+  claudePort = 8001;
+  claudeApiPort = 8002;
+  # host uids the wrapper's container ids map onto, so its root owns nothing on bastion and its egress can be matched
+  claudeUidBase = 2000000000;
   root = "/srv/minuspod";
   uid = 364;
 in
@@ -19,6 +23,14 @@ in
         imageDigest = "sha256:6afea5a8a73af86c05dab063066809992b5a743d0152ddd759eb27adf7ca29e9";
         hash = "sha256-rkjiROd05PDTsEZFfWyea76gMyFEZ2NeP/gv/q5FIDc=";
         finalImageTag = "2.104.30-cpu";
+        arch = "amd64";
+      };
+      # Claude Code 2.1.337
+      claudeImage = pkgs.dockerTools.pullImage {
+        imageName = "docker.io/ttlequals0/claude-code-openai-wrapper";
+        imageDigest = "sha256:608b43f24597dd157ac39573b256ad82a6b02b8747b091f83e568be09fa4bc9a";
+        hash = "sha256-neSRzGHas3YgI4eqyrHhfLVZrE4T1RxPBvP2hxV60BA=";
+        finalImageTag = "2.14.1";
         arch = "amd64";
       };
     in
@@ -55,6 +67,73 @@ in
           "--no-healthcheck"
         ];
       };
+      virtualisation.oci-containers.containers.minuspod-claude = {
+        imageFile = claudeImage;
+        image = "${claudeImage.imageName}:${claudeImage.imageTag}";
+        cmd = [
+          "sh"
+          "-c"
+          "poetry run uvicorn src.main:app --host 127.0.0.1 --port ${toString claudePort} --workers 1 --no-access-log"
+        ];
+        environment = {
+          CLAUDE_AUTH_METHOD = "cli";
+          CLI_AUTH_PROBE_INTERVAL_SECONDS = "0";
+          WRAPPER_QUOTA_PROBE_EVERY_N_REQUESTS = "0";
+          DISABLE_UPDATES = "1";
+          DISABLE_AUTOUPDATER = "1";
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
+        };
+        environmentFiles = [ config.sops.templates."minuspod-claude.env".path ];
+        volumes = [
+          "${pkgs.writeText "resolv.conf" "nameserver 127.0.0.53\n"}:/etc/resolv.conf:ro"
+          "${import ./_claude-sealed-policy.nix pkgs}:/etc/claude-code/managed-settings.json:ro"
+        ];
+        extraOptions = [
+          "--network=host"
+          "--uidmap=0:${toString claudeUidBase}:65536"
+          "--gidmap=0:${toString claudeUidBase}:65536"
+          "--cap-drop=all"
+          "--security-opt=no-new-privileges"
+          "--no-healthcheck"
+          "--init"
+        ];
+      };
+      services.caddy.virtualHosts.":${toString claudeApiPort}" = {
+        logFormat = null;
+        extraConfig = ''
+          bind 127.0.0.1
+          route {
+            import identity
+            import session
+            @api path /v1/chat/completions /v1/models
+            handle @api {
+              reverse_proxy 127.0.0.1:${toString claudePort} {
+                flush_interval -1
+              }
+            }
+            handle {
+              abort
+            }
+          }
+        '';
+      };
+      networking.nftables.tables.minuspod-claude = {
+        family = "inet";
+        content =
+          let
+            wrapper = "meta skuid ${toString claudeUidBase}-${toString (claudeUidBase + 65535)}";
+          in
+          ''
+            chain output {
+              type filter hook output priority -150; policy accept;
+              ${wrapper} ct state established,related accept
+              ${wrapper} oifname "lo" ip daddr 127.0.0.53 meta l4proto { tcp, udp } th dport 53 accept
+              ${wrapper} ip daddr { 160.79.104.0/23, 153.61.224.0/22 } tcp dport 443 accept
+              ${wrapper} ip6 daddr 2607:6bc0::/48 tcp dport 443 accept
+              ${wrapper} reject
+            }
+          '';
+      };
       systemd.services.podman-minuspod = {
         unitConfig.RequiresMountsFor = root;
         serviceConfig.ExecStartPre = [
@@ -75,6 +154,14 @@ in
           content = "ANTHROPIC_API_KEY=${config.sops.placeholder.minuspod-minimax-key}";
           restartUnits = [ "podman-minuspod.service" ];
         };
+        secrets.minuspod-claude-token = {
+          key = "agents/claude-token";
+          sopsFile = ../secrets/shared/agents.yaml;
+        };
+        templates."minuspod-claude.env" = {
+          content = "CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.minuspod-claude-token}";
+          restartUnits = [ "podman-minuspod-claude.service" ];
+        };
       };
       fleet = {
         web.apps.podcasts = { inherit port; };
@@ -82,6 +169,20 @@ in
           ports = [ port ];
           users = [
             config.services.caddy.user
+            "root"
+          ];
+        };
+        loopbackGuards.minuspod-claude = {
+          ports = [ claudePort ];
+          users = [
+            config.services.caddy.user
+            "root"
+          ];
+        };
+        loopbackGuards.minuspod-claude-api = {
+          ports = [ claudeApiPort ];
+          users = [
+            "minuspod"
             "root"
           ];
         };

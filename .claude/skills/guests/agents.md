@@ -174,9 +174,9 @@ restarts the guest, through `agents-restart`.
 - Claude Code: the operator signs in once over SSH (`claude`, then `/login`); the session lands in
   `~/.claude` on `home.img` and survives restarts. Unlike a `claude setup-token` token it carries
   Remote Control and the account's connectors, and is revoked from the account's settings.
-  `agents/claude-token` stays out of the guest: bastion decrypts it only for JobOps, the hermes
-  guest and the reviewer's Actions secret ([jobops](../services/jobops.md),
-  [hermes](hermes.md#credentials), [forgejo](../services/forgejo.md)).
+  `agents/claude-token` stays out of the guest: bastion decrypts it only for JobOps, MinusPod's
+  Claude wrapper, the hermes guest and the reviewer's Actions secret ([jobops](../services/jobops.md),
+  [minuspod](../services/minuspod.md), [hermes](hermes.md#credentials), [forgejo](../services/forgejo.md)).
 - `agents/typesafe-api-key`: the TypeSafe key, exported as `TYPESAFE_API_KEY`, which code the
   agents write against Jev reads. Every call is billed per token; revoke it in TypeSafe's console.
 - `agents/github-token`: a classic GitHub token with no scopes, so it reads public repositories
