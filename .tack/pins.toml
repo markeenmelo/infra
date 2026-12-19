@@ -129,13 +129,6 @@ url = "github:Mic92/niks3"
 type = "fetch"
 tag = "v{version}"
 
-[inputs.git-hooks]
-url = "github:cachix/git-hooks.nix"
-omit_inputs = ["flake-compat"]
-
-[inputs.git-hooks.follows]
-nixpkgs = "nixpkgs"
-
 [inputs.paseo-kit]
 # shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
 url = "github:a31521424/paseo-kit"

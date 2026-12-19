@@ -61,8 +61,8 @@ service restarts, `tailscale serve`, file changes).
   split so the first pull request proves the unknowns on the host without touching what runs,
   logging what it found, and the second does the move.
 - The repository is public and a push cannot be taken back. Before pushing, build the `secrets`
-  and `pre-commit` checks (the second holds the secret scanners) on every commit the push
-  publishes (`nix build ".?rev=REV#checks.SYSTEM.secrets" ".?rev=REV#checks.SYSTEM.pre-commit"`)
+  (which holds the secret scanners) and `format` checks on every commit the push
+  publishes (`nix build ".?rev=REV#checks.SYSTEM.secrets" ".?rev=REV#checks.SYSTEM.format"`)
   and read their `git log -p` for
   anything credential-like; a branch that ever held a secret is
   rewritten before its first push. Ask when in doubt, or when the branch changes

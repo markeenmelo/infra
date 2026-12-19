@@ -63,6 +63,7 @@
           -e '\$(y|7|6|5|2[abxy]|argon2(id|i|d)|pbkdf2(-sha[0-9]+)?|scrypt)\$[./A-Za-z0-9+=,$-]{20,}' \
           . || status=$?
         [ "$status" -eq 1 ] || { echo "secret material in the tree, or grep failed" >&2; exit 1; }
+        ${lib.getExe pkgs.ripsecrets} $(ls -A | grep -vx secrets) || { echo "ripsecrets found secret-like strings outside secrets/" >&2; exit 1; }
         touch $out
       '';
     };

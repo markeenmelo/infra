@@ -7,7 +7,6 @@
     "dorian": "github:markeenmelo/Cthulu-Dice-Roller",
     "easynews-indexer": "github:Sanket9225/Easynews_as_indexer",
     "flake-parts": "github:hercules-ci/flake-parts",
-    "git-hooks": "github:cachix/git-hooks.nix",
     "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage",
     "hermes-agent": "github:NousResearch/hermes-agent",
     "hermes-baikal": "github:tedlefter/hermes-baikal",
@@ -124,15 +123,6 @@
     "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
     "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
     "lastModified": 1796169493,
-    "public": true
-  },
-  "git-hooks": {
-    "type": "github",
-    "owner": "cachix",
-    "repo": "git-hooks.nix",
-    "rev": "98ad280009bf252197b1ea9f47830b1792c48659",
-    "narHash": "sha256-qcyNjaO/v0malsq7dh6Q8xyRVg1Q5GuRKPokD8iQVCM=",
-    "lastModified": 1796777749,
     "public": true
   },
   "helium": {

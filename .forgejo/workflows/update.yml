@@ -80,7 +80,7 @@ jobs:
               exit "$STATUS"
             fi
           done
-          nix build --no-link --option allow-import-from-derivation false ".#checks.x86_64-linux.secrets" ".#checks.x86_64-linux.pre-commit"
+          nix build --no-link --option allow-import-from-derivation false ".#checks.x86_64-linux.secrets" ".#checks.x86_64-linux.format"
           forge push -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "HEAD:refs/heads/$branch"
           body=$(printf '## Summary\n\n`nix run .#update` from the daily update workflow (run %s), exit %s. Read the diff before merging, above all `pins.lock.json` and plugin moves (nix skill, Package updates).\n\n```\n%s\n```\n' "$RUN" "$STATUS" "$notes")
           number=$(jaq -n --arg head "$branch" --arg title "$title" --arg body "$body" '{head: $head, base: "main", title: $title, body: $body}' |

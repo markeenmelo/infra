@@ -25,4 +25,3 @@ keys.txt
 *~
 *.swp
 *.orig
-/.pre-commit-config.yaml

@@ -52,9 +52,9 @@ jobs:
             fi
           fi
           echo "docs=$docs" | tee -a "$GITHUB_OUTPUT"
-      - name: Run the git hooks and the secret scan over the tree, which hold the Markdown lint, link check and credential patterns, for a Markdown-only change
+      - name: Run the link and secret checks over the tree for a Markdown-only change
         if: steps.scope.outputs.docs == 'true'
-        run: nix build --keep-going --print-build-logs --option allow-import-from-derivation false .#checks.x86_64-linux.pre-commit .#checks.x86_64-linux.secrets
+        run: nix build --keep-going --print-build-logs --option allow-import-from-derivation false .#checks.x86_64-linux.links .#checks.x86_64-linux.secrets
       - name: Copy the sources every host evaluates into the store, which the read-only evaluation below reads and cannot add, and keep the pins among them from a garbage collection until the job ends, since a read-only evaluation holds no GC roots
         if: steps.scope.outputs.docs != 'true'
         run: |
