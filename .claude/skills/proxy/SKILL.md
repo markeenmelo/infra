@@ -78,7 +78,8 @@ resolves it ([opentofu skill](../opentofu/SKILL.md#porkbun)), so publishing an a
 in Caddy's data and log directories under `/persist`; the log keeps no query strings, no
 credential headers and no share tokens in paths, since the published apps carry credentials in
 all three (the URI filters apply in sequence, so the query strip and every path redaction all
-run), and Caddy rolls the file itself. The `caddyfile-HOST` check validates the generated
+run), and Caddy rolls the file itself, keeping a week (`roll_keep_for`), which CrowdSec's minutes of tailing
+and a week of debugging need. The `caddyfile-HOST` check validates the generated
 Caddyfile, as configured and with every app forced `public` so the unpublished routes stay tested, with the pinned Caddy, which also compiles every regex, and asserts on the adapted
 config that identity headers are stripped before any proxying route and that Authelia's session cookie
 reaches no upstream but Authelia ([caddy-session.jq](../../../assets/caddy-session.jq)), and that

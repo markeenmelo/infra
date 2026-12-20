@@ -175,11 +175,14 @@ let
         wants = [ "network-online.target" ];
         after = [ "network-online.target" ];
         unitConfig.RequiresMountsFor = guestSecrets;
-        environment = {
-          BAIKAL_CALDAV_URL = calendarHome;
-          BAIKAL_USERNAME = calendarUser;
-          CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND = lib.getExe pkgs.claude-code;
-        };
+        environment = lib.mergeAttrsList [
+          (import ./_claude-privacy.nix)
+          {
+            BAIKAL_CALDAV_URL = calendarHome;
+            BAIKAL_USERNAME = calendarUser;
+            CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND = lib.getExe pkgs.claude-code;
+          }
+        ];
         serviceConfig.EnvironmentFile = "${guestSecrets}/env";
         # shortcut: Hermes imports a provider plugin from a copy it moves into place, and moving a copy of a read-only store tree fails with EACCES, so the plugin is copied writable here; list it in extraPlugins once upstream's providers/plugin_reload.py makes its snapshot writable
         preStart = ''

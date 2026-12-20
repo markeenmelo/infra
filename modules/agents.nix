@@ -45,7 +45,7 @@ let
       ];
       paseo-password = "PASEO_PASSWORD";
       grafana-token = "GRAFANA_SERVICE_ACCOUNT_TOKEN";
-      forgejo-token = "FORGEJO_TOKEN";
+      forgejo-token = [ ];
     }
   ];
 
@@ -59,7 +59,7 @@ let
     let
       teaLogin = "tea-login";
       forTokens =
-        line:
+        variables: line:
         lib.concatStrings (
           lib.mapAttrsToList (file: variable: ''
             if [ -r ${guestSecrets}/${file} ]; then
@@ -67,7 +67,7 @@ let
                 lib.toList variable
               )}
             fi
-          '') tokenVariables
+          '') (lib.filterAttrs (_: variable: variable != [ ]) variables)
         );
     in
     {
@@ -204,7 +204,9 @@ let
         MemorySwapMax = 0;
         OOMPolicy = "continue";
       };
-      environment.extraInit = forTokens (variable: value: ''export ${variable}="${value}"'');
+      environment.extraInit = forTokens (removeAttrs tokenVariables [ "paseo-password" ]) (
+        variable: value: ''export ${variable}="${value}"''
+      );
       programs.git = {
         enable = true;
         config.credential = {
@@ -322,7 +324,7 @@ let
                     ;;
                 esac
                 {
-                  ${forTokens (variable: value: ''printf "%s='%s'\n" ${variable} "${value}"'')}
+                  ${forTokens tokenVariables (variable: value: ''printf "%s='%s'\n" ${variable} "${value}"'')}
                 } > "$RUNTIME_DIRECTORY/tokens.env"
               '';
             }
@@ -354,6 +356,7 @@ in
           ./_tailnet-resolvers.nix
           ./rex.nix
           ./claude.nix
+          ./_claude-privacy.nix
           ./_mcp.nix
           ./ponytail.nix
           ./_agent-keys.nix

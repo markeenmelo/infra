@@ -106,16 +106,22 @@ let
     builtins.toJSON {
       inherit attribution;
       disableClaudeAiConnectors = true;
-      env = {
-        RTK_SUPPRESS_HOOK_WARNING = "1";
-        ANTHROPIC_MODEL = "claude-opus-5-5";
-        CLAUDE_CODE_PLUGIN_DIRS = lib.concatStringsSep ":" ([ "${plugin pkgs}" ] ++ agentPlugins);
-      };
+      env = lib.mergeAttrsList [
+        (import ./_claude-privacy.nix)
+        {
+          RTK_SUPPRESS_HOOK_WARNING = "1";
+          ANTHROPIC_MODEL = "claude-opus-5-5";
+          CLAUDE_CODE_PLUGIN_DIRS = lib.concatStringsSep ":" ([ "${plugin pkgs}" ] ++ agentPlugins);
+        }
+      ];
       hooks.PreToolUse = [ (rtkHook pkgs) ];
     };
 in
 {
   flake.modules = {
+    nixos.desktop.environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
+      env = import ./_claude-privacy.nix;
+    };
     nixos.claude-agent =
       { config, pkgs, ... }:
       {

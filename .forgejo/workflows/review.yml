@@ -54,6 +54,8 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          privacy=$(nix eval --json --file modules/_claude-privacy.nix | jaq -r 'to_entries[] | "export \(.key)=\(.value | @sh)"')
+          eval "$privacy"
           export HOME="$RUNNER_TEMP/home"
           mkdir -p "$HOME"
           prompt="REPO: $REPO

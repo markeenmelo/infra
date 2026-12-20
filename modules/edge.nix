@@ -179,6 +179,7 @@ let
       accessLog = ''
         output file ${logDir}/access.log {
           mode 0640
+          roll_keep_for 168h
         }
         format filter {
           wrap json

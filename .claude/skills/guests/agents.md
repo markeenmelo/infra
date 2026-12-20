@@ -93,7 +93,12 @@ a login file on tmpfs and Git through a credential helper reading the share, nev
 `home.img`. Paseo offers the forge's pull requests
 only through a login in `tea login list`, not a token in the environment. There is no Bash sandbox:
 the guest is the boundary. The account's claude.ai connectors stay out: the managed settings set
-`disableClaudeAiConnectors` ([claude.nix](../../../modules/claude.nix)).
+`disableClaudeAiConnectors` ([claude.nix](../../../modules/claude.nix)). Every Claude Code the fleet runs
+(this guest, Zed's bridge, the hermes guest, JobOps, MinusPod, the reviewer and any on a desktop) takes
+[_claude-privacy.nix](../../../modules/_claude-privacy.nix), which turns off its telemetry, error reports,
+`/bug` and feedback survey; whether the account's conversations train models is the account's
+"Help improve Claude" setting on claude.ai, outside the repository. The Grafana server leaves out the
+raw `api` tool, so it reaches Grafana only through its read tools.
 
 ## Paseo
 
@@ -150,7 +155,8 @@ Whatever the guest holds, an injected prompt can use or leak. Bastion decrypts t
 the Grafana and forge tokens (`secrets/hosts/bastion.yaml`), the TypeSafe key and the GitHub token
 (`secrets/shared/agents.yaml`) into the read-only share beside the tailnet key, owned by uid 1000,
 which [agents.nix](../../../modules/agents.nix) pins for `marcos` in the guest and on bastion. Every
-shell exports them; a changed token restarts the guest through `agents-restart`.
+shell exports the Grafana token, the TypeSafe key and the GitHub token; the forge token stays in its
+file, read by `tea` and Git, and the Paseo password goes to the Paseo daemon, whose agents inherit it; a changed token restarts the guest through `agents-restart`.
 
 - Claude Code: the operator signs in once over SSH (`claude`, then `/login`); the session lives in
   `~/.claude` on `home.img`. Unlike a `claude setup-token` token it carries Remote Control and the

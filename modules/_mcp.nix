@@ -4,7 +4,7 @@ let
   grafana = {
     args = [
       "--disable-write"
-      "--enabled-tools=search,datasource,prometheus,loki,alerting,dashboard,folder,annotations,navigation,api"
+      "--enabled-tools=search,datasource,prometheus,loki,alerting,dashboard,folder,annotations,navigation"
     ];
     url = "https://grafana.${domain}";
   };

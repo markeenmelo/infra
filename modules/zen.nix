@@ -53,6 +53,8 @@ let
     AutofillAddressEnabled = false;
     AutofillCreditCardEnabled = false;
     DisableFeedbackCommands = true;
+    DisableFirefoxStudies = true;
+    DisableTelemetry = true;
     DisableFirefoxAccounts = true;
     DontCheckDefaultBrowser = true;
     DNSOverHTTPS = {
