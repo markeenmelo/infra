@@ -8,11 +8,6 @@ while read -r module; do
   grep -qF "\"$module@$latest\"" "$caddy"
 done <<< "$modules"
 
-hub=$(git ls-remote https://github.com/crowdsecurity/hub HEAD | cut -f1)
-[[ $hub =~ ^[0-9a-f]{40}$ ]]
-sed -i "s/hub_branch = \"[0-9a-f]*\"/hub_branch = \"$hub\"/" modules/crowdsec.nix
-grep -qF "hub_branch = \"$hub\"" modules/crowdsec.nix
-
 pin_image() {
   local file=$1 image=$2 digest=$3 tag=$4 hash range
   range="\|imageName = \"$image\";|,/};/"

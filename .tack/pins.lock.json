@@ -2,6 +2,7 @@
   "$declared": {
     "better-paseo": "github:RoundRedDot/better-paseo",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
+    "crowdsec-hub": "github:crowdsecurity/hub",
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
     "dorian": "github:markeenmelo/Cthulu-Dice-Roller",
@@ -63,6 +64,19 @@
     "archive": {
       "hash": "sha256-XAwECe3XFvxjZtlsgdBdN63eqCDivkqdUtGJ1PFEgvc=",
       "outHash": "sha256-T7FBmRNy5FqxUbeBr/eO4zo44sPb3rcM2R1vC8zdyg4="
+    },
+    "public": true
+  },
+  "crowdsec-hub": {
+    "type": "github",
+    "owner": "crowdsecurity",
+    "repo": "hub",
+    "rev": "689cb8224158c34fb5d5a0aa16a83cd97c6d2146",
+    "narHash": "sha256-bDF+wZywK0KhI7R9dl05+4OGNkB9pYV1tKcUcrqoNXc=",
+    "lastModified": 1797703475,
+    "archive": {
+      "hash": "sha256-7uKHOSp9yAfaE2D1ee4jnWY6y1Ul5q6q5cjgjd7Ie4c=",
+      "outHash": "sha256-eHTshCCCTU68rNlYNecnTFetDtJLgiJA6o8FeMxM4fM="
     },
     "public": true
   },

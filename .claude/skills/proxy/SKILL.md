@@ -99,7 +99,7 @@ Bastion is still deployed first, so the key is known when the bouncer first asks
 with each repeat. A home browser resolving over DNS-over-HTTPS reaches a published app through the edge
 instead of the LAN proxy, and an unpublished one not at all, and a few admin pages there would ban the household's own address, so
 Zen's enforced policies ([zen.nix](../../../modules/zen.nix)) turn DNS-over-HTTPS off. The hub is pinned to a commit so `cscli hub update` cannot change what the
-engine runs; moving it is a lock-style bump of that literal. State under `/var/lib/crowdsec`
+engine runs: the `crowdsec-hub` tack pin holds it, `nix run .#update` moves it to the hub's head, and `nix run .#tack -- look -v crowdsec-hub` lists the commits a move brings ([nix: pins](../nix/SKILL.md#pins)). State under `/var/lib/crowdsec`
 (database, hub, API credentials) persists, and the engine runs as a static user so the
 persisted files keep their owner across reboots.
 
