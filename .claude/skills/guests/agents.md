@@ -63,9 +63,8 @@ holds no login, so a refreshed key does not restart the guest.
 Two limits of filtering by destination address:
 
 - The home gateway's WAN address is public, so the guest reaches the gateway there, masqueraded as
-  bastion: its DNS, NTP and the sign-in page of its HTTPS interface, which the LAN firewall
-  ([opentofu skill](../opentofu/SKILL.md)) admits from bastion. Accepted: the guest holds no gateway
-  credential.
+  bastion: its DNS and NTP. Its HTTPS interface there is closed in the UniFi policy
+  ([opentofu skill](../opentofu/SKILL.md)), which admits bastion to the homelab address alone.
 - A tailnet peer on a home LAN cannot reach the guest directly, so its sessions go through a relay.
 
 ## Access

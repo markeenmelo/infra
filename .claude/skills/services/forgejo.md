@@ -193,4 +193,4 @@ merging a pull request, which only the operator may merge, once `check` and `rev
 head. The branch need not be up to date with `main`, so those checks ran on the head, not on what the merge produces;
 `check` runs again on `main` after every merge, and a failure there opens an issue as `agents`, which
 closes once `main` passes again. Agents, the `agents` account included, push branches and open pull requests but cannot
-merge. Both required checks run from the workflow files at the pull request's head, so on a pull request that changes `.forgejo/` a green status proves nothing: the operator reads those files before merging. The status names are Forgejo's `WORKFLOW / JOB (EVENT)`.
+merge. `check` runs from the workflow file at the pull request's head, so on a pull request that changes `.forgejo/` its green status proves nothing: the operator reads those files before merging. `review` runs `main`'s copy (above). The status names are Forgejo's `WORKFLOW / JOB (EVENT)`.

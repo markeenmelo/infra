@@ -248,6 +248,7 @@ in
           DnsOverHttpsMode = "off";
           TorDisabled = true;
           BraveVPNDisabled = true;
+          ExtensionInstallBlocklist = [ "*" ];
         };
       };
       services.upower = {

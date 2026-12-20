@@ -75,6 +75,7 @@ in
               cookie_secure = true;
             };
             logger.logs."frigate.app" = "warning";
+            telemetry.version_check = false;
             detectors.ov = {
               type = "openvino";
               device = "GPU";

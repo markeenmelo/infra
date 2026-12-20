@@ -145,6 +145,7 @@ in
           };
           session.COOKIE_SECURE = true;
           mailer.ENABLED = false;
+          "cron.update_checker".ENABLED = false;
         };
       };
       systemd.services."${name}-layout" = {

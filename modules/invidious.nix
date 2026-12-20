@@ -41,6 +41,7 @@ in
         extraSettingsFile = "${keys}/settings.json";
         settings = {
           registration_enabled = false;
+          log_level = "Warn";
           https_only = true;
           external_port = 443;
           invidious_companion = [

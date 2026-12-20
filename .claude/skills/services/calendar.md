@@ -8,8 +8,9 @@ does: the proxy serves `/caldav/`, `/carddav/` and their `/.well-known` names on
 connect to it, and the unit itself takes loopback traffic only. Nothing else publishes it.
 OpenCloud's proxy lets `OPTIONS` through unauthenticated and then leaves the header as the
 client sent it, so both Caddy listeners strip `X-Remote-User` with the other identity headers
-([caddy.nix](../../../modules/caddy.nix)); a process on bastion that calls OpenCloud's port
-directly can still name any user. Each route also sends `X-Forwarded-Proto`: Radicale strips
+([caddy.nix](../../../modules/caddy.nix)), and a loopback guard lets only Caddy and OpenCloud's
+account reach OpenCloud's port (`localClients` in [opencloud.nix](../../../modules/opencloud.nix)),
+so no other process on bastion can name a user there. Each route also sends `X-Forwarded-Proto`: Radicale strips
 the `/caldav` or `/carddav` prefix (`X-Script-Name`) only from a request that names a proxy,
 and OpenCloud's sets no forwarding header.
 

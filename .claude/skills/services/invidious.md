@@ -3,7 +3,9 @@
 [invidious.nix](../../../modules/invidious.nix) runs [Invidious](https://invidious.io), a YouTube
 frontend with accounts, subscriptions and search, at `youtube.DOMAIN` through the LAN proxy, on the
 LAN and the tailnet only ([proxy skill](../proxy/SKILL.md)). YouTube sees bastion's home address. Registration is off: a
-new account means setting `registration_enabled` back for its sign-up.
+new account means setting `registration_enabled` back for its sign-up. It logs at `Warn`, since
+at its default every request line, with the search or the video id, would reach the journal and
+Loki, where the agents' Grafana token could read it.
 
 Invidious comes from nixpkgs with its NixOS module; its database is `invidious` on the shared
 PostgreSQL, created by the module and dumped with the others ([backups skill](../backups/SKILL.md)),

@@ -2,7 +2,9 @@
 
 [home-assistant.nix](../../../modules/home-assistant.nix) runs nixpkgs' Home Assistant at
 `home.DOMAIN` through the LAN proxy, on the LAN and the tailnet only
-([proxy skill](../proxy/SKILL.md)), with no integration declared in Nix yet.
+([proxy skill](../proxy/SKILL.md)), with no integration declared in Nix yet. The module lists
+`default_config`'s parts instead of loading it, leaving out `cloud` and `homeassistant_alerts`,
+which polls alerts.home-assistant.io; a release that adds a part to `default_config` needs it added here.
 
 ## Sign-in
 

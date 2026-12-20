@@ -207,6 +207,7 @@ in
           settings = {
             server.address = "tcp://127.0.0.1:${toString port}/";
             log.level = "warn";
+            ntp.disable_startup_check = true;
             default_2fa_method = "webauthn";
             identity_validation.elevated_session = {
               require_second_factor = true;

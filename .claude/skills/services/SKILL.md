@@ -41,5 +41,6 @@ datasets in [data.nix](../../../modules/hosts/bastion/data.nix), uids pinned by 
 [backups skill](../backups/SKILL.md), and how a unit reads a secret in the
 [operating: secrets](../operating/secrets.md). Not every app follows them: Frigate, Home Assistant, Wallos,
 Prowlarr, SABnzbd, MinusPod, Invidious and JobOps keep their own logins (JobOps as a fallback),
+Miniflux, Jellyfin (which Seerr signs in with) and Grafana keep a local password beside Authelia,
 SearXNG and the ntfy `alerts` topic have none, Radicale is reached with OpenCloud app tokens, Dorian serves
 nothing, OpenCloud keeps its own secrets in a generated config. Each file says where its app differs.

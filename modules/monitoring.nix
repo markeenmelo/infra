@@ -194,7 +194,10 @@ in
       );
     in
     {
-      services.alloy.enable = true;
+      services.alloy = {
+        enable = true;
+        extraFlags = [ "--disable-reporting" ];
+      };
       preservation.preserveAt."/persist".directories = [
         {
           directory = "/var/lib/private/alloy";
@@ -492,7 +495,10 @@ in
         alloy = {
           enable = true;
           # shortcut: Alloy's raw syslog format is experimental, drop the flag once it is stable or the gateway's lines parse as rfc3164
-          extraFlags = lib.optional (lan != null) "--stability.level=experimental";
+          extraFlags = [
+            "--disable-reporting"
+          ]
+          ++ lib.optional (lan != null) "--stability.level=experimental";
         };
 
         grafana = {
@@ -514,7 +520,9 @@ in
             analytics = {
               reporting_enabled = false;
               check_for_updates = false;
+              check_for_plugin_updates = false;
             };
+            snapshots.external_enabled = false;
             smtp = {
               enabled = true;
               host = lib.removePrefix "submissions://" smtp.address;
@@ -650,12 +658,12 @@ in
                       severity = "critical";
                       summary = "${sender} has sent no metrics to bastion for 10 minutes";
                     }) watched
-                    ++ lib.mapAttrsToList (sender: _: {
+                    ++ map (sender: {
                       title = "Logs silent ${sender}";
                       datasource = "loki";
                       expr = "absent_over_time({host=\"${sender}\"}[30m])";
                       summary = "${sender} has delivered no logs to bastion for 45 minutes";
-                    }) watched
+                    }) (lib.attrNames watched ++ [ host ])
                     ++ [
                       {
                         title = "Heartbeat";

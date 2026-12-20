@@ -55,7 +55,9 @@ tailnet returns; Loki refuses pushed lines over a week old (its default ingestio
 from how long it keeps what it stored). Every Alloy, bastion's included, keeps its state under `/persist`, so it resumes
 from its journal position after a reboot instead of shipping the last 12 h again, but still skips
 lines older than 12 h, so a laptop rebooted after more than 12 h away loses the lines it never
-sent. `Logs silent HOST` catches a push that retries forever on a batch Loki keeps refusing.
+sent. `Logs silent HOST` catches a push that retries forever on a batch Loki keeps refusing, and
+on bastion a journal reader that stalled while the other hosts' lines still arrive: the log rules
+about bastion count no data as fine.
 Bastion's own Alloy probes `https://auth.DOMAIN` through the gateway's wildcard record, so the
 LAN proxy's certificate and reachability get the same `Public endpoint down` and `Certificate
 expiring` alerts as the edge's. It also probes, from outside, the `fleet.hosts.HOST.publicAddress` of
