@@ -191,6 +191,8 @@ in
           wants = [ gpu ];
           after = [ gpu ];
           unitConfig.RequiresMountsFor = "/var/lib/frigate";
+          # AV_LOG_FATAL
+          environment.OPENCV_FFMPEG_LOGLEVEL = "8";
           serviceConfig = {
             BindReadOnlyPaths = [ "-/run/frigate-log:/dev/shm/logs/frigate" ];
             KillMode = "mixed";

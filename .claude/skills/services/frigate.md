@@ -25,5 +25,9 @@ Frigate's Logs page reads a file s6 writes in upstream's container; the module h
 Frigate's journal there in that format. go2rtc's and nginx's tabs stay empty (their logs are in the journal and
 Loki).
 
+Frigate probes every ten-second recording segment in its own process through OpenCV, whose ffmpeg logs the camera's
+malformed SEI packets as errors, thousands a day; `OPENCV_FFMPEG_LOGLEVEL` keeps that decoder to fatal messages. The
+ffmpeg processes Frigate spawns log through its own logger and are not affected.
+
 Recordings, snapshots and the database live on `scratch/frigate` at `/var/lib/frigate`, rebuildable and not
 snapshotted; Frigate refuses to start without that mount.
