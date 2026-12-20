@@ -89,7 +89,8 @@ SearXNG is bastion's ([services: searxng](../services/searxng.md)). The forge to
 a login file on tmpfs and Git through a credential helper reading the share, never the store or
 `home.img`. Paseo offers the forge's pull requests
 only through a login in `tea login list`, not a token in the environment. There is no Bash sandbox:
-the guest is the boundary. The account's connectors stay out.
+the guest is the boundary. The account's claude.ai connectors stay out: the managed settings set
+`disableClaudeAiConnectors` ([claude.nix](../../../modules/claude.nix)).
 
 ## Paseo
 
@@ -150,8 +151,9 @@ shell exports them; a changed token restarts the guest through `agents-restart`.
 
 - Claude Code: the operator signs in once over SSH (`claude`, then `/login`); the session lives in
   `~/.claude` on `home.img`. Unlike a `claude setup-token` token it carries Remote Control and the
-  account's connectors, and is revoked from the account's settings. `agents/claude-token` stays out
-  of the guest: bastion decrypts it only for JobOps, MinusPod, the hermes guest and the reviewer
+  account's connectors (which the managed settings keep from loading), and is revoked from the
+  account's settings. `agents/claude-token` stays out of the guest: bastion decrypts it only for
+  JobOps, MinusPod, the hermes guest and the reviewer
   ([jobops](../services/jobops.md), [minuspod](../services/minuspod.md),
   [hermes](hermes.md#credentials), [forgejo](../services/forgejo.md)).
 - `agents/typesafe-api-key`: billed per token; revoke it in TypeSafe's console.

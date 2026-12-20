@@ -105,6 +105,7 @@ let
     pkgs:
     builtins.toJSON {
       inherit attribution;
+      disableClaudeAiConnectors = true;
       env = {
         RTK_SUPPRESS_HOOK_WARNING = "1";
         ANTHROPIC_MODEL = "claude-opus-5-5";
