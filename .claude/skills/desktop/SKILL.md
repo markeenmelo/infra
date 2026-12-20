@@ -120,6 +120,8 @@ names the machine it is on.
   strip stays lit all day ([odyssey.nix](../../../modules/odyssey.nix)). Status items are text or
   one monochrome Nerd Font glyph, no colored icons, no graphs; a third-party item that colors its
   text for no state is patched to the text color.
+- Brightness on the Odyssey: its desktop runs in HDR, where SDR windows take Umbriel's SDR white;
+  [odyssey.nix](../../../modules/odyssey.nix) sets it below Umbriel's default to slow panel wear.
 - Grouping: none. An item shows only while it carries news; a steady "all fine" state stays in its
   tooltip; only the CPU load always shows, as Omarchy's monitor does.
 - Bar items: [noctalia.nix](../../../modules/noctalia.nix) sets them and their order, with the

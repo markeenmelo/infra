@@ -18,6 +18,7 @@
       };
       programs.umbriel.settings.output."Samsung Electric Company Odyssey G93SC HCSY300098" = {
         mode = lib.mkDefault "5120x1440@120";
+        sdr_white = 160;
         layout.scrolling.default_extent_fraction = 1.0 / 3;
       };
     };
