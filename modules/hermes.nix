@@ -184,7 +184,7 @@ let
         # shortcut: Hermes imports a provider plugin from a copy it moves into place, and moving a copy of a read-only store tree fails with EACCES, so the plugin is copied writable here; list it in extraPlugins once upstream's providers/plugin_reload.py makes its snapshot writable
         preStart = ''
           plugin=${config.services.hermes-agent.stateDir}/.hermes/plugins/model-providers/${claudeProvider}
-          rm -rf "$plugin"
+          rm -rf "$(dirname "$plugin")"
           mkdir -p "$(dirname "$plugin")"
           cp -r --no-preserve=mode ${inputs.hermes-official-plugins}/${claudeProvider} "$plugin"
         '';

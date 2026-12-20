@@ -13,7 +13,13 @@ guest's pinned tailnet addresses, as for the agents guest ([agents.md](agents.md
 `state.img` holds no login. Its images sit beside the agents guest's on `apps/agents`, which is not
 snapshotted between backups; the nightly restic runs ([backups](../backups/SKILL.md)) take `state.img` from their
 own snapshot while the guest runs, as after a power cut, with its memory, sessions, sign-ins and tailnet node, and
-leave the agents guest out.
+leave the agents guest out. What the agent writes there outlives a restart and comes back with a restore, so code
+it was steered into writing runs again with every token in the gateway's environment. Each start empties
+`plugins/model-providers` down to the declared provider (hermes.nix's `preStart`), since Hermes imports every
+provider it finds there; nothing resets the rest: the `mcp_servers` entries in `config.yaml` (below), the other
+directories under `/var/lib/hermes/.hermes/plugins`, Hermes's cron jobs, and user units under the `hermes` user's
+`~/.config/systemd/user`, which upstream's lingering starts. After a session that read something hostile, those
+are what to read on the guest and delete.
 
 ## Web UI and the mobile app
 
