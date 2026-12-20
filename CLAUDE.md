@@ -71,7 +71,7 @@ service restarts, `tailscale serve`, file changes).
   the sections in [the template](.forgejo/pull_request_template.md)
   (`tea pr create --base main --description-file FILE`), After deploying only when the operator
   has something to run. The body stays true as commits land.
-- After each push, wait for the `review / claude-code (pull_request)` status to succeed on the
+- After each push, wait for the `review / claude-code (pull_request_target)` status to succeed on the
   head commit (`tea api '/repos/{owner}/{repo}/commits/SHA/status'`) with its summary updated
   after it, and read its review (`/repos/{owner}/{repo}/pulls/N/reviews`). A reviewer that failed or cut its
   coverage short is not a clean round: report it. Check every finding against the code, an

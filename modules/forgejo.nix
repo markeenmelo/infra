@@ -20,7 +20,7 @@ let
   };
   checks = [
     "check / check (pull_request)"
-    "review / claude-code (pull_request)"
+    "review / claude-code (pull_request_target)"
   ];
   rule =
     branch: overrides:
