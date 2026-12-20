@@ -3,7 +3,9 @@
 [agents.nix](../../../modules/agents.nix) runs one guest, `agents`, as `microvm@agents` on
 bastion ([microvm.nix](https://microvm-nix.github.io/microvm.nix/) host module, cloud-hypervisor).
 The guest is the boundary for unattended agents: its own kernel, no fleet secret, no route to the
-LANs or the tailnet's hosts. It is not a `fleet.hosts` entry: it builds inside bastion's closure. A
+LANs or the tailnet's hosts. Its forge token can push branches, though, and a branch's workflow runs
+on bastion's host runner with the Actions secrets and the runner's own reach, loopback apps
+included ([services: forgejo](../services/forgejo.md)): that path is accepted there, not closed here. It is not a `fleet.hosts` entry: it builds inside bastion's closure. A
 bastion deploy installs the guest's new system without restarting it, since a bump would end every
 session on each update; `agents-restart` names what does restart it, and anything else lands at the
 next restart. `microvm@agents` requires `install-microvm-agents` because upstream only orders the
@@ -46,7 +48,8 @@ firewall that fails to load keeps the guest down, and one that is stopped or res
 along. A switch reloads the ruleset and leaves the guest alone.
 
 The guest joins the tailnet as `tag:agent` ([main.tf](../../../opentofu/tailscale/main.tf)): admin
-clients reach its port 22 and the Paseo port, and the tag's one grant is bastion's port 443, the LAN
+clients reach its port 22, the Paseo port, and the operator alone Rex's login port (7297, served by
+Tailscale Serve, which opens a shell holding every token), and the tag's one grant is bastion's port 443, the LAN
 proxy. The guest resolves the names `reaches` lists in agents.nix (Grafana, the forge, SearXNG) to
 bastion through its hosts file, and the proxy aborts every other name from the guest's tailnet
 addresses, which agents.nix pins. A guest that rejoins the tailnet with new addresses (its
@@ -152,8 +155,9 @@ shell exports them; a changed token restarts the guest through `agents-restart`.
 - Claude Code: the operator signs in once over SSH (`claude`, then `/login`); the session lives in
   `~/.claude` on `home.img`. Unlike a `claude setup-token` token it carries Remote Control and the
   account's connectors (which the managed settings keep from loading), and is revoked from the
-  account's settings. `agents/claude-token` stays out of the guest: bastion decrypts it only for
-  JobOps, MinusPod, the hermes guest and the reviewer
+  account's settings. `agents/claude-token` stays out of the guest, though a pushed workflow could
+  read the reviewer's copy (above): bastion decrypts it only for JobOps, MinusPod, the hermes guest
+  and the reviewer
   ([jobops](../services/jobops.md), [minuspod](../services/minuspod.md),
   [hermes](hermes.md#credentials), [forgejo](../services/forgejo.md)).
 - `agents/typesafe-api-key`: billed per token; revoke it in TypeSafe's console.

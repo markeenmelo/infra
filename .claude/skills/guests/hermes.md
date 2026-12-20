@@ -82,8 +82,9 @@ account.
 
 ## Credentials
 
-Bastion renders `hermes-env` from the agents' Grafana token, SparkyFitness key and Claude token
-(as `CLAUDE_CODE_OAUTH_TOKEN`, below) and from
+Bastion renders `hermes-env` from the agents' Grafana token, the Claude token (as
+`CLAUDE_CODE_OAUTH_TOKEN`, below), the SparkyFitness key (`agents/sparkyfitness-key`, which only
+Hermes reads despite its path) and
 `hermes/caldav-token`, an OpenCloud app token of `marcos`, which OpenCloud accepts on every route: whatever
 holds it can read, change and delete that account's files, contacts and shares as well as its calendars. From the guest, the LAN proxy admits it only on `cloud.`'s CalDAV paths (`paths.cloud` in hermes.nix's `fleet.web.clients` entry), so only a copy taken out of the guest reaches the rest. Bastion copies the file into the secrets share as root's; the
 gateway reads it as its environment, which MCP servers and plugins take their `${VAR}` values from, and a changed

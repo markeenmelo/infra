@@ -17,6 +17,7 @@ in
     let
       java = pkgs.temurin-jre-bin-25;
       prism = pkgs.prismlauncher.override { jdks = [ java ]; };
+      # shortcut: no pin moves the Modrinth pack, WorldEdit, Minecraft or Fabric loader versions here, so they are bumped together by hand; follow them with tack once it reads Modrinth
       pack = pkgs.callPackage "${inputs.nix-minecraft}/pkgs/tools/fetchModrinthModpack" { } {
         pname = "fabulously-optimized";
         version = "14.1.2";
