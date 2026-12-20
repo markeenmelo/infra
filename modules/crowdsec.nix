@@ -146,6 +146,9 @@ let
       networking.firewall.extraInputRules = ''
         iifname "${config.services.tailscale.interfaceName}" ip saddr ${edge} tcp dport ${toString port} accept
       '';
+      # the ids that own the persisted /var/lib/crowdsec, allocated by the first install
+      users.users.${cfg.user}.uid = 987;
+      users.groups.${cfg.group}.gid = 986;
       preservation.preserveAt."/persist".directories = [
         {
           directory = "/var/lib/crowdsec";

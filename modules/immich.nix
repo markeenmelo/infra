@@ -125,6 +125,9 @@ in
           serviceConfig.SupplementaryGroups = [ "render" ];
         };
       };
+      # the ids that own the persisted /var/lib/redis-immich, allocated by the first install
+      users.users.redis-immich.uid = 993;
+      users.groups.redis-immich.gid = 994;
       preservation.preserveAt."/persist".directories = [
         {
           directory = "/var/lib/redis-immich";
