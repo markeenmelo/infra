@@ -88,7 +88,8 @@ Provisioning never deletes a rule: a retitled or removed rule's uid goes in `del
 except the build account's and a `deploy` login from a workstation's tailnet address, so a deploy
 is quiet and any other login stands out; a stolen laptop's deploy key therefore logs in unseen.
 `Authelia mail failing` catches a broken SMTP account, which Authelia no longer tests at start
-([identity](identity.md)). `Cache uploads failing` fires once uploads to the binary cache have kept failing for half an
+([identity](identity.md)). `VPN tunnel flapping` fires when a PIA watcher restarts its tunnel three times in an hour, since
+systemd does not count a `systemctl restart` and the unit never fails. `Cache uploads failing` fires once uploads to the binary cache have kept failing for half an
 hour: niks3's hook retries a refused path at least every 15 minutes, so a 20-minute window stays
 full through an outage, and the rule waits 50 minutes so a shorter burst stays quiet. Those uploads otherwise fail silently: builds still succeed and hosts fall back to
 cache.nixos.org or a rebuild ([niks3](niks3.md)). `ZFS data errors` is critical: ZED logs a checksum, I/O

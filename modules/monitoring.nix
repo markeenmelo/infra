@@ -781,6 +781,14 @@ in
                         summary = "niks3 has kept failing to upload build outputs to the binary cache for over half an hour; `journalctl -u niks3-auto-upload` gives the reason, such as the Garage bucket at its quota";
                       }
                       {
+                        title = "VPN tunnel flapping";
+                        datasource = "loki";
+                        expr = "sum by (unit) (count_over_time({host=\"${host}\", unit=~`.+-watch\\.service`} |= `restarting` [1h]))";
+                        threshold = 2;
+                        for = "0s";
+                        summary = "{{ $labels.unit }} has restarted its PIA tunnel three or more times in the last hour, so its handshake keeps going stale and the apps behind it are offline; `journalctl -u {{ $labels.unit }}` shows each stale handshake";
+                      }
+                      {
                         title = "Gateway security event";
                         datasource = "loki";
                         expr = "sum by (name) (count_over_time({host=\"gateway\"} |= \"UNIFIcategory=Security\" != \"|Blocked by Firewall|\" | regexp `CEF:0\\|[^|]*\\|[^|]*\\|[^|]*\\|[^|]*\\|(?P<name>[^|]*)\\|` [10m]))";
