@@ -160,6 +160,14 @@ in
             }
           ];
           appendConfig = lib.mkForce "";
+          # shortcut: the pinned module's map matches upstream names it does not declare, so no WebSocket is upgraded; this later map of the same variable wins. Drop once the nixpkgs pin has NixOS/nixpkgs@8496476c
+          appendHttpConfig = lib.mkAfter ''
+            map "$proxy_host:$http_upgrade" $frigate_forward_upgrade {
+              volatile;
+              default "";
+              "~*^frigate-(mqtt-ws|jsmpeg|go2rtc):websocket$" "websocket";
+            }
+          '';
         };
       };
       fleet.web.apps.frigate.port = port;
