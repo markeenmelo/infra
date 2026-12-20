@@ -3,6 +3,7 @@
   fleet.hosts.edge = {
     system = "aarch64-linux";
     tailnetAddress = "100.78.192.61";
+    tailnetAddress6 = "fd7a:115c:a1e0::d92c:c03e";
     publicAddress = "40.233.65.50";
     telemetry = {
       metrics = 9097;

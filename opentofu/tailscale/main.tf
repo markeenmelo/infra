@@ -36,7 +36,7 @@ variable "fleet" {
   type = object({
     domain     = string
     hosts      = map(string)
-    guests     = map(list(string))
+    pinned     = map(list(string))
     operators  = list(string)
     telemetry  = map(object({ metrics = number, logs = number }))
     routes     = map(string)
@@ -188,8 +188,8 @@ resource "tailscale_dns_configuration" "fleet" {
   depends_on = [tailscale_acl.fleet]
 }
 
-data "tailscale_devices" "guest" {
-  for_each    = var.fleet.guests
+data "tailscale_devices" "pinned" {
+  for_each    = var.fleet.pinned
   name_prefix = each.key
   lifecycle {
     postcondition {
@@ -198,15 +198,15 @@ data "tailscale_devices" "guest" {
     }
     postcondition {
       condition     = length([for device in self.devices : device if device.hostname == each.key]) == 0 || toset(flatten([for device in self.devices : device.addresses if device.hostname == each.key])) == toset(each.value)
-      error_message = "${each.key} holds ${join(" ", flatten([for device in self.devices : device.addresses if device.hostname == each.key]))} on the tailnet, but bastion's LAN proxy limits ${join(" ", each.value)}: update its tailnetAddresses, or the proxy serves it every app."
+      error_message = "${each.key} holds ${join(" ", flatten([for device in self.devices : device.addresses if device.hostname == each.key]))} on the tailnet, but the fleet pins ${join(" ", each.value)} in bastion's LAN proxy rules: update its addresses (a guest's tailnetAddresses, a host's tailnetAddress and tailnetAddress6), or those rules miss it."
     }
   }
 }
 
-check "guest_enrolled" {
+check "pinned_enrolled" {
   assert {
-    condition     = alltrue([for guest, lookup in data.tailscale_devices.guest : anytrue([for device in lookup.devices : device.hostname == guest])])
-    error_message = "A guest has no tailnet node, so its address drift goes unchecked: re-enroll it with this project's key."
+    condition     = alltrue([for name, lookup in data.tailscale_devices.pinned : anytrue([for device in lookup.devices : device.hostname == name])])
+    error_message = "A guest or host whose addresses the fleet pins has no tailnet node, so its address drift goes unchecked: re-enroll a guest with this project's key, or restore a host's carried tailnet identity."
   }
 }
 

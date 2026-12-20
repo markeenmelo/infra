@@ -32,6 +32,11 @@ in
             type = lib.types.strMatching "100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.${octet}\\.${octet}";
             description = "The host's Tailscale IPv4 address, in Tailscale's 100.64.0.0/10, kept across reinstalls by its carried tailnet identity; the `tofu` app hands it to `opentofu/tailscale` as `fleet.hosts`.";
           };
+          tailnetAddress6 = lib.mkOption {
+            type = lib.types.nullOr (lib.types.strMatching "fd7a:115c:a1e0::[0-9a-f]{1,4}:[0-9a-f]{1,4}");
+            default = null;
+            description = "The host's Tailscale IPv6 address, for a host whose IPv6 traffic a rule must match; kept across reinstalls like `tailnetAddress`.";
+          };
           publicAddress = lib.mkOption {
             type = lib.types.nullOr ipv4;
             default = null;

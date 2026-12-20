@@ -23,7 +23,10 @@ proxy's process and holding its wildcard certificate, obtained from Let's Encryp
 Porkbun DNS-01. It takes the client's address from the PROXY header of the edge host alone and
 refuses a header from any other source; the firewall admits the port from that host on the
 tailnet interface only, and the tailnet policy's test keeps the edge off the LAN proxy, the
-cache and the state database ([opentofu skill](../opentofu/SKILL.md)). A connection that reaches
+cache and the state database ([opentofu skill](../opentofu/SKILL.md)); bastion's
+`lan-proxy-edge` table also drops the edge's IPv4 and IPv6 tailnet addresses on 80 and 443 (`tofu tailscale plan` fails
+when the edge's real addresses drift from them), so a
+policy mistake still leaves the LAN proxy, which has no geofence or bans, out of its reach. A connection that reaches
 the listener with no header counts as its sender: the edge's own address is outside `countries`
 and is aborted, so a passthrough that stops sending the header fails closed. The loopback
 exemption in `policy` is for the edge's probes of its own port, run while an app is published, which arrive with a loopback

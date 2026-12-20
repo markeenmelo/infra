@@ -35,13 +35,19 @@ let
     inherit (config.fleet) domain operators;
     inherit lan routes;
     hosts = lib.mapAttrs (_: host: host.tailnetAddress) config.fleet.hosts;
-    guests =
+    pinned =
       let
         inherit (config.flake.nixosConfigurations.bastion.config) microvm fleet;
       in
-      lib.mapAttrs (guest: _: fleet.web.clients."${guest}-guest".addresses) (
-        lib.filterAttrs (guest: _: fleet.web.clients ? "${guest}-guest") microvm.vms
-      );
+      lib.mergeAttrsList [
+        (lib.mapAttrs (guest: _: fleet.web.clients."${guest}-guest".addresses) (
+          lib.filterAttrs (guest: _: fleet.web.clients ? "${guest}-guest") microvm.vms
+        ))
+        (lib.mapAttrs (_: host: [
+          host.tailnetAddress
+          host.tailnetAddress6
+        ]) (lib.filterAttrs (_: host: host.tailnetAddress6 != null) config.fleet.hosts))
+      ];
     telemetry = lib.mapAttrs (_: host: host.telemetry) config.fleet.hosts;
     resolvers = import ./_tailnet-resolvers.nix;
     game_cache = {

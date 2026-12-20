@@ -8,11 +8,16 @@ in
     { config, lib, ... }:
     let
       tailnet = hosts.${config.networking.hostName}.tailnetAddress;
+      inherit (hosts) edge;
       tailscale = config.services.tailscale.interfaceName;
     in
     {
       imports = [ caddy ];
       assertions = [
+        {
+          assertion = edge.tailnetAddress6 != null;
+          message = "lan-proxy: fleet.hosts.edge.tailnetAddress6 is unset, so the LAN proxy cannot drop the edge over IPv6; set it from `tailscale ip -6 edge`.";
+        }
         {
           assertion = lib.all (name: !lib.hasInfix "." name) (lib.attrNames config.fleet.web.clients);
           message = "lan-proxy: a fleet.web.clients name holds a dot, so its Caddy matchers could collide with another client's.";
@@ -94,6 +99,16 @@ in
           no-hosts = true;
           address = [ "/${domain}/${tailnet}" ];
         };
+      };
+      networking.nftables.tables.lan-proxy-edge = {
+        family = "inet";
+        content = ''
+          chain input {
+            type filter hook input priority -200; policy accept;
+            iifname "${tailscale}" ip saddr ${edge.tailnetAddress} meta l4proto { tcp, udp } th dport { 80, 443 } drop
+            iifname "${tailscale}" ip6 saddr ${edge.tailnetAddress6} meta l4proto { tcp, udp } th dport { 80, 443 } drop
+          }
+        '';
       };
       networking.firewall = {
         allowedTCPPorts = [
