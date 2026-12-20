@@ -309,7 +309,7 @@
             battery-suspend = {
               timeout = 300;
               action = "command";
-              command = "${onBattery} ${lib.getExe config.programs.noctalia.package} msg session lock-and-suspend";
+              command = "${onBattery} ${building} ${lib.getExe config.programs.noctalia.package} msg session lock-and-suspend";
             };
           };
         };
