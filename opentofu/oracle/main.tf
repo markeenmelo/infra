@@ -208,8 +208,8 @@ resource "oci_core_instance" "fleet" {
     prevent_destroy = true
     ignore_changes  = [source_details[0].source_id, metadata]
     precondition {
-      condition     = sum(values(local.memory)) <= local.free.memory && sum([for instance in values(local.instances) : instance.ocpus]) <= local.free.ocpus
-      error_message = "The instances, with the one being installed at the installer's memory, exceed the free A1 allowance in local.free."
+      condition     = sum(values(local.memory)) <= local.free.memory && sum([for instance in values(local.instances) : instance.ocpus]) <= local.free.ocpus && length(local.instances) * local.boot_volume <= local.free.storage
+      error_message = "The instances, with the one being installed at the installer's memory, exceed the free A1 allowance or the free block storage in local.free."
     }
   }
 }
