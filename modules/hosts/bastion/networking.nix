@@ -21,10 +21,12 @@
             chain output {
               type filter hook output priority -150; policy accept;
               ip daddr { ${routes.iot}, ${routes.kids} } ct state new reject
+              ip daddr 192.168.0.0/16 oifname != "lo" tcp dport 443 ct state new reject
             }
             chain forward {
               type filter hook forward priority -200; policy accept;
               ip daddr { ${routes.iot}, ${routes.kids} } ct state new iifname != "tailscale0" drop
+              ip daddr 192.168.0.0/16 tcp dport 443 ct state new iifname != "tailscale0" drop
             }
           '';
         };

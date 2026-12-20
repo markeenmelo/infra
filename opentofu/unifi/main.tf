@@ -126,7 +126,7 @@ locals {
       "Allow Bastion-routed tailnet clients to IoT"   = { from = "Homelab", from_ips = [local.bastion.address], to = "IoT", to_ips = local.role.shared }
       "Allow Bastion-routed tailnet clients to Kids"  = { from = "Homelab", from_ips = [local.bastion.address], to = "Kids" }
       "Allow Home administrators to gateway HTTPS"    = { from = "Home", from_ips = local.role.admin, to = "Gateway", protocol = "tcp", port = 443 }
-      "Allow Homelab administrators to gateway HTTPS" = { from = "Homelab", from_ips = [local.bastion.address], to = "Gateway", protocol = "tcp", port = 443 }
+      "Allow Homelab administrators to gateway HTTPS" = { from = "Homelab", from_ips = [local.bastion.address], to = "Gateway", to_ips = [local.bastion.gateway], protocol = "tcp", port = 443 }
       "Block IoT to external DNS"                     = { from = "IoT", to = "External", protocol = "tcp_udp", ports = "DNS", block = true }
       "Allow IoT cloud devices to internet"           = { from = "IoT", from_ips = local.role.cloud, to = "External" }
       "Block IoT to internet"                         = { from = "IoT", to = "External", block = true }

@@ -29,9 +29,15 @@ PIN.
 
 ## Network and power
 
-It holds `192.168.2.2` on the homelab LAN and advertises the three LANs to the tailnet; it may
-not open connections into the IoT and kids LANs, and forwards into them only from the tailnet
-([networking.nix](../../../modules/hosts/bastion/networking.nix)).
+It holds `192.168.2.2` on the homelab LAN and advertises the three LANs to the tailnet. Only
+tailnet clients routed through it may open connections into the IoT and kids LANs or to HTTPS
+anywhere on the LANs, the gateway's admin page included; its own processes and whatever else it
+forwards for may not ([networking.nix](../../../modules/hosts/bastion/networking.nix)). The
+gateway admits bastion's address to its admin page, on its homelab address only, for tailnet
+clients routed through bastion, so a local process or container (Wallos on podman's bridge) that
+fetches URLs a user or feed supplies would otherwise reach it; the WAN address, which the rules
+here cannot name, is closed in the UniFi policy. The camera LAN stays open to everything but HTTPS, since go2rtc, its one
+client, runs as a dynamic user no rule can name.
 [power.nix](../../../modules/hosts/bastion/power.nix) puts every PCI device but the NIC under runtime power management and sets the
 two sysctls powertop would (no NMI watchdog, 15 s writeback); SATA link power comes from `ahci.mobile_lpm_policy`, and USB devices stay awake by default.
 
