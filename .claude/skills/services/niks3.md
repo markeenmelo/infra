@@ -9,7 +9,8 @@ still references (`services.niks3.gc`). Garage's bucket quota stays the hard cap
 
 Bastion's `builder` imports `niks3-upload`: Nix's post-build hook hands
 each finished build to a small daemon. It needs ordinary Nix daemon access to register a GC root
-before queueing the path on disk. It then uploads the closure asynchronously with the bearer token. That hook is built
+before queueing the path on disk, in `/var/lib/private/niks3-hook` (persisted, so a reboot keeps
+the queue). It then uploads the closure asynchronously with the bearer token. That hook is built
 from the pin's source, since the module overrides an argument only upstream's package takes. Every
 host that imports `niks3-cache`, `remote-builds` or `builder` reads the cache and trusts
 `bastion-niks3-1`, ahead of cache.nixos.org (priority 30 against its 40), so a path both hold

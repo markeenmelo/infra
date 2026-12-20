@@ -114,6 +114,13 @@ in
       imports = [ "${inputs.niks3}/nix/nixosModules/niks3-auto-upload.nix" ];
       sops.secrets."niks3/api-token".restartUnits = [ "niks3-auto-upload.service" ];
       nix.settings.allowed-users = [ "niks3-auto-upload" ];
+      preservation.preserveAt."/persist".directories = [
+        {
+          directory = "/var/lib/private/niks3-hook";
+          configureParent = true;
+          parent.mode = "0700";
+        }
+      ];
       services.niks3-auto-upload = {
         enable = true;
         serverUrl = url;
