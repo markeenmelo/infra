@@ -36,6 +36,7 @@ variable "fleet" {
   type = object({
     domain     = string
     hosts      = map(string)
+    guests     = map(list(string))
     operators  = list(string)
     telemetry  = map(object({ metrics = number, logs = number }))
     routes     = map(string)
@@ -133,7 +134,7 @@ locals {
       { src = "naralidy.anjos@gmail.com", proto = "tcp", deny = local.rex },
       { src = "beast", proto = "tcp", accept = local.nix_cache },
       { src = "tag:agent", proto = "tcp", deny = local.nix_cache },
-      { src = "tag:hermes", proto = "tcp", accept = ["bastion:443"], deny = concat(local.nix_cache, local.rex, ["bastion:22", "bastion:53", "bastion:${var.fleet.ports.state}", "tag:server:22", "tag:admin-client:22", "tag:agent:22", "tag:agent:${var.fleet.ports.paseo}", "tag:kid:22"]) },
+      { src = "tag:hermes", proto = "tcp", accept = ["bastion:443"], deny = concat(local.nix_cache, local.rex, ["edge:${var.fleet.ports.livekit}", "bastion:${var.fleet.ports.forgejo_ssh}", "bastion:${var.fleet.ports.public}", "bastion:${var.fleet.ports.bans}", "bastion:22", "bastion:53", "bastion:${var.fleet.ports.state}", "tag:server:22", "tag:admin-client:22", "tag:agent:22", "tag:agent:${var.fleet.ports.paseo}", "tag:kid:22"]) },
       { src = "edge", proto = "tcp", deny = local.nix_cache },
     ])
   }
@@ -185,6 +186,28 @@ resource "tailscale_dns_configuration" "fleet" {
     }
   }
   depends_on = [tailscale_acl.fleet]
+}
+
+data "tailscale_devices" "guest" {
+  for_each    = var.fleet.guests
+  name_prefix = each.key
+  lifecycle {
+    postcondition {
+      condition     = length([for device in self.devices : device if device.hostname == each.key]) <= 1
+      error_message = "${length([for device in self.devices : device if device.hostname == each.key])} tailnet devices are named ${each.key}: delete the stale ones, since the drift check below can only compare one."
+    }
+    postcondition {
+      condition     = length([for device in self.devices : device if device.hostname == each.key]) == 0 || toset(flatten([for device in self.devices : device.addresses if device.hostname == each.key])) == toset(each.value)
+      error_message = "${each.key} holds ${join(" ", flatten([for device in self.devices : device.addresses if device.hostname == each.key]))} on the tailnet, but bastion's LAN proxy limits ${join(" ", each.value)}: update its tailnetAddresses, or the proxy serves it every app."
+    }
+  }
+}
+
+check "guest_enrolled" {
+  assert {
+    condition     = alltrue([for guest, lookup in data.tailscale_devices.guest : anytrue([for device in lookup.devices : device.hostname == guest])])
+    error_message = "A guest has no tailnet node, so its address drift goes unchecked: re-enroll it with this project's key."
+  }
 }
 
 resource "tailscale_device_tags" "fleet" {

@@ -35,6 +35,13 @@ let
     inherit (config.fleet) domain operators;
     inherit lan routes;
     hosts = lib.mapAttrs (_: host: host.tailnetAddress) config.fleet.hosts;
+    guests =
+      let
+        inherit (config.flake.nixosConfigurations.bastion.config) microvm fleet;
+      in
+      lib.mapAttrs (guest: _: fleet.web.clients."${guest}-guest".addresses) (
+        lib.filterAttrs (guest: _: fleet.web.clients ? "${guest}-guest") microvm.vms
+      );
     telemetry = lib.mapAttrs (_: host: host.telemetry) config.fleet.hosts;
     game_cache = {
       address = config.fleet.hosts.bastion.lan.gameCache;

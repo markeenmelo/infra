@@ -50,7 +50,8 @@ clients reach its port 22 and the Paseo port, and the tag's one grant is bastion
 proxy. The guest resolves the names `reaches` lists in agents.nix (Grafana, the forge, SearXNG) to
 bastion through its hosts file, and the proxy aborts every other name from the guest's tailnet
 addresses, which agents.nix pins. A guest that rejoins the tailnet with new addresses (its
-`state.img` deleted) gets them written there, or the proxy serves it every app's sign-in page again.
+`state.img` deleted) gets them written there, or the proxy serves it every app's sign-in page again;
+`tofu tailscale plan` fails on either guest until they match, and while the old node is still in the tailnet beside the new one (the `guest` data source in main.tf); with no node at all it only warns, so the apply that mints the rejoin key still runs.
 The policy's tests keep the cache, the state database and bastion's DNS out. Its auth key,
 `agents/tailscale-auth-key` in `secrets/hosts/bastion.yaml`, is moved from the `enrollment_keys`
 output like a host's ([operating: tailnet](../operating/tailnet.md)) and read only while `state.img`
