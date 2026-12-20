@@ -142,9 +142,14 @@ in
       (nixos: nixos.config.services.alloy.enable)
       (
         host: nixos:
-        nixos.pkgs.runCommand "alloy-${host}" { } ''
-          ${lib.getExe nixos.config.services.alloy.package} fmt ${
-            nixos.config.environment.etc."alloy/config.alloy".source
+        let
+          inherit (config.flake.nixosConfigurations.bastion) pkgs;
+        in
+        pkgs.runCommand "alloy-${host}" { } ''
+          ${lib.getExe pkgs.grafana-alloy} fmt ${
+            pkgs.writeText "config.alloy" (
+              builtins.unsafeDiscardStringContext nixos.config.environment.etc."alloy/config.alloy".text
+            )
           } > /dev/null
           touch $out
         ''

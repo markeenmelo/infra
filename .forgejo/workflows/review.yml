@@ -84,7 +84,8 @@ jobs:
           (umask 077; printf 'Authorization: token %s\n' "$TOKEN" > "$RUNNER_TEMP/auth")
           jaq -e '.is_error == false and .structured_output.summary != null' "$out" > /dev/null
           text=$(jaq -c .structured_output "$out")
-          runner_key=$(cat "${CREDENTIALS_DIRECTORY:-/nonexistent}/token" 2>/dev/null || true)
+          runner_key=$(cat "$CREDENTIALS_DIRECTORY/server__connections__forgejo__token_url")
+          [ -n "$runner_key" ]
           for pair in "REVIEW_KEY=${REVIEW_KEY-}" "TOKEN=${TOKEN-}" "RUNNER_KEY=$runner_key"; do
             value=${pair#*=}
             [ -z "$value" ] || [[ $text != *"$value"* ]] || {

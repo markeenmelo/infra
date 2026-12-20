@@ -188,7 +188,9 @@ in
           name = "deploy";
           runtimeInputs = [
             pkgs.git
+            pkgs.gnugrep
             pkgs.jaq
+            pkgs.tailscale
           ];
           text = ''
             target=''${1-}

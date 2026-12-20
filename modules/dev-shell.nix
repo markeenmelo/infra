@@ -115,9 +115,20 @@
           cd ${../.}
           set -f
           status=0
+          slugs() { awk '/^```/ { fence = !fence } !fence' "$1" | grep -E '^#{1,6} ' | sed -E 's/^#+ +//; s/[`*]//g' | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9 _-]//g; s/ /-/g'; }
           while IFS= read -r -d "" f; do
-            for l in $(grep -oE '\]\([^)#[:space:]]+' "$f" | cut -c3- | grep -vE '^[a-z]+:'); do
-              [ -e "$(dirname "$f")/$l" ] || { echo "$f: broken link $l" >&2; status=1; }
+            for l in $(grep -oE '\]\([^)[:space:]]+' "$f" | cut -c3- | grep -vE '^[a-z]+:'); do
+              path=''${l%%#*}
+              target=$f
+              if [ -n "$path" ]; then
+                target=$(dirname "$f")/$path
+                [ -e "$target" ] || { echo "$f: broken link $l" >&2; status=1; continue; }
+              fi
+              case $l in
+                *#*) case $target in
+                  *.md) grep -qxF -- "''${l#*#}" <<< "$(slugs "$target")" || { echo "$f: broken anchor $l" >&2; status=1; } ;;
+                esac ;;
+              esac
             done
           done < <(find . -name '*.md' -print0)
           [ "$status" -eq 0 ]
