@@ -115,9 +115,11 @@ names the machine it is on.
 - Borders: 2 px, the palette's primary on the focused window and its surface variant on the others.
 - Rounding: none (Noctalia's `corner_radius_scale = 0`). Only the lock screen's password field keeps
   Noctalia's `input_radius`, which the scale does not reach.
-- Bar: top, flush with the screen edges, square. Status items are text or one monochrome Nerd Font
-  glyph, no colored icons, no graphs; a third-party item that colors its text for no state is
-  patched to the text color.
+- Bar: top, flush with the screen edges, square. On the Odyssey, an OLED, it hides until the
+  pointer reaches the top edge and then overlays the windows instead of reserving a strip, so no
+  strip stays lit all day ([odyssey.nix](../../../modules/odyssey.nix)). Status items are text or
+  one monochrome Nerd Font glyph, no colored icons, no graphs; a third-party item that colors its
+  text for no state is patched to the text color.
 - Grouping: none. An item shows only while it carries news; a steady "all fine" state stays in its
   tooltip; only the CPU load always shows, as Omarchy's monitor does.
 - Bar items: [noctalia.nix](../../../modules/noctalia.nix) sets them and their order, with the
