@@ -17,10 +17,15 @@ The host network would let it reach every local port, so the `minuspod-claude` n
 uid reach, on any local address, only DNS and the wrapper's Caddy site; the internet stays open
 for feeds and audio.
 
-Transcription runs Parakeet on bastion's CPU. bastion has no GPU, and Parakeet is upstream's
-recommended local backend. Its weights download on first use into `.cache` under the data
-directory. On the Pentium's single performance core a long episode takes a while, and the queue
-works through new episodes in the background.
+Transcription runs Parakeet, upstream's recommended local backend, on bastion's CPU. Its weights
+download on first use into `.cache` under the data directory. On the Pentium's single performance
+core a long episode takes a while, and the queue works through new episodes in the background.
+MinusPod cannot use the iGPU itself: upstream's
+[OpenVINO route](https://minuspod.app/docs/transcription-openvino/) is a second container, OpenVINO
+Model Server, running Whisper large-v3-turbo with a hand-written graph for word timestamps, reached
+as a remote API. It was declined: the iGPU is small and already carries Frigate's detection,
+Jellyfin and Immich, and a late episode costs nothing. Revisit it if the queue falls behind new
+episodes.
 
 The model is Claude on the agents' subscription, through a second container beside it,
 [claude-code-openai-wrapper](https://github.com/ttlequals0/claude-code-openai-wrapper) (upstream's documented route
