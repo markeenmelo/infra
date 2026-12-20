@@ -100,7 +100,7 @@ let
         addToSystemPackages = true;
         # shortcut: upstream's flake stamps 0.0.0, which fails every plugin's requires_hermes; drop `version` once the flake stamps its release
         package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
-          version = "0.23.6";
+          version = (lib.importTOML "${inputs.hermes-agent}/pyproject.toml").project.version;
           defaultDependencyGroups = [
             "anthropic"
             "exa"
