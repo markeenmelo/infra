@@ -43,6 +43,7 @@ let
         lib.filterAttrs (guest: _: fleet.web.clients ? "${guest}-guest") microvm.vms
       );
     telemetry = lib.mapAttrs (_: host: host.telemetry) config.fleet.hosts;
+    resolvers = import ./_tailnet-resolvers.nix;
     game_cache = {
       address = config.fleet.hosts.bastion.lan.gameCache;
       names = import ./_game-cache-names.nix;

@@ -52,11 +52,7 @@
   };
 
   networking.useDHCP = false;
-  # the tailnet's global resolvers, as in opentofu/tailscale
-  networking.nameservers = [
-    "76.76.2.2"
-    "76.76.10.2"
-  ];
+  networking.nameservers = import ./_tailnet-resolvers.nix;
   systemd.network.networks."10-uplink" = {
     address = [ "${guestAddress}/24" ];
     gateway = [ hostAddress ];

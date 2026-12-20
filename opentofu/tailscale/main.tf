@@ -41,6 +41,7 @@ variable "fleet" {
     telemetry  = map(object({ metrics = number, logs = number }))
     routes     = map(string)
     lan        = map(object({ gateway = string }))
+    resolvers  = list(string)
     game_cache = object({ address = string, names = list(string) })
     ports = object({
       nix_cache   = number
@@ -160,13 +161,12 @@ resource "tailscale_tailnet_settings" "fleet" {
 
 resource "tailscale_dns_configuration" "fleet" {
   override_local_dns = true
-  nameservers {
-    address            = "76.76.2.2"
-    use_with_exit_node = false
-  }
-  nameservers {
-    address            = "76.76.10.2"
-    use_with_exit_node = false
+  dynamic "nameservers" {
+    for_each = var.fleet.resolvers
+    content {
+      address            = nameservers.value
+      use_with_exit_node = false
+    }
   }
   split_dns {
     domain = local.domain

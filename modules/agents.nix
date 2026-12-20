@@ -351,6 +351,7 @@ in
         map (builtins.hashFile "sha256") [
           ./agents.nix
           ./_microvm-guest.nix
+          ./_tailnet-resolvers.nix
           ./rex.nix
           ./claude.nix
           ./_mcp.nix
