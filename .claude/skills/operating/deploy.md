@@ -102,7 +102,10 @@ so the host keeps its SSH identity and its tailnet node, and sops-nix can decryp
 A path that holds the only copy of a key goes in `fleet.carry` beside its owner, so no install
 can forget it. Fleet hosts
 admit no root login and no SSH off the tailnet ([ssh.nix](../../../modules/ssh.nix)), so a
-reinstall always goes through the installer image, where root is the login. The disk is wiped;
+reinstall always goes through the installer image, where root is the login. ssh.nix turns
+forwarding off, and [rex.nix](../../../modules/rex.nix) turns local TCP and socket forwarding back on
+for `marcos` alone, since Rex Rune attaches through such a forward; a holder of the operator's key
+can therefore forward to anything the host reaches, as that user. The disk is wiped;
 it is an access change.
 
 A new host has no old disk to carry from, and its facts need three values before its

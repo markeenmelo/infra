@@ -1,6 +1,6 @@
 ---
 name: proxy
-description: "The public edge: the passthrough on the edge host that forwards TLS unread to bastion's public listener, with its PROXY protocol trust; that listener on bastion, Caddy with a wildcard certificate by Porkbun DNS-01, the hostnames it serves, the headers it strips and the admin paths it denies; CrowdSec bans decided on bastion and enforced at the edge's firewall; where certificates, logs and ban state live; bastion's LAN proxy and the tailnet split DNS that keep home traffic off the WAN. Use before touching modules/edge.nix, modules/lan-proxy.nix, modules/caddy.nix, pkgs/caddy.nix or modules/crowdsec.nix, publishing or removing a hostname, or debugging HTTPS, name resolution of the domain, or bans."
+description: "The public edge: the passthrough on the edge host that forwards TLS unread to bastion's public listener, with its PROXY protocol trust; that listener on bastion, Caddy with a wildcard certificate by Porkbun DNS-01, the hostnames it serves, the headers it strips and the admin paths it denies; CrowdSec bans decided on bastion and enforced at the edge's firewall; where certificates, logs and ban state live; bastion's LAN proxy and the tailnet split DNS that keep home traffic off the WAN. Use before touching modules/edge.nix, modules/lan-proxy.nix, modules/caddy.nix, pkgs/caddy.nix, modules/crowdsec.nix or modules/loopback-guards.nix, publishing or removing a hostname, or debugging HTTPS, name resolution of the domain, or bans."
 ---
 
 # Edge proxy

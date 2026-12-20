@@ -37,7 +37,8 @@ Boot > Expert Key Management: custom mode, delete all keys.
 disk first, into an archive only the operator reads and outside the checkout, since it holds Ian's sign-ins, and the install runs only if the copy reads back; they are unpacked once on the new disk as `marcos`, then copied into place by reflink, which
 shares the data on btrfs instead of doubling it, with the display manager stopped and Ian's session ended, since greetd logs `ian` straight in, and `home-manager-ian`
 runs again so the restored instance takes the installed pack; the display manager and bluetooth start again even if a step failed. The local archive goes only once
-all of that succeeded. Boot the installer image with the old disk mounted read-only at `/mnt/old`; ROOT is
+all of that succeeded. The installer is unsigned, so Secure Boot is off for it and goes back on
+before the TPM token is sealed, which would otherwise unlock under any loader ([enrollment](SKILL.md#secure-boot-and-tpm-enrollment)). Boot the installer image with the old disk mounted read-only at `/mnt/old`; ROOT is
 `/mnt/old/persist`:
 
 ```sh
@@ -51,6 +52,9 @@ ssh marcos@inspiron 'mkdir -m 700 /persist/home/marcos/restore && tar -C /persis
     sudo chown -R ian:users /persist/home/ian && sudo chown -R root:root /persist/var/lib/bluetooth &&
     sudo rm -rf /persist/home/marcos/restore && sudo systemctl restart home-manager-ian); s=$?; sudo systemctl start bluetooth display-manager; exit $s' &&
   rm ~/inspiron-keep.tar
+ssh -t marcos@inspiron sudo systemctl reboot --firmware-setup
+# turn Secure Boot on, then:
+ssh marcos@inspiron sudo sbctl status
 ssh -t marcos@inspiron sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/disk-os-state
 ```
 

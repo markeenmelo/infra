@@ -4,7 +4,7 @@
 nixflix on bastion, on the media datasets shared with Jellyfin ([jellyfin](jellyfin.md)), the arr
 databases in bastion's shared PostgreSQL ([identity](identity.md)). The file has two halves:
 `namespaced`, the apps in the namespace, and `host`, which imports it and adds the secrets, Seerr, the
-exporters, the proxy entries and the firewall; the secrets the apps read are linked under
+proxy entries and the firewall; the secrets the apps read are linked under
 `/run/arr-secrets`.
 nixflix wires Prowlarr to Sonarr and Radarr and both to SABnzbd from the declared
 API keys; its setup units apply settings after every start. Their bind address also goes in as an

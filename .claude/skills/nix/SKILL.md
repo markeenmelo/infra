@@ -1,6 +1,6 @@
 ---
 name: nix
-description: "How this flake is organized (dendritic flake-parts + import-tree): where a module, host fact, fleet.* option, package pin, app, check or test goes, Nix merge and argument rules, package updates, and output-preserving refactors. Use before changing or adding any Nix, and when asking where something belongs."
+description: "How this flake is organized (dendritic flake-parts + import-tree): where a module, host fact, fleet.* option, package pin, app, check or test goes, Nix merge and argument rules, package updates and the vulnix vulnerabilities report, and output-preserving refactors. Use before changing or adding any Nix, and when asking where something belongs."
 ---
 
 # Nix
@@ -34,7 +34,8 @@ Rules:
 - A concern sets every class it touches (`nixos`, `homeManager`) in one file; a
   directory is organization only. Extend an existing owner before adding a file.
 - Import = enable. No `enable` option, no `mkIf cfg.enable`, no wrapper over an upstream option.
-- A `fleet.*` option exists only when two consumers set it differently. It is typed and has no
+- A `fleet.*` option exists only when two consumers set it differently, or when a fact set once
+  is read from another file and no typed upstream option holds it (a port, the domain). It is typed and has no
   guessed default. A fact a service contributes for another host to read is set inside the
   service's module, so dropping the import drops the fact.
 - Name a module for a role or a service a host runs, so `host.nix` lists what the host runs. A
