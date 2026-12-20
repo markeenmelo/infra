@@ -41,7 +41,7 @@ in
         country: _: {
           "vpn-exit-${country}-auth-key" = {
             key = "vpn-exit/${country}-auth-key";
-            restartUnits = [ "tailscaled-${country}.service" ];
+            restartUnits = [ "tailscaled-${country}-set.service" ];
           };
         }
       );

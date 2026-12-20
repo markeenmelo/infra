@@ -25,8 +25,8 @@ it does not hold. Clients reach it from the LANs and over the tailnet,
 whose workstations reach the Homelab subnet through bastion's route, so the rule matches the
 address, not an interface; UniFi's firewall and the tailnet's grants decide who gets there.
 
-The cache lives on the `tank/lancache` dataset (rebuildable, a 1 TB quota, no snapshots, outside
-the backup roots), and nginx requires its mount, so the dataset must exist before bastion's
+The cache lives on the `tank/lancache` dataset (rebuildable, nginx capped by `max_size` in lancache.nix, no
+snapshots, outside the backup roots), and nginx requires its mount, so the dataset must exist before bastion's
 deploy or nginx, and with it Frigate's UI, does not start. DNS sends the download names to
 `gameCache` for every client: the gateway answers LAN clients from UniFi records ([opentofu
 skill](../opentofu/SKILL.md)), with firewall rules admitting Home and Kids to the cache, and

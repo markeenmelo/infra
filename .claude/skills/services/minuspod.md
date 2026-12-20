@@ -31,8 +31,8 @@ The model is Claude on the agents' subscription, through a second container besi
 [claude-code-openai-wrapper](https://github.com/ttlequals0/claude-code-openai-wrapper) (upstream's documented route
 for a Claude subscription), pinned and bumped the same way at its newest `X.Y.Z` tag. It serves an OpenAI-compatible
 API on loopback, which MinusPod reaches as its `openai-compatible` provider, and runs each request through the
-Claude Code bundled in its image, signed in with `agents/claude-token` (`CLAUDE_CODE_OAUTH_TOKEN`, the token
-JobOps and Hermes use, so its calls draw on the same subscription limits). Its background probes, which would spend
+Claude Code bundled in its image, signed in with `agents/claude-token` (`CLAUDE_CODE_OAUTH_TOKEN`, the shared token
+[secrets.md](../operating/secrets.md) lists, so its calls draw on the same subscription limits). Its background probes, which would spend
 that quota, are off. Transcripts are untrusted text, so three layers keep the model from acting on them:
 MinusPod never asks for tools, and without that the wrapper passes Claude Code no tools and loads no user or project settings;
 the wrapper's `/v1/messages` route, which MinusPod does not use, always grants Bash and file edits with permission

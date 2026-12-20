@@ -84,6 +84,9 @@
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
       PermitRootLogin = "no";
+      AllowAgentForwarding = false;
+      AllowTcpForwarding = "no";
+      AllowStreamLocalForwarding = "no";
     };
     hostKeys = [
       {

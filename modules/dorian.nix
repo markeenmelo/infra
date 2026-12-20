@@ -21,13 +21,16 @@
         after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
         wantedBy = [ "multi-user.target" ];
-        serviceConfig = {
-          DynamicUser = true;
-          EnvironmentFile = config.sops.templates."dorian.env".path;
-          ExecStart = lib.getExe (pkgs.callPackage ../pkgs/dorian.nix { src = inputs.dorian; });
-          Restart = "always";
-          RestartSec = 5;
-        };
+        serviceConfig = lib.mergeAttrsList [
+          (import ./_sandboxed-service.nix)
+          {
+            DynamicUser = true;
+            EnvironmentFile = config.sops.templates."dorian.env".path;
+            ExecStart = lib.getExe (pkgs.callPackage ../pkgs/dorian.nix { src = inputs.dorian; });
+            Restart = "always";
+            RestartSec = 5;
+          }
+        ];
       };
     };
 }

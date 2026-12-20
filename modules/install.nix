@@ -94,6 +94,7 @@ in
             kexec=()
             identity=
             if [ -d "$root/persist" ]; then
+              [ "$(basename "$(realpath "$root")")" = "$host" ] || { echo "install: $root is not the identity enroll made for $host" >&2; exit 1; }
               identity=$root
               kexec=(--kexec-extra-flags --kexec-syscall)
               for path in "''${paths[@]}"; do

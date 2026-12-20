@@ -776,7 +776,7 @@ in
                       {
                         title = "Cache uploads failing";
                         datasource = "loki";
-                        expr = "sum(count_over_time({host=\"${host}\", unit=\"niks3-auto-upload.service\"} |= `Upload failed` [20m]))";
+                        expr = "sum(count_over_time({host=\"${host}\", unit=\"niks3-auto-upload.service\"} |~ `Upload failed|Failed to queue|Failed to requeue|no longer exists` [20m]))";
                         for = "50m";
                         summary = "niks3 has kept failing to upload build outputs to the binary cache for over half an hour; `journalctl -u niks3-auto-upload` gives the reason, such as the Garage bucket at its quota";
                       }

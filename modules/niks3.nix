@@ -86,27 +86,13 @@ in
       '';
     };
 
-  config.flake.modules.nixos.niks3-cache =
-    { lib, ... }:
-    {
-      key = "fleet-niks3-cache";
-      nix.settings = {
-        substituters = lib.mkMerge [
-          [ "${url}?priority=30" ]
-          (lib.mkAfter [
-            "https://nix-community.cachix.org?priority=50"
-            "https://microvm.cachix.org?priority=50"
-          ])
-        ];
-        trusted-public-keys = lib.mkMerge [
-          [ signingKey ]
-          (lib.mkAfter [
-            "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-            "microvm.cachix.org-1:oXnBc6hRE3eX5rSYdRyMYXnfzcCxC7yKPTbZXALsqys="
-          ])
-        ];
-      };
+  config.flake.modules.nixos.niks3-cache = {
+    key = "fleet-niks3-cache";
+    nix.settings = {
+      substituters = [ "${url}?priority=30" ];
+      trusted-public-keys = [ signingKey ];
     };
+  };
 
   config.flake.modules.nixos.niks3-upload =
     { config, ... }:
@@ -125,6 +111,7 @@ in
         enable = true;
         serverUrl = url;
         authTokenFile = config.sops.secrets."niks3/api-token".path;
+        verifyS3Integrity = true;
       };
     };
 }

@@ -6,6 +6,8 @@ upload, gets presigned URLs and puts the NARs straight into Garage; niks3 signs 
 `niks3/sign-key`, records the closure in its PostgreSQL database (`niks3`, which the backups skip
 like the bucket: the cache rebuilds from the builds) and, once a day, deletes from the bucket what no upload of the last 5 days
 still references (`services.niks3.gc`). Garage's bucket quota stays the hard cap.
+The hook asks niks3 to check the bucket before skipping a path the database calls present
+(`verifyS3Integrity`), so a wiped bucket or a database restored ahead of it refills on the next builds.
 
 Bastion's `builder` imports `niks3-upload`: Nix's post-build hook hands
 each finished build to a small daemon. It needs ordinary Nix daemon access to register a GC root

@@ -1,6 +1,6 @@
 ---
 name: guests
-description: "The MicroVMs on bastion: the agents guest where Claude Code runs unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds) and the hermes guest running the Hermes agent with its Webapp, mobile app, Claude subscription, MCP servers and calendar plugin. Use before touching modules/{agents,hermes,_microvm-guest,_microvm-host,claude,ponytail,_mcp}.nix or the microvm, paseo, hermes-agent and hermes-baikal inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
+description: "The MicroVMs on bastion: the agents guest where Claude Code runs unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds) and the hermes guest running the Hermes agent with its Webapp, mobile app, Claude subscription, MCP servers and calendar plugin. Use before touching modules/{agents,hermes,_microvm-guest,_microvm-host,claude,ponytail,_mcp,_agent-keys,_tailnet-resolvers}.nix or the microvm, paseo, hermes-agent and hermes-baikal inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
 ---
 
 # Guests
@@ -9,7 +9,7 @@ description: "The MicroVMs on bastion: the agents guest where Claude Code runs u
 
 | File | Guest | Modules |
 |---|---|---|
-| [agents.md](agents.md) | Claude Code, Paseo, the forge token | `agents.nix`, `_microvm-guest.nix`, `claude.nix`, `ponytail.nix`, `_mcp.nix` |
+| [agents.md](agents.md) | Claude Code, Paseo, the forge token | `agents.nix`, `_microvm-guest.nix`, `claude.nix`, `ponytail.nix`, `_mcp.nix`, `_agent-keys.nix`, `_tailnet-resolvers.nix` |
 | [hermes.md](hermes.md) | Hermes agent, its Webapp and mobile app, MCP servers, calendar | `hermes.nix`, `_microvm-guest.nix` |
 
 Memory: the guest's `mem` is a ceiling, not a reservation: the balloon's free page reporting hands pages the

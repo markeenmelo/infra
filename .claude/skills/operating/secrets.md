@@ -37,9 +37,9 @@ their consumers (`grep -rn sopsFile modules` finds the shared files' readers).
   so neither holds the hash that opens sudo elsewhere.
 - `shared/agents.yaml`: the hosted model credentials of the agents guest, and its scope-less
   GitHub token, which reads public repositories alone
-  ([guests: agents](../guests/agents.md#credentials)); its Claude token goes to JobOps on bastion, the hermes guest and the reviewer's
-  Actions secret, not to the agents guest ([jobops](../services/jobops.md), [hermes](../guests/hermes.md#credentials)).
-- `shared/github.yaml`: the workstations' `nix-access-tokens` line
+  ([guests: agents](../guests/agents.md#credentials)); its Claude token goes to JobOps and MinusPod on bastion, the hermes guest and the reviewer's
+  Actions secret, not to the agents guest ([jobops](../services/jobops.md), [minuspod](../services/minuspod.md), [hermes](../guests/hermes.md#credentials)); this is the one list of its holders.
+- `shared/github.yaml`: thinkpad's and beast's `nix-access-tokens` line
   ([github-token.nix](../../../modules/github-token.nix)); the agent guest does not hold it.
 - `shared/crowdsec.yaml`: the edge bouncer's read-only key ([proxy skill](../proxy/SKILL.md)).
 - `shared/livekit.yaml`: the LiveKit API secret, which LiveKit on the edge and Xuxulo on bastion

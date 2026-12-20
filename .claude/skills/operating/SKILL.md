@@ -9,9 +9,9 @@ Read the file for the task:
 
 | File | Covers | Modules |
 |---|---|---|
-| [deploy.md](deploy.md) | Deploys, the deploy account, the remote apps, installs | `deploy.nix`, `install.nix`, `ssh.nix`, `access.nix`, `server.nix`, `builder.nix` |
+| [deploy.md](deploy.md) | Deploys, the deploy account, the remote apps, installs | `deploy.nix`, `install.nix`, `ssh.nix`, `access.nix`, `server.nix`, `builder.nix`, `_private-ranges.nix` |
 | [secrets.md](secrets.md) | SOPS files and recipients, delivery to units, editing, a new host | `secrets.nix`, `github-token.nix`, `.sops.yaml`, `secrets/` |
-| [tailnet.md](tailnet.md) | Joining the tailnet, the auth key, reinstalls, PIA exit nodes | `tailscale.nix`, `vpn-exit.nix` |
+| [tailnet.md](tailnet.md) | Joining the tailnet, the auth key, reinstalls, PIA exit nodes | `tailscale.nix`, `vpn-exit.nix`, `_local-destinations.nix` |
 
 Who runs deploys, installs and secret edits: [CLAUDE.md](../../../CLAUDE.md#autonomy).
 The tailnet's policy and tags are OpenTofu

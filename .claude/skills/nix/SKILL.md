@@ -159,6 +159,9 @@ inputs it never uses in `omit_inputs`.
 
 ## Package updates
 
+The daily vulnix report and its whitelist are [vulnerabilities.nix](../../../modules/vulnerabilities.nix); the
+[README's CI section](../../../README.md#ci) says how a run fails and how an entry is judged.
+
 `nix run .#update` ([pins.nix](../../../modules/pins.nix)) is the only updater: it runs `tack update`, which moves every pin that is not held ([Pins](#pins)) (on a host with the
 GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. nix-update bumps `pkgs/caddy.nix` with its
 hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
@@ -167,7 +170,9 @@ provider's constraint and lock). The `update` workflow runs it daily and opens t
 diff before merging, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
 Claude Code plugins as `marcos` in the agent guest, and the Paseo plugins
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
-every credential it holds ([guests: agents](../guests/agents.md));
+every credential it holds ([guests: agents](../guests/agents.md)), and `dorian` and `easynews-indexer`, which
+follow a branch and run on bastion with the Discord token and the Usenet credentials, each unit
+sandboxed by [_sandboxed-service.nix](../../../modules/_sandboxed-service.nix);
 a provider move needs a `tofu plan` with no changes. Updates take the newest release
 at once, with no release-age cool-down: that read is the only gate.
 

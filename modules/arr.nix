@@ -275,15 +275,18 @@ let
             description = "Easynews search as a Newznab indexer for Prowlarr";
             wantedBy = [ "multi-user.target" ];
             vpnConfinement = confined;
-            serviceConfig = {
-              DynamicUser = true;
-              Restart = "on-failure";
-              RestartSec = "5s";
-              EnvironmentFile = config.sops.templates."easynews-indexer.env".path;
-              ExecStart = "${
-                lib.getExe (pkgs.callPackage ../pkgs/easynews-indexer.nix { src = inputs.easynews-indexer; })
-              } --bind 127.0.0.1:${toString easynewsPort} --threads 4";
-            };
+            serviceConfig = lib.mergeAttrsList [
+              (import ./_sandboxed-service.nix)
+              {
+                DynamicUser = true;
+                Restart = "on-failure";
+                RestartSec = "5s";
+                EnvironmentFile = config.sops.templates."easynews-indexer.env".path;
+                ExecStart = "${
+                  lib.getExe (pkgs.callPackage ../pkgs/easynews-indexer.nix { src = inputs.easynews-indexer; })
+                } --bind 127.0.0.1:${toString easynewsPort} --threads 4";
+              }
+            ];
           };
         }
       ];

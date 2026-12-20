@@ -12,5 +12,6 @@ py-cord from PyPI.
 reads it from a `sops.templates` environment file and restarts when it changes.
 
 ```sh
-sops set secrets/hosts/bastion.yaml '["dorian"]["token"]' "\"$DORIAN_TOKEN\""
+read -rs t && printf %s "$t" | jaq -R . |
+  sops set --value-stdin secrets/hosts/bastion.yaml '["dorian"]["token"]'; unset t
 ```

@@ -68,8 +68,7 @@ trailing comma in a multi-line list) but not unknown arguments or wrong componen
 
 Grafana evaluates the rules in the `Fleet` folder every minute; each is one `rule` entry in the
 module (PromQL, or a LogQL metric query with `datasource = "loki"`, whose value is compared with
-its `threshold`, default `for` 15 m, no data counts as fine). The gateway's syslog has no sample
-of an IPS or honeypot event yet, so `Gateway security event` fires on any `UNIFIcategory=Security`
+its `threshold`, default `for` 15 m, no data counts as fine). `Gateway security event` fires on any `UNIFIcategory=Security`
 line except a plain firewall block. Everything goes to ntfy's `alerts` topic; `severity=critical` also goes to ntfy at high
 priority and to the email of every `grafana-admins` person, through Authelia's SMTP account. The
 always-firing `Heartbeat` goes only to the healthchecks.io URL in `grafana/heartbeat-url` about
@@ -89,7 +88,7 @@ is quiet and any other login stands out; a stolen laptop's deploy key therefore 
 `Authelia mail failing` catches a broken SMTP account, which Authelia no longer tests at start
 ([identity](identity.md)). `VPN tunnel flapping` fires when a PIA watcher restarts its tunnel three times in an hour, since
 systemd does not count a `systemctl restart` and the unit never fails. `Cache uploads failing` fires once uploads to the binary cache have kept failing for half an
-hour: niks3's hook retries a refused path at least every 15 minutes, so a 20-minute window stays
+hour, counting paths the hook could not queue or requeue and paths gone before upload as failures too: niks3's hook retries a refused path at least every 15 minutes, so a 20-minute window stays
 full through an outage, and the rule waits 50 minutes so a shorter burst stays quiet. Those uploads otherwise fail silently: builds still succeed and hosts fall back to
 cache.nixos.org or a rebuild ([niks3](niks3.md)). `ZFS data errors` is critical: ZED logs a checksum, I/O
 or data error, which a scrub or a read can find while the pool stays online and `zpool scrub`

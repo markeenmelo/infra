@@ -5,8 +5,8 @@ as the single home of the fleet's binary cache: build outputs go to its `nix-cac
 host's own store holds only what it runs. Its data lives on `tank/garage` and its metadata on
 `apps/garage-meta` (declared in [data.nix](../../../modules/hosts/bastion/data.nix)), both
 outside the backups and the snapshots, since every object can be built again. The bucket's quota
-(`quota` in garage.nix) refuses uploads past 250 GB, and a slightly larger ZFS quota on `tank/garage`
-keeps the pool's other datasets (Immich, OpenCloud) safe even then. It runs as the
+(`quota` in garage.nix) refuses uploads past 250 GB, and a slightly larger ZFS quota on `tank/garage`, set by hand and
+not declared ([bastion](../hosts/bastion.md)), keeps the pool's other datasets (Immich, OpenCloud) safe even then. It runs as the
 `garage` user with a pinned uid, the owner of both datasets.
 
 The S3 API listens on every interface and the firewall admits it only on `tailscale0`; RPC stays

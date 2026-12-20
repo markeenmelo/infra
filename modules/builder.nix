@@ -27,6 +27,16 @@ in
         niks3-cache
         niks3-upload
       ];
+      nix.settings = {
+        substituters = lib.mkAfter [
+          "https://nix-community.cachix.org?priority=50"
+          "https://microvm.cachix.org?priority=50"
+        ];
+        trusted-public-keys = lib.mkAfter [
+          "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+          "microvm.cachix.org-1:oXnBc6hRE3eX5rSYdRyMYXnfzcCxC7yKPTbZXALsqys="
+        ];
+      };
       networking.nftables.tables.build-egress = {
         family = "inet";
         content = ''

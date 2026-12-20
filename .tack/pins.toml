@@ -15,6 +15,7 @@ omit_inputs = ["flake-compat"]
 # shortcut: v1.13.0 hangs the disko VM tests against nixos-unstable, add tag = "v{version}" once a newer release passes the storage checks
 url = "github:nix-community/disko"
 
+# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
 [inputs.dorian]
 url = "github:markeenmelo/Cthulu-Dice-Roller"
 type = "fetch"
@@ -27,6 +28,7 @@ url = "github:CodeWithCJ/SparkyFitness"
 type = "fetch"
 tag = "v{version}"
 
+# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
 [inputs.easynews-indexer]
 url = "github:Sanket9225/Easynews_as_indexer"
 type = "fetch"
@@ -92,6 +94,7 @@ url = "github:Gerg-L/spicetify-nix"
 url = "github:0xc000022070/zen-browser-flake"
 follows = { home-manager = "home-manager" }
 
+# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
 [inputs.noctalia-plugins]
 url = "github:noctalia-dev/community-plugins"
 type = "fetch"
