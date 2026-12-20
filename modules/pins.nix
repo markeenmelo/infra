@@ -59,8 +59,9 @@
           ];
           text = ''
             ${builtins.readFile ../assets/update-pins.sh}
-            GITHUB_TOKEN="$github_token" nix-update --flake --override-filename pkgs/caddy.nix --version=skip ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.caddy"}
-            update_providers && [ "$images_failed" = 0 ]
+            caddy_failed=0
+            update_caddy ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.caddy"} || caddy_failed=1
+            update_providers && [ "$images_failed" = 0 ] && [ "$caddy_failed" = 0 ]
           '';
         };
       };

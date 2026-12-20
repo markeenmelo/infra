@@ -1,12 +1,35 @@
 github_token=${GITHUB_TOKEN:-$(gh auth token 2> /dev/null || true)}
 
 caddy=pkgs/caddy.nix
-modules=$(grep -o 'github\.com/[^@"]*' "$caddy")
-while read -r module; do
-  latest=$(curl -fsS "https://proxy.golang.org/$module/@latest" | jaq -er .Version)
-  sed -i "s|\"$module@[^\"]*\"|\"$module@$latest\"|" "$caddy"
-  grep -qF "\"$module@$latest\"" "$caddy"
-done <<< "$modules"
+
+update_caddy() {
+  local saved module latest bumped=
+  saved=$(< "$caddy")
+  while read -r module; do
+    latest=$(curl -fsS "https://proxy.golang.org/$module/@latest" | jaq -er .Version) &&
+      sed -i "s|\"$module@[^\"]*\"|\"$module@$latest\"|" "$caddy" &&
+      grep -qF "\"$module@$latest\"" "$caddy" &&
+      continue
+    break
+  done < <(grep -o 'github\.com/[^@"]*' "$caddy")
+  [ "$(< "$caddy")" = "$saved" ] || bumped=1
+  rehash() { GITHUB_TOKEN="$github_token" nix-update --flake --override-filename "$caddy" --version=skip "$1"; }
+  if [ -n "$module" ] || ! rehash "$1"; then
+    if [ -n "$module" ]; then
+      echo "update-pins: could not read or set the newest version of $module" >&2
+    else
+      echo "update-pins: caddy's hash failed for its plugins" >&2
+    fi
+    printf '%s\n' "$saved" > "$caddy"
+    if [ -n "$module$bumped" ] && rehash "$1"; then
+      echo "update-pins: caddy's plugins stay as they were, rehashed for this nixpkgs" >&2
+    else
+      printf '%s\n' "$saved" > "$caddy"
+      echo "update-pins: caddy stays as it was, and its hash may not match this nixpkgs" >&2
+    fi
+    return 1
+  fi
+}
 
 pin_image() {
   local file=$1 image=$2 digest=$3 tag=$4 hash range
