@@ -74,7 +74,7 @@ to the edge (`fleet.hosts.*.publicAddress`, passed as `fleet.edge_address`), sin
 certificate names none ([proxy skill](../proxy/SKILL.md)), so publishing an app needs no DNS
 change; the `CAA` set that confines issuance to Let's Encrypt, wildcard included, and to DNS-01,
 so holding the address the names point at, as the edge's provider does, gets no certificate, and forbids
-S/MIME; and the null-mail set (null `MX` on the apex and on the wildcard, `-all` SPF, reject
+S/MIME; and the null-mail set (null `MX` and `-all` SPF on the apex and on the wildcard, reject
 DMARC covering subdomains, empty DKIM) that lets no one send as the domain or any name under it. The API keys in `secrets/porkbun/api.yaml` are
 bastion's DNS-01 keys and are full-authority, so a plan already carries risk. A record that exists before its block is
 adopted with an `import` block (`<record_id>_<domain>_<type>`, ids from the operator's

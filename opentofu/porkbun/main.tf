@@ -50,6 +50,7 @@ locals {
     null-mx       = { subdomain = null, type = "MX", content = "." }
     null-mx-wild  = { subdomain = "*", type = "MX", content = "." }
     spf           = { subdomain = null, type = "TXT", content = "v=spf1 -all" }
+    spf-wild      = { subdomain = "*", type = "TXT", content = "v=spf1 -all" }
     dmarc         = { subdomain = "_dmarc", type = "TXT", content = "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s" }
     dkim          = { subdomain = "*._domainkey", type = "TXT", content = "v=DKIM1; p=" }
   }
