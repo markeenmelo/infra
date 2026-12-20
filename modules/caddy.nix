@@ -104,6 +104,11 @@ in
                 type = lib.types.nonEmptyListOf lib.types.str;
                 description = "Subdomains of `fleet.web.apps` the client may reach.";
               };
+              paths = lib.mkOption {
+                type = lib.types.attrsOf (lib.types.nonEmptyListOf lib.types.str);
+                default = { };
+                description = "Caddy path matchers, by subdomain in `apps`, that limit the client to those paths of that app.";
+              };
             };
           }
         );
@@ -119,6 +124,16 @@ in
         let
           inherit (nixos.config.services) caddy;
           auth = nixos.config.fleet.web.apps.auth or null;
+          limits = lib.concatLists (
+            lib.mapAttrsToList (
+              _: client:
+              lib.mapAttrsToList (app: paths: {
+                host = "${app}.${config.fleet.domain}";
+                ranges = client.addresses;
+                inherit paths;
+              }) client.paths
+            ) nixos.config.fleet.web.clients
+          );
           published = nixos.extendModules {
             modules = [
               {
@@ -144,6 +159,8 @@ in
                                 | select(.handler == "headers") | .request.delete // [] | .[] ]
                 | length == 0 ]
               | length > 0 and all' config.json > /dev/null
+            ${lib.getExe nixos.pkgs.jaq} -e --argjson limits '${builtins.toJSON limits}' \
+              -f ${../assets/caddy-client-paths.jq} config.json > /dev/null
             ${lib.optionalString (auth != null) ''
               ${lib.getExe nixos.pkgs.jaq} -e --arg auth ${auth.address}:${toString auth.port} \
                 -f ${../assets/caddy-session.jq} config.json > /dev/null

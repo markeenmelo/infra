@@ -74,7 +74,8 @@ all three (the URI filters apply in sequence, so the query strip and every path 
 run), and Caddy rolls the file itself. The `caddyfile-HOST` check validates the generated
 Caddyfile, as configured and with every app forced `public` so the unpublished routes stay tested, with the pinned Caddy, which also compiles every regex, and asserts on the adapted
 config that identity headers are stripped before any proxying route and that Authelia's session cookie
-reaches no upstream but Authelia ([caddy-session.jq](../../../assets/caddy-session.jq)), so a bad matcher, filter
+reaches no upstream but Authelia ([caddy-session.jq](../../../assets/caddy-session.jq)), and that
+each client's path limit aborts before its app's routes ([caddy-client-paths.jq](../../../assets/caddy-client-paths.jq)), so a bad matcher, filter
 or directive order fails CI instead of the edge.
 
 [crowdsec.nix](../../../modules/crowdsec.nix) bans at the edge's firewall, not in Caddy. The

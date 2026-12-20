@@ -14,10 +14,17 @@ in
       imports = [ caddy ];
       assertions = [
         {
-          assertion = lib.all (name: !config.fleet.web.apps ? ${name}) (
-            lib.attrNames config.fleet.web.clients
-          );
-          message = "lan-proxy: a fleet.web.clients entry shares its name with a fleet.web.apps entry, and both render as one Caddy matcher.";
+          assertion = lib.all (name: !lib.hasInfix "." name) (lib.attrNames config.fleet.web.clients);
+          message = "lan-proxy: a fleet.web.clients name holds a dot, so its Caddy matchers could collide with another client's.";
+        }
+        {
+          assertion = lib.all (
+            client:
+            lib.all (app: lib.elem app client.apps && config.fleet.web.apps ? ${app}) (
+              lib.attrNames client.paths
+            )
+          ) (lib.attrValues config.fleet.web.clients);
+          message = "lan-proxy: a fleet.web.clients entry limits paths of an app it does not list in `apps`, or that fleet.web.apps does not serve, so the limit would match nothing.";
         }
       ];
       services.caddy.virtualHosts."*.${domain}" = {
@@ -31,13 +38,25 @@ in
           (lib.mkBefore (
             lib.concatStringsSep "\n" (
               lib.mapAttrsToList (name: client: ''
-                @${name} {
+                @client.${name} {
                   remote_ip ${toString client.addresses}
                   not host ${toString (map (app: "${app}.${domain}") client.apps)}
                 }
-                handle @${name} {
+                handle @client.${name} {
                   abort
                 }
+                ${lib.concatStrings (
+                  lib.mapAttrsToList (app: paths: ''
+                    @client.${name}.${app} {
+                      remote_ip ${toString client.addresses}
+                      host ${app}.${domain}
+                      not path ${toString paths}
+                    }
+                    handle @client.${name}.${app} {
+                      abort
+                    }
+                  '') client.paths
+                )}
               '') config.fleet.web.clients
             )
           ))

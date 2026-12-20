@@ -234,6 +234,10 @@ in
       fleet.web.clients.hermes-guest = {
         addresses = tailnetAddresses;
         apps = reaches;
+        paths.cloud = [
+          "/caldav/*"
+          "/.well-known/caldav"
+        ];
       };
 
       microvm.vms.hermes = {
