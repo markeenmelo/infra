@@ -71,8 +71,8 @@ Answer each before the module is done; a reviewer will ask otherwise.
 
 **Arguments** — request only what you use; inner modules take their own `lib`/`pkgs`. Every host,
 its MicroVMs and Home Manager follow the one `nixpkgs` pin, on unstable
-([fleet.nix](../../../modules/fleet.nix)), and every pin with a nixpkgs input follows it but those
-that keep upstream's for its cache (Inputs). No overlays
+([fleet.nix](../../../modules/fleet.nix)), and `[all_follow]` in [pins.toml](../../../.tack/pins.toml)
+points every input named `nixpkgs` at it, but in a pin with `exclude_follow = ["nixpkgs"]` (Inputs). No overlays
 unless nixpkgs forces one, no `inputs.self` pass-through, no mixed package sets. `with` only for
 capability imports.
 
