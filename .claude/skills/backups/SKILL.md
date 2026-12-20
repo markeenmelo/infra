@@ -1,13 +1,17 @@
 ---
 name: backups
-description: "bastion's backups: the nightly restic runs to the USB disk and to pCloud, the ZFS and /persist snapshots it reads from, the PostgreSQL dumps and the monthly restore drill. Use before touching modules/backups.nix or the /mnt/backup mount, adding a dataset that holds data worth keeping, restoring anything, or rotating the restic password."
+description: "bastion's backups: the nightly restic runs to the USB disk and to pCloud, the ZFS and /persist snapshots it reads from, the PostgreSQL dumps and the monthly integrity drill. Use before touching modules/backups.nix or the /mnt/backup mount, adding a dataset that holds data worth keeping, restoring anything, or rotating the restic password."
 ---
 
 # Backups
 
 [backups.nix](../../../modules/backups.nix) backs bastion up nightly with restic to the USB disk at
 `/mnt/backup` ([data.nix](../../../modules/hosts/bastion/data.nix)) and then to pCloud; the module
-holds the times, roots, exclusions, retention and the monthly drill. Retention groups by host only
+holds the times, roots, exclusions, retention and the monthly integrity drill, which reads a
+twelfth of the USB repository's data and checks that each database's dump in the latest snapshot (the last good one, `.prev`, when that one is
+missing) ends complete; it restores
+nothing, so the steps below are the only test of a restore. `/srv/media` is outside the roots by
+design. Retention groups by host only
 (`--group-by host`), so snapshots from older backup paths age out too. Before each run it dumps
 PostgreSQL (all but the databases `backups.nix` lists as regenerable: logs and the cache index) and snapshots the ZFS roots and `/persist`, and restic reads those snapshots, so each
 dataset is consistent and no app stops. The dumps finish before the snapshots, so an app writing in between

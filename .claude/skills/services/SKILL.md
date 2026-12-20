@@ -40,5 +40,6 @@ The rules apps share live elsewhere: reach through the proxies in the
 datasets in [data.nix](../../../modules/hosts/bastion/data.nix), uids pinned by each module ([nix skill](../nix/SKILL.md)), backup roots in the
 [backups skill](../backups/SKILL.md), and how a unit reads a secret in the
 [operating: secrets](../operating/secrets.md). Not every app follows them: Frigate, Home Assistant, Wallos,
-Prowlarr and SABnzbd keep their own logins, Radicale is reached with OpenCloud app tokens, Dorian serves
+Prowlarr, SABnzbd, MinusPod, Invidious and JobOps keep their own logins (JobOps as a fallback),
+SearXNG and the ntfy `alerts` topic have none, Radicale is reached with OpenCloud app tokens, Dorian serves
 nothing, OpenCloud keeps its own secrets in a generated config. Each file says where its app differs.

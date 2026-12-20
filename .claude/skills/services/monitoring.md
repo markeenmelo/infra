@@ -76,7 +76,7 @@ always-firing `Heartbeat` goes only to the healthchecks.io URL in `grafana/heart
 every 5 minutes (repeat 4 m on a 1 m tick, since a repeat equal to the tick fires every other
 tick), so the outside check, period 5 m and grace 10 m, alerts when bastion, Grafana or the
 network stops. A job that records its own result writes a `*.prom` file to `fleet.metricsDir`
-(persisted), which the node exporter publishes: each restic backup and the restore drill write
+(persisted), which the node exporter publishes: each restic backup and the integrity drill (alert "Restore drill stale") write
 `restic_last_success_timestamp_seconds{backup=…}` only after succeeding, because a run that never
 starts (its USB disk missing) leaves the unit inactive rather than failed and the timer fresh. `restic-success-seed` writes
 the current time for a job with no file yet, so one that never succeeds still goes stale, and

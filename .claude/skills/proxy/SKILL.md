@@ -9,8 +9,10 @@ description: "The public edge: the passthrough on the edge host that forwards TL
 cloud host never reads what it carries ([hosts: edge](../hosts/edge.md)).
 
 The `passthrough` role on the edge host is nginx: the stream module forwards TCP 443 to bastion
-over the tailnet with PROXY protocol, and port 80 only redirects to https; there is no HTTP/3,
-so the firewall opens no UDP. TLS ends on bastion, so the host holds no certificate and no
+over the tailnet with PROXY protocol, and port 80 only redirects to https; there is no HTTP/3, so
+nginx needs no UDP; the edge's only other open ports are LiveKit's for Xuxulo (TCP 7881 and UDP
+50000-50099, [xuxulo.nix](../../../modules/xuxulo.nix)), which skip `countries` and the hosting
+networks and meet only the bouncer, and Tailscale's. TLS ends on bastion, so the host holds no certificate and no
 Porkbun key and keeps no access log; nginx comes from the binary cache, so the one-core host
 compiles nothing. Since bastion sheds an abusive client only after the edge already holds its
 connection open, the edge caps the connections one address may hold, and its connection ceiling
@@ -25,8 +27,9 @@ cache and the state database ([opentofu skill](../opentofu/SKILL.md)). A connect
 the listener with no header counts as its sender: the edge's own address is outside `countries`
 and is aborted, so a passthrough that stops sending the header fails closed. The loopback
 exemption in `policy` is for the edge's probes of its own port, run while an app is published, which arrive with a loopback
-client address; it also covers a local process on bastion, which reaches the apps on loopback
-anyway.
+client address; it covers every process on the edge (the edge resolves the published names to
+127.0.0.1, so any of them, LiveKit included, skips `countries` and the hosting networks and is
+never banned), and a local process on bastion, which reaches the apps on loopback anyway.
 
 Everything decided per request lives in `policy` in edge.nix: one `handle` per published
 hostname, forwarding to the app's address and port. Anything else on the wildcard is aborted

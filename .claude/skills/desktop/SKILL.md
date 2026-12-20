@@ -57,7 +57,8 @@ file holds: anything running as `marcos` can act as the Spotify session, as it a
 the user account.
 
 Helium ([helium.nix](../../../pkgs/helium.nix)) takes no palette. Its extensions and settings are
-Zen's where Chromium has them, as policies (`programs.chromium` in
+Zen's where Chromium has them, as policies (HTTPS-only is forced in Helium, since Chromium's
+policy has no setting that turns it on yet leaves the toggle, and only enabled in Zen) (`programs.chromium` in
 [desktop.nix](../../../modules/desktop.nix), the search engine in
 [searxng.nix](../../../modules/searxng.nix)); LibRedirect is not in the Chrome Web Store and stays
 out. An activation step merges Helium's layout and `helium.services.ext_proxy` (without which it
