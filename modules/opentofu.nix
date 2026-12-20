@@ -48,8 +48,10 @@ let
       garage = config.fleet.garagePort;
       public = config.fleet.publicPort;
       bans = config.fleet.bansPort;
-      paseo = config.fleet.paseoPort;
-      rex = config.fleet.rexPort;
+      paseo =
+        config.flake.nixosConfigurations.bastion.config.microvm.vms.agents.config.config.services.paseo.port;
+      rex =
+        config.flake.nixosConfigurations.bastion.config.services.rex.loginServer.tailscaleServe.httpsPort;
       state = statePort;
       forgejo_ssh =
         config.flake.nixosConfigurations.bastion.config.services.forgejo.settings.server.SSH_PORT;

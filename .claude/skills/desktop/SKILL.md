@@ -77,7 +77,7 @@ Every host the operator logs in to, and the agents guest, lingers `marcos` and r
 `__HM_SESS_VARS_SOURCED`, which would keep Rex shells from adding the Home Manager profile to `PATH`; the NixOS `sshGuard` covers
 SSH, so the Home Manager one is off. A server keeps only `~/.local/state/rex` of `marcos`'s home
 across the rollback, a desktop the whole home. The Rex login server hands that same server to the
-operator's untagged tailnet devices through Tailscale Serve on `fleet.rexPort`.
+operator's untagged tailnet devices through Tailscale Serve on `rexPort` ([rex.nix](../../../modules/rex.nix)).
 
 Neovim ([neovim.nix](../../../modules/neovim.nix)) formats on save only through conform
 with the formatter treefmt uses, never a language server's, and `mkForce` resets nixfmt's and

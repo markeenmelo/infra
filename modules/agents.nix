@@ -5,7 +5,7 @@
   ...
 }:
 let
-  paseoPort = config.fleet.paseoPort;
+  paseoPort = 6767;
   bastion = config.fleet.hosts.bastion.tailnetAddress;
   inherit (config.fleet) domain;
   forge = "git.${domain}";
@@ -332,11 +332,6 @@ let
     };
 in
 {
-  options.fleet.paseoPort = lib.mkOption {
-    type = lib.types.port;
-    description = "Port on the agents guest where the Paseo daemon takes clients: it binds every interface and the guest's firewall admits the port on the tailnet interface alone; the `tofu` app hands it to `opentofu/tailscale` as `fleet.ports.paseo`.";
-  };
-  config.fleet.paseoPort = 6767;
   config.flake.checks.${config.fleet.hosts.bastion.system}.better-paseo =
     betterPaseo config.flake.nixosConfigurations.bastion.pkgs;
 
