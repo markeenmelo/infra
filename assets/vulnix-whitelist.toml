@@ -1,9 +1,11 @@
 ["Diff"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2024-13278", "CVE-2026-73478"]
 
 ["MessagePack"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2026-48109",
   "CVE-2026-48502",
@@ -21,22 +23,27 @@ cve = [
 
 ["Sentry"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2025-53099", "CVE-2026-26004"]
 
 ["ShellCheck"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-28794"]
 
 ["ada"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2024-9410"]
 
 ["async"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-43138"]
 
 ["avahi"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2021-26720",
   "CVE-2021-3468",
@@ -55,6 +62,7 @@ cve = [
 
 ["binutils"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2025-69649",
   "CVE-2025-69650",
@@ -77,22 +85,27 @@ cve = [
 
 ["bison"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-56389", "CVE-2026-56390"]
 
 ["bolt"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-27367", "CVE-2022-31321", "CVE-2023-5214", "CVE-2025-34086"]
 
 ["brotli"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-111497"]
 
 ["bytes"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-25541"]
 
 ["cargo"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2026-14363",
   "CVE-2026-39837",
@@ -105,26 +118,32 @@ cve = [
 
 ["cfitsio"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-111124", "CVE-2026-111125"]
 
 ["cjson"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-16554", "CVE-2026-67215", "CVE-2026-67216", "CVE-2026-67217"]
 
 ["commonmark"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-30838", "CVE-2026-86430"]
 
 ["cups"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-26691", "CVE-2026-107885"]
 
 ["cups-filters"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2025-64524"]
 
 ["curl"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2022-27776",
   "CVE-2022-27781",
@@ -141,26 +160,32 @@ cve = [
 
 ["dash"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2024-21485"]
 
 ["dbus"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-42010", "CVE-2022-42011", "CVE-2022-42012"]
 
 ["dispatch"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2023-40171"]
 
 ["dlib"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2025-4637", "CVE-2026-24799"]
 
 ["duckdb"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-111497"]
 
 ["ffmpeg"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2025-25468",
   "CVE-2025-25469",
@@ -344,14 +369,17 @@ cve = [
 
 ["fontforge"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2025-15276", "CVE-2025-15277", "CVE-2025-15278"]
 
 ["gcc"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-37322", "CVE-2023-4039"]
 
 ["git"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2021-21684",
   "CVE-2022-30947",
@@ -363,14 +391,17 @@ cve = [
 
 ["glib"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-58016"]
 
 ["glibc"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-5435", "CVE-2026-6238"]
 
 ["go"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2023-49292",
   "CVE-2026-25679",
@@ -402,54 +433,67 @@ cve = [
 
 ["grafana"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2023-34111"]
 
 ["gzip"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-1271", "CVE-2026-41991", "CVE-2026-41992"]
 
 ["hedgehog"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-4276"]
 
 ["http"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-36032", "CVE-2023-26044"]
 
 ["image"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-33812", "CVE-2026-33813"]
 
 ["jam"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2025-3841"]
 
 ["jbig2dec"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2023-46361"]
 
 ["jose"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2023-50967", "CVE-2024-28176"]
 
 ["jq"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-44777"]
 
 ["kcoreaddons"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-41526"]
 
 ["lapack"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-4048"]
 
 ["libmpeg2"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-37416"]
 
 ["libsndfile"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2024-50612",
   "CVE-2024-50613",
@@ -460,6 +504,7 @@ cve = [
 
 ["libssh2"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2025-15661",
   "CVE-2026-55199",
@@ -475,22 +520,27 @@ cve = [
 
 ["lua"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-43519"]
 
 ["malcontent"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-24845", "CVE-2026-28407"]
 
 ["memcached"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-26635"]
 
 ["mercurial"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-43410"]
 
 ["network"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2021-35047",
   "CVE-2021-35048",
@@ -509,42 +559,52 @@ cve = [
 
 ["ninja"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-4336"]
 
 ["nix"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2024-27297"]
 
 ["openmp"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-26345"]
 
 ["openssl"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-4044"]
 
 ["orc"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2025-47436"]
 
 ["paste"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-21948"]
 
 ["patch"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-56288", "CVE-2026-56289"]
 
 ["perl"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-13221", "CVE-2026-57432", "CVE-2026-8376"]
 
 ["pip"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-3572", "CVE-2023-5752", "CVE-2026-13346", "CVE-2026-8643"]
 
 ["python"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2021-23336",
   "CVE-2021-3733",
@@ -585,10 +645,12 @@ cve = [
 
 ["rubygems"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-36073"]
 
 ["safe"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2021-33594",
   "CVE-2021-33595",
@@ -608,26 +670,32 @@ cve = [
 
 ["sassc"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-43357"]
 
 ["semver"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-25883"]
 
 ["setuptools"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-40897", "CVE-2025-47273", "CVE-2026-59890"]
 
 ["shellcheck"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-28794"]
 
 ["snappy"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2023-28115", "CVE-2023-41330"]
 
 ["sqlite"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2026-119371",
   "CVE-2026-119372",
@@ -644,14 +712,17 @@ cve = [
 
 ["stringbuilder"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2024-21524"]
 
 ["subversion"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-21698", "CVE-2022-29046", "CVE-2022-29048"]
 
 ["systemd"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2021-33910",
   "CVE-2022-3821",
@@ -662,14 +733,17 @@ cve = [
 
 ["taglib"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2023-47466"]
 
 ["tap"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2023-41940"]
 
 ["tar"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2021-20193",
   "CVE-2021-32803",
@@ -695,26 +769,32 @@ cve = [
 
 ["thrift"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-24028"]
 
 ["tiff"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-33809", "CVE-2026-46604"]
 
 ["tokio"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2024-27308"]
 
 ["unzip"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-4217", "CVE-2022-0529", "CVE-2022-0530"]
 
 ["uuid"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-41907", "CVE-2026-41988"]
 
 ["vault"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2021-27400",
   "CVE-2021-3024",
@@ -738,6 +818,7 @@ cve = [
 
 ["warp"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2022-2145",
   "CVE-2022-2225",
@@ -756,10 +837,12 @@ cve = [
 
 ["websockets"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-33880"]
 
 ["whatsapp"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2021-24026",
   "CVE-2021-24027",
@@ -776,10 +859,12 @@ cve = [
 
 ["wheel"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-40898"]
 
 ["wire"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2021-21301",
   "CVE-2021-32665",
@@ -795,22 +880,27 @@ cve = [
 
 ["word-wrap"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2023-26115"]
 
 ["xunit"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2022-34181"]
 
 ["yaml"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2021-4235", "CVE-2022-3064"]
 
 ["yarn"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2025-8262", "CVE-2025-9308"]
 
 ["yasm"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2021-33454",
   "CVE-2021-33455",
@@ -837,10 +927,12 @@ cve = [
 
 ["yoke"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = ["CVE-2026-26055", "CVE-2026-26056"]
 
 ["zlib"]
 comment = "seeded from the first scan, not yet triaged"
+until = "2027-03-31"
 cve = [
   "CVE-2022-37434",
   "CVE-2023-45853",
