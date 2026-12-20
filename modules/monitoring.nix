@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 let
   inherit (config.fleet) domain hosts operators;
   bastion = hosts.bastion.tailnetAddress;
@@ -350,22 +355,25 @@ in
           labels.severity = severity;
           annotations.summary = summary;
         };
-      # grafana.com dashboards by id: Node Exporter Full, SMARTctl Exporter Dashboard, APC UPS Dashboard (apcupsd), CrowdSec Metrics, Caddy
-      dashboards = lib.mapAttrs (
-        name: pin:
-        pkgs.runCommand "${name}.json" { } ''
-          sed -e 's/''${DS_PROMETHEUS}/prometheus/g' \
-            -e 's|apcupsd_nominal_power_watts / apcupsd_ups_load_percent|apcupsd_nominal_power_watts * apcupsd_ups_load_percent / 100|' ${
-              pkgs.fetchurl {
-                url = "https://grafana.com/api/dashboards/${toString pin.id}/revisions/${toString pin.revision}/download";
-                inherit (pin) hash;
-              }
-            } > $out
-          ${lib.optionalString (
-            name == "apcupsd"
-          ) "grep -qF 'apcupsd_nominal_power_watts * apcupsd_ups_load_percent / 100' $out"}
-        ''
-      ) (lib.importJSON ../assets/grafana-dashboards.json);
+      dashboards =
+        lib.genAttrs
+          [
+            "apcupsd"
+            "caddy"
+            "crowdsec"
+            "node-exporter-full"
+            "smartctl"
+          ]
+          (
+            name:
+            pkgs.runCommand "${name}.json" { } ''
+              sed -e 's/''${DS_PROMETHEUS}/prometheus/g' \
+                -e 's|apcupsd_nominal_power_watts / apcupsd_ups_load_percent|apcupsd_nominal_power_watts * apcupsd_ups_load_percent / 100|' ${inputs."dashboard-${name}"} > $out
+              ${lib.optionalString (
+                name == "apcupsd"
+              ) "grep -qF 'apcupsd_nominal_power_watts * apcupsd_ups_load_percent / 100' $out"}
+            ''
+          );
     in
     {
       imports = [ ntfy ];

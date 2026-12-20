@@ -160,7 +160,7 @@ inputs it never uses in `omit_inputs`.
 `nix run .#update` ([pins.nix](../../../modules/pins.nix)) is the only updater: it runs `tack update`, which moves every pin that is not held ([Pins](#pins)) (on a host with the
 GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. nix-update bumps `pkgs/caddy.nix` with its
 hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
-(Caddy plugin versions, Grafana dashboard revisions, the JobOps, invidious-companion, MinusPod, its Claude wrapper and Wallos image digests, tack's resolver after a tack bump, each OpenTofu
+(Caddy plugin versions, the JobOps, invidious-companion, MinusPod, its Claude wrapper and Wallos image digests, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The `update` workflow runs it daily and opens the result as a pull request ([services: forgejo](../services/forgejo.md)). The operator reads the
 diff before committing, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
 Claude Code plugins as `marcos` in the agent guest, and the Paseo plugins

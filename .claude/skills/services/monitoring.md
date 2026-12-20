@@ -23,9 +23,10 @@ everyone else is refused ([identity](identity.md)). The local `admin` with
 its database, so rotating it also means setting the new value on the `admin` user under
 Administration → Users while signed in through Authelia; changing the secret alone restarts
 Grafana and changes nothing. Datasources (`prometheus`, `loki`) and
-dashboards are provisioned read-only: change them in Nix, not in the UI. Dashboards are pinned
-community ones by grafana.com revision and hash, with their datasource input replaced by the
-provisioned uid; a bump is a new revision and hash. The UPS dashboard's wattage panel has its
+dashboards are provisioned read-only: change them in Nix, not in the UI. Dashboards are
+community ones from grafana.com, each a `dashboard-NAME` tack pin that follows its newest revision
+([nix: pins](../nix/SKILL.md#pins)), with their datasource input replaced by the provisioned uid; a
+new dashboard is a pin and a name in the list in monitoring.nix. The UPS dashboard's wattage panel has its
 query corrected on the way in; that figure is the draw of everything on the UPS, not of bastion
 alone.
 

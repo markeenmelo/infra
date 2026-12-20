@@ -167,6 +167,41 @@ tag = "v{version}"
 url = "github:NousResearch/hermes-official-plugins?rev=104633dfa7e0f3a8e9fe20462ddc7dd3f16c0060"
 type = "fetch"
 
+[inputs.dashboard-apcupsd]
+url = "https://grafana.com/api/dashboards/21119/revisions/{version}/download"
+type = "fixed"
+unpack = "file"
+tag = "\"revision\":{version}"
+tags_from = "https://grafana.com/api/dashboards/21119"
+
+[inputs.dashboard-caddy]
+url = "https://grafana.com/api/dashboards/22870/revisions/{version}/download"
+type = "fixed"
+unpack = "file"
+tag = "\"revision\":{version}"
+tags_from = "https://grafana.com/api/dashboards/22870"
+
+[inputs.dashboard-crowdsec]
+url = "https://grafana.com/api/dashboards/21419/revisions/{version}/download"
+type = "fixed"
+unpack = "file"
+tag = "\"revision\":{version}"
+tags_from = "https://grafana.com/api/dashboards/21419"
+
+[inputs.dashboard-node-exporter-full]
+url = "https://grafana.com/api/dashboards/1860/revisions/{version}/download"
+type = "fixed"
+unpack = "file"
+tag = "\"revision\":{version}"
+tags_from = "https://grafana.com/api/dashboards/1860"
+
+[inputs.dashboard-smartctl]
+url = "https://grafana.com/api/dashboards/22604/revisions/{version}/download"
+type = "fixed"
+unpack = "file"
+tag = "\"revision\":{version}"
+tags_from = "https://grafana.com/api/dashboards/22604"
+
 [inputs.crowdsec-hub]
 url = "github:crowdsecurity/hub"
 type = "fetch"

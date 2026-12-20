@@ -3,6 +3,11 @@
     "better-paseo": "github:RoundRedDot/better-paseo",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
     "crowdsec-hub": "github:crowdsecurity/hub",
+    "dashboard-apcupsd": "https://grafana.com/api/dashboards/21119/revisions/{version}/download",
+    "dashboard-caddy": "https://grafana.com/api/dashboards/22870/revisions/{version}/download",
+    "dashboard-crowdsec": "https://grafana.com/api/dashboards/21419/revisions/{version}/download",
+    "dashboard-node-exporter-full": "https://grafana.com/api/dashboards/1860/revisions/{version}/download",
+    "dashboard-smartctl": "https://grafana.com/api/dashboards/22604/revisions/{version}/download",
     "deploy-rs": "github:serokell/deploy-rs",
     "disko": "github:nix-community/disko",
     "dorian": "github:markeenmelo/Cthulu-Dice-Roller",
@@ -79,6 +84,46 @@
       "outHash": "sha256-eHTshCCCTU68rNlYNecnTFetDtJLgiJA6o8FeMxM4fM="
     },
     "public": true
+  },
+  "dashboard-apcupsd": {
+    "type": "fixed",
+    "url": "https://grafana.com/api/dashboards/21119/revisions/1/download",
+    "sha256": "sha256-ghzogIn98S41t1swJ0E0Fo4Wxmv7Vk4YfJ1wGmcnaQg=",
+    "unpack": "file",
+    "tag": "\"revision\":1",
+    "version": "1"
+  },
+  "dashboard-caddy": {
+    "type": "fixed",
+    "url": "https://grafana.com/api/dashboards/22870/revisions/3/download",
+    "sha256": "sha256-T/oImuRQrEGWLlaaMnBVNFNeAoKR1j1IiDoAlGmYnPU=",
+    "unpack": "file",
+    "tag": "\"revision\":3",
+    "version": "3"
+  },
+  "dashboard-crowdsec": {
+    "type": "fixed",
+    "url": "https://grafana.com/api/dashboards/21419/revisions/6/download",
+    "sha256": "sha256-4fbSv6UwYaEEwV0WH4U63ulu9/diQR72nIrlKPr+77U=",
+    "unpack": "file",
+    "tag": "\"revision\":6",
+    "version": "6"
+  },
+  "dashboard-node-exporter-full": {
+    "type": "fixed",
+    "url": "https://grafana.com/api/dashboards/1860/revisions/46/download",
+    "sha256": "sha256-5Y3cXcU11MkB+U2pZIvD49Wue2946Y4YW86LKJlhzqM=",
+    "unpack": "file",
+    "tag": "\"revision\":46",
+    "version": "46"
+  },
+  "dashboard-smartctl": {
+    "type": "fixed",
+    "url": "https://grafana.com/api/dashboards/22604/revisions/4/download",
+    "sha256": "sha256-ah36BdFIcaprUz39hRzuYVzfp3diEBckmalMaOls5kY=",
+    "unpack": "file",
+    "tag": "\"revision\":4",
+    "version": "4"
   },
   "deploy-rs": {
     "type": "github",

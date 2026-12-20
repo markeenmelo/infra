@@ -116,17 +116,6 @@ update_wallos || {
   images_failed=1
 }
 
-dashboards=assets/grafana-dashboards.json
-names=$(jaq -er 'keys[]' "$dashboards")
-while read -r name; do
-  id=$(jaq -r --arg n "$name" '.[$n].id' "$dashboards")
-  revision=$(curl -fsS "https://grafana.com/api/dashboards/$id" | jaq -er '.revision | numbers')
-  [ "$revision" = "$(jaq -r --arg n "$name" '.[$n].revision' "$dashboards")" ] && continue
-  hash=$(nix store prefetch-file --json "https://grafana.com/api/dashboards/$id/revisions/$revision/download" < /dev/null | jaq -er .hash)
-  jaq --arg n "$name" --argjson r "$revision" --arg h "$hash" '.[$n] += { revision: $r, hash: $h }' "$dashboards" > "$dashboards.new"
-  mv "$dashboards.new" "$dashboards"
-done <<< "$names"
-
 tack init --resolver
 
 update_providers() {
