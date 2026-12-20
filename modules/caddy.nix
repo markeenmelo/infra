@@ -11,20 +11,41 @@ let
   policy =
     allowed:
     lib.concatStringsSep ", " (lib.mapAttrsToList (feature: origins: "${feature}=${origins}") allowed);
-  identityHeaders = [
-    "Remote-User"
-    "X-Remote-User"
-    "Remote-Groups"
-    "Remote-Email"
-    "Remote-Name"
-    "X-Forwarded-User"
-    "X-Forwarded-Groups"
-    "X-Forwarded-Email"
-    "X-Forwarded-Preferred-Username"
-    "X-Forwarded-Access-Token"
-    "X-Real-IP"
-    "Forwarded"
-  ];
+  identityHeaders =
+    let
+      names = [
+        "Remote-User"
+        "X-Remote-User"
+        "Remote-Groups"
+        "Remote-Email"
+        "Remote-Name"
+        "X-Forwarded-User"
+        "X-Forwarded-Groups"
+        "X-Forwarded-Email"
+        "X-Forwarded-Preferred-Username"
+        "X-Forwarded-Access-Token"
+        "X-Real-IP"
+        "Forwarded"
+      ];
+    in
+    lib.concatMap (
+      name:
+      let
+        parts = lib.splitString "-" name;
+      in
+      lib.foldl'
+        (
+          spellings: part:
+          lib.concatMap (s: [
+            "${s}-${part}"
+            "${s}_${part}"
+          ]) spellings
+        )
+        [
+          (lib.head parts)
+        ]
+        (lib.tail parts)
+    ) names;
 in
 {
   options.fleet.domain = lib.mkOption {

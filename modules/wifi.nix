@@ -15,7 +15,7 @@
           };
         };
         templates."wifi.env".content = ''
-          SENECA_IDENTITY=${config.sops.placeholder.seneca-identity}
+          SENECA_IDENTITY='${config.sops.placeholder.seneca-identity}'
           SENECA_PASSWORD='${config.sops.placeholder.seneca-password}'
           WIFI_PSK='${config.sops.placeholder.wifi-psk}'
         '';

@@ -49,7 +49,8 @@ Every app is reachable on the LAN and the tailnet, and a `public` one on the WAN
 is no third tier. That includes ntfy, whose `alerts` topic describes the fleet and is readable
 without a login.
 
-Every forwarded request loses the `Remote-*` and `X-Forwarded-*` identity headers, so only
+Every forwarded request loses the `Remote-*` and `X-Forwarded-*` identity headers in every spelling with `_` for any `-`, which WSGI and CGI apps
+read as the same variable, so only
 Authelia on bastion can set them, and every response, from both listeners, gets the security headers in the `headers` snippet of [caddy.nix](../../../modules/caddy.nix): the ones marked `?` are defaults an app's own value replaces, and there is no Content-Security-Policy, since one policy cannot fit every app. Each app's
 admin paths (Jellyfin's, including password changes, Immich's admin areas, and OpenCloud's user,
 group and role management) are
