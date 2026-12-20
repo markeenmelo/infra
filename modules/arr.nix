@@ -409,15 +409,10 @@ let
         redirect_uris = [ "https://${name}.${domain}/signin-oidc" ];
       });
       vpnNamespaces.${vpn}.allowedEgress = [ bridgeAddress ];
-      services.caddy.virtualHosts."*.${domain}".extraConfig = lib.mkBefore ''
-        @arr-namespace {
-          remote_ip ${namespaceAddress}
-          not host auth.${domain}
-        }
-        handle @arr-namespace {
-          abort
-        }
-      '';
+      fleet.web.clients.arr-namespace = {
+        addresses = [ namespaceAddress ];
+        apps = [ "auth" ];
+      };
       nixpkgs.config.allowUnfreePackages = [ "unrar" ];
       networking.nftables.tables.arr = {
         family = "inet";

@@ -1,11 +1,11 @@
 ---
 name: guests
-description: "The MicroVMs on bastion: the agents guest where Claude Code runs unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds) and the hermes guest running the Hermes agent with its Webapp, mobile app, Claude subscription, MCP servers and calendar plugin. Use before touching modules/{agents,hermes,_microvm-guest,claude,ponytail,_mcp}.nix or the microvm, paseo, hermes-agent and hermes-baikal inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
+description: "The MicroVMs on bastion: the agents guest where Claude Code runs unattended (its disks, WAN-only network, tailnet node, Paseo, the forge token and other credentials it holds) and the hermes guest running the Hermes agent with its Webapp, mobile app, Claude subscription, MCP servers and calendar plugin. Use before touching modules/{agents,hermes,_microvm-guest,_microvm-host,claude,ponytail,_mcp}.nix or the microvm, paseo, hermes-agent and hermes-baikal inputs, changing what the guest reaches or holds, or debugging its boot, network or sign-in."
 ---
 
 # Guests
 
-[agents.md](agents.md) and [hermes.md](hermes.md) hold what the modules cannot say. What both guests share (hypervisor, tap, secrets share, accounts, resolvers, Tailscale, SSH) is [_microvm-guest.nix](../../../modules/_microvm-guest.nix), which each imports with its own addresses.
+[agents.md](agents.md) and [hermes.md](hermes.md) hold what the modules cannot say. What both guests share (hypervisor, tap, secrets share, accounts, resolvers, Tailscale, SSH) is [_microvm-guest.nix](../../../modules/_microvm-guest.nix), which each imports with its own addresses; their tap network and nftables table on bastion are [_microvm-host.nix](../../../modules/_microvm-host.nix), and the apps each reaches are its `fleet.web.clients` entry.
 
 | File | Guest | Modules |
 |---|---|---|

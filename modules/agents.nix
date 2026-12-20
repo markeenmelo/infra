@@ -13,7 +13,7 @@ let
     "100.77.30.95"
     "fd7a:115c:a1e0::862c:1e60"
   ];
-  reaches = map (app: "${app}.${domain}") [
+  reaches = [
     "grafana"
     "git"
     "search"
@@ -115,7 +115,7 @@ let
       fileSystems."/home".neededForBoot = true;
       systemd.network.networks."10-uplink".matchConfig.MACAddress = mac;
       networking.firewall.enable = true;
-      networking.hosts.${bastion} = reaches;
+      networking.hosts.${bastion} = map (app: "${app}.${domain}") reaches;
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
         paseoPort
       ];
@@ -362,58 +362,34 @@ in
       );
     in
     {
-      imports = [ inputs.microvm.nixosModules.host ];
+      imports = [
+        (import ./_microvm-host.nix {
+          inherit inputs tap hostAddress;
+          name = "agents";
+          sets = ''
+            set egress_tcp {
+              type inet_service
+              size 4096
+              flags dynamic
+              timeout 1d
+            }
+            set egress_udp {
+              type inet_service
+              size 4096
+              flags dynamic
+              timeout 1d
+            }
+          '';
+          forward = [
+            ''iifname "${tap}" ct state new tcp dport != { 53, 80, 443 } tcp dport != @egress_tcp add @egress_tcp { tcp dport } log prefix "agents-egress: "''
+            ''iifname "${tap}" ct state new udp dport != { 53, 123, 443, 3478, 41641 } udp dport != @egress_udp add @egress_udp { udp dport } log prefix "agents-egress: "''
+          ];
+        })
+      ];
 
       nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
-      microvm.host.installCommand = false;
       hardware.ksm.enable = false;
       security.wrappers.qemu-bridge-helper.enable = false;
-
-      boot.kernel.sysctl."net.ipv4.conf.all.forwarding" = lib.mkDefault true;
-      systemd.network.networks."20-agents" = {
-        matchConfig.Name = tap;
-        address = [ "${hostAddress}/24" ];
-        networkConfig = {
-          IPv6AcceptRA = false;
-          LinkLocalAddressing = "no";
-        };
-        linkConfig.RequiredForOnline = "no";
-      };
-      networking.nftables.tables.agents = {
-        family = "inet";
-        content = ''
-          set egress_tcp {
-            type inet_service
-            size 4096
-            flags dynamic
-            timeout 1d
-          }
-          set egress_udp {
-            type inet_service
-            size 4096
-            flags dynamic
-            timeout 1d
-          }
-          chain input {
-            type filter hook input priority -10; policy accept;
-            iifname "${tap}" ct state established,related accept
-            iifname "${tap}" drop
-          }
-          chain forward {
-            type filter hook forward priority -10; policy accept;
-            iifname "${tap}" meta nfproto ipv6 drop
-            oifname "${tap}" ct state new drop
-            iifname "${tap}" ip daddr { ${import ./_local-destinations.nix lib} } drop
-            iifname "${tap}" oifname "${config.services.tailscale.interfaceName}" drop
-            iifname "${tap}" ct state new tcp dport != { 53, 80, 443 } tcp dport != @egress_tcp add @egress_tcp { tcp dport } log prefix "agents-egress: "
-            iifname "${tap}" ct state new udp dport != { 53, 123, 443, 3478, 41641 } udp dport != @egress_udp add @egress_udp { udp dport } log prefix "agents-egress: "
-          }
-          chain postrouting {
-            type nat hook postrouting priority srcnat; policy accept;
-            iifname "${tap}" masquerade
-          }
-        '';
-      };
       systemd.services.forgejo-config = lib.mkIf config.services.forgejo.enable {
         serviceConfig.LoadCredential = [
           "claude-token:${secret "claude-token"}"
@@ -454,15 +430,10 @@ in
       systemd.tmpfiles.settings.agents."/nix/var/nix/gcroots/agents-booted"."L+".argument =
         "${stateDir}/agents/booted";
 
-      services.caddy.virtualHosts."*.${domain}".extraConfig = lib.mkBefore ''
-        @agents-guest {
-          remote_ip ${toString tailnetAddresses}
-          not host ${toString reaches}
-        }
-        handle @agents-guest {
-          abort
-        }
-      '';
+      fleet.web.clients.agents-guest = {
+        addresses = tailnetAddresses;
+        apps = reaches;
+      };
 
       sops.secrets = lib.mkMerge [
         {

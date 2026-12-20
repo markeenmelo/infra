@@ -111,10 +111,10 @@ for the domain and which answers every name under it with bastion's tailnet addr
 download names with the cache address ([services: lancache.md](../services/lancache.md)), and refuses
 everything else; LAN clients through the gateway's wildcard record to bastion's LAN address.
 It serves 443 on the LAN and the tailnet, and the tailnet policy keeps the edge off it. It also
-listens on the arr namespace's bridge, where it aborts every host but `auth.` from the namespace
-([services: arr.md](../services/arr.md)), and on a second port that serves Grafana alone to the
-agents guest ([guests: agents.md](../guests/agents.md)). Both
-listeners share [caddy.nix](../../../modules/caddy.nix): the package, the Porkbun keys, the
+listens on the arr namespace's bridge. A client in `fleet.web.clients` ([caddy.nix](../../../modules/caddy.nix)), the arr
+namespace and the two guests, reaches only the apps its entry lists: the LAN proxy aborts every other
+host from its addresses ([services: arr.md](../services/arr.md), [guests](../guests/SKILL.md)). This proxy and
+bastion's public listener share [caddy.nix](../../../modules/caddy.nix): the package, the Porkbun keys, the
 persisted certificates, and the DNS-01 snippet, whose checks ask public resolvers, since
 the LAN's resolver may answer the domain locally. It keeps no access log: app URLs carry
 credentials and nothing reads it.

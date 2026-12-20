@@ -12,6 +12,14 @@ in
     in
     {
       imports = [ caddy ];
+      assertions = [
+        {
+          assertion = lib.all (name: !config.fleet.web.apps ? ${name}) (
+            lib.attrNames config.fleet.web.clients
+          );
+          message = "lan-proxy: a fleet.web.clients entry shares its name with a fleet.web.apps entry, and both render as one Caddy matcher.";
+        }
+      ];
       services.caddy.virtualHosts."*.${domain}" = {
         logFormat = null;
         extraConfig = lib.mkMerge [
@@ -20,6 +28,19 @@ in
             import identity
             import headers
           '')
+          (lib.mkBefore (
+            lib.concatStringsSep "\n" (
+              lib.mapAttrsToList (name: client: ''
+                @${name} {
+                  remote_ip ${toString client.addresses}
+                  not host ${toString (map (app: "${app}.${domain}") client.apps)}
+                }
+                handle @${name} {
+                  abort
+                }
+              '') config.fleet.web.clients
+            )
+          ))
           (lib.concatStrings (
             lib.mapAttrsToList (name: app: ''
               @${name} host ${name}.${domain}

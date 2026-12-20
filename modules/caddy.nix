@@ -90,6 +90,24 @@ in
           }
         );
       };
+      options.fleet.web.clients = lib.mkOption {
+        default = { };
+        description = "Clients the LAN proxy serves only some apps, by matcher name: a request from one of `addresses` for any other app is aborted before the app routes.";
+        type = lib.types.attrsOf (
+          lib.types.submodule {
+            options = {
+              addresses = lib.mkOption {
+                type = lib.types.nonEmptyListOf lib.types.str;
+                description = "Source addresses the LAN proxy sees the client connect from.";
+              };
+              apps = lib.mkOption {
+                type = lib.types.nonEmptyListOf lib.types.str;
+                description = "Subdomains of `fleet.web.apps` the client may reach.";
+              };
+            };
+          }
+        );
+      };
       config.networking.nftables.enable = true;
     };
 
