@@ -49,6 +49,16 @@ in
         ];
         extraOptions = [ "--security-opt=no-new-privileges" ];
       };
+      networking.nftables.tables.podman-forward = {
+        family = "inet";
+        content = ''
+          chain forward {
+            type filter hook forward priority -200; policy accept;
+            # shortcut: drops every new forward into podman0, not only Wallos's; match its address once a second container joins podman0
+            oifname "podman0" ct state new drop
+          }
+        '';
+      };
       systemd.services.podman-wallos = {
         unitConfig.RequiresMountsFor = root;
         serviceConfig.ExecStartPre = [

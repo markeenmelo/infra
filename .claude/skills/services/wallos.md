@@ -18,7 +18,9 @@ in the image, and the host network would bind the first on every bastion address
 unauthenticated FastCGI port beside Mealie's 9000. Two loopback guards admit only Caddy and
 root: one on `127.0.0.1:8283`, and one on `podman0` port 80, since a local process can also reach
 the container at its bridge address. Caddy passes only the first: the guards run in the output
-hook before netavark rewrites its connection to the bridge.
+hook before netavark rewrites its connection to the bridge. bastion routes for the tailnet, so the
+`podman-forward` nftables table drops every new connection routed into `podman0`; bastion's own
+connections leave through the output hook and never meet it.
 
 ## Sign-in
 
