@@ -11,7 +11,10 @@ credentials from `secrets/PROJECT/operator.yaml`, plus `secrets/PROJECT/api.yaml
 project shares a credential with a host ([operating: secrets](../operating/secrets.md)), and the
 state in schema `PROJECT` of the `tofu` database on bastion's PostgreSQL, which only the
 operator laptops reach over the tailnet, locked per run and encrypted with
-`TF_VAR_state_passphrase` from the same file. State is never in Git; a lost state is recovery,
+`TF_VAR_state_passphrase` from the same file. It takes only a project directory's bare name, since
+that name is the state schema, and drops the caller's `TF_VAR_*`, `TF_WORKSPACE`, `TF_DATA_DIR`
+and `TF_ENCRYPTION`, so a variable left exported cannot steer a later run; a one-off variable goes
+as `-var`. State is never in Git; a lost state is recovery,
 not a routine apply: adopt the live objects with `import` blocks, plan until nothing is created,
 apply, then drop the blocks. The tailscale project's own state sits behind the grant that
 project applies, and bastion's sshd forwards no ports, so a policy that loses the operator

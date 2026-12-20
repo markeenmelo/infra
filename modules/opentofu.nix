@@ -123,7 +123,11 @@ in
               fi
             done
             cd "$(git rev-parse --show-toplevel)"
-            unset "''${!TF_CLI_ARGS@}"
+            if ! [[ $project =~ ^[a-z]+$ && -d opentofu/$project ]]; then
+              echo "tofu: $project is not a project under opentofu/" >&2
+              exit 1
+            fi
+            unset "''${!TF_CLI_ARGS@}" "''${!TF_VAR_@}" TF_WORKSPACE TF_DATA_DIR TF_ENCRYPTION
             export PG_CONN_STR=${lib.escapeShellArg "postgres://tofu@${config.fleet.hosts.bastion.tailnetAddress}:${toString statePort}/tofu?sslmode=disable"}
             export PG_SCHEMA_NAME=$project
             export TF_VAR_fleet=${lib.escapeShellArg fleet}
