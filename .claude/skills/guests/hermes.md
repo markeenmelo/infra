@@ -32,6 +32,10 @@ which only Hermes gets: `mcp-proxy` sends `agents/sparkyfitness-key`, a full-acc
 account, so Hermes can log, edit and delete its entries and goals, and so can a prompt injected through anything
 it reads; that health data goes to the model's provider.
 
+Each boot deep-merges the declared servers into `/var/lib/hermes/.hermes/config.yaml` and deletes none, and `hermes mcp remove`
+saves nothing while NixOS manages Hermes, so a server dropped from hermes.nix keeps starting until its entry under
+`mcp_servers` is deleted from that file on the guest; the gateway drops it at its next restart.
+
 The calendar is the `hermes-baikal` plugin (the pin of that name, from Hermes's catalog): its tools read, create,
 change and delete events and todos in the operator's Radicale home through OpenCloud's proxy at `cloud.DOMAIN`
 ([services: calendar](../services/calendar.md)), `family` included, which every account shares. The plugin has
