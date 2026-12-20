@@ -84,9 +84,13 @@ or directive order fails CI instead of the edge.
 supplies the generic HTTP scenarios, and one local scenario bans an address after repeated
 denials by the listener itself, which marks them with an `edge_denied` field in the access log and nothing in the response, so backend errors never
 count; the community blocklist comes from the central API the setup unit registers with
-on first boot. The engine serves ban decisions on `fleet.bansPort` to the tailnet;
+on first boot. The engine serves ban decisions on `fleet.bansPort` to the tailnet; its API listens on every
+address, so bastion's firewall rule admitting only the edge over `tailscale0` is what keeps the rest
+of that API (machine registration included) from anyone else;
 `crowdsec-bouncer` on the edge pulls them and drops banned addresses in nftables, the firewall
 backend of every host ([caddy.nix](../../../modules/caddy.nix)), before they cross the tailnet.
+A reload of nftables recreates the bouncer's tables empty, so it also restarts the bouncer, which
+pulls every active decision again.
 Bastion runs no bouncer of its own, since every public connection reaches it from the edge's
 address. The hub's `whitelists` parser keeps loopback and private sources out of every scenario:
 the edge's own probes, while an app is published, reach the listener as 127.0.0.1, and a ban on that address would cut the

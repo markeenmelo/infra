@@ -168,7 +168,7 @@ in
   config.flake.modules.nixos.crowdsec-engine = engine;
 
   config.flake.modules.nixos.crowdsec-bouncer =
-    { config, ... }:
+    { config, lib, ... }:
     {
       sops.secrets.crowdsec-bouncer-key = {
         sopsFile = ../secrets/shared/crowdsec.yaml;
@@ -187,5 +187,8 @@ in
         Restart = "on-failure";
         RestartSec = 30;
       };
+      systemd.services.nftables.serviceConfig.ExecReload = lib.mkAfter [
+        "${config.systemd.package}/bin/systemctl --no-block try-restart crowdsec-firewall-bouncer.service"
+      ];
     };
 }
