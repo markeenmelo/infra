@@ -4,7 +4,7 @@
 Z690 board, an Intel 12th-gen CPU with its iGPU off in the firmware, and an NVIDIA card. It runs
 the `desktop` role ([desktop skill](../desktop/SKILL.md)) and `remote-builds`, which sends every build to bastion with its own
 `nix-build-ssh-key` and reads bastion's niks3 cache ([builder.nix](../../../modules/builder.nix)). It is an
-operator machine like the thinkpad (`operatorNames` in
+operator machine like the thinkpad (`fleet.operators` in
 [opentofu.nix](../../../modules/opentofu.nix)), so it reaches the cache and the OpenTofu state.
 The card runs NVIDIA's open kernel module, which can lag the newest kernel as ZFS does on bastion, so [kernel.nix](../../../modules/kernel.nix) boots the newest series only while the driver is not marked broken there, and the LTS series (`linuxPackages`) otherwise. nixpkgs marks the driver broken by hand, after a failed build is reported, unlike ZFS's range check, so a bump can still leave beast on a kernel its driver does not build for; CI does not build beast, so its build before a deploy is what catches that; VRAM is preserved across suspend, since the idle timer
 suspends the desktop; Steam comes from the `gaming` module ([gaming.nix](../../../modules/gaming.nix)),

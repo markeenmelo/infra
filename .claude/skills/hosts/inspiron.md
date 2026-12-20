@@ -33,8 +33,7 @@ Boot > Expert Key Management: custom mode, delete all keys.
 
 ### Reinstall
 
-`install` carries only the `fleet.carry` paths (the SSH host key, the sops age key, Tailscale and the Secure Boot
-keys), and no backup holds Ian's home, so it and the Bluetooth pairings are copied off the old
+`install` carries only the `fleet.carry` paths ([operating: deploy](../operating/deploy.md)), and no backup holds Ian's home, so it and the Bluetooth pairings are copied off the old
 disk first, into an archive only the operator reads and outside the checkout, since it holds Ian's sign-ins, and the install runs only if the copy reads back; they are unpacked once on the new disk as `marcos`, then copied into place by reflink, which
 shares the data on btrfs instead of doubling it, with the display manager stopped and Ian's session ended, since greetd logs `ian` straight in, and `home-manager-ian`
 runs again so the restored instance takes the installed pack; the display manager and bluetooth start again even if a step failed. The local archive goes only once

@@ -94,8 +94,7 @@ reinstall from the installer image as below.
 
 [install.nix](../../../modules/install.nix) wraps nixos-anywhere for a host booted into an
 installer image with its old disk mounted read-only: it copies the host's `fleet.carry` paths
-(the SSH host key, the sops age key, `/var/lib/tailscale`, and what the host adds, such as bastion's Secure Boot
-keys and ZFS key files) out of the old persist tree into an `--extra-files` tree, both under
+(each module that holds an identity or key adds its own; `grep -rn fleet.carry modules`) out of the old persist tree into an `--extra-files` tree, both under
 `/persist` and at their live paths, since the installer reads some of them (Limine signs with
 `/var/lib/sbctl`) before Preservation exists; the root copy is gone on first boot. It then
 unmounts the old disk, partitions with the host's disko layout and installs its configuration,

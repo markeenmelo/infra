@@ -37,7 +37,7 @@ and the decisions taken against.
 
 The rules apps share live elsewhere: reach through the proxies in the
 [proxy skill](../proxy/SKILL.md), sign-in and the shared PostgreSQL in [identity.md](identity.md),
-datasets and pinned ids in [hosts: bastion](../hosts/bastion.md), backup roots in the
+datasets in [data.nix](../../../modules/hosts/bastion/data.nix), uids pinned by each module ([nix skill](../nix/SKILL.md)), backup roots in the
 [backups skill](../backups/SKILL.md), and how a unit reads a secret in the
 [operating: secrets](../operating/secrets.md). Not every app follows them: Frigate, Home Assistant, Wallos,
 Prowlarr and SABnzbd keep their own logins, Radicale is reached with OpenCloud app tokens, Dorian serves

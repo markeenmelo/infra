@@ -95,12 +95,12 @@ cache.nixos.org or a rebuild ([niks3](niks3.md)). `ZFS data errors` is critical:
 or data error, which a scrub or a read can find while the pool stays online and `zpool scrub`
 still exits cleanly. A checksum or I/O error on one disk of a redundant pool is repaired from
 another copy and points at a failing disk; a `data` error is a block lost for good: reading the
-file fails, so the nightly backup leaves it out and fails (`Unit failed`), and its last good copy
-ages out of retention unless it is restored first. The alert clears ten minutes after the last
+file fails, so the nightly backup leaves it out and fails (`Unit failed`), and its prune is skipped, so retention holds
+every snapshot while the backup keeps failing; the last good copy ages out only once backups succeed again without the file, so restore it first, from a snapshot older than the first failure ([backups: Restoring](../backups/SKILL.md#restoring)). The alert clears ten minutes after the last
 event while the damage stays, so its one notification is the signal.
 
 [ntfy.nix](../../../modules/ntfy.nix) serves `ntfy.` through the LAN proxy to the LAN and the tailnet;
-the `alerts` topic needs no login and describes the fleet, an accepted exposure to every client the LAN proxy admits (Home, Kids, the IoT players), to the agents guest ([guests: agents](../guests/agents.md)) and to bastion's own processes through the proxy. Everything is denied by default; `alerts` is readable by anyone who reaches
+the `alerts` topic needs no login and describes the fleet, an accepted exposure to every client the LAN proxy admits (Home, Kids, the IoT players) and to bastion's own processes through the proxy. Everything is denied by default; `alerts` is readable by anyone who reaches
 it, and only the `publisher` user (its token in `ntfy/publisher-token`) may publish. Subscribe on
 a phone or desktop to `https://ntfy.DOMAIN/alerts` with no login. Each workstation subscribes
 itself: `ntfy-alerts`, a Home Manager user service, shows each alert
