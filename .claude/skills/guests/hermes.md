@@ -56,8 +56,9 @@ FastAPI, uvicorn) is a core dependency on its Python 3.14, not part of any group
 (`hermes/blackboard-ical-url`, a private link that reads the whole course calendar) every hour and, when it changed
 beyond its `DTSTAMP` lines or `College` is gone, uploads it over the collection, which Radicale takes as a replacement
 of every event and property (clients then sync it whole), then names it again. An event or color set there, by Hermes
-or a phone, lasts until the feed next changes; a failed fetch, or a page that is not a calendar, leaves the last copy
-(`systemctl status hermes-college-calendar` on bastion). Event text comes from course staff and reaches the model
+or a phone, lasts until the feed next changes; a failed fetch, or a page that does not start as a calendar, fails the unit
+and leaves the last copy (`systemctl status hermes-college-calendar` on bastion), which the `Unit failed`
+alert reports. Event text comes from course staff and reaches the model
 like any page the browser reads.
 
 ## Phone notifications and the browser

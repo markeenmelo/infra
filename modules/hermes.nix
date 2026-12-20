@@ -322,6 +322,10 @@ in
             feed=$RUNTIME_DIRECTORY/feed.ics
             curl --fail --silent --show-error --max-time 120 --retry 3 --output "$feed" \
               --config <(printf 'url = "%s"\n' "$(< "$CREDENTIALS_DIRECTORY/feed-url")")
+            if [ "$(head -c 15 "$feed")" != BEGIN:VCALENDAR ]; then
+              echo "the feed did not return a calendar, so the College calendar is left as it was" >&2
+              exit 1
+            fi
             dav() {
               curl --fail --silent --show-error --max-time 60 --output /dev/null \
                 --config <(printf 'user = "${calendarUser}:%s"\n' "$(< "$CREDENTIALS_DIRECTORY/caldav-token")") \
