@@ -81,17 +81,13 @@ and a value built from several parts is `lib.mkMerge [ … ]` or `lib.listToAttr
 `mkDefault` for policy a host may override; a non-obvious `mkForce` gets one sentence in the owning skill naming the attribute.
 Extend an upstream default list at its priority: `mkDefault (mkAfter …)`.
 
-**Inputs** — an input is a tack pin; a new one lists the transitive inputs it never uses in
-`omit_inputs`. Since the flake itself declares no inputs, flake-parts' `inputs'` and `self.inputs`
+**Inputs** — an input is a tack pin ([Pins](#pins)). Since the flake itself declares no inputs, flake-parts' `inputs'` and `self.inputs`
 are empty: read `inputs`. A package nixpkgs ships comes from nixpkgs, for cache.nixos.org's
 build, even when its upstream flake is ahead: Claude Code, its ACP
 adapter, rtk, Paseo and its desktop app, Umbriel and its portal, Luciole, niks3, deploy-rs,
 `tack`, Noctalia. A pin then supplies only what nixpkgs lacks, the module (Umbriel's and
-Luciole's Home Manager modules, set to nixpkgs' package; Paseo's and niks3's NixOS modules). The
-Paseo, Luciole and Umbriel pins are frozen, so `nix run .#update` leaves them be, and each module
-asserts its pin's minor release matches the package's (agents.nix, desktop.nix, umbriel.nix): once
-nixpkgs ships a new minor, `nix run .#tack -- update NAME` moves that pin to upstream's newest tag,
-which must be that minor. Unfree packages (Claude Code) are not on cache.nixos.org: they build from upstream's binaries, on bastion, and
+Luciole's Home Manager modules, set to nixpkgs' package; Paseo's and niks3's NixOS modules); the
+Paseo, Luciole and Umbriel pins are frozen at the package's minor release ([Pins](#pins)). Unfree packages (Claude Code) are not on cache.nixos.org: they build from upstream's binaries, on bastion, and
 niks3 serves them. A package nixpkgs lacks comes from a pin built against our nixpkgs, unless that build is too large to repeat (Zed)
 or upstream says its flake is not for consumers (Tailscale), or upstream's build breaks against ours (Hermes, a `shortcut:` in [pins.toml](../../../.tack/pins.toml)).
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
@@ -127,10 +123,39 @@ a package attribute; `enum` and `submodule` over `attrs`, `anything` or `raw`. N
 **Style** — `lib.getExe`, relative paths, `enableStrictShellChecks` on units whose scripts are this
 repository's. Comments follow [CLAUDE.md](../../../CLAUDE.md).
 
+## Pins
+
+Every input is a table in [pins.toml](../../../.tack/pins.toml), whose keys
+[tack's reference](https://docs.manic.systems/tack) documents. Add one with
+`nix run .#tack -- add NAME URL`, or write its table and run `nix run .#tack -- update NAME`;
+then `git add .tack`, since the flake reads only tracked files. A new pin lists the transitive
+inputs it never uses in `omit_inputs`.
+
+- Type: a source tree the fleet fetches from a Git forge is a `type = "fetch"` pin, left at the
+  default `fetch_mode`, whose eval fetch gives the same store path as `fetchFromGitHub`; a package
+  built from it is a `pkgs/NAME.nix` that takes `src` from `inputs`. A release file is a
+  `type = "fixed"` pin with a `tag` template, read as `inputs.NAME`, its version from
+  `pins.lock.json`. Only what a pin cannot lock is left to nix-update: a build with its own
+  dependency hash (Caddy with its plugins).
+- Movement: a pin with a `tag` template follows upstream's newest matching release tag, any other
+  its branch head; a pin whose upstream has no usable tags carries a `shortcut:` above its table.
+  `frozen` or a `?rev=` in the URL holds a pin. The Paseo, Luciole and Umbriel pins are frozen, and
+  each module asserts its pin's minor release matches nixpkgs' package's (agents.nix, desktop.nix,
+  umbriel.nix): once nixpkgs ships a new minor, `nix run .#tack -- update NAME` moves that pin to
+  upstream's newest tag, which must be that minor.
+- `nix run .#tack -- look -v` shows what an update would move, commit by commit;
+  `nix run .#tack -- undo` reverts tack's last change to `.tack`.
+- Never hand-edit `pins.lock.json`: the resolver fetches a locked input by `narHash`, so a revision
+  bump without its hash keeps the old tree where cached and fails elsewhere;
+  `nix run .#tack -- update NAME` instead. Each pin keeps its own version literal so only that line
+  is rewritten.
+- When a locked URL or revision serves different content than its lock records (a re-uploaded
+  release file), `tack update` fails on it as drift. Find out why upstream changed
+  it before `nix run .#tack -- update NAME --accept`.
+
 ## Package updates
 
-`nix run .#update` ([pins.nix](../../../modules/pins.nix)) is the only updater: it runs `tack update`, which moves a pin with a `tag` template
-to its newest matching release tag and every other pin to its branch head (on a host with the
+`nix run .#update` ([pins.nix](../../../modules/pins.nix)) is the only updater: it runs `tack update`, which moves every pin that is not held ([Pins](#pins)) (on a host with the
 GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. nix-update bumps `pkgs/caddy.nix` with its
 hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
 (Caddy plugin versions, Grafana dashboard revisions, the CrowdSec hub commit, the JobOps, invidious-companion, MinusPod, its Claude wrapper and Wallos image digests, tack's resolver after a tack bump, each OpenTofu
@@ -140,15 +165,7 @@ Claude Code plugins as `marcos` in the agent guest, and the Paseo plugins
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md));
 a provider move needs a `tofu plan` with no changes. Updates take the newest release
-at once, with no release-age cool-down: that read is the only gate. A source tree the fleet
-fetches from a Git forge is a `type = "fetch"` pin, left at the default `fetch_mode`, whose eval
-fetch gives the same store path as `fetchFromGitHub`; a package built from it is a `pkgs/NAME.nix`
-that takes `src` from `inputs`. A release file is a `type = "fixed"` pin with a `tag` template, read
-as `inputs.NAME`, its version from `pins.lock.json`. Only what a pin cannot lock is left to
-nix-update: a build with its own dependency hash (Caddy with its plugins). Never hand-edit
-`pins.lock.json`: the resolver fetches a locked input by `narHash`, so a revision bump without its
-hash keeps the old tree where cached and fails elsewhere; `nix run .#tack -- update PIN` instead. Each pin keeps its
-own version literal so only that line is rewritten.
+at once, with no release-age cool-down: that read is the only gate.
 
 ## Refactor check
 
