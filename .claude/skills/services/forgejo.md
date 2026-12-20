@@ -83,7 +83,14 @@ rather than `actions/checkout`, so no third-party action runs on bastion. `revie
 package on the runner's path) over the base checkout and the pull request's diff as data,
 with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
 through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` that
-`forgejo-config` sets from `agents/claude-token` (below). `update` ([update.yml](../../../.forgejo/workflows/update.yml), which holds when it opens, skips and closes pin pull requests) pushes with `AGENTS_FORGEJO_TOKEN`, the agents account's token: Forgejo starts no workflow for an event the job token causes, so `check` and `review` would never run on its pull request. `vulnerabilities` rewrites its report issue with the same token so the issue stays authored by `agents`, which is how the next run finds it. Forgejo reports a skipped job as `skipped`, which branch protection
+`forgejo-config` sets from `agents/claude-token` (below). `update` ([update.yml](../../../.forgejo/workflows/update.yml), which holds when it opens, skips and closes pin pull requests) pushes with `AGENTS_FORGEJO_TOKEN`, the agents account's token: Forgejo starts no workflow for an event the job token causes, so `check` and `review` would never run on its pull request. The updater runs upstream code taken that day (OpenTofu's
+providers through `validate`) in the tree the token step then commits from. That step commits
+through a git directory of its own, fetched afresh, with an empty `HOME` and no global or system
+git config, so what the updater leaves in `.git` or the runner user's home does not configure its
+git, curl or nix. Pointing the updater's `GITHUB_ENV` and `GITHUB_PATH` at `/dev/null` only
+hardens: the updater runs as the runner's user, so it can still reach the real step files, the
+runner's work directory and the token step's processes. Only a separate user for that step would
+make it a boundary. `vulnerabilities` rewrites its report issue with the same token so the issue stays authored by `agents`, which is how the next run finds it. Forgejo reports a skipped job as `skipped`, which branch protection
 counts as passing, so `review` never skips itself on a pull request that could merge: it fails on
 a draft, whose review runs on the first push after it is marked ready, and on a fork's pull request (advisory: a fork can drop that step from its copy of the workflow), and runs on every push. Jobs work under `/var/cache/forgejo-runner`, which
 the unit lists in `ExecPaths`, so
