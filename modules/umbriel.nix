@@ -16,7 +16,7 @@
             (home: ''
               ${lib.getExe nixos.config.programs.umbriel.package} config validate -c ${
                 home.xdg.configFile."umbriel/config.toml".source
-              }
+              } 2>&1 | tee -a log
               ${lib.getExe home.programs.noctalia.package} config validate ${
                 home.xdg.configFile."noctalia/config.toml".source
               } 2>&1 | tee -a log
