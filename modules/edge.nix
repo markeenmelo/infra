@@ -138,7 +138,9 @@ let
           {
             name = "unpublished";
             hosts = lib.optionalString (names != [ ]) "not host ${lib.concatStringsSep " " names}";
-            countries = [ "CA" ];
+            countries =
+              (config.flake.nixosConfigurations.bastion.options.fleet.web.apps.type.getSubOptions [ ])
+              .countries.default;
           }
         ];
       site =

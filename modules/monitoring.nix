@@ -171,7 +171,6 @@ in
         };
         metricsDir = lib.mkOption {
           type = lib.types.str;
-          default = "/var/lib/node-exporter-textfile";
           description = "Directory whose *.prom files the node exporter publishes, for jobs that record their own results, such as a backup's last success.";
         };
         probes = lib.mkOption {
@@ -180,6 +179,7 @@ in
           description = "HTTPS URLs, by name, that a host importing `telemetry` probes and pushes the results of to bastion.";
         };
       };
+      config.fleet.metricsDir = "/var/lib/node-exporter-textfile";
     };
 
   flake.modules.nixos.telemetry =
