@@ -76,7 +76,7 @@ that keep upstream's for its cache (Inputs). No overlays
 unless nixpkgs forces one, no `inputs.self` pass-through, no mixed package sets. `with` only for
 capability imports.
 
-**Merging** — no `//` anywhere: config shared between classes or hosts is a module both import,
+**Merging** — no Nix `//` in code we write (tack's generated `.tack/default.nix` is not ours, and a `//` inside a string Nix writes out, for jq, a shell or sed, is not Nix): config shared between classes or hosts is a module both import,
 and a value built from several parts is `lib.mkMerge [ … ]` or `lib.listToAttrs`.
 `mkDefault` for policy a host may override; a non-obvious `mkForce` gets one sentence in the owning skill naming the attribute.
 Extend an upstream default list at its priority: `mkDefault (mkAfter …)`.
