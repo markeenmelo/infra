@@ -119,7 +119,7 @@ in
               if [ -n "$identity" ]; then
                 echo "install: nixos-anywhere failed; read above how far it got. The identity is kept in $identity: rerun install with it" >&2
               else
-                echo "install: nixos-anywhere failed; read above how far it got, since once it has partitioned, the target's old system is gone. The identity is kept in $extra: rerun nixos-anywhere with --extra-files $extra" >&2
+                echo "install: nixos-anywhere failed; read above how far it got, since once it has partitioned, the target's old system is gone. The identity is kept in $extra: from the repository's root, rerun $(printf '%q ' ${lib.getExe pkgs.nixos-anywhere} --flake ".#$host" --extra-files "$extra" --target-host "$target")" >&2
               fi
               exit 1
             }

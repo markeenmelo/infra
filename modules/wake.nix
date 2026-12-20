@@ -34,7 +34,14 @@
             action=RESET
             id=$(instance RUNNING)
           fi
-          [ -n "$id" ] || { echo "wake: Oracle has no stopped or running instance named $name" >&2; exit 1; }
+          if [ -z "$id" ]; then
+            for state in STARTING STOPPING; do
+              found=$(instance "$state")
+              [ -z "$found" ] || { echo "wake: $name is ''${state,,}, try again in a minute" >&2; exit 1; }
+            done
+            echo "wake: Oracle has no stopped or running instance named $name" >&2
+            exit 1
+          fi
           if [ "$action" = RESET ]; then
             read -r -p "wake: Oracle calls $name running, but it answers nowhere from this machine. Reset it? [y/N] " answer < /dev/tty
             [ "$answer" = y ] || exit 1
