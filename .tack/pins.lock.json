@@ -195,9 +195,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "d1cde52d3c10b38d0adb2d58ac1810fb9435ee42",
-    "narHash": "sha256-s1YFdDL0ZW70s7Tgw9W5JO9aZ2HYpP6vxoOOfl9uyo8=",
-    "lastModified": 1797818733,
+    "rev": "4f81c377293d726b0da7e262e9b7a417a6f3a01f",
+    "narHash": "sha256-gZB9FV7gvfmZUkDneCBwtJw8RZ+8/6x+8qfak9gNfMM=",
+    "lastModified": 1797820035,
     "public": true
   },
   "hermes-baikal": {
