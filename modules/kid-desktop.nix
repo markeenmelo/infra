@@ -16,24 +16,40 @@ in
     }:
     let
       java = pkgs.temurin-jre-bin-25;
-      prism = pkgs.prismlauncher.override { jdks = [ java ]; };
-      # shortcut: no pin moves the Modrinth pack, WorldEdit, Minecraft or Fabric loader versions here, so they are bumped together by hand; follow them with tack once it reads Modrinth
+      forgeJava = pkgs.temurin-jre-bin-17;
+      prism = pkgs.prismlauncher.override {
+        jdks = [
+          java
+          forgeJava
+        ];
+      };
+      # shortcut: no pin moves the Modrinth pack, WorldEdit, Mutant Monsters, Puzzles Lib, Godzilla: Reborn, Minecraft, Fabric or Forge loader versions here, so they are bumped together by hand; follow them with tack once it reads Modrinth
       pack = pkgs.callPackage "${inputs.nix-minecraft}/pkgs/tools/fetchModrinthModpack" { } {
         pname = "fabulously-optimized";
-        version = "14.1.2";
-        url = "https://cdn.modrinth.com/data/1KVo5zza/versions/OuZrT7BT/Fabulously.Optimized-v14.1.2.mrpack";
+        version = "15.0.0";
+        url = "https://cdn.modrinth.com/data/1KVo5zza/versions/TB8JallB/Fabulously.Optimized-v15.0.0.mrpack";
         side = "client";
-        packHash = "sha256-R/x2dCdlT9XjmR9EY4Eb1fXSOALg5TVwhdNAvW/OkME=";
+        packHash = "sha256-CEe6rrOrUXwt118rL8QKv22ogGqcPRydu9iZp6CEQ30=";
         postInstall = "rm $out/mods/e4mc*";
       };
       mods = pkgs.symlinkJoin {
         name = "fabulously-optimized-mods";
         paths = [
           "${pack}/mods"
-          (pkgs.linkFarm "worldedit" {
-            "worldedit-mod-7.4.5.jar" = pkgs.fetchurl {
-              url = "https://cdn.modrinth.com/data/1u6JkXh5/versions/6YnCYPwc/worldedit-mod-7.4.5.jar";
-              sha512 = "611ff7cc00d78c63a284ef26b6fbc806af295c469375e5e71e4d7e993aa6ea3fa90945e46511c99b6157a01ed5c3868a2a6419b47a38114cc1e67b32c20f7ca3";
+          (pkgs.linkFarm "extra-mods" {
+            "worldedit-mod-7.4.6.jar" = pkgs.fetchurl {
+              url = "https://cdn.modrinth.com/data/1u6JkXh5/versions/ByRNkO83/worldedit-mod-7.4.6.jar";
+              sha512 = "3bc4fbf2ee36746f54dc036283b3ded3f17fd91991eaa1ead76b0861aa902cd7ffbc0962db0065d8690e46d1c4890847ebe97ee0b4e36a979b41168c30586ee4";
+            };
+            "mutantmonsters-v26.3.4-mc26.3.x+fabric.jar" = pkgs.fetchurl {
+              name = "mutantmonsters-v26.3.4-mc26.3.x-fabric.jar";
+              url = "https://cdn.modrinth.com/data/derP0ten/versions/rSpVjOg8/mutantmonsters-v26.3.4-mc26.3.x%2Bfabric.jar";
+              sha512 = "d6863364e498d95e6dff358dc37869192dc9dd1b53e7fb56ad33386f3f413f4ce15992373d2c80701b14934d2bbac162af54d83a1b67e43ee097e29647c39fec";
+            };
+            "puzzleslib-v26.3.19-mc26.3.x+fabric.jar" = pkgs.fetchurl {
+              name = "puzzleslib-v26.3.19-mc26.3.x-fabric.jar";
+              url = "https://cdn.modrinth.com/data/QAGBst4M/versions/DD11hxwX/puzzleslib-v26.3.19-mc26.3.x%2Bfabric.jar";
+              sha512 = "fe974d66f6ab0390de5f1893e13abcfb5566430c7d188f3a38f034b8d3ffc8d004ea8335b472085a4b19313085474f7d4aa471d628774122feb6c1546bd940f9";
             };
           })
         ];
@@ -42,37 +58,63 @@ in
         MinMemAlloc = 4096;
         MaxMemAlloc = 6144;
       };
-      instance = pkgs.writeText "instance.cfg" ''
-        [General]
-        InstanceType=OneSix
-        name=Fabulously Optimized
-        OverrideJavaLocation=true
-        JavaPath=${java}/bin/java
-        OverrideMemory=true
-        ${lib.generators.toKeyValue { } memory}
-        OverrideJavaArgs=true
-        JvmArgs=-XX:+UseZGC -XX:+AlwaysPreTouch -XX:+UseTransparentHugePages -XX:+UseStringDeduplication
-        OverrideNativeWorkarounds=true
-        UseNativeOpenAL=true
-        OverridePerformance=true
-        EnableFeralGamemode=true
-      '';
-      components = pkgs.writeText "mmc-pack.json" (
-        builtins.toJSON {
-          formatVersion = 1;
-          components = [
-            {
-              uid = "net.minecraft";
-              version = "26.2";
-              important = true;
-            }
-            {
-              uid = "net.fabricmc.fabric-loader";
-              version = "0.20.1";
-            }
-          ];
-        }
-      );
+      instances.fo = {
+        name = "Fabulously Optimized";
+        inherit java mods;
+        jvmArgs = "-XX:+UseZGC -XX:+AlwaysPreTouch -XX:+UseTransparentHugePages -XX:+UseStringDeduplication";
+        minecraft = "26.3";
+        loader = {
+          uid = "net.fabricmc.fabric-loader";
+          version = "0.20.1";
+        };
+      };
+      godzilla = pkgs.fetchurl {
+        url = "https://cdn.modrinth.com/data/c0psytNm/versions/VVDQEfzp/greborn-1.0.1-forge-1.20.1.jar";
+        sha512 = "165d433a21b0641c881694dc38f43310c6fb71f5f48487ef249314ff7ea3a0739df993b3b73d22457b9b8e07ccddb3d556b9b17d44b4bf18d46ead5661b37209";
+      };
+      instances.godzilla = {
+        name = "Godzilla";
+        java = forgeJava;
+        jvmArgs = "";
+        mods = pkgs.linkFarm "godzilla-mods" { "greborn-1.0.1-forge-1.20.1.jar" = godzilla; };
+        minecraft = "1.20.1";
+        loader = {
+          uid = "net.minecraftforge";
+          version = "47.4.32";
+        };
+      };
+      settings =
+        instance:
+        pkgs.writeText "instance.cfg" ''
+          [General]
+          InstanceType=OneSix
+          name=${instance.name}
+          OverrideJavaLocation=true
+          JavaPath=${instance.java}/bin/java
+          OverrideMemory=true
+          ${lib.generators.toKeyValue { } memory}
+          OverrideJavaArgs=true
+          JvmArgs=${instance.jvmArgs}
+          OverrideNativeWorkarounds=true
+          UseNativeOpenAL=true
+          OverridePerformance=true
+          EnableFeralGamemode=true
+        '';
+      components =
+        instance:
+        pkgs.writeText "mmc-pack.json" (
+          builtins.toJSON {
+            formatVersion = 1;
+            components = [
+              {
+                uid = "net.minecraft";
+                version = instance.minecraft;
+                important = true;
+              }
+              instance.loader
+            ];
+          }
+        );
     in
     {
       imports = [
@@ -101,9 +143,9 @@ in
       home-manager.users.ian =
         hm:
         let
-          relative = "PrismLauncher/instances/fo";
-          instanceDir = "${hm.config.xdg.dataHome}/${relative}";
-          game = "${instanceDir}/.minecraft";
+          relative = id: "PrismLauncher/instances/${id}";
+          instanceDir = id: "${hm.config.xdg.dataHome}/${relative id}";
+          game = "${instanceDir "fo"}/.minecraft";
         in
         {
           imports = [ inputs.umbriel.homeModules.default ];
@@ -184,6 +226,7 @@ in
                   "brave-origin"
                   "steam"
                   "minecraft"
+                  "godzilla"
                   "dev.noctalia.luciole"
                 ];
               };
@@ -192,7 +235,17 @@ in
           xdg.desktopEntries.minecraft = {
             name = "Minecraft";
             exec = "${lib.getExe prism} --launch fo";
-            icon = "org.prismlauncher.PrismLauncher";
+            icon = "${pkgs.runCommand "minecraft.svg" { }
+              "cp ${pkgs.papirus-icon-theme}/share/icons/Papirus/64x64/apps/minecraft.svg $out"
+            }";
+            categories = [ "Game" ];
+          };
+          xdg.desktopEntries.godzilla = {
+            name = "Godzilla";
+            exec = "${lib.getExe prism} --launch godzilla";
+            icon = "${pkgs.runCommand "godzilla.png" { }
+              "${lib.getExe pkgs.unzip} -p ${godzilla} logo.png > $out"
+            }";
             categories = [ "Game" ];
           };
           programs.prismlauncher = {
@@ -205,19 +258,27 @@ in
               inherit (memory) MinMemAlloc MaxMemAlloc;
             };
           };
-          xdg.dataFile = {
-            "${relative}/.minecraft/mods".source = mods;
-            "${relative}/.minecraft/resourcepacks".source = "${pack}/resourcepacks";
-          };
+          xdg.dataFile = lib.mkMerge [
+            (lib.mapAttrs' (
+              id: instance: lib.nameValuePair "${relative id}/.minecraft/mods" { source = instance.mods; }
+            ) instances)
+            { "${relative "fo"}/.minecraft/resourcepacks".source = "${pack}/resourcepacks"; }
+          ];
           home.activation.minecraftInstance =
             hm.lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ]
-              ''
-                mkdir -p ${game}
-                touch ${instanceDir}/instance.cfg
-                ${lib.getExe pkgs.crudini} --ini-options=nospace --merge ${instanceDir}/instance.cfg < ${instance}
-                install -m 644 ${components} ${instanceDir}/mmc-pack.json
-                [ -e ${game}/config ] || { cp -r ${pack}/config ${game}/config; chmod -R u+w ${game}/config; }
-              '';
+              (
+                lib.concatStrings (
+                  lib.mapAttrsToList (id: instance: ''
+                    mkdir -p ${instanceDir id}/.minecraft
+                    touch ${instanceDir id}/instance.cfg
+                    ${lib.getExe pkgs.crudini} --ini-options=nospace --merge ${instanceDir id}/instance.cfg < ${settings instance}
+                    install -m 644 ${components instance} ${instanceDir id}/mmc-pack.json
+                  '') instances
+                )
+                + ''
+                  [ -e ${game}/config ] || { cp -r ${pack}/config ${game}/config; chmod -R u+w ${game}/config; }
+                ''
+              );
         };
       users.users.ian = {
         isNormalUser = true;
