@@ -125,7 +125,7 @@ resolved's loopback stub, and through the LAN proxy on `127.0.0.1:443` every app
 login, as from the agents guest. Jobs share that user, so a job can
 read the environment of a later one and the runner's registration token under
 `/run/credentials`: an Actions secret and the runner itself are in the hands of whoever can push.
-The operator accepted both when choosing a runner on bastion's host over a guest. The runner's user
+The operator accepted both when choosing a runner on bastion's host over a guest. What the unit's sandbox ([forgejo-runner.nix](../../../modules/forgejo-runner.nix), over the settings [_sandboxed-service.nix](../../../modules/_sandboxed-service.nix) gives every sandboxed unit) narrows instead is a job's way from that account to root; it does not make the runner a boundary. It differs from the shared settings in three ways: netlink sockets stay, for name resolution; the privileged system calls stay allowed, harmless without capabilities, so `tar`, `cp` and `git` may still call `chown` on the account's own files, and the keyring's go instead; and a refused call returns an error rather than killing the process, so a tool that only probes for one carries on. Builds are untouched, since the daemon runs them outside the unit. A job that needs something refused fails with `Operation not permitted`: widen the unit, not the job. The runner's user
 is in `allowed-users`, never
 `trusted-users`, so it cannot import unsigned paths or change substituters; what its jobs build
 the daemon builds, and the post-build hook uploads to the binary cache like any build on bastion.

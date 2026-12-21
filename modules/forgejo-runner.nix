@@ -101,30 +101,44 @@ in
         after = [ "forgejo.service" ];
         partOf = [ "forgejo.service" ];
         bindsTo = [ "forgejo.service" ];
-        serviceConfig = {
-          CacheDirectory = "forgejo-runner";
-          ExecPaths = [ "/var/cache/forgejo-runner" ];
-          OOMPolicy = "continue";
-          OOMScoreAdjust = 500;
-          MemoryMax = "25%";
-          MemorySwapMax = 0;
-          RestartSec = lib.mkForce 30;
-          Nice = 10;
-          IOSchedulingClass = "idle";
-          PrivateTmp = true;
-          ProtectSystem = "strict";
-          ProtectHome = true;
-          NoNewPrivileges = true;
-          RemoveIPC = true;
-          CacheDirectoryMode = "0700";
-          StateDirectoryMode = "0700";
-          RestrictSUIDSGID = true;
-          DynamicUser = lib.mkForce false;
-          User = unit;
-          Group = unit;
-          IPAddressAllow = "localhost";
-          IPAddressDeny = private ++ [ "::/0" ];
-        };
+        serviceConfig = lib.mergeAttrsList [
+          (import ./_sandboxed-service.nix)
+          {
+            CacheDirectory = "forgejo-runner";
+            ExecPaths = [ "/var/cache/forgejo-runner" ];
+            OOMPolicy = "continue";
+            OOMScoreAdjust = 500;
+            MemoryMax = "25%";
+            MemorySwapMax = 0;
+            RestartSec = lib.mkForce 30;
+            Nice = 10;
+            IOSchedulingClass = "idle";
+            PrivateTmp = true;
+            ProtectSystem = "strict";
+            ProtectHome = true;
+            NoNewPrivileges = true;
+            RemoveIPC = true;
+            CacheDirectoryMode = "0700";
+            StateDirectoryMode = "0700";
+            RestrictSUIDSGID = true;
+            RestrictAddressFamilies = [
+              "AF_UNIX"
+              "AF_INET"
+              "AF_INET6"
+              "AF_NETLINK"
+            ];
+            SystemCallFilter = [
+              "@system-service"
+              "~@keyring"
+            ];
+            SystemCallErrorNumber = "EPERM";
+            DynamicUser = lib.mkForce false;
+            User = unit;
+            Group = unit;
+            IPAddressAllow = "localhost";
+            IPAddressDeny = private ++ [ "::/0" ];
+          }
+        ];
       };
     };
 }
