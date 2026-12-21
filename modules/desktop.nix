@@ -197,6 +197,12 @@ in
           '';
         }))
         pkgs.paseo-desktop
+        (inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.desktop.override {
+          hermesAgent = pkgs.writeShellScriptBin "hermes" ''
+            echo "hermes-desktop: Hermes runs only on the hermes guest; connect to its Webapp address" >&2
+            exit 1
+          '';
+        })
         (pkgs.callPackage ../pkgs/helium.nix {
           src = inputs.helium;
           inherit ((lib.importJSON ../.tack/pins.lock.json).helium) version;
