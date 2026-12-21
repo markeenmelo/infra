@@ -63,7 +63,11 @@ policy has no setting that turns it on yet leaves the toggle, and only enabled i
 [searxng.nix](../../../modules/searxng.nix)); LibRedirect is not in the Chrome Web Store and stays
 out. An activation step merges Helium's layout and `helium.services.ext_proxy` (without which it
 skips every force-installed Web Store extension) into `Preferences`, skipping while Helium runs,
-since it writes that file back on exit. Rexia ([rexia.nix](../../../modules/rexia.nix)) follows
+since it writes that file back on exit. Bookmarks sync through Floccus, force-installed in both
+browsers and set up by hand in each profile (its account holds a credential): "XBEL in WebDAV" on
+OpenCloud (`https://cloud.DOMAIN/remote.php/webdav/`, the OpenCloud user and an app token, one
+`bookmarks.xbel` shared by every profile). Vanadium has no sync or extensions; on the phone the
+Floccus app reads the same file and opens links in it. Rexia ([rexia.nix](../../../modules/rexia.nix)) follows
 Noctalia live; its `rexia-bind-port` polkit action is never read from the Home Manager profile, so binding a
 privileged port is unavailable.
 

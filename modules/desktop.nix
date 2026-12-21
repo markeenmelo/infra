@@ -36,6 +36,7 @@ in
           "mnjggcdmjocbbbhaepdhchncahnbgone" # SponsorBlock
           "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
           "dphilobhebphkdjbpfohgikllaljmgbn" # SimpleLogin
+          "fnaicdffflnofjppbagibeoednhnbjhg" # Floccus
         ];
         extraOpts = {
           AutofillAddressEnabled = false;

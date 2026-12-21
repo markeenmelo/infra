@@ -49,6 +49,11 @@ let
         install_url = "https://addons.mozilla.org/firefox/downloads/latest/simplelogin/latest.xpi";
         default_area = "navbar";
       };
+      "floccus@handmadeideas.org" = {
+        installation_mode = "force_installed";
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/floccus/latest.xpi";
+        default_area = "menupanel";
+      };
     };
     AutofillAddressEnabled = false;
     AutofillCreditCardEnabled = false;
