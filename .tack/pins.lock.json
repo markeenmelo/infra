@@ -30,6 +30,7 @@
     "noctalia-plugins": "github:noctalia-dev/community-plugins",
     "noctalia-templates": "github:noctalia-dev/community-templates",
     "nvf": "github:NotAShelf/nvf",
+    "opodsync": "github:kd2org/opodsync",
     "paseo": "github:getpaseo/paseo",
     "paseo-kit": "github:a31521424/paseo-kit",
     "ponytail": "github:DietrichGebert/ponytail",
@@ -373,6 +374,21 @@
     "public": true,
     "tag": "v26.07",
     "version": "26.07"
+  },
+  "opodsync": {
+    "type": "github",
+    "owner": "kd2org",
+    "repo": "opodsync",
+    "rev": "40ae3815b60dc368872ef7a181fdad26b9b3df8c",
+    "narHash": "sha256-2GJtTpn7USohWAbslEdjzvW7Ota8c1CqhOCDME1fY5o=",
+    "lastModified": 1789169333,
+    "archive": {
+      "hash": "sha256-9mAXfxvPToZ/RZfjiLm4F8CLN4Ikkn7B7eidF7L41cI=",
+      "outHash": "sha256-HAe7qMF219ED3zu/FR36JKEwszYcDgxicAKzj3lZuME="
+    },
+    "public": true,
+    "tag": "0.6.0",
+    "version": "0.6.0"
   },
   "paseo": {
     "type": "github",

@@ -23,6 +23,11 @@ type = "fetch"
 [inputs.xuxulo]
 url = "git+https://git.marcosmelo.dev/marcos/xuxulo.git?ref=master"
 
+[inputs.opodsync]
+url = "github:kd2org/opodsync"
+type = "fetch"
+tag = "{version}"
+
 [inputs.sparkyfitness]
 url = "github:CodeWithCJ/SparkyFitness"
 type = "fetch"

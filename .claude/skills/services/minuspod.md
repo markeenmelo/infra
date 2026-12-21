@@ -14,7 +14,7 @@ store (`dockerTools.pullImage`), about 3 GB, so a boot needs neither Docker Hub 
 `nix run .#update` moves the pin and its hash. The container runs as the pinned
 `minuspod` user with no capabilities, on the host network, and gunicorn listens on loopback only.
 The host network would let it reach every local port, so the `minuspod-claude` nftables table lets its
-uid reach, on any local address, only DNS and the wrapper's Caddy site; the internet stays open
+uid reach, on any local address, only DNS, the wrapper's Caddy site and [oPodSync](opodsync.md); the internet stays open
 for feeds and audio.
 
 Transcription runs Parakeet, upstream's recommended local backend, on bastion's CPU. Its weights
@@ -57,7 +57,9 @@ wrapper still shares bastion's abstract Unix sockets and netlink.
 The model id and the provider are only seeds: once MinusPod stores a value under Settings > AI and transcription,
 that value wins over the environment, so an instance that ran on another provider is switched there (provider
 OpenAI Compatible, with the base URL and model of the container's `OPENAI_BASE_URL` and `OPENAI_MODEL`, any API key). The wrapper checks no key, so the one typed there is a
-placeholder; no real key is ever stored in MinusPod, which is why `MINUSPOD_MASTER_PASSPHRASE` is not set.
+placeholder. The one real credential MinusPod stores is its [oPodSync](opodsync.md) password, encrypted with
+`.encryption_key` in the data directory, which the unit generates when missing: MinusPod makes one itself only on a
+fresh install. Losing that file means typing the password again.
 
 ## First password
 

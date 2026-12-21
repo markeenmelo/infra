@@ -1,6 +1,6 @@
 ---
 name: services
-description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps with their PIA VPN namespace, the JobOps container, Invidious and its companion container, the MinusPod podcast ad remover, SearXNG search, the Miniflux feed reader, the SparkyFitness tracker, the Mealie recipe book, Home Assistant, the Wallos subscription tracker, the Actual budget, Frigate cameras, the Dorian bot, the Xuxulo Call of Cthulhu table, the Forgejo Git forge and its CI runner, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the game download cache, niks3 and Garage, the binary cache and its object store. Use before touching modules/{authelia,postgresql,opencloud,radicale,immich,jellyfin,nixflix,arr,vpn-watch,jobops,invidious,minuspod,searxng,miniflux,sparkyfitness,mealie,home-assistant,wallos,actual,frigate,dorian,xuxulo,forgejo,forgejo-runner,monitoring,ntfy,lancache,niks3,garage}.nix or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, feeds, recipes, budgets, transcoding, downloads, cameras, alerts or notifications."
+description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps with their PIA VPN namespace, the JobOps container, Invidious and its companion container, the MinusPod podcast ad remover, the oPodSync podcast sync server, SearXNG search, the Miniflux feed reader, the SparkyFitness tracker, the Mealie recipe book, Home Assistant, the Wallos subscription tracker, the Actual budget, Frigate cameras, the Dorian bot, the Xuxulo Call of Cthulhu table, the Forgejo Git forge and its CI runner, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the game download cache, niks3 and Garage, the binary cache and its object store. Use before touching modules/{authelia,postgresql,opencloud,radicale,immich,jellyfin,nixflix,arr,vpn-watch,jobops,invidious,minuspod,opodsync,searxng,miniflux,sparkyfitness,mealie,home-assistant,wallos,actual,frigate,dorian,xuxulo,forgejo,forgejo-runner,monitoring,ntfy,lancache,niks3,garage}.nix or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, feeds, recipes, budgets, transcoding, downloads, cameras, alerts or notifications."
 ---
 
 # Services
@@ -19,6 +19,7 @@ and the decisions taken against.
 | [jobops.md](jobops.md) | JobOps job search tracker, in a container | `jobops.nix` |
 | [invidious.md](invidious.md) | Invidious YouTube frontend and its companion container, with the browser extensions | `invidious.nix` |
 | [minuspod.md](minuspod.md) | MinusPod podcast ad remover, in a container | `minuspod.nix` |
+| [opodsync.md](opodsync.md) | oPodSync podcast sync: follows and listening history between AntennaPod and MinusPod | `opodsync.nix` |
 | [searxng.md](searxng.md) | SearXNG metasearch, Zen's default engine and the agents' web search | `searxng.nix` |
 | [miniflux.md](miniflux.md) | Miniflux feed reader, its declared feeds and the phone apps | `miniflux.nix` |
 | [sparkyfitness.md](sparkyfitness.md) | SparkyFitness food, weight and exercise tracker, its MCP | `sparkyfitness.nix` |
@@ -40,7 +41,7 @@ The rules apps share live elsewhere: reach through the proxies in the
 datasets in [data.nix](../../../modules/hosts/bastion/data.nix), uids pinned by each module ([nix skill](../nix/SKILL.md)), backup roots in the
 [backups skill](../backups/SKILL.md), and how a unit reads a secret in the
 [operating: secrets](../operating/secrets.md). Not every app follows them: Frigate, Home Assistant, Wallos,
-Prowlarr, SABnzbd, MinusPod, Invidious and JobOps keep their own logins (JobOps as a fallback),
+Prowlarr, SABnzbd, MinusPod, oPodSync, Invidious and JobOps keep their own logins (JobOps as a fallback),
 Miniflux, Jellyfin (which Seerr signs in with) and Grafana keep a local password beside Authelia,
 SearXNG and the ntfy `alerts` topic have none, Radicale is reached with OpenCloud app tokens, Dorian serves
 nothing, OpenCloud keeps its own secrets in a generated config. Each file says where its app differs.

@@ -132,7 +132,7 @@ in
               ${wrapper} reject
               ${app} oifname "lo" ct state established,related accept
               ${app} oifname "lo" ip daddr 127.0.0.53 meta l4proto { tcp, udp } th dport 53 accept
-              ${app} oifname "lo" tcp dport ${toString claudeApiPort} accept
+              ${app} oifname "lo" tcp dport { ${toString claudeApiPort}, ${toString config.fleet.web.apps.podsync.port} } accept
               ${app} oifname "lo" reject
             }
           '';
@@ -143,6 +143,14 @@ in
         unitConfig.RequiresMountsFor = root;
         serviceConfig.ExecStartPre = [
           "+${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}"
+          "+${lib.getExe' pkgs.util-linux "setpriv"} --reuid=minuspod --regid=minuspod --clear-groups ${pkgs.writeShellScript "minuspod-encryption-key" ''
+            set -eu
+            key=${root}/.encryption_key
+            [ ! -s "$key" ] || exit 0
+            umask 077
+            ${lib.getExe' pkgs.coreutils "head"} -c 32 /dev/urandom | ${lib.getExe' pkgs.coreutils "base64"} > "$key.new"
+            ${lib.getExe' pkgs.coreutils "mv"} "$key.new" "$key"
+          ''}"
         ];
       };
       systemd.tmpfiles.settings.minuspod.${root}.d = {
