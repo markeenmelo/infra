@@ -1,6 +1,7 @@
 { config, inputs, ... }:
 let
   inherit (config.flake.modules.nixos)
+    gamemode
     operator-login
     steam
     umbriel
@@ -118,6 +119,7 @@ in
     in
     {
       imports = [
+        gamemode
         operator-login
         steam
         umbriel
@@ -197,6 +199,17 @@ in
             enable = true;
             systemd.enable = true;
             settings = {
+              idle.behavior = {
+                screen-off = {
+                  timeout = 600;
+                  action = "screen_off";
+                };
+                suspend = {
+                  timeout = 1800;
+                  action = "command";
+                  command = "${lib.getExe' pkgs.procps "pgrep"} -f 'nix-daemon --[s]tdio' >/dev/null || ${lib.getExe' config.systemd.package "systemctl"} suspend";
+                };
+              };
               wallpaper.default.path = "${../assets/wallpaper.jpg}";
               shell.session.actions = [
                 {
@@ -301,7 +314,6 @@ in
         "/var/lib/bluetooth"
         "/var/lib/NetworkManager"
       ];
-      programs.gamemode.enable = true;
       programs.brave = {
         enable = true;
         package = pkgs.brave-origin;
@@ -334,7 +346,6 @@ in
         alsa.enable = true;
         pulse.enable = true;
       };
-      powerManagement.cpuFreqGovernor = "performance";
       systemd.services.bedtime = {
         description = "Power off for the night";
         serviceConfig.ExecStart = "${config.systemd.package}/bin/systemctl poweroff";

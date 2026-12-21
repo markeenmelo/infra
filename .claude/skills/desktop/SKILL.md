@@ -209,7 +209,7 @@ One file per concern, each setting its NixOS and Home Manager halves:
 monitor) and [bitwarden.nix](../../../modules/bitwarden.nix) (the SSH agent). A host imports
 [wifi.nix](../../../modules/wifi.nix) beside the role, so a host without it holds no Wi-Fi secrets,
 and [gaming.nix](../../../modules/gaming.nix); the `kid-desktop` module (inspiron) imports only its
-`steam` module, `umbriel` and `operator-login`, which brings Rex's login server and `marcos`'s
+`steam` and `gamemode` modules, `umbriel` and `operator-login`, which brings Rex's login server and `marcos`'s
 shell onto Ian's laptop.
 
 No coding agent is installed on a workstation: Zed's agent panel serves the agents guest's agents,

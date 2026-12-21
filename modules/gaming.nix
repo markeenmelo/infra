@@ -1,7 +1,7 @@
 { config, ... }:
 let
   inherit (config.flake.modules) homeManager;
-  inherit (config.flake.modules.nixos) steam;
+  inherit (config.flake.modules.nixos) gamemode steam;
 in
 {
   flake.modules.nixos.steam =
@@ -17,7 +17,7 @@ in
       ];
     };
 
-  flake.modules.nixos.gaming =
+  flake.modules.nixos.gamemode =
     {
       config,
       lib,
@@ -29,7 +29,7 @@ in
       systemd = config.systemd.package;
     in
     {
-      imports = [ steam ];
+      services.power-profiles-daemon.enable = true;
       programs.gamemode = {
         enable = true;
         settings.custom = {
@@ -37,9 +37,16 @@ in
           end = "${systemd}/bin/systemctl --user stop gamemode-performance";
         };
       };
-      home-manager.users.marcos.imports = [ homeManager.gaming ];
-      users.users.marcos.extraGroups = [ "gamemode" ];
     };
+
+  flake.modules.nixos.gaming = {
+    imports = [
+      steam
+      gamemode
+    ];
+    home-manager.users.marcos.imports = [ homeManager.gaming ];
+    users.users.marcos.extraGroups = [ "gamemode" ];
+  };
 
   flake.modules.homeManager.gaming =
     { lib, pkgs, ... }:
