@@ -312,17 +312,10 @@ in
           limit_conn source 32;
         }
       '';
-      virtualHosts.redirect = {
-        default = true;
-        extraConfig = "access_log off;";
-        locations."/".return = "308 https://$host$request_uri";
-      };
+      virtualHosts = lib.mkForce { };
     };
     fleet.probes = lib.mapAttrs (name: _: "https://${name}.${domain}") (served declared);
     networking.hosts."127.0.0.1" = hostnames declared;
-    networking.firewall.allowedTCPPorts = [
-      80
-      443
-    ];
+    networking.firewall.allowedTCPPorts = [ 443 ];
   };
 }

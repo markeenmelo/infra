@@ -52,8 +52,8 @@ the per-host alerts (the `asleep` set in the module), since a machine that is sh
 the tailnet is normal and a games drive runs full. Every sender retries its log pushes forever, so while bastion is out
 of reach Alloy's queue fills and then stops reading the journal, which holds the backlog until the
 tailnet returns; Loki refuses pushed lines over a week old (its default ingestion window, apart
-from how long it keeps what it stored). Every Alloy, bastion's included, keeps its state under `/persist`, so it resumes
-from its journal position after a reboot instead of shipping the last 12 h again, but still skips
+from how long it keeps what it stored). Every Alloy, bastion's included, keeps its state under `/persist`, except on a host whose journal is volatile (edge), which has no earlier boot's journal to resume in and loses with a reboot the metrics it had not yet pushed; so the others resume
+from their journal position after a reboot instead of shipping the last 12 h again, but still skips
 lines older than 12 h, so a laptop rebooted after more than 12 h away loses the lines it never
 sent. `Logs silent HOST` catches a push that retries forever on a batch Loki keeps refusing, and
 on bastion a journal reader that stalled while the other hosts' lines still arrive: the log rules

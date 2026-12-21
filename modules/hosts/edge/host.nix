@@ -16,7 +16,6 @@
     module = {
       imports = with config.flake.modules.nixos; [
         server
-        operator-login
         telemetry
         unlock
         passthrough
@@ -54,7 +53,11 @@
         Storage = "volatile";
         RuntimeMaxUse = "32M";
       };
-      systemd.tmpfiles.settings.journal."/persist/var/log/journal".R = { };
+      systemd.tmpfiles.settings.stateless = {
+        "/persist/var/log/journal".R = { };
+        "/persist/var/lib/private/alloy"."R!" = { };
+        "/persist/home"."R!" = { };
+      };
       security.lockKernelModules = true;
       # shortcut: the modules edge's firewall, Tailscale, the CrowdSec bouncer and zram load at runtime, add one here and deploy with --boot then reboot when a unit fails on a module that cannot load, since the lock holds until reboot
       boot.kernelModules = [

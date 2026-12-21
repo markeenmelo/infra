@@ -9,7 +9,8 @@ description: "The public edge: the passthrough on the edge host that forwards TL
 cloud host never reads what it carries ([hosts: edge](../hosts/edge.md)).
 
 The `passthrough` role on the edge host is nginx: the stream module forwards TCP 443 to bastion
-over the tailnet with PROXY protocol, and port 80 only redirects to https; there is no HTTP/3, so
+over the tailnet with PROXY protocol. Port 80 is closed, at the border too, so the host parses no cleartext request: browsers try https first and
+every response sets HSTS, and a client that insists on `http://` gets no answer; `virtualHosts` is forced empty, since nixpkgs' default `localhost` host would otherwise listen there. There is no HTTP/3, so
 nginx needs no UDP; the edge's only other open ports are LiveKit's for Xuxulo (TCP 7881 and UDP
 50000-50099, [xuxulo.nix](../../../modules/xuxulo.nix)), which skip `countries` and the hosting
 networks and meet only the bouncer, and Tailscale's. TLS ends on bastion, so the host holds no certificate and no

@@ -10,12 +10,11 @@ deploy, which is nearly all substitution from cache.nixos.org.
 
 The provider runs the hypervisor and can read the instance's memory, so no disk encryption hides
 a running host from it. The design answer is that nothing worth reading lives here: the host
-holds its SSH host key, its tailnet node key, the initrd host key, the sops age key and the key that reads ban
-decisions, and each only reaches what the tailnet policy grants the host. `marcos` logs in too (`operator-login`, the light shell and a
-Rex server) with a password of edge's own ([login.nix](../../../modules/hosts/edge/login.nix)), so the hash here opens sudo nowhere
-else; what he types or runs in a Rex session on edge is as readable to the provider as the rest of its memory. Two ways
-lead in: SSH from `tag:admin-client` with the login key, and the Rex login server, which hands a `marcos` shell to any of the
-operator's untagged devices (the phone's PocketRex node) without that key, as on bastion; sudo still needs edge's password. What it can see of the
+holds its SSH host key, its tailnet node key, the initrd host key, the sops age key, the key that reads ban
+decisions and LiveKit's API secret, which signs room tokens for the LiveKit that runs here and nothing else, and each only reaches what the tailnet policy grants the host. Nobody logs in: the host has no `operator-login`, so no `marcos`, no password hash, no Home Manager and no Rex
+server, and the one account SSH admits is `deploy`, from `tag:admin-client`
+([operating: deploy](../operating/deploy.md)). A change is a deploy, and what the host did is read in Loki; a root shell
+there means deploying one. What it can see of the
 traffic it carries is what any network on the path sees: addresses, the server name in the TLS
 handshake, sizes and timing. The encrypted state partition protects those at rest, in
 snapshots and volume backups. Its key derivation is capped in
@@ -27,7 +26,7 @@ also stays off the hypervisor's vsock channel, where systemd would otherwise ser
 past the firewall: the server role turns that off and the host blacklists the transport. It carries
 no Perl at all: nixpkgs' perlless profile fails the build on any Perl in its closure, a layout the
 `storage-perlless` check boots. The other hosts share only its Perl-free activation, since Steam,
-the desktops' xdg-utils, sanoid and Immich's ExifTool pull Perl in. It keeps no log on disk either: the journal lives in memory and Loki on
+the desktops' xdg-utils, sanoid and Immich's ExifTool pull Perl in. It keeps no log on disk either: the journal lives in memory, and Alloy's buffer and position sit on the root subvolume, so on the encrypted volume until the next boot wipes them and never in `/persist` (host.nix removes what an earlier system left of them and of a login's home, at boot only, since a live switch would empty them under the processes still using them), and Loki on
 bastion is the record ([services: monitoring](../services/monitoring.md)), so what was not shipped before a
 reboot is lost and a failed boot is read from the provider's console history.
 

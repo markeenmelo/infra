@@ -103,7 +103,7 @@ locals {
   memory           = { for name, instance in local.instances : name => name == var.install ? max(instance.memory, local.installer_memory) : instance.memory }
   network          = "10.80.0.0/24"
   anywhere         = "0.0.0.0/0"
-  tcp_ports        = concat([80, 443, var.fleet.ports.livekit_tcp], var.fleet.unlock_ports, var.install == "" ? [] : [22])
+  tcp_ports        = concat([443, var.fleet.ports.livekit_tcp], var.fleet.unlock_ports, var.install == "" ? [] : [22])
   protocol         = { tcp = "6", udp = "17" }
 }
 

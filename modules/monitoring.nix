@@ -198,13 +198,15 @@ in
         enable = true;
         extraFlags = [ "--disable-reporting" ];
       };
-      preservation.preserveAt."/persist".directories = [
-        {
-          directory = "/var/lib/private/alloy";
-          configureParent = true;
-          parent.mode = "0700";
-        }
-      ];
+      preservation.preserveAt."/persist".directories =
+        lib.mkIf (config.services.journald.settings.Journal.Storage == "persistent")
+          [
+            {
+              directory = "/var/lib/private/alloy";
+              configureParent = true;
+              parent.mode = "0700";
+            }
+          ];
       environment.etc."alloy/config.alloy".text = lib.mkMerge [
         (
           ''
