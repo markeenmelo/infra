@@ -404,7 +404,10 @@ let
           };
           seerr = {
             inherit (config.nixflix.seerr) port;
-            localClients = [ "root" ];
+            localClients = [
+              "root"
+              config.nixflix.seerr.user
+            ];
           };
         }
       ];

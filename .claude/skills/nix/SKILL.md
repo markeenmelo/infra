@@ -61,9 +61,9 @@ Answer each before the module is done; a reviewer will ask otherwise.
   nothing in the config disables it.
 - Exposure: ports opened, on which interface, and what admits or denies traffic. A
   `fleet.web.apps` entry on `127.0.0.1` is guarded to Caddy and its `localClients`
-  ([caddy.nix](../../../modules/caddy.nix)); name every other local account that calls it there, or
-  `null` with a `shortcut:` when none can be named. Any other local port that answers without
-  authentication gets a `fleet.loopbackGuards` entry
+  ([caddy.nix](../../../modules/caddy.nix)); name every other local account that calls it there,
+  the app's own included when its unit probes itself, or `null` with a `shortcut:` when
+  none can be named. Any other local port that answers without authentication gets a `fleet.loopbackGuards` entry
   ([loopback-guards.nix](../../../modules/loopback-guards.nix)). A container on podman's bridge
   gets a second one on its bridge (`podman0` for podman's default network) for its in-container
   port, which local processes reach directly.
