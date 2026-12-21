@@ -2,6 +2,7 @@
 let
   inherit (config.fleet) hosts;
   names = import ./_game-cache-names.nix;
+  cached = lib.unique (map (lib.removePrefix "*.") names);
 in
 {
   flake.modules.nixos.lancache =
@@ -52,9 +53,10 @@ in
           }
         '';
       };
-      services.dnsmasq.settings.address = map (domain: "/${domain}/${lan.gameCache}") (
-        lib.unique (map (lib.removePrefix "*.") names)
-      );
+      services.dnsmasq.settings = {
+        address = map (domain: "/${domain}/${lan.gameCache}") cached;
+        local = map (domain: "/${domain}/") cached;
+      };
       networking.firewall.extraInputRules = ''
         ip daddr ${lan.gameCache} tcp dport { ${toString httpPort}, ${toString tlsPort} } ct original proto-dst { 80, 443 } accept
       '';

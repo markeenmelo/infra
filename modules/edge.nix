@@ -164,7 +164,9 @@ let
           respond @${name}-denied-${toString i} 404
         '') (app.denied ++ app.blocked)
         + ''
-            reverse_proxy ${app.address}:${toString app.port}
+            reverse_proxy ${app.address}:${toString app.port} {
+              stream_close_delay 5m
+            }
           }
         '';
     in
@@ -298,8 +300,8 @@ in
   config.flake.modules.nixos.passthrough = {
     services.nginx = {
       enable = true;
-      appendConfig = "worker_rlimit_nofile 8192;";
-      eventsConfig = "worker_connections 4096;";
+      appendConfig = "worker_rlimit_nofile 65536;";
+      eventsConfig = "worker_connections 32768;";
       streamConfig = ''
         limit_conn_zone $binary_remote_addr zone=source:1m;
         server {
@@ -307,7 +309,7 @@ in
           proxy_pass ${bastion}:${toString port};
           proxy_protocol on;
           proxy_connect_timeout 5s;
-          limit_conn source 64;
+          limit_conn source 32;
         }
       '';
       virtualHosts.redirect = {

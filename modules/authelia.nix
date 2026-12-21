@@ -293,6 +293,8 @@ in
             session = {
               name = "__Secure-authelia_session";
               remember_me = -1;
+              inactivity = "12h";
+              expiration = "12h";
               cookies = [
                 {
                   inherit domain;

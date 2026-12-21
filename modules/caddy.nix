@@ -155,6 +155,10 @@ in
               }) client.paths
             ) nixos.config.fleet.web.clients
           );
+          clients = lib.mapAttrsToList (_: client: {
+            ranges = client.addresses;
+            hosts = map (app: "${app}.${config.fleet.domain}") client.apps;
+          }) nixos.config.fleet.web.clients;
           published = nixos.extendModules {
             modules = [
               {
@@ -182,6 +186,8 @@ in
               | length > 0 and all' config.json > /dev/null
             ${lib.getExe nixos.pkgs.jaq} -e --argjson limits '${builtins.toJSON limits}' \
               -f ${../assets/caddy-client-paths.jq} config.json > /dev/null
+            ${lib.getExe nixos.pkgs.jaq} -e --argjson clients '${builtins.toJSON clients}' \
+              -f ${../assets/caddy-client-apps.jq} config.json > /dev/null
             ${lib.optionalString (auth != null) ''
               ${lib.getExe nixos.pkgs.jaq} -e --arg auth ${auth.address}:${toString auth.port} \
                 -f ${../assets/caddy-session.jq} config.json > /dev/null
@@ -252,7 +258,7 @@ in
         environmentFile = config.sops.templates.caddy-env.path;
         globalConfig = ''
           acme_ca https://acme-v02.api.letsencrypt.org/directory
-          grace_period 10s
+          grace_period 1m
           metrics
         '';
         extraConfig = ''

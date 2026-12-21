@@ -16,7 +16,8 @@ networks and meet only the bouncer, and Tailscale's. TLS ends on bastion, so the
 Porkbun key and keeps no access log; nginx comes from the binary cache, so the one-core host
 compiles nothing. Since bastion sheds an abusive client only after the edge already holds its
 connection open, the edge caps the connections one address may hold, and its connection ceiling
-is raised well above nginx's default so one source cannot exhaust it.
+is raised well above nginx's default so a few dozen sources cannot exhaust it with connections
+that never send a request, which bastion neither logs nor bans.
 
 The `public-proxy` role on bastion is a second Caddy listener on `fleet.publicPort`, in the LAN
 proxy's process and holding its wildcard certificate, obtained from Let's Encrypt alone through
@@ -83,8 +84,12 @@ and a week of debugging need. The `caddyfile-HOST` check validates the generated
 Caddyfile, as configured and with every app forced `public` so the unpublished routes stay tested, with the pinned Caddy, which also compiles every regex, and asserts on the adapted
 config that identity headers are stripped before any proxying route and that Authelia's session cookie
 reaches no upstream but Authelia ([caddy-session.jq](../../../assets/caddy-session.jq)), and that
-each client's path limit aborts before its app's routes ([caddy-client-paths.jq](../../../assets/caddy-client-paths.jq)), so a bad matcher, filter
-or directive order fails CI instead of the edge.
+each client's path limit aborts before its app's routes ([caddy-client-paths.jq](../../../assets/caddy-client-paths.jq)) and each client's
+allow-list aborts before any route serving an app outside it ([caddy-client-apps.jq](../../../assets/caddy-client-apps.jq)), so a bad matcher, filter
+or directive order fails CI instead of the edge. A config reload gives running requests a minute
+(`grace_period`) and keeps a proxied websocket five minutes (`stream_close_delay`), so a deploy
+does not drop every Xuxulo table and call at once. That holds for the `fleet.web.clients` guests
+too: a deploy that narrows a client's apps cuts its open websockets only after those five minutes.
 
 [crowdsec.nix](../../../modules/crowdsec.nix) bans at the edge's firewall, not in Caddy. The
 `crowdsec-engine` role on bastion tails the public listener's access log as a member of the
@@ -122,7 +127,8 @@ so LAN and tailnet clients reach the apps without crossing the WAN or the edge. 
 get there through dnsmasq on bastion's tailnet interface, which the tailnet's split DNS queries
 for the domain and which answers every name under it with bastion's tailnet address, the game cache's
 download names with the cache address ([services: lancache.md](../services/lancache.md)), and refuses
-everything else; LAN clients through the gateway's wildcard record to bastion's LAN address.
+everything else; another record type for those names gets an empty answer (`local`), since
+dnsmasq would otherwise refuse it and a client would retry; LAN clients through the gateway's wildcard record to bastion's LAN address.
 It serves 443 on the LAN and the tailnet, and the tailnet policy keeps the edge off it. It also
 listens on the arr namespace's bridge. A client in `fleet.web.clients` ([caddy.nix](../../../modules/caddy.nix)), the arr
 namespace and the two guests, reaches only the apps its entry lists: the LAN proxy aborts every other

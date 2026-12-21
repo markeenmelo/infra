@@ -5,6 +5,9 @@ redirects to. Both of bastion's proxies forward `auth.` to its port on loopback
 ([proxy skill](../proxy/SKILL.md)), and the firewall opens that port on no interface. The
 session cookie is set on the whole domain, so an app behind Caddy `forward_auth` (Xuxulo) sees the
 session; the proxies strip it before any app but the portal ([proxy skill](../proxy/SKILL.md)).
+A session lasts twelve hours, idle or not: a Xuxulo table that talks only over its websocket sends
+Authelia nothing after the upgrade, so any shorter idle limit would meet its next reconnect with a
+sign-in redirect the websocket cannot follow, as Authelia's defaults (five minutes, an hour) did.
 
 Authelia is also the OIDC provider. An app module declares its client in `fleet.oidc.clients.ID`
 (Authelia's client schema); every client gets the `people` policy (two factors, only the people

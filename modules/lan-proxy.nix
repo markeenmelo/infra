@@ -78,7 +78,9 @@ in
                   }
                   respond @${name}-blocked-${toString i} 404
                 '') app.blocked}
-                reverse_proxy ${app.address}:${toString app.port}
+                reverse_proxy ${app.address}:${toString app.port} {
+                  stream_close_delay 5m
+                }
               }
             '') config.fleet.web.apps
           ))
@@ -98,6 +100,7 @@ in
           no-resolv = true;
           no-hosts = true;
           address = [ "/${domain}/${tailnet}" ];
+          local = [ "/${domain}/" ];
         };
       };
       networking.nftables.tables.lan-proxy-edge = {
