@@ -340,7 +340,7 @@
             thickness = lib.mkDefault 32;
             font_family = mono;
             font_weight = 600;
-            background_opacity = 1.0;
+            background_opacity = 0.78;
             radius = 0;
             capsule_radius = 0;
             shadow = false;
@@ -353,24 +353,31 @@
             start = [
               "launcher"
               "workspaces"
+              "gap"
               "agenda"
               "media"
             ];
             center = [ "clock" ];
             end = [
-              "weather"
-              "tray"
               "privacy"
+              "tray"
+              "gap"
               "tailnet"
+              "network"
               "bluetooth"
               "volume"
-              "network"
+              "gap"
               "sysmon"
               "battery"
+              "weather"
               "notifications"
             ];
           };
           widget = {
+            gap = {
+              type = "spacer";
+              length = 12;
+            };
             clock.format = "{:%A %H:%M}";
             workspaces = {
               style = "minimal";
@@ -461,6 +468,41 @@
               }
             ) config.programs.umbriel.settings.output;
           };
+          desktop_widgets = {
+            enabled = true;
+            widget = lib.concatMapAttrs (
+              output: _:
+              let
+                tile = type: cx: cy: box_width: box_height: settings: {
+                  inherit
+                    type
+                    output
+                    cx
+                    cy
+                    box_width
+                    box_height
+                    ;
+                  settings = lib.mkMerge [
+                    {
+                      background_opacity = 0.78;
+                      background_radius = 0.0;
+                    }
+                    settings
+                  ];
+                };
+              in
+              {
+                "weather-${output}" = tile "weather" 110.0 121.0 200.0 158.0 { show_forecast = true; };
+                "cpu-${output}" = tile "sysmon" 320.0 121.0 200.0 158.0 {
+                  stat = "cpu_usage";
+                  stat2 = "cpu_temp";
+                };
+                "memory-${output}" = tile "sysmon" 530.0 121.0 200.0 158.0 { stat = "ram_pct"; };
+                "calendar-${output}" = tile "calendar" 320.0 415.0 620.0 410.0 { };
+                "media-${output}" = tile "media_player" 320.0 700.0 620.0 140.0 { hide_when_no_media = true; };
+              }
+            ) config.programs.umbriel.settings.output;
+          };
           nightlight = {
             enabled = true;
             temperature_night = 3400;
@@ -497,14 +539,14 @@
       systemd.user.services.noctalia.Unit.X-RestartIfChanged = false;
       programs.noctalia.settings = {
         notification = {
-          background_opacity = 0.92;
+          background_opacity = 0.85;
           border_color = "primary";
           border_width = 2;
           colorize_icons = true;
           offset_x = 10;
           offset_y = 10;
         };
-        osd.background_opacity = 0.92;
+        osd.background_opacity = 0.85;
         wallpaper = {
           default.path = "${../assets/wallpaper.jpg}";
           favorite = map (

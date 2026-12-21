@@ -53,8 +53,8 @@
       translucent = [
         "^dev\\.noctalia\\.luciole$"
         "^dev\\.hackr\\.rexia$"
-        "^com\\.mitchellh\\.ghostty$"
       ];
+      terminal = "^com\\.mitchellh\\.ghostty$";
     in
     {
       imports = [ inputs.umbriel.homeModules.default ];
@@ -106,6 +106,7 @@
                 duration_ms = 180;
               };
               workspaces.enabled = false;
+              dim_unfocused.dim = 0.1;
             };
             general.show_cheatsheet = false;
             appearance.corner_radius = 0;
@@ -125,20 +126,42 @@
               ];
               gap = 10;
             };
+            layer_rule = [
+              {
+                match.namespace = "^noctalia-desktop-widget-calendar-";
+                block_capture = true;
+              }
+            ];
             window_rule = [
               {
+                match.is_only_window = true;
+                border_width = 0;
+              }
+              {
+                match.app_id = translucent ++ [ terminal ];
+                blur_client_requests = false;
+              }
+              {
                 match.app_id = translucent;
-                opacity = 0.96;
+                opacity = 0.78;
               }
               {
                 match = {
                   app_id = translucent;
                   is_focused = true;
                 };
-                opacity = 0.985;
+                opacity = 0.85;
+              }
+              {
+                match = {
+                  app_id = terminal;
+                  is_focused = false;
+                };
+                opacity = 0.92;
               }
               {
                 match.app_id = "^[Bb]itwarden$";
+                block_capture = true;
                 default_floating = true;
                 default_floating_size_px = {
                   width = 1100;
@@ -150,6 +173,7 @@
                   app_id = "^zen";
                   title = "^Extension: \\(Bitwarden";
                 };
+                block_capture = true;
                 default_floating = true;
                 default_floating_size_px = {
                   width = 420;

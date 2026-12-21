@@ -95,12 +95,15 @@ names the machine it is on.
 
 ## Rules
 
-- Surfaces: app windows and the bar are solid; the border color marks focus. Terminals, the file
-  manager, notifications and Noctalia's panels are slightly translucent and blurred
-  ([umbriel.nix](../../../modules/umbriel.nix), [noctalia.nix](../../../modules/noctalia.nix)). Floating
+- Surfaces: app windows are solid; the border color marks focus. Terminals, the file manager,
+  the bar, notifications and Noctalia's panels are translucent and blurred, more so unfocused
+  ([umbriel.nix](../../../modules/umbriel.nix), [noctalia.nix](../../../modules/noctalia.nix)). A
+  window rule's opacity fades the text too, so a focused Ghostty makes only its background translucent
+  ([ghostty.nix](../../../modules/ghostty.nix)); unfocused, a light rule fades its text a little as well. Floating
   windows and Noctalia's popups and panels cast the stock drop shadow.
 - Floating: only Bitwarden, its Zen extension's popped-out window and Zen's picture-in-picture
-  float; every other window tiles ([umbriel.nix](../../../modules/umbriel.nix)). Sizes are pixels,
+  float; every other window tiles ([umbriel.nix](../../../modules/umbriel.nix)). Both Bitwarden
+  windows stay out of screenshots and screen sharing. Sizes are pixels,
   not fractions, because the outputs run from 1920 to 5120 wide.
 - Quick terminal: `Mod + Shift + Return` toggles Umbriel's `terminal` scratchpad, a Ghostty on its
   own Zellij session `scratchpad` ([umbriel.nix](../../../modules/umbriel.nix)). Naming it drops
@@ -113,21 +116,29 @@ names the machine it is on.
 - Spacing: 10 px between windows and to the screen edge (the bar's edge counts as the screen's).
 - Column widths: `Mod + Alt + 2/3/4` sets a half, third or quarter, so a quarter, half and quarter
   fit across the Odyssey.
-- Borders: 2 px, the palette's primary on the focused window and its surface variant on the others.
+- Borders: 2 px, the palette's primary on the focused window and its surface variant on the others,
+  which are also dimmed slightly. A window alone on its workspace has none.
 - Rounding: none (Noctalia's `corner_radius_scale = 0`). Only the lock screen's password field keeps
   Noctalia's `input_radius`, which the scale does not reach.
-- Bar: top, flush with the screen edges, square. On the Odyssey, an OLED, it hides until the
+- Bar: top, flush with the screen edges, square, translucent and blurred. On the Odyssey, an OLED, it hides until the
   pointer reaches the top edge and then overlays the windows instead of reserving a strip, so no
   strip stays lit all day ([odyssey.nix](../../../modules/odyssey.nix)). Status items are text or
   one monochrome Nerd Font glyph, no colored icons, no graphs; a third-party item that colors its
   text for no state is patched to the text color.
 - Brightness on the Odyssey: its desktop runs in HDR, where SDR windows take Umbriel's SDR white;
   [odyssey.nix](../../../modules/odyssey.nix) sets it below Umbriel's default to slow panel wear.
-- Grouping: none. An item shows only while it carries news; a steady "all fine" state stays in its
+- Grouping: a small gap between groups of related items, no capsules. An item shows only while it carries news; a steady "all fine" state stays in its
   tooltip; only the CPU load always shows, as Omarchy's monitor does.
 - Bar items: [noctalia.nix](../../../modules/noctalia.nix) sets them and their order, with the
   [agenda](../../../assets/noctalia-plugins/agenda/widget.luau) plugin. An item that holds more opens
   a `base01` popup next to it on click.
+- Desktop widgets: Noctalia's own, never a plugin's: weather, CPU, memory, calendar and a player that
+  shows only while there is media ([noctalia.nix](../../../modules/noctalia.nix)). One block in the
+  top left of every declared output, placed in pixels from that corner so it needs no output size,
+  on the same 10 px spacing as windows; graphs belong here, not in the bar.
+  The calendar stays out of screenshots and screen sharing ([umbriel.nix](../../../modules/umbriel.nix)).
+  They show on the Odyssey too, a deliberate exception to keeping static pixels off its OLED: windows
+  usually cover them.
 - Notifications: top right, `base01` background, a 2 px `base0D` border, or `base08` for critical
   ones.
 - Icons: Nerd Font glyphs in the text color; color only where it carries state.
