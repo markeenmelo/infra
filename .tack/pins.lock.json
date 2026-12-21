@@ -80,12 +80,12 @@
     "type": "github",
     "owner": "crowdsecurity",
     "repo": "hub",
-    "rev": "a195c6af145008f876c145a004424a8e0b56a138",
-    "narHash": "sha256-jKQ/pA3hNeTZkxs9s8ALLeJ1eZy3RD8PDV7dTCzgASg=",
-    "lastModified": 1797852305,
+    "rev": "0692f96c2ff678a4b7ec748da681513658118fff",
+    "narHash": "sha256-+nYddIrFlDBMQbFfB5A8aVuSscsELAVBLbsQRR/2gfQ=",
+    "lastModified": 1797876304,
     "archive": {
-      "hash": "sha256-oF+5H6LFo7W+FmZDDYu/42lqZ3mcoZEcdIhUlf2cFDw=",
-      "outHash": "sha256-OVBJ/pnTxDSG/IflPGUvhTUa8floMqt0KBxEC4quyJ8="
+      "hash": "sha256-vWChuEEgAAF2QgVthtyrUHZ5rFIgnLT2cdysexGvN+s=",
+      "outHash": "sha256-R+Yi3HiYvZfo6TMfyg2yVzXKP3nW5fUh1UpzUGMS2fk="
     },
     "public": true
   },
@@ -196,9 +196,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "db230aed6d41b1bd3e48133980a7b491474c0bee",
-    "narHash": "sha256-+OAJog9ySGndJ/XK6qy9nUyU6TJatUTQchpQKmdeyRY=",
-    "lastModified": 1797853271,
+    "rev": "d02acbd7034a7ee0ef091ba471968e53535ae990",
+    "narHash": "sha256-LnyjsUyHYCU16bMBxHrGdmq1Mbj6ESMA+lEenh5EZws=",
+    "lastModified": 1797886811,
     "public": true
   },
   "hermes-baikal": {
