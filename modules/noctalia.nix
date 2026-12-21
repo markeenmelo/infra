@@ -1,5 +1,61 @@
 { inputs, ... }:
 {
+  perSystem =
+    { pkgs, ... }:
+    {
+      checks.noctalia-clear-favorites =
+        pkgs.runCommand "noctalia-clear-favorites" { nativeBuildInputs = [ pkgs.python3 ]; }
+          ''
+            clear() { python3 -I ${../assets/noctalia-clear-favorites.py} "$1"; }
+            cat > mixed.toml <<'EOF'
+            [theme]
+            mode = "dark"
+
+            [wallpaper]
+            last_path = "/w/nord/a.png"
+
+            [[wallpaper.favorite]]
+            path = "/w/nord/a.png"
+            palette_source = "builtin"
+            builtin_palette = "Nord"
+
+            [wallpaper.default]
+            path = "/d.jpg"
+
+            [[wallpaper.favorite]]
+            path = "/w/ayu/b.png"
+            palette_source = "builtin"
+            builtin_palette = "Ayu"
+            EOF
+            printf '[theme]\nmode = "dark"\n\n[wallpaper]\nlast_path = "/w/nord/a.png"\n\n[wallpaper.default]\npath = "/d.jpg"\n\n' > mixed.want
+            clear mixed.toml
+            diff mixed.want mixed.toml
+            clear mixed.toml
+            diff mixed.want mixed.toml
+
+            printf '[theme]\nmode = "dark"\n\n[[wallpaper.favorite]]\npath = "/a"\n' > only.toml
+            clear only.toml
+            printf '[theme]\nmode = "dark"\n\n' | diff - only.toml
+
+            printf '[wallpaper]\n\n[[wallpaper.favorite]]\npath = "/a"\n' > header.toml
+            clear header.toml
+            printf '[wallpaper]\n\n' | diff - header.toml
+
+            printf '[theme]\nmode = "dark"\n' > none.toml
+            cp none.toml none.want
+            clear none.toml
+            cmp none.want none.toml
+
+            for refused in '[wallpaper]\nfavorite = [ { path = "/a" } ]\n' '[[wallpaper.favorite]] # starred\npath = "/a"\n'; do
+              printf "$refused" > refused.toml
+              cp refused.toml refused.want
+              if clear refused.toml; then exit 1; fi
+              cmp refused.want refused.toml
+            done
+            touch $out
+          '';
+    };
+
   flake.modules.nixos.desktop =
     {
       config,
@@ -463,6 +519,14 @@
           transition_duration = 500;
         };
       };
+      home.activation.noctaliaFavorites = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        settings="${config.xdg.stateHome}/noctalia/settings.toml"
+        if [[ -v DRY_RUN ]]; then
+          echo "Would drop the favourites saved in $settings"
+        elif [[ -f $settings ]]; then
+          (umask 077; ${lib.getExe pkgs.python3} -I ${../assets/noctalia-clear-favorites.py} "$settings") || true
+        fi
+      '';
       xdg.dataFile.wallpapers.source = pkgs.runCommand "wallpapers" { } (
         lib.concatMapStrings (wallpaper: ''
           install -Dm444 ${lib.escapeShellArg "${wallpaper.image}"} "$out"/${lib.escapeShellArg wallpaper.name}

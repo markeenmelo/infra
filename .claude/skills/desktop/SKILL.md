@@ -174,7 +174,8 @@ Glyph icons come from the Nerd Font, never from a second icon font.
   but the host that builds the desktop downloads both whole repos once. Everforest is the community
   palette read from the `noctalia-palettes` pin as a custom palette, so Noctalia downloads nothing
   unpinned. Starring a tile in the panel writes the whole favourite list to `settings.toml`, which
-  then replaces the declared one.
+  then replaces the declared one, so each Home Manager activation drops that saved list and a star
+  lasts only until the next deploy.
 
 ## Toolkits and sound
 
