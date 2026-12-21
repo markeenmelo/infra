@@ -113,10 +113,116 @@
             ${lib.getExe pkgs.python3} ${../assets/papirus-folders.py} ${pkgs.papirus-icon-theme}/share/icons
           '';
       iconFile = "${config.xdg.cacheHome}/noctalia/icon-theme";
+      r4chl = inputs.r4chl-wallpapers;
+      vyrx = inputs.vyrx-wallpapers;
+      fallback = [ ../assets/wallpaper.jpg ];
+      palettes = {
+        ayu = {
+          preset.builtin_palette = "Ayu";
+          images = map (file: "${vyrx}/others/${file}") [
+            "astronaut.png"
+            "car_on_mars.jpg"
+            "a_landscape_of_mountains_and_a_sunset.png"
+          ];
+        };
+        catppuccin = {
+          preset.builtin_palette = "Catppuccin";
+          images = map (file: "${r4chl}/Catppuccin/${file}") [
+            "Green_Energy.jpg"
+            "JapaneseStreetView.jpg"
+            "diliara-garifullina-AUVRWz03b2Q-unsplash.jpg"
+            "freezydreamin-quS7YOKdiXA-unsplash.jpg"
+            "jake-nebov-oTPtkma3bjw-unsplash.jpg"
+            "piotr-chrobot-6oUsyeYXgTg-unsplash.jpg"
+            "sunset_yosemite_valley_oleg_chursin.jpg"
+            "tree_in_water_anaka_otago_ken_cheung.jpg"
+          ];
+        };
+        dracula = {
+          preset.builtin_palette = "Dracula";
+          images = fallback;
+        };
+        eldritch = {
+          preset.builtin_palette = "Eldritch";
+          images = fallback;
+        };
+        everforest = {
+          preset.custom_palette = "Everforest";
+          images = map (file: "${r4chl}/Everforest/${file}") [
+            "andre-benz-qi2hmCwlhcE-unsplash.jpg"
+            "dan-otis-OYFHT4X5isg-unsplash.jpg"
+            "florian-olivo-61R7g-mXxiM-unsplash.jpg"
+            "florian-olivo-Xdtsflkdi0M-unsplash.jpg"
+            "wallhaven-1j7d2w.jpg"
+          ];
+        };
+        gruvbox = {
+          preset.builtin_palette = "Gruvbox";
+          images = map (file: "${vyrx}/gruvbox/${file}") [
+            "a_bicycle_leaning_against_a_wall.jpg"
+            "b-820.jpg"
+            "dense-forest.jpg"
+            "palms.png"
+            "wallhaven_wypo96.jpg"
+          ];
+        };
+        kanagawa = {
+          preset.builtin_palette = "Kanagawa";
+          images = map (file: "${r4chl}/Gruvbox (& Kanagawa)/${file}") [
+            "darran-shen-XGWZTHwff08-unsplash.jpg"
+            "george-dagerotip-uAbzbIphr4s-unsplash.jpg"
+            "laro-agustina-6EejVqsD2VI-unsplash.jpg"
+            "leif-niemczik-Gp8R_D5klig-unsplash.jpg"
+            "pexels-evgeny-tchebotarev-2187605.jpg"
+            "tianshu-liu-SBK40fdKbAg-unsplash.jpg"
+            "yuya-yoshioka-0IvwihAQy5s-unsplash.jpg"
+          ];
+        };
+        noctalia = {
+          preset.builtin_palette = "Noctalia";
+          images = fallback;
+        };
+        nord = {
+          preset.builtin_palette = "Nord";
+          images = map (file: "${vyrx}/nord/${file}") [
+            "a_blue_and_grey_background.png"
+            "a_blue_and_white_dots.png"
+            "a_blue_sky_over_a_mountain_range.png"
+            "a_group_of_people_standing_at_a_bar.png"
+            "a_group_of_pink_flowers.png"
+            "a_red_sports_car_parked_in_a_garage.png"
+          ];
+        };
+        rose-pine = {
+          preset.builtin_palette = "Rosé Pine";
+          images = fallback;
+        };
+        tokyo-night = {
+          preset.builtin_palette = "Tokyo-Night";
+          images = map (file: "${r4chl}/Tokyo Night/${file}") [
+            "alex-knight-5-GNa303REg-unsplash.jpg"
+            "freeman-zhou-plX7xeNb3Yo-unsplash.jpg"
+            "ian-valerio-pPlJrcLvPvw-unsplash.jpg"
+            "kevin-laminto-7PqRZK6rbaE-unsplash.jpg"
+            "sora-sagano-FAFPHHh8lnc-unsplash.jpg"
+          ];
+        };
+      };
+      wallpapers = lib.concatLists (
+        lib.mapAttrsToList (
+          slug: palette:
+          map (image: {
+            inherit image;
+            inherit (palette) preset;
+            name = "${slug}/${baseNameOf image}";
+          }) palette.images
+        ) palettes
+      );
       mono = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
     in
     {
       programs.noctalia = {
+        customPalettes.Everforest = lib.importJSON "${inputs.noctalia-palettes}/Everforest/Everforest.json";
         enable = true;
         systemd.enable = true;
         settings = {
@@ -327,10 +433,23 @@
         osd.background_opacity = 0.92;
         wallpaper = {
           default.path = "${../assets/wallpaper.jpg}";
+          favorite = map (
+            wallpaper:
+            lib.mkMerge [
+              { path = "${config.xdg.dataHome}/wallpapers/${wallpaper.name}"; }
+              wallpaper.preset
+              { palette_source = if wallpaper.preset ? builtin_palette then "builtin" else "custom"; }
+            ]
+          ) wallpapers;
           transition = [ "fade" ];
           transition_duration = 500;
         };
       };
+      xdg.dataFile.wallpapers.source = pkgs.runCommand "wallpapers" { } (
+        lib.concatMapStrings (wallpaper: ''
+          install -Dm444 ${lib.escapeShellArg "${wallpaper.image}"} "$out"/${lib.escapeShellArg wallpaper.name}
+        '') wallpapers
+      );
       home.packages = [
         pkgs.papirus-icon-theme
         folders

@@ -167,7 +167,14 @@ Glyph icons come from the Nerd Font, never from a second icon font.
   bar and status glyphs stay Nerd Font.
 - Wallpaper: [wallpaper.jpg](../../../assets/wallpaper.jpg) is the greeter and desktop default
   ([noctalia.nix](../../../modules/noctalia.nix)); one picked in the wallpaper panel stays until the
-  next pick.
+  next pick. The favourites carry one palette each, so picking one switches the palette with it.
+  They come from the frozen `wallpapers` tack group (r4chl and vyrx-dev repos), only images at least
+  5120 px wide so the Odyssey never upscales; a palette with none reuses wallpaper.jpg under its own
+  name, since favourites match by path. Only the chosen files enter the closure, but the host that
+  builds the desktop downloads both whole repos once. Everforest is the community palette
+  read from the `noctalia-palettes` pin as a custom palette, so Noctalia downloads nothing unpinned.
+  Starring a tile in the panel writes the whole favourite list to `settings.toml`, which then
+  replaces the declared one.
 
 ## Toolkits and sound
 

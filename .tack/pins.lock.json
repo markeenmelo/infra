@@ -26,6 +26,7 @@
     "nix-minecraft": "github:Infinidoge/nix-minecraft",
     "nixflix": "github:kiriwalawren/nixflix",
     "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "noctalia-palettes": "github:noctalia-dev/community-palettes",
     "noctalia-plugins": "github:noctalia-dev/community-plugins",
     "noctalia-templates": "github:noctalia-dev/community-templates",
     "nvf": "github:NotAShelf/nvf",
@@ -33,6 +34,7 @@
     "paseo-kit": "github:a31521424/paseo-kit",
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
+    "r4chl-wallpapers": "github:r4chl/Wallpapers",
     "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
     "rexia": "github:hackrdotsh/rexia",
     "sops-nix": "github:Mic92/sops-nix",
@@ -40,6 +42,7 @@
     "spicetify-nix": "github:Gerg-L/spicetify-nix",
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel",
+    "vyrx-wallpapers": "github:vyrx-dev/Wallpapers",
     "xuxulo": "git+https://git.marcosmelo.dev/marcos/xuxulo.git?ref=master",
     "zen-browser": "github:0xc000022070/zen-browser-flake",
     "zen-theme-store": "github:zen-browser/theme-store"
@@ -321,6 +324,19 @@
     "lastModified": 1797460341,
     "public": true
   },
+  "noctalia-palettes": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "community-palettes",
+    "rev": "e67cef010ca25723e4b810c83aabaa50ade2682d",
+    "narHash": "sha256-TCFNx2ZPHcIfy9RmudcXiSA4+faOmEkFg6IyUBV52dw=",
+    "lastModified": 1797210108,
+    "archive": {
+      "hash": "sha256-oneZmSSjGN95jnLsCtz+a/InlwUQnihcTYAftUbaIUo=",
+      "outHash": "sha256-gOqbc7j4vmk7c2YWjpwjKn0LPgSY0Bs6IV/ua4GFCJo="
+    },
+    "public": true
+  },
   "noctalia-plugins": {
     "type": "github",
     "owner": "noctalia-dev",
@@ -410,6 +426,19 @@
     "lastModified": 1792953443,
     "public": true
   },
+  "r4chl-wallpapers": {
+    "type": "github",
+    "owner": "r4chl",
+    "repo": "Wallpapers",
+    "rev": "ea8be87c6fb8b7e29376f08483cd8ab3f453dfc2",
+    "narHash": "sha256-Nl5A38p+wP5l+TgLx/IqJ878wwNYsy6ZvxyGOFuc0nQ=",
+    "lastModified": 1709423037,
+    "archive": {
+      "hash": "sha256-CuBN+84Sb5xbuBdk+aoPrDDMXDx4v+t3EH3g8k2A5RY=",
+      "outHash": "sha256-hfmomqcig4J2iZ28uJZFGBYTzc71BHUSnJvHEggIkEU="
+    },
+    "public": true
+  },
   "rex": {
     "type": "tarball",
     "url": "https://pkgs.superlogical.com/rex/nix/stable/1.0.1.tar.gz",
@@ -485,6 +514,19 @@
     "public": true,
     "tag": "v1.1.0",
     "version": "1.1.0"
+  },
+  "vyrx-wallpapers": {
+    "type": "github",
+    "owner": "vyrx-dev",
+    "repo": "Wallpapers",
+    "rev": "53e29b35fc242370e13f7dc1413ac8f5054e391e",
+    "narHash": "sha256-lSnoZ6iSmEJN9E7TiX7K5r//YoLZyTGbGGcWFRvdtAM=",
+    "lastModified": 1784322204,
+    "archive": {
+      "hash": "sha256-W+Lfeh72OqifmM2zvdbLZ47hMdYbGIzJ7DTF0AjTlNo=",
+      "outHash": "sha256-1PFRRA1unCnxlP96smRqAqWTgVVupPwOG5RJSZvi6GM="
+    },
+    "public": true
   },
   "xuxulo": {
     "type": "git",

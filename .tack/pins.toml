@@ -103,6 +103,11 @@ type = "fetch"
 url = "github:noctalia-dev/community-templates"
 type = "fetch"
 
+# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
+[inputs.noctalia-palettes]
+url = "github:noctalia-dev/community-palettes"
+type = "fetch"
+
 [inputs.helium]
 url = "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage"
 type = "fixed"
@@ -209,3 +214,15 @@ tags_from = "https://grafana.com/api/dashboards/22604"
 url = "github:crowdsecurity/hub"
 type = "fetch"
 fetch_mode = "build"
+
+[groups.wallpapers]
+type = "fetch"
+fetch_mode = "build"
+
+[inputs.wallpapers.r4chl-wallpapers]
+url = "github:r4chl/Wallpapers"
+frozen = "ea8be87c6fb8b7e29376f08483cd8ab3f453dfc2"
+
+[inputs.wallpapers.vyrx-wallpapers]
+url = "github:vyrx-dev/Wallpapers"
+frozen = "53e29b35fc242370e13f7dc1413ac8f5054e391e"

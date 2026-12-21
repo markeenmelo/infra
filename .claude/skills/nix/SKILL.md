@@ -139,11 +139,13 @@ inputs it never uses in `omit_inputs`.
   `pins.lock.json`. Only what a pin cannot lock is left to nix-update: a build with its own
   dependency hash (Caddy with its plugins). Nothing moves the PyPI py-cord in `pkgs/dorian.nix` or
   the Minecraft pack, mod, game and loader versions in kid-desktop.nix; each says so with a `shortcut:`. A pin the fleet reads only from `pins.lock.json` (a
-  commit or version), never as a tree, takes `fetch_mode = "build"`, so neither evaluation nor
-  CI's `pinSources` step downloads it (`crowdsec-hub`).
+  commit or version), never as a tree, or a large tree read only at build time, takes `fetch_mode = "build"`, so
+  neither evaluation nor CI's `pinSources` step downloads it (`crowdsec-hub`, the `wallpapers`
+  group).
 - Movement: a pin with a `tag` template follows upstream's newest matching release tag, any other
   its branch head; a pin whose upstream has no usable tags carries a `shortcut:` above its table.
-  `frozen` or a `?rev=` in the URL holds a pin. The Paseo, Luciole and Umbriel pins are frozen, and
+  `frozen` or a `?rev=` in the URL holds a pin. The `wallpapers` group is frozen so a favourite's file never
+  vanishes; `nix run .#tack -- update wallpapers` moves it once the list is checked. The Paseo, Luciole and Umbriel pins are frozen, and
   each module asserts its pin's minor release matches nixpkgs' package's (agents.nix, desktop.nix,
   umbriel.nix): once nixpkgs ships a new minor, `nix run .#tack -- update NAME` moves that pin to
   upstream's newest tag, which must be that minor.
