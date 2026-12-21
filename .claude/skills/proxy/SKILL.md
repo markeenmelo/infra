@@ -103,7 +103,7 @@ address, so bastion's firewall rule admitting only the edge over `tailscale0` is
 of that API (machine registration included) from anyone else;
 `crowdsec-bouncer` on the edge pulls them and drops banned addresses in nftables, the firewall
 backend of every host ([caddy.nix](../../../modules/caddy.nix)), before they cross the tailnet.
-A reload of nftables recreates the bouncer's tables empty, so it also restarts the bouncer, which
+The bouncer's `systemd.tmpfiles.settings` entry is forced empty: nixpkgs' module makes a registration directory owned by the engine's user, which the edge does not have. A reload of nftables recreates the bouncer's tables empty, so it also restarts the bouncer, which
 pulls every active decision again.
 Bastion runs no bouncer of its own, since every public connection reaches it from the edge's
 address. The hub's `whitelists` parser keeps loopback and private sources out of every scenario:

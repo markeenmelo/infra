@@ -183,6 +183,8 @@ in
           retry_initial_connect = true;
         };
       };
+      # shortcut: nixpkgs makes the registration directory for the crowdsec user even with registerBouncer off, and no engine here means no such user, so tmpfiles fails on the line at every boot; drop this once the module makes it only when registering
+      systemd.tmpfiles.settings."10-crowdsec-firewall-bouncer" = lib.mkForce { };
       systemd.services.crowdsec-firewall-bouncer.serviceConfig = {
         Restart = "on-failure";
         RestartSec = 30;

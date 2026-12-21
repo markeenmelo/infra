@@ -33,7 +33,7 @@ alone.
 
 A host that imports `telemetry` runs Alloy, which scrapes its node metrics and every
 `fleet.scrapeTargets` endpoint, probes every `fleet.probes` URL (the
-public hostnames, none while no app is `public`, which the edge resolves to loopback so its own probes skip the country
+public hostnames but those behind `forwardAuth`, where Authelia answers a probe 401 before the app is reached, a path the `auth` probe already covers; none while no app is `public`, which the edge resolves to loopback so its own probes skip the country
 rule and CrowdSec; they test the passthrough, the tunnel, bastion's public listener and the apps, not reachability from outside), and
 ships the journal, with the value of any URL parameter whose name ends in a credential word, after
 `?`, `&`, `#` or `;`, replaced by `<redacted>` (the Bitwarden desktop app logs its vault token in its

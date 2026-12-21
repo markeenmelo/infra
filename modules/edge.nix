@@ -314,7 +314,9 @@ in
       '';
       virtualHosts = lib.mkForce { };
     };
-    fleet.probes = lib.mapAttrs (name: _: "https://${name}.${domain}") (served declared);
+    fleet.probes = lib.mapAttrs (name: _: "https://${name}.${domain}") (
+      lib.filterAttrs (_: app: !app.forwardAuth) (served declared)
+    );
     networking.hosts."127.0.0.1" = hostnames declared;
     networking.firewall.allowedTCPPorts = [ 443 ];
   };
