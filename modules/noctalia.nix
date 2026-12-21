@@ -115,7 +115,6 @@
       iconFile = "${config.xdg.cacheHome}/noctalia/icon-theme";
       r4chl = inputs.r4chl-wallpapers;
       vyrx = inputs.vyrx-wallpapers;
-      fallback = [ ../assets/wallpaper.jpg ];
       palettes = {
         ayu = {
           preset.builtin_palette = "Ayu";
@@ -123,6 +122,8 @@
             "astronaut.png"
             "car_on_mars.jpg"
             "a_landscape_of_mountains_and_a_sunset.png"
+            "akane.jpg"
+            "sunset-illustration.jpg"
           ];
         };
         catppuccin = {
@@ -140,11 +141,20 @@
         };
         dracula = {
           preset.builtin_palette = "Dracula";
-          images = fallback;
+          images = map (file: "${vyrx}/others/${file}") [
+            "landscape2.jpg"
+            "lakeside_sunset.png"
+            "mountain_dragon_pink.jpg"
+            "rebellious_tower.png"
+          ];
         };
         eldritch = {
           preset.builtin_palette = "Eldritch";
-          images = fallback;
+          images = map (file: "${vyrx}/others/${file}") [
+            "Space-Nebula.png"
+            "colorful-planets.jpg"
+            "nord-street.png"
+          ];
         };
         everforest = {
           preset.custom_palette = "Everforest";
@@ -180,7 +190,11 @@
         };
         noctalia = {
           preset.builtin_palette = "Noctalia";
-          images = fallback;
+          images = map (file: "${vyrx}/others/${file}") [
+            "aamis.jpg"
+            "patterns.jpg"
+            "spaceship-start.jpg"
+          ];
         };
         nord = {
           preset.builtin_palette = "Nord";
@@ -195,7 +209,11 @@
         };
         rose-pine = {
           preset.builtin_palette = "Rosé Pine";
-          images = fallback;
+          images = map (file: "${vyrx}/others/${file}") [
+            "afternoon.jpg"
+            "pastel-car.png"
+            "pastel-city.png"
+          ];
         };
         tokyo-night = {
           preset.builtin_palette = "Tokyo-Night";
