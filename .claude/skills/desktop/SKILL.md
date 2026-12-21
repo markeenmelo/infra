@@ -106,7 +106,8 @@ names the machine it is on.
   ([ghostty.nix](../../../modules/ghostty.nix)); unfocused, a light rule fades its text a little as well. Floating
   windows and Noctalia's popups and panels cast the stock drop shadow.
 - Floating: only Bitwarden, its Zen extension's popped-out window and Zen's picture-in-picture
-  float; every other window tiles ([umbriel.nix](../../../modules/umbriel.nix)). Both Bitwarden
+  float; every other window tiles ([umbriel.nix](../../../modules/umbriel.nix)). Picture-in-picture
+  opens without taking focus from Zen. Both Bitwarden
   windows stay out of screenshots and screen sharing. Sizes are pixels,
   not fractions, because the outputs run from 1920 to 5120 wide.
 - Quick terminal: `Mod + Shift + Return` toggles Umbriel's `terminal` scratchpad, a Ghostty on its

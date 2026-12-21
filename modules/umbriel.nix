@@ -44,6 +44,7 @@
       config,
       lib,
       osConfig,
+      pkgs,
       ...
     }:
     let
@@ -186,6 +187,7 @@
                   title = "^Picture-in-Picture$";
                 };
                 default_pinned = true;
+                default_focused = false;
                 default_floating_size_px = {
                   width = 640;
                   height = 360;
@@ -219,13 +221,10 @@
                 action = "scratchpad-toggle terminal";
                 repeat = false;
               };
-              "Mod+Return" = {
-                action = spawn config.programs.ghostty.package;
-                repeat = false;
-              };
               "Mod+Alt+2" = "window-set-primary-extent 0.5";
               "Mod+Alt+3" = "window-set-primary-extent 0.333";
               "Mod+Alt+4" = "window-set-primary-extent 0.25";
+              "Mod+A" = spawn pkgs.paseo-desktop;
               "Mod+B" = spawn config.programs.zen-browser.package;
               "Mod+E" = spawn config.programs.luciole.package;
               "Mod+Escape" = noctalia "panel-toggle session";
