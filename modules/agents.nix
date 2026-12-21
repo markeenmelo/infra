@@ -38,7 +38,6 @@ let
   tokenVariables = lib.mergeAttrsList [
     sharedKeys
     {
-      # tack takes its GitHub token from GITHUB_TOKEN
       github-token = [
         sharedKeys.github-token
         "GITHUB_TOKEN"

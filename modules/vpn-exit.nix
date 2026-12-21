@@ -1,7 +1,6 @@
 { config, ... }:
 let
   inherit (config.flake.modules.nixos) vpn-watch;
-  # subnet is the third octet of each tunnel's namespace subnet; region is the PIA region id
   countries = {
     ca = {
       subnet = 1;

@@ -61,7 +61,6 @@ locals {
   domain    = var.fleet.domain
   bastion   = var.fleet.hosts.bastion
   telemetry = { for host, ports in var.fleet.telemetry : host => values(ports) if ports != null }
-  # grafite is an admin device outside the fleet
   hosts = merge({
     grafite = "100.91.224.11"
   }, var.fleet.hosts)

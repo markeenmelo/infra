@@ -87,8 +87,8 @@ app name stays `nvim`, so Noctalia's template still writes into `~/.config/nvim`
 `.nvim-wrapped`, which the template's `SIGUSR1` targets.
 
 Home Manager's `base` ([shell.nix](../../../modules/shell.nix), [home.nix](../../../modules/home.nix))
-reaches every host `marcos` logs in to, and the agents guest, through `operator-login`
-([access.nix](../../../modules/access.nix)); only the `desktop` role adds `dev`
+reaches every host `marcos` logs in to through `operator-login`
+([access.nix](../../../modules/access.nix)), and the agents guest, which imports it itself; only the `desktop` role adds `dev`
 ([git.nix](../../../modules/git.nix), [neovim.nix](../../../modules/neovim.nix)) and Zed
 ([zed.nix](../../../modules/zed.nix)). The prompt always shows the hostname, so a Rex or SSH session
 names the machine it is on.

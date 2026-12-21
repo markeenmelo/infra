@@ -31,6 +31,8 @@ forwarded headers only from the bridge, where Caddy comes from. The public path 
 PIA and reach the edge from a hosting ASN it aborts and CrowdSec bans. Prowlarr and
 SABnzbd log in as `marcos` with `arr/password`, which Sonarr and Radarr keep for recovery: with
 Authelia down, stop the app, set `AuthenticationMethod` to `Forms` in its `config.xml` and start it.
+SABnzbd pauses its queue once `tank` has less free space than `download_free` and `complete_free`,
+since the downloads share the pool with Immich, OpenCloud and the repositories and have no quota.
 The `arr` nftables table drops
 anything forwarded through the namespace's bridge and lets only root and Caddy open new
 connections into the namespace, and Seerr only to Sonarr and Radarr. It also drops every new connection the namespace

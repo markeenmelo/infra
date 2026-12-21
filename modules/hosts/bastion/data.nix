@@ -1,6 +1,11 @@
 {
   fleet.hosts.bastion.module =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       serials = map (id: lib.last (lib.splitString "_" id)) (lib.attrValues (import ./_disks.nix));
       datasets = {
@@ -21,12 +26,43 @@
       pools = lib.unique (
         map (dataset: lib.head (lib.splitString "/" dataset)) (lib.attrValues datasets)
       );
+      zfs = "$zfs";
+      zpool = "$zpool";
+      bounded = "${lib.getExe' pkgs.coreutils "timeout"} -k 5 60";
+      keptDays = 14;
       snapshots = hourly: monthly: {
         inherit hourly monthly;
         daily = 14;
       };
     in
     {
+      system.activationScripts.deploy-snapshot.text = ''
+        if [ -e /run/current-system ] && [ "$(readlink /run/current-system)" != "$systemConfig" ]; then
+          now=$(date +%s)
+          zfs=${lib.getExe' config.boot.zfs.package "zfs"} zpool=${lib.getExe' config.boot.zfs.package "zpool"}
+          if [ -x /run/booted-system/sw/bin/zfs ]; then zfs=/run/booted-system/sw/bin/zfs zpool=/run/booted-system/sw/bin/zpool; fi
+          ${lib.concatStrings (
+            lib.mapAttrsToList
+              (pool: members: ''
+                if ${bounded} ${zpool} list -H -o health ${pool} | grep -qx 'ONLINE\|DEGRADED'; then
+                  ${bounded} ${zfs} snapshot ${
+                    lib.concatMapStringsSep " " (dataset: "${dataset}@deploy-$now") members
+                  } || echo "deploy-snapshot: no snapshot of ${pool} before this switch" >&2
+                  ${bounded} ${zfs} list -H -p -t snapshot -o name,creation -r ${pool} | while read -r name created; do
+                    case "$name" in *@deploy-*) if [ "$created" -lt $((now - ${toString keptDays} * 86400)) ] 2>/dev/null; then ${bounded} ${zfs} destroy "$name" || true; fi ;; esac
+                  done
+                else
+                  echo "deploy-snapshot: ${pool} is neither online nor degraded, no snapshot before this switch" >&2
+                fi
+              '')
+              (
+                lib.groupBy (dataset: lib.head (lib.splitString "/" dataset)) (
+                  lib.attrNames config.services.sanoid.datasets
+                )
+              )
+          )}
+        fi
+      '';
       fleet.carry = [ "zfs" ];
       networking.hostId = "ebbb349e";
       boot = {

@@ -159,6 +159,8 @@ let
                 unwanted_extensions = "exe, scr, com, bat, cmd, lnk, msi, vbs, ps1";
                 action_on_unwanted_extensions = 2;
                 check_new_rel = false;
+                download_free = "200G";
+                complete_free = "200G";
               };
               servers = map (server: {
                 inherit (server)

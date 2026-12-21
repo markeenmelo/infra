@@ -122,7 +122,10 @@ and the provider would otherwise reimage the boot volume for a new image and rep
 for a new key. A1 capacity runs
 out: an apply that fails with `Out of host capacity` has created the network and is applied again
 later. Oracle may reclaim an instance it deems idle; the next apply recreates it behind the same
-address, and the host is installed again.
+address, and the host is installed again. Each boot volume gets a weekly incremental backup kept
+`backup_weeks`, within the free backup count; restoring one is done in the console. A recreated
+instance's old backups keep their own expiry and fill that count, so they are deleted in the
+console once the host is installed again, or the new volume's backups are refused for weeks.
 
 ## UniFi
 
@@ -155,9 +158,10 @@ not filtered: an accepted gap.
 - Ad blocking and the content filter are rules in the Network app's v2 content filtering, which
   the provider does not reach: its `ad_blocked_networks` and `dns_filters` write fields of the
   `ips` setting that this controller no longer has.
-- The WAN and per-network mDNS stay in the controller UI: the provider rewrites a whole network
-  from its schema, which drops the WAN's PPPoE VLAN tag and fails in-place updates of
-  `multicast_dns` and the Default network's IPv6 flags.
+- The WAN stays in the controller UI, and a change to a network's mDNS is made there first and
+  then matched in `multicast_dns`: the provider rewrites a whole network from its schema, which
+  drops the WAN's PPPoE VLAN tag and fails in-place updates of `multicast_dns` and the Default
+  network's IPv6 flags.
 - A policy takes one `port`; several ports go through a port group, since a comma list reads
   back as null.
 - `unifi_setting_ips` takes only the categories the Network UI lists; others are dropped and the

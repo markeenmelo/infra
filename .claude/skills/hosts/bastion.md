@@ -15,7 +15,14 @@ passphrase is the only other one. Topology, quotas and key locations are not dec
 operator pastes `zpool status` and `zfs get quota,keylocation`. The import units are not
 restarted on a switch, which would unmount every dataset of the pool; mounts are `nofail`, so a
 pool that fails to import leaves the host and SSH up. Sanoid snapshots only the datasets it
-names, nonrecursively, and `tank` never hourly so its disks can sleep.
+names, nonrecursively, and `tank` never hourly so its disks can sleep. A switch to another system
+first snapshots the same datasets as `@deploy-TIME` (`deploy-snapshot` in data.nix), one atomic
+snapshot per pool, and keeps them two weeks, so an app whose upgrade migrated its data has the
+state from before it in the snapshot that switch took, even after the rollbacks and retries that
+follow take their own. It uses the booted system's `zfs`,
+which matches the loaded module, skips a pool that is neither ONLINE nor DEGRADED and puts each call under a
+timeout; a call stuck in uninterruptible I/O on a pool that fails mid-call still stalls activation. It wakes
+`tank`'s disks on every deploy, and `deploy --boot` takes none, since it runs no activation.
 
 ZFS can lag the newest kernel, so [kernel.nix](../../../modules/kernel.nix) boots nixpkgs' newest series only
 while its ZFS module there is not marked broken, and the default LTS series (`linuxPackages`) otherwise. The it87

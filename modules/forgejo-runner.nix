@@ -105,6 +105,9 @@ in
           CacheDirectory = "forgejo-runner";
           ExecPaths = [ "/var/cache/forgejo-runner" ];
           OOMPolicy = "continue";
+          OOMScoreAdjust = 500;
+          MemoryMax = "25%";
+          MemorySwapMax = 0;
           RestartSec = lib.mkForce 30;
           Nice = 10;
           IOSchedulingClass = "idle";

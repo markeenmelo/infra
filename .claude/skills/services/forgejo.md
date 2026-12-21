@@ -29,8 +29,13 @@ writes the source again ([Sign-in](#sign-in)).
 The module runs nixpkgs' `forgejo`, the newest stable release, rather than `forgejo-lts`, for
 the Actions features CI uses (job summaries, server-side `if`, the rerun and job APIs); a stable
 release is supported for about three months, so `nix run .#update` moves it to the next one. Each
-such move runs the database migrations on start. Forgejo cannot migrate down, so a rollback past
-one needs the snapshot and the dump from before it.
+such move runs the database migrations on start. Forgejo cannot migrate down, and a deploy that fails on another unit rolls the binary back but not the
+schema, leaving Forgejo unable to start: fix that unit and deploy the same revision again. Only when
+that cannot be done does it take a snapshot ([bastion](../hosts/bastion.md)): the earliest
+`@deploy-` one taken at or after the failed deploy started, since the rollback's and every retry's
+came after the migration. Stop PostgreSQL and every app that writes the rolled-back datasets first (Forgejo, Immich,
+OpenCloud, Authelia, the arr apps); `zfs rollback -r` to it destroys the newer snapshots,
+Sanoid's included, and rolls `apps/postgresql` back for every app.
 
 ## Sign-in
 
@@ -99,7 +104,7 @@ the unit lists in `ExecPaths`, so
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy. The runner is `PartOf`, `BindsTo` and `WantedBy` `forgejo.service`: it kept polling a restarted Forgejo without picking up jobs, so it stops whenever Forgejo leaves the active state, a crash included, and starts and restarts with it; a job running then is lost.
 
-The runner takes up to four jobs at once (`capacity` in [forgejo-runner.nix](../../../modules/forgejo-runner.nix)), which makes `review` wait behind `check` runs less often but not never. Each job evaluates in its own process, so four full checks share bastion's memory uncapped; if the kernel kills one job's process, the runner keeps its other jobs (`OOMPolicy`), but nothing makes a job the kernel's first choice over Forgejo or the daemon's builds.
+The runner takes up to four jobs at once (`capacity` in [forgejo-runner.nix](../../../modules/forgejo-runner.nix)), which makes `review` wait behind `check` runs less often but not never. Each job evaluates in its own process, so four full checks share the runner's memory cap (`MemoryMax`), and a job that passes it is killed inside the unit, which keeps its other jobs (`OOMPolicy`); `OOMScoreAdjust` makes a job the kernel's first choice over Forgejo and the guests when bastion itself runs out.
 
 Anyone who can push to `marcos/infra` runs code on bastion as `forgejo-runner-bastion`, the agents
 guest's `agents` account included, so an injected prompt in the guest reaches bastion's host past

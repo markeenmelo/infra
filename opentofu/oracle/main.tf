@@ -98,6 +98,7 @@ locals {
   home             = "in tenancy where request.region = '${var.region}'"
   shape            = "VM.Standard.A1.Flex"
   boot_volume      = 50
+  backup_weeks     = 3
   installer_memory = 6
   memory           = { for name, instance in local.instances : name => name == var.install ? max(instance.memory, local.installer_memory) : instance.memory }
   network          = "10.80.0.0/24"
@@ -229,6 +230,29 @@ resource "oci_core_public_ip" "fleet" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+resource "oci_core_volume_backup_policy" "weekly" {
+  compartment_id = var.tenancy_ocid
+  display_name   = "weekly"
+  schedules {
+    backup_type       = "INCREMENTAL"
+    period            = "ONE_WEEK"
+    retention_seconds = local.backup_weeks * 7 * 24 * 60 * 60
+    time_zone         = "UTC"
+  }
+  lifecycle {
+    precondition {
+      condition     = length(local.instances) * (local.backup_weeks + 1) <= local.free.backups
+      error_message = "The weekly boot volume backups, with the one being written while the oldest still stands, exceed the free backups in local.free."
+    }
+  }
+}
+
+resource "oci_core_volume_backup_policy_assignment" "boot" {
+  for_each  = oci_core_instance.fleet
+  asset_id  = each.value.boot_volume_id
+  policy_id = oci_core_volume_backup_policy.weekly.id
 }
 
 resource "oci_limits_quota" "free" {
