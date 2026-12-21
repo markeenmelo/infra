@@ -195,9 +195,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "5ed9f859d02d6cf711a23576700905dc7d913ae4",
-    "narHash": "sha256-0SwEhWCxhxgxD5NMvULCV9rxnUWkS1o/8CIAHUSZwlI=",
-    "lastModified": 1797806055,
+    "rev": "d1cde52d3c10b38d0adb2d58ac1810fb9435ee42",
+    "narHash": "sha256-s1YFdDL0ZW70s7Tgw9W5JO9aZ2HYpP6vxoOOfl9uyo8=",
+    "lastModified": 1797818733,
     "public": true
   },
   "hermes-baikal": {
@@ -232,9 +232,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "3c830b3ed879d0919da958ec9f3e30ab54e736bc",
-    "narHash": "sha256-vsrt3LMW0FZYh1oYJD2IWq3IHsS3ec9Js1DhaBrWd3U=",
-    "lastModified": 1797701612,
+    "rev": "1292bd7ad19090ec8257dbbc5ad5eda19e065f0a",
+    "narHash": "sha256-DVhh6FBWhNCP/NzgtHKktI8FXm163JDjpX1DCwShFcg=",
+    "lastModified": 1797815796,
     "public": true
   },
   "import-tree": {
@@ -532,9 +532,9 @@
     "type": "git",
     "url": "https://git.marcosmelo.dev/marcos/xuxulo.git",
     "ref": "refs/heads/master",
-    "rev": "dc1a7649d1c93e81db87628809137428e0db19cc",
-    "narHash": "sha256-a6SmbKU8hebHot4A9YVjKAlVk8BWH1OaWMGqFP5IOzc=",
-    "lastModified": 1797121437
+    "rev": "02f7805940e3688dff00a678dafbc06bfc420c15",
+    "narHash": "sha256-HtA3azJtYKXcrt5YfCLzaJ2j3yeKOeIdYBHq+5GFaK0=",
+    "lastModified": 1797818916
   },
   "zen-browser": {
     "type": "github",
