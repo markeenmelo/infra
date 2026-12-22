@@ -196,9 +196,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "d02acbd7034a7ee0ef091ba471968e53535ae990",
-    "narHash": "sha256-LnyjsUyHYCU16bMBxHrGdmq1Mbj6ESMA+lEenh5EZws=",
-    "lastModified": 1797886811,
+    "rev": "05c4b8c8030fb4787fdbfdb7714df3bdd7e52973",
+    "narHash": "sha256-Ny+7wTGZf5uL0Vg59s2TqYVPIgoY18MZwVDqDSFkB5g=",
+    "lastModified": 1797902056,
     "public": true
   },
   "hermes-baikal": {
@@ -233,9 +233,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "1292bd7ad19090ec8257dbbc5ad5eda19e065f0a",
-    "narHash": "sha256-DVhh6FBWhNCP/NzgtHKktI8FXm163JDjpX1DCwShFcg=",
-    "lastModified": 1797815796,
+    "rev": "85679df5b9599b65f9585b2cd0a763839bc3b5e5",
+    "narHash": "sha256-2V/4Rjnoj03zHPd8u4Y1iREXmCli9cF/SktcbP6Ge4I=",
+    "lastModified": 1797895189,
     "public": true
   },
   "import-tree": {
@@ -465,12 +465,12 @@
     "type": "github",
     "owner": "hackrdotsh",
     "repo": "rexia",
-    "rev": "e146420844da14e1629e032a7776dfcc0db2cc87",
-    "narHash": "sha256-Z1fNndLsOas4K9zBZ7//ditBiNu7mdLothvcTqicaYw=",
-    "lastModified": 1797840641,
+    "rev": "6a144259dbbcccb47eac61ab77a4664ad1a8f4f1",
+    "narHash": "sha256-azNNRxv8yYHpnf14HDQ84fEjPPNc0iJGvwtryDWHREo=",
+    "lastModified": 1797895727,
     "public": true,
-    "tag": "v0.8.0",
-    "version": "0.8.0"
+    "tag": "v0.9.0",
+    "version": "0.9.0"
   },
   "sops-nix": {
     "type": "github",
