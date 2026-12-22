@@ -114,9 +114,13 @@ names the machine it is on.
   own Zellij session `scratchpad` ([umbriel.nix](../../../modules/umbriel.nix)). Naming it drops
   Umbriel's implicit `default` pad, whose stock binds stay parked there.
 - Launcher: Noctalia's, on `Mod + Space`; Umbriel's stock tap on `Mod` is parked
-  ([umbriel.nix](../../../modules/umbriel.nix)). The pinned
-  [launcher plugins](../../../pkgs/noctalia-plugins.nix) add `/zed`, `/nix` and `/ts` (`/ts exit` picks or
-  clears the tailnet exit node); `/nix` searches public catalogs, so check its results against the fleet pins.
+  ([umbriel.nix](../../../modules/umbriel.nix)). The pinned [launcher
+  plugins](../../../pkgs/noctalia-plugins.nix) add `/zed`, `/nix`, `/ts` (`/ts exit` picks or clears
+  the tailnet exit node) and `/podcast`; `/nix` searches public catalogs, so check its results
+  against the fleet pins. `/podcast` plays through a headless `mpv` that `mpv-mpris` puts on MPRIS,
+  so the bar's media item and the desktop player show it; its feeds are MinusPod's ([services:
+  MinusPod](../services/minuspod.md)), whose URLs carry a feed key, so they are added in the
+  plugin's settings at runtime and never declared.
 - Motion: a quick ease-out with no bounce; workspace switches stay instant.
 - Spacing: 10 px between windows and to the screen edge (the bar's edge counts as the screen's).
 - Column widths: `Mod + Alt + 2/3/4` sets a half, third or quarter, so a quarter, half and quarter
@@ -135,15 +139,18 @@ names the machine it is on.
 - Grouping: a small gap between groups of related items, no capsules. An item shows only while it carries news; a steady "all fine" state stays in its
   tooltip; only the CPU load always shows, as Omarchy's monitor does.
 - Bar items: [noctalia.nix](../../../modules/noctalia.nix) sets them and their order, with the
-  [agenda](../../../assets/noctalia-plugins/agenda/widget.luau) plugin. An item that holds more opens
-  a `base01` popup next to it on click. The git item is the pinned git_companion in its Gitea mode,
-  counting the forge's issues assigned to the operator and pull requests they opened; a patch
-  ([noctalia-git-companion-ci.patch](../../../assets/noctalia-git-companion-ci.patch)) adds each pull
-  request's CI status, one call per pull request on every refresh. Its `gt` reads a Forgejo token
-  kept in the Secret Service, stored once per workstation by `gt auth login --host
+  [agenda](../../../assets/noctalia-plugins/agenda/widget.luau) plugin. An item that holds more
+  opens a `base01` popup next to it on click. The pomodoro beside the clock is a control, so it
+  shows its glyph while idle. The git item is the pinned git_companion in its Gitea mode, counting
+  the forge's issues assigned to the operator and the pull requests the agents opened; a patch
+  ([noctalia-git-companion-ci.patch](../../../assets/noctalia-git-companion-ci.patch)) adds each
+  pull request's CI status, one call per pull request on every refresh. Its `gt` reads a Forgejo
+  token kept in the Secret Service, stored once per workstation by `gt auth login --host
   https://git.DOMAIN`. The token holds only the read scopes `read:issue`, `read:repository` and
   `read:user`, since any process in the desktop session can use it.
-- Desktop widgets: Noctalia's own, never a plugin's: weather, CPU, memory, calendar and a player that
+- Desktop widgets: Noctalia's own, except the pinned modernclock on top, patched
+  ([noctalia-modernclock.patch](../../../assets/noctalia-modernclock.patch)) to the palette and the
+  interface font, its bundled fonts removed; then weather, CPU, memory, calendar and a player that
   shows only while there is media ([noctalia.nix](../../../modules/noctalia.nix)). One block in the
   top left of every declared output, placed in pixels from that corner so it needs no output size,
   on the same 10 px spacing as windows; graphs belong here, not in the bar.

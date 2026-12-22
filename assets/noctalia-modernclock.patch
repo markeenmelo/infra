@@ -1,0 +1,44 @@
+--- a/modernclock/widget.luau
++++ b/modernclock/widget.luau
+@@ -1,12 +1,7 @@
+ --!nonstrict
+ local dir = noctalia.pluginDir() or "."
+-local fontOctahedron = noctalia.loadFont("fonts/fn-octahedron-v11.otf")
+-  or (noctalia.pluginDir() and noctalia.loadFont(noctalia.pluginDir() .. "/fonts/fn-octahedron-v11.otf"))
+-  or "FN OCTAHEDRON"
+-
+-local fontPoppins = noctalia.loadFont("fonts/Poppins.ttf")
+-  or (noctalia.pluginDir() and noctalia.loadFont(noctalia.pluginDir() .. "/fonts/Poppins.ttf"))
+-  or "Poppins"
++local fontOctahedron = nil
++local fontPoppins = nil
+ 
+ desktopWidget.setWantsSecondTicks(true)
+ 
+@@ -65,7 +60,7 @@
+   local show_day = noctalia.getConfig("show_day")
+   if show_day == nil then show_day = true end
+   local day_font_size = noctalia.getConfig("day_font_size") or 72
+-  local day_font_color = noctalia.getConfig("day_font_color") or "#FFFFFF"
++  local day_font_color = "on_surface"
+   local day_letter_spacing = noctalia.getConfig("day_letter_spacing") or 1
+   local day_font_path = noctalia.getConfig("day_font_path")
+   local custom_font = (day_font_path and string.match(day_font_path, "%S")) and (noctalia.loadFont(day_font_path) or day_font_path) or nil
+@@ -74,7 +69,7 @@
+   local show_date = noctalia.getConfig("show_date")
+   if show_date == nil then show_date = true end
+   local date_font_size = noctalia.getConfig("date_font_size") or 19
+-  local date_font_color = noctalia.getConfig("date_font_color") or "#FFFFFF"
++  local date_font_color = "on_surface_variant"
+   local date_letter_spacing = noctalia.getConfig("date_letter_spacing") or 1
+   local raw_date_format = noctalia.getConfig("date_format") or "%d %b %Y"
+   local date_format = normalizeFormat(raw_date_format)
+@@ -82,7 +77,7 @@
+   local show_time = noctalia.getConfig("show_time")
+   if show_time == nil then show_time = true end
+   local time_font_size = noctalia.getConfig("time_font_size") or 19
+-  local time_font_color = noctalia.getConfig("time_font_color") or "#FFFFFF"
++  local time_font_color = "on_surface"
+   local time_letter_spacing = noctalia.getConfig("time_letter_spacing") or 1
+   local use_24_hour_format = noctalia.getConfig("use_24_hour_format")
+   if use_24_hour_format == nil then use_24_hour_format = false end

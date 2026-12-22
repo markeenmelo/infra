@@ -357,7 +357,10 @@
               "agenda"
               "media"
             ];
-            center = [ "clock" ];
+            center = [
+              "clock"
+              "pomodoro"
+            ];
             end = [
               "privacy"
               "tray"
@@ -403,6 +406,7 @@
             };
             agenda.type = "marcos/agenda:bar";
             git.type = "tphilippot/git_companion:widget";
+            pomodoro.type = "thepunkoff/pomodoro:widget";
           };
           weather = {
             enabled = true;
@@ -419,7 +423,15 @@
               name = "Google";
             };
           };
-          plugin_settings."tphilippot/git_companion".platform = "gitea";
+          plugin_settings = {
+            "tphilippot/git_companion".platform = "gitea";
+            "fel/podcasts".mpris_path = "${pkgs.mpvScripts.mpris}/share/mpv/scripts/mpris.so";
+            "thepunkoff/pomodoro" = {
+              enable-work-timer-sound = false;
+              use-bundled-alarm-sound = false;
+              bypass-noctalia-sound-globals = false;
+            };
+          };
           plugins = {
             enabled = [
               "davemhammer/tailscale"
@@ -427,6 +439,9 @@
               "cleboost/zed-provider"
               "knyrps/nix-search"
               "tphilippot/git_companion"
+              "fel/podcasts"
+              "thepunkoff/pomodoro"
+              "styrish/modernclock"
             ];
             source = [
               {
@@ -496,14 +511,22 @@
                 };
               in
               {
-                "weather-${output}" = tile "weather" 110.0 121.0 200.0 158.0 { show_forecast = true; };
-                "cpu-${output}" = tile "sysmon" 320.0 121.0 200.0 158.0 {
+                "clock-${output}" = {
+                  type = "styrish/modernclock:clock";
+                  inherit output;
+                  cx = 320.0;
+                  cy = 127.0;
+                  box_width = 620.0;
+                  box_height = 170.0;
+                };
+                "weather-${output}" = tile "weather" 110.0 301.0 200.0 158.0 { show_forecast = true; };
+                "cpu-${output}" = tile "sysmon" 320.0 301.0 200.0 158.0 {
                   stat = "cpu_usage";
                   stat2 = "cpu_temp";
                 };
-                "memory-${output}" = tile "sysmon" 530.0 121.0 200.0 158.0 { stat = "ram_pct"; };
-                "calendar-${output}" = tile "calendar" 320.0 415.0 620.0 410.0 { };
-                "media-${output}" = tile "media_player" 320.0 700.0 620.0 140.0 { hide_when_no_media = true; };
+                "memory-${output}" = tile "sysmon" 530.0 301.0 200.0 158.0 { stat = "ram_pct"; };
+                "calendar-${output}" = tile "calendar" 320.0 595.0 620.0 410.0 { };
+                "media-${output}" = tile "media_player" 320.0 880.0 620.0 140.0 { hide_when_no_media = true; };
               }
             ) config.programs.umbriel.settings.output;
           };
@@ -585,6 +608,8 @@
         pkgs.nix-search-tv
         pkgs.jq
         pkgs.gitea-cli
+        pkgs.mpv
+        pkgs.socat
       ];
       programs.noctalia.settings.theme.templates = {
         builtin_ids = [
