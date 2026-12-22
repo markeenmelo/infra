@@ -8,10 +8,10 @@
         luau test.luau
         touch "$out"
       '';
-      checks.noctalia-clear-favorites =
-        pkgs.runCommand "noctalia-clear-favorites" { nativeBuildInputs = [ pkgs.python3 ]; }
+      checks.noctalia-drop-saved =
+        pkgs.runCommand "noctalia-drop-saved" { nativeBuildInputs = [ pkgs.python3 ]; }
           ''
-            clear() { python3 -I ${../assets/noctalia-clear-favorites.py} "$1"; }
+            clear() { python3 -I ${../assets/noctalia-drop-saved.py} "$1"; }
             cat > mixed.toml <<'EOF'
             [theme]
             mode = "dark"
@@ -51,12 +51,20 @@
             clear none.toml
             cmp none.want none.toml
 
-            for refused in '[wallpaper]\nfavorite = [ { path = "/a" } ]\n' '[[wallpaper.favorite]] # starred\npath = "/a"\n'; do
+            for refused in '[wallpaper]\nfavorite = [ { path = "/a" } ]\n' '[[wallpaper.favorite]] # starred\npath = "/a"\n' 'desktop_widgets.enabled = true\n[theme]\nmode = "dark"\n' '[desktop_widgets] # saved\nenabled = true\n'; do
               printf "$refused" > refused.toml
               cp refused.toml refused.want
               if clear refused.toml; then exit 1; fi
               cmp refused.want refused.toml
             done
+
+            printf '[desktop_widgets]\nschema_version = 2\nwidget_order = [ "calendar-DP-1" ]\n\n[desktop_widgets.widget.calendar-DP-1]\ntype = "calendar"\n\n[desktop_widgets.widget.calendar-DP-1.settings]\nbackground_opacity = 0.78\n\n[theme]\nmode = "dark"\n' > widgets.toml
+            clear widgets.toml
+            printf '[theme]\nmode = "dark"\n' | diff - widgets.toml
+
+            printf '[[wallpaper.favorite]]\npath = "/a"\n\n[desktop_widgets]\nwidget_order = [ "a" ]\n\n[desktop_widgets.widget.a]\ntype = "calendar"\n\n[theme]\nmode = "dark"\n' > both.toml
+            clear both.toml
+            printf '[theme]\nmode = "dark"\n' | diff - both.toml
             touch $out
           '';
     };
@@ -567,12 +575,12 @@
           transition_duration = 500;
         };
       };
-      home.activation.noctaliaFavorites = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      home.activation.noctaliaSaved = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         settings="${config.xdg.stateHome}/noctalia/settings.toml"
         if [[ -v DRY_RUN ]]; then
-          echo "Would drop the favourites saved in $settings"
+          echo "Would drop the favourites and desktop widgets saved in $settings"
         elif [[ -f $settings ]]; then
-          (umask 077; ${lib.getExe pkgs.python3} -I ${../assets/noctalia-clear-favorites.py} "$settings") || true
+          (umask 077; ${lib.getExe pkgs.python3} -I ${../assets/noctalia-drop-saved.py} "$settings") || true
         fi
       '';
       xdg.dataFile.wallpapers.source = pkgs.runCommand "wallpapers" { } (

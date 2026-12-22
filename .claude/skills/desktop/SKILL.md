@@ -155,7 +155,9 @@ names the machine it is on.
   shows no weather line while that file is missing or unreadable. It stays out of screenshots and
   screen sharing ([umbriel.nix](../../../modules/umbriel.nix)), whose layer rule matches the
   widget's type. It shows on the Odyssey too, a deliberate exception to keeping static pixels off
-  its OLED: windows usually cover it.
+  its OLED: windows usually cover it. Noctalia saves the whole layout to `settings.toml` on an
+  output change or a drag, and that saved list replaces the declared widgets, so each Home Manager
+  activation drops it as it does the favourites, and a drag lasts only until the next deploy.
 - Notifications: top right, `base01` background, a 2 px `base0D` border, or `base08` for critical
   ones.
 - Icons: Nerd Font glyphs in the text color; color only where it carries state.
