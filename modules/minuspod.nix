@@ -27,9 +27,9 @@ in
       };
       claudeImage = pkgs.dockerTools.pullImage {
         imageName = "docker.io/ttlequals0/claude-code-openai-wrapper";
-        imageDigest = "sha256:608b43f24597dd157ac39573b256ad82a6b02b8747b091f83e568be09fa4bc9a";
-        hash = "sha256-neSRzGHas3YgI4eqyrHhfLVZrE4T1RxPBvP2hxV60BA=";
-        finalImageTag = "2.14.1";
+        imageDigest = "sha256:6a42d8b405e57a436305674103df8694c408deccb54dddfc26b85248d00448d2";
+        hash = "sha256-uzLepB8/zS+yCSjAZQMsLeyHsEyMyC1YFEcE3t7JEeY=";
+        finalImageTag = "2.15.0";
         arch = "amd64";
       };
     in
@@ -84,7 +84,7 @@ in
         environmentFiles = [ config.sops.templates."minuspod-claude.env".path ];
         volumes = [
           "${pkgs.writeText "resolv.conf" "nameserver 127.0.0.53\n"}:/etc/resolv.conf:ro"
-          "${import ./_claude-sealed-policy.nix pkgs "2.1.337"}:/etc/claude-code/managed-settings.json:ro"
+          "${import ./_claude-sealed-policy.nix pkgs "2.1.354"}:/etc/claude-code/managed-settings.json:ro"
         ];
         extraOptions = [
           "--network=host"

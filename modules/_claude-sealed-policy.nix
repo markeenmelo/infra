@@ -3,6 +3,7 @@ let
   readAgainst = [
     "2.1.211"
     "2.1.337"
+    "2.1.354"
   ];
 in
 assert pkgs.lib.assertMsg (builtins.elem claudeCode readAgainst)
@@ -20,6 +21,10 @@ pkgs.writeText "managed-settings.json" (
     permissions.disableBypassPermissionsMode = "disable";
     permissions.deny = [
       "Agent"
+      "Artifact"
+      "ArtifactCheck"
+      "ArtifactComments"
+      "ArtifactData"
       "Bash"
       "BashOutput"
       "CronCreate"
@@ -49,6 +54,7 @@ pkgs.writeText "managed-settings.json" (
       "ReportFindings"
       "ScheduleWakeup"
       "SendMessage"
+      "SendUserFile"
       "Skill"
       "SlashCommand"
       "Task"
