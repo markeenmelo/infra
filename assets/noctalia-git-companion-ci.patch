@@ -1,0 +1,75 @@
+--- a/git_companion/gitea.luau
++++ b/git_companion/gitea.luau
+@@ -4,18 +4,20 @@
+ -- The search returns no merge state, and gt has no cross-repository call that
+ -- does. `gt pr list` does, one repository at a time, so the state costs one
+ -- call per repository in the results, not one per pull request. CI status
+--- would cost one call per pull request and is left out on purpose.
++-- costs one more call per pull request, for its head commit's combined status.
+ 
+ local M = {}
+ 
+-local FIELDS = "number,base,draft,mergeable,review_decision"
++local FIELDS = "number,base,draft,mergeable,review_decision,head_sha"
+ 
+ -- Gitea's fields mapped onto the shared status keys (status.luau), first match
+ -- wins, in the same order as github.luau.
+-local function mergeStatus(pr)
++local function mergeStatus(pr, ci)
+   if pr.draft == true then return "draft_status" end
+   if pr.mergeable == false then return "conflict" end
++  if ci == "failure" or ci == "error" then return "ci_must_pass" end
+   if pr.review_decision == "changes_requested" then return "requested_changes" end
++  if ci == "pending" then return "ci_still_running" end
+   if pr.review_decision == "review_required" then return "not_approved" end
+   if pr.mergeable == true then return "mergeable" end
+   return ""
+@@ -34,7 +36,7 @@
+   end
+   if pending == 0 then return done(list) end
+ 
+-  local byRepo = {}
++  local byRepo, ciBySha = {}, {}
+   local function finish()
+     pending -= 1
+     if pending > 0 then return end
+@@ -42,12 +44,21 @@
+       local pr = byRepo[item.repository] and byRepo[item.repository][item.number]
+       if pr then
+         item.targetBranch = pr.base or ""
+-        item.mergeStatus = mergeStatus(pr)
++        item.mergeStatus = mergeStatus(pr, ciBySha[pr.head_sha])
+       end
+     end
+     done(list)
+   end
+ 
++  local function fetchCi(repoName, sha)
++    pending += 1
++    noctalia.runAsync({bin, "api", "repos/" .. repoName .. "/commits/" .. sha .. "/status"}, function(res)
++      local ok, decoded = pcall(noctalia.json.decode, res.stdout or "")
++      if res.exitCode == 0 and ok and type(decoded) == "table" then ciBySha[sha] = decoded.state end
++      finish()
++    end)
++  end
++
+   for repoName in pairs(repos) do
+     noctalia.runAsync({bin, "pr", "list", "-R", repoName, "--state", "open",
+       "--limit", "100", "--json", FIELDS}, function(res)
+@@ -57,8 +68,15 @@
+         local decoded = noctalia.json.decode(res.stdout or "")
+         if type(decoded) == "table" then
+           local index = {}
++          local wanted = {}
++          for _, item in ipairs(list) do
++            if item.repository == repoName then wanted[tostring(item.number)] = true end
++          end
+           for _, pr in ipairs(decoded) do
+-            if pr.number then index[tostring(pr.number)] = pr end
++            if pr.number then
++              index[tostring(pr.number)] = pr
++              if wanted[tostring(pr.number)] and (pr.head_sha or "") ~= "" then fetchCi(repoName, pr.head_sha) end
++            end
+           end
+           byRepo[repoName] = index
+         end

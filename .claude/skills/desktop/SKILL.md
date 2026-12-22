@@ -136,7 +136,13 @@ names the machine it is on.
   tooltip; only the CPU load always shows, as Omarchy's monitor does.
 - Bar items: [noctalia.nix](../../../modules/noctalia.nix) sets them and their order, with the
   [agenda](../../../assets/noctalia-plugins/agenda/widget.luau) plugin. An item that holds more opens
-  a `base01` popup next to it on click.
+  a `base01` popup next to it on click. The git item is the pinned git_companion in its Gitea mode,
+  counting the forge's issues assigned to the operator and pull requests they opened; a patch
+  ([noctalia-git-companion-ci.patch](../../../assets/noctalia-git-companion-ci.patch)) adds each pull
+  request's CI status, one call per pull request on every refresh. Its `gt` reads a Forgejo token
+  kept in the Secret Service, stored once per workstation by `gt auth login --host
+  https://git.DOMAIN`. The token holds only the read scopes `read:issue`, `read:repository` and
+  `read:user`, since any process in the desktop session can use it.
 - Desktop widgets: Noctalia's own, never a plugin's: weather, CPU, memory, calendar and a player that
   shows only while there is media ([noctalia.nix](../../../modules/noctalia.nix)). One block in the
   top left of every declared output, placed in pixels from that corner so it needs no output size,

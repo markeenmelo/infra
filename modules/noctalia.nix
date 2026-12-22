@@ -370,6 +370,7 @@
               "sysmon"
               "battery"
               "weather"
+              "git"
               "notifications"
             ];
           };
@@ -401,6 +402,7 @@
               show_counts = false;
             };
             agenda.type = "marcos/agenda:bar";
+            git.type = "tphilippot/git_companion:widget";
           };
           weather = {
             enabled = true;
@@ -417,12 +419,14 @@
               name = "Google";
             };
           };
+          plugin_settings."tphilippot/git_companion".platform = "gitea";
           plugins = {
             enabled = [
               "davemhammer/tailscale"
               "marcos/agenda"
               "cleboost/zed-provider"
               "knyrps/nix-search"
+              "tphilippot/git_companion"
             ];
             source = [
               {
@@ -580,6 +584,7 @@
         pkgs.sqlite
         pkgs.nix-search-tv
         pkgs.jq
+        pkgs.gitea-cli
       ];
       programs.noctalia.settings.theme.templates = {
         builtin_ids = [
