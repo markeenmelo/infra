@@ -28,6 +28,11 @@ let
       ''[^#]+ oifname "lo" reject''
     ];
     runner-loopback = [ ''[^#]+ oifname "lo" reject'' ];
+    minuspod-claude = [
+      "meta skuid [0-9]+-[0-9]+ reject"
+      ''meta skuid [0-9]+ oifname "lo" reject''
+    ];
+    vpn-exit = blocks ''ip saddr \{ [^}]+ \}'' "drop";
   };
   needed =
     nixos:
@@ -41,6 +46,8 @@ let
       podman-forward = config.virtualisation.oci-containers.containers or { } ? wallos;
       build-egress = config.services.forgejo-runner.instances or { } != { };
       runner-loopback = config.services.forgejo-runner.instances or { } != { };
+      minuspod-claude = config.virtualisation.oci-containers.containers or { } ? minuspod-claude;
+      vpn-exit = config.vpnNamespaces or { } ? pvca;
     };
 in
 {

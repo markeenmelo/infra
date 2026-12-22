@@ -116,7 +116,10 @@ group and, on loopback, everything but DNS and Caddy's 443, since a fixed-output
 the daemon for runs in the host's network namespace as a build user, outside the unit, and returns
 what it fetched in its log. That holds for every build on bastion, the workstations' remote builds
 included. No LAN, guest or namespace address and no tailnet peer, bastion's own tailnet address
-included, is reached directly. The runner runs as a fixed account, not a dynamic one, so the `runner-loopback` table can
+included, is reached directly. tailscaled dials the tailnet for any local user who opens its
+socket, outside both paths, so the unit hides `/run/tailscale`, which `RuntimeDirectoryPreserve` keeps
+across a tailscaled restart (a recreated directory would show through the mask), and the exit
+nodes' socket directories admit only root. The runner runs as a fixed account, not a dynamic one, so the `runner-loopback` table can
 name it: on loopback, jobs reach only DNS and port 443. What jobs still reach is the internet, the
 Nix daemon and any Unix socket the user may open:
 the forge and its API through `git.DOMAIN`, which bastion resolves to loopback, DNS through

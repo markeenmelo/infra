@@ -214,10 +214,7 @@ in
               skip_second_factor = true;
             };
             regulation = {
-              modes = [
-                "user"
-                "ip"
-              ];
+              modes = [ "ip" ];
               find_time = "10m";
               ban_time = "1h";
             };

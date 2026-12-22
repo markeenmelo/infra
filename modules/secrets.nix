@@ -45,7 +45,7 @@
           case $f in *.yaml) ;; *) echo "secrets/ holds only sops yaml: $f" >&2; exit 1 ;; esac
           grep -q '^    mac: ENC\[' "$f" || { echo "not sops ciphertext: $f" >&2; exit 1; }
           leaves=$(${lib.getExe pkgs.jaq} --from yaml -r 'del(.sops) | .. | scalars' "$f")
-          printf '%s' "$leaves" | grep -qvE '^ENC\[' && { echo "plaintext value in $f" >&2; exit 1; }
+          printf '%s' "$leaves" | grep -vE '^ENC\[' > /dev/null && { echo "plaintext value in $f" >&2; exit 1; }
           want=$(${lib.getExe pkgs.jaq} --from yaml -r --arg f "$f" '[.creation_rules[] | select(.path_regex as $r | $f | test($r))][0].key_groups[].age[]' .sops.yaml | sort)
           have=$(${lib.getExe pkgs.jaq} --from yaml -r '.sops.age[].recipient' "$f" | sort)
           [ -n "$want" ] && [ "$want" = "$have" ] || { echo "recipients of $f differ from its .sops.yaml rule; run sops updatekeys" >&2; exit 1; }

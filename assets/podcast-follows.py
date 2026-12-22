@@ -46,6 +46,8 @@ if not text:
 
 state = json.loads(text)
 pending = [row for row in rows if state.get(row[0]) != [row[1], row[2]]]
+tried = list(state.get("failing", {}))
+pending.sort(key=lambda row: tried.index(row[0]) if row[0] in tried else -1)
 if not pending:
     sys.exit()
 
@@ -78,7 +80,9 @@ for url, changed, deleted in pending:
             refused = isinstance(error, urllib.error.HTTPError) and error.code in (400, 404, 409)
             detail = error.read().decode() if isinstance(error, urllib.error.HTTPError) else ""
             print(f"{request[0]} {url.partition('?')[0]} failed: {error} {detail}", file=sys.stderr)
-            if not refused and time.time() - failing.setdefault(url, time.time()) < RETRY_SECONDS:
+            since = failing.pop(url, time.time())
+            if not refused and time.time() - since < RETRY_SECONDS:
+                failing[url] = since
                 save(state)
                 failed = True
                 continue

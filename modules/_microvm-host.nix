@@ -20,6 +20,31 @@
     };
     linkConfig.RequiredForOnline = "no";
   };
+  systemd.services = {
+    "${name}-state" = {
+      description = "Create the ${name} MicroVM's state directory on its dataset";
+      requiredBy = [ "install-microvm-${name}.service" ];
+      before = [ "install-microvm-${name}.service" ];
+      unitConfig.RequiresMountsFor = config.microvm.stateDir;
+      restartIfChanged = false;
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${config.microvm.stateDir}/${name}";
+      };
+    };
+    "microvm@${name}" = {
+      requires = [
+        "install-microvm-${name}.service"
+        "nftables.service"
+      ];
+      after = [ "nftables.service" ];
+      serviceConfig = {
+        CPUWeight = 50;
+        UMask = "0077";
+      };
+    };
+  };
   networking.nftables.tables.${name} = {
     family = "inet";
     content = ''

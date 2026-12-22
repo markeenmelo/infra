@@ -5,7 +5,7 @@ description: "The MicroVMs on bastion: the agents guest where Claude Code runs u
 
 # Guests
 
-[agents.md](agents.md) and [hermes.md](hermes.md) hold what the modules cannot say. What both guests share (hypervisor, tap, secrets share, accounts, resolvers, Tailscale, SSH) is [_microvm-guest.nix](../../../modules/_microvm-guest.nix), which each imports with its own addresses; their tap network and nftables table on bastion are [_microvm-host.nix](../../../modules/_microvm-host.nix), and the apps each reaches are its `fleet.web.clients` entry. The `confinement-HOST` check ([confinement.nix](../../../modules/confinement.nix)) fails when a guest's table, the arr bridge's, Wallos's, the builds' egress table or the runner's loopback table is missing or loses one of the drops or rejects that confine it, matched as whole lines.
+[agents.md](agents.md) and [hermes.md](hermes.md) hold what the modules cannot say. What both guests share (hypervisor, tap, secrets share, accounts, resolvers, Tailscale, SSH) is [_microvm-guest.nix](../../../modules/_microvm-guest.nix), which each imports with its own addresses; their tap network and nftables table on bastion are [_microvm-host.nix](../../../modules/_microvm-host.nix), and the apps each reaches are its `fleet.web.clients` entry. The `confinement-HOST` check ([confinement.nix](../../../modules/confinement.nix)) fails when a guest's table, the arr bridge's, Wallos's, the builds' egress table, the runner's loopback table, MinusPod's or the exit nodes' is missing or loses one of the drops or rejects that confine it, matched as whole lines.
 
 | File | Guest | Modules |
 |---|---|---|

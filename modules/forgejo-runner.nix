@@ -95,9 +95,13 @@ in
           pkgs.jaq
         ];
       };
+      systemd.services.tailscaled.serviceConfig.RuntimeDirectoryPreserve = true;
       systemd.services.${unit} = {
         wantedBy = [ "forgejo.service" ];
-        after = [ "forgejo.service" ];
+        after = [
+          "forgejo.service"
+          "tailscaled.service"
+        ];
         partOf = [ "forgejo.service" ];
         bindsTo = [ "forgejo.service" ];
         serviceConfig = lib.mergeAttrsList [
@@ -134,6 +138,7 @@ in
             DynamicUser = lib.mkForce false;
             User = unit;
             Group = unit;
+            InaccessiblePaths = [ "/run/tailscale" ];
             IPAddressAllow = "localhost";
             IPAddressDeny = private ++ [ "::/0" ];
           }

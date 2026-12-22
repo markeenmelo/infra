@@ -308,29 +308,6 @@ in
             "${install} -m 0400 ${config.sops.templates.hermes-env.path} ${hostSecrets}/env"
           ];
         };
-        "microvm@hermes" = {
-          requires = [
-            "install-microvm-hermes.service"
-            "nftables.service"
-          ];
-          after = [ "nftables.service" ];
-          serviceConfig = {
-            CPUWeight = 50;
-            UMask = "0077";
-          };
-        };
-        hermes-state = {
-          description = "Create the hermes MicroVM's state directory on its dataset";
-          requiredBy = [ "install-microvm-hermes.service" ];
-          before = [ "install-microvm-hermes.service" ];
-          unitConfig.RequiresMountsFor = config.microvm.stateDir;
-          restartIfChanged = false;
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            ExecStart = "${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${config.microvm.stateDir}/hermes";
-          };
-        };
         hermes-college-calendar = {
           description = "Copy the Blackboard calendar feed over the College calendar";
           startAt = "hourly";

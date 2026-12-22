@@ -134,3 +134,14 @@ run()
 assert len(feeds) == 4, "adds stay under MinusPod's rate limit"
 run()
 assert len(feeds) == 6, "the rest follow on the next run"
+
+for n in range(4):
+    change(f"https://a.example/flaky{n}")
+change("https://a.example/behind")
+run(code=1)
+run(code=1)
+assert "behind" in feeds, "failing feeds do not use up every add"
+posts.clear()
+run(code=1)
+run(code=1)
+assert len(set(posts)) == 4, "failing feeds take turns"

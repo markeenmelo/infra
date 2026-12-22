@@ -128,6 +128,7 @@ in
               ExecStopPost = "${lib.getExe' config.services.tailscale.package "tailscaled"} --cleanup --statedir=/var/lib/tailscale-${country} --socket=${socket country}";
               Restart = "on-failure";
               RuntimeDirectory = "tailscale-${country}";
+              RuntimeDirectoryMode = "0700";
               StateDirectory = "tailscale-${country}";
               StateDirectoryMode = "0700";
             };

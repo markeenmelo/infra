@@ -354,6 +354,7 @@ in
         map (builtins.hashFile "sha256") [
           ./agents.nix
           ./_microvm-guest.nix
+          ./_microvm-host.nix
           ./_tailnet-resolvers.nix
           ./rex.nix
           ./claude.nix
@@ -498,30 +499,7 @@ in
             name: "${install} -o ${toString agentUid} -m 0400 ${secret name} ${hostSecrets}/${name}"
           ) tokens;
         };
-        agents-state = {
-          description = "Create the agents MicroVM's state directory on its dataset";
-          requiredBy = [ "install-microvm-agents.service" ];
-          before = [ "install-microvm-agents.service" ];
-          unitConfig.RequiresMountsFor = stateDir;
-          restartIfChanged = false;
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            ExecStart = "${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${stateDir}/agents";
-          };
-        };
-        "microvm@agents" = {
-          requires = [
-            "install-microvm-agents.service"
-            "nftables.service"
-          ];
-          after = [ "nftables.service" ];
-          serviceConfig = {
-            CPUWeight = 50;
-            UMask = "0077";
-            ExecStartPre = "${lib.getExe' pkgs.coreutils "rm"} -f ${storeImage}";
-          };
-        };
+        "microvm@agents".serviceConfig.ExecStartPre = "${lib.getExe' pkgs.coreutils "rm"} -f ${storeImage}";
       };
     };
 }
