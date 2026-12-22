@@ -196,7 +196,9 @@ let
             BAIKAL_USERNAME = calendarUser;
             JOBOPS_URL = "https://jobops.${domain}";
             JOBOPS_USERNAME = "marcos";
-            CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND = lib.getExe pkgs.claude-code;
+            CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND =
+              lib.getExe
+                inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
           }
         ];
         serviceConfig.EnvironmentFile = "${guestSecrets}/env";
@@ -249,7 +251,6 @@ in
           name = "hermes";
         })
       ];
-      nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
       fleet.web.clients.hermes-guest = {
         addresses = tailnetAddresses;
         apps = reaches;

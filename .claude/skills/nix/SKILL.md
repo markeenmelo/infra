@@ -84,22 +84,23 @@ Extend an upstream default list at its priority: `mkDefault (mkAfter …)`.
 
 **Inputs** — an input is a tack pin ([Pins](#pins)). Since the flake itself declares no inputs, flake-parts' `inputs'` and `self.inputs`
 are empty: read `inputs`. A package nixpkgs ships comes from nixpkgs, for cache.nixos.org's
-build, even when its upstream flake is ahead: Claude Code, its ACP
-adapter, rtk, Paseo and its desktop app, Umbriel and its portal, Luciole, niks3, deploy-rs,
+build, even when its upstream flake is ahead: rtk, Paseo and its desktop app, Umbriel and its portal, Luciole, niks3, deploy-rs,
 `tack`, Noctalia. A pin then supplies only what nixpkgs lacks, the module (Umbriel's and
 Luciole's Home Manager modules, set to nixpkgs' package; Paseo's and niks3's NixOS modules); the
-Paseo, Luciole and Umbriel pins are frozen at the package's minor release ([Pins](#pins)). Unfree packages (Claude Code) are not on cache.nixos.org: they build from upstream's binaries, on bastion, and
-niks3 serves them. A package nixpkgs lacks comes from a pin built against our nixpkgs, unless that build is too large to repeat (Zed)
+Paseo, Luciole and Umbriel pins are frozen at the package's minor release ([Pins](#pins)). Claude Code and its ACP adapter are the exception: they come from the `llm-agents` pin, which nixpkgs trails by days
+on a model release, and that pin, like `rexia`, keeps upstream's nixpkgs so its build is the one
+upstream's cache holds. A package nixpkgs lacks comes from a pin built against our nixpkgs, unless that build is too large to repeat (Zed)
 or upstream says its flake is not for consumers (Tailscale), or upstream's build breaks against ours (Hermes, a `shortcut:` in [pins.toml](../../../.tack/pins.toml)).
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
 asleep, so every host gives up on an unreachable one sooner than Nix's defaults
 (`connect-timeout`, `download-attempts` in [base.nix](../../../modules/base.nix)), and `fallback` then
-builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Every host that reads
-bastion's cache (`niks3-cache` in [niks3.nix](../../../modules/niks3.nix)) also trusts, after it and
-cache.nixos.org, the caches the pins' upstreams publish: nix-community's and microvm's. Edge builds only nixpkgs and reads neither, so a key it does not need
-cannot sign its paths. A trusted key signs any path, not only its project's, and trusting one on the
-workstations alone buys nothing: CI builds their closures on bastion, which serves them from niks3
-first. So a cache is trusted on all those hosts or not at all.
+builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Bastion, the builder
+([builder.nix](../../../modules/builder.nix)), trusts after niks3 and cache.nixos.org the caches the
+pins' upstreams publish: nix-community's, microvm's, Numtide's and Rexia's. Every other host gets
+those paths only through niks3 (`niks3-cache` in [niks3.nix](../../../modules/niks3.nix)), and edge,
+which builds only nixpkgs, reads none of them. A trusted key signs any path, not only its project's,
+so a cache earns trust only by saving a build bastion would repeat; trusting one on the workstations
+alone buys nothing, since CI builds their closures on bastion, which serves them from niks3 first.
 
 **Apps** — every operator task is a flake app built with `writeShellApplication`; switch to
 `writers.writePython3Bin` past ~100 lines or when it parses data. Only workflow YAML and `.envrc`
@@ -170,7 +171,8 @@ hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [upda
 (Caddy plugin versions, the JobOps, invidious-companion, MinusPod, its Claude wrapper and Wallos image digests, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The `update` workflow runs its two steps daily as two steps of its own, so only tack's holds a GitHub token, and opens the result as a pull request ([services: forgejo](../services/forgejo.md)); a step added to the app goes into the workflow too. The operator reads the
 diff before merging, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
-Claude Code plugins as `marcos` in the agent guest, and the Paseo plugins
+Claude Code plugins as `marcos` in the agent guest, `llm-agents`, which follows its branch and
+supplies the Claude Code that runs in that guest, in Hermes and in the review job with its tokens, and the Paseo plugins
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md)), and `dorian` and `easynews-indexer`, which
 follow a branch and run on bastion with the Discord token and the Usenet credentials, each unit

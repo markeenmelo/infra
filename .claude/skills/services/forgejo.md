@@ -84,7 +84,7 @@ runner scoped to `marcos/infra`, with the `bastion` host label, so a repository 
 cannot use it: jobs run as its fixed `forgejo-runner-bastion` account,
 without containers, against bastion's Nix daemon, so a check built once is in the store for the
 next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and the job token
-rather than `actions/checkout`, so no third-party action runs on bastion. `review` runs Claude Code headless (`claude -p`, nixpkgs'
+rather than `actions/checkout`, so no third-party action runs on bastion. `review` runs Claude Code headless (`claude -p`, the `llm-agents`
 package on the runner's path) over the base checkout and the pull request's diff as data,
 with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
 through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` that

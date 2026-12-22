@@ -154,7 +154,9 @@ let
               in
               (pkgs.formats.json { }).generate "zed-settings.json" {
                 agent_servers = {
-                  "Claude Code" = agent pkgs.claude-agent-acp [ ];
+                  "Claude Code" =
+                    agent inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-agent-acp
+                      [ ];
                 };
               };
             xdg.configFile."tea/config.yml".source =
@@ -390,7 +392,6 @@ in
         })
       ];
 
-      nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
       hardware.ksm.enable = false;
       security.wrappers.qemu-bridge-helper.enable = false;
       systemd.services.forgejo-config = lib.mkIf config.services.forgejo.enable {

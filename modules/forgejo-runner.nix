@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config.fleet) domain;
   name = "bastion";
@@ -20,7 +20,6 @@ in
       private = import ./_private-ranges.nix;
     in
     {
-      nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
       sops.secrets."forgejo-runner-${name}" = {
         key = "forgejo/runner-${name}";
         restartUnits = [
@@ -83,7 +82,7 @@ in
         secrets.server.connections.forgejo.token_url = secret;
         hostPackages = [
           config.nix.package
-          pkgs.claude-code
+          inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
           pkgs.bash
           pkgs.coreutils
           pkgs.curl

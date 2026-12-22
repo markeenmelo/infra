@@ -110,7 +110,7 @@ let
         (import ./_claude-privacy.nix)
         {
           RTK_SUPPRESS_HOOK_WARNING = "1";
-          ANTHROPIC_MODEL = "claude-opus-5-5";
+          ANTHROPIC_MODEL = "claude-opus-5-6";
           CLAUDE_CODE_PLUGIN_DIRS = lib.concatStringsSep ":" ([ "${plugin pkgs}" ] ++ agentPlugins);
         }
       ];
@@ -135,7 +135,7 @@ in
         ];
         environment = {
           systemPackages = [
-            pkgs.claude-code
+            inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
             pkgs.nodejs
             pkgs.rtk
           ];

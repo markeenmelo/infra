@@ -159,9 +159,17 @@ omit_inputs = ["flake-compat"]
 [inputs.rex]
 url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
 
+[inputs.llm-agents]
+# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
+# shortcut: keeps upstream's nixpkgs so its packages match what cache.numtide.com holds; follow ours once the fleet builds them itself
+url = "github:numtide/llm-agents.nix"
+exclude_follow = ["nixpkgs"]
+
 [inputs.rexia]
+# shortcut: keeps upstream's nixpkgs so the build matches what its cache holds; follow ours once the fleet builds rexia itself
 url = "github:hackrdotsh/rexia"
 tag = "v{version}"
+exclude_follow = ["nixpkgs"]
 
 [inputs.hermes-agent]
 # shortcut: upstream's tags are release-candidate names no template matches, so this follows the default branch; add tag = "v{version}" once it tags plain versions
