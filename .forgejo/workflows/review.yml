@@ -69,7 +69,7 @@ jobs:
           with \`path\` relative to the repository, \`line\` in the PR's version of the file, and
           \`body\`. Return the summary even if you run short of time."
           claude -p "$prompt" --output-format json \
-            --model claude-opus-5-5 --effort medium --permission-mode default \
+            --model claude-opus-5-6 --effort medium --permission-mode default \
             --setting-sources '' --strict-mcp-config \
             --settings '{"permissions":{"deny":["Read(//proc/**)","Read(~/.claude/**)","Read(.git/**)","Read(//var/lib/forgejo-runner/**)","Read(//var/lib/private/forgejo-runner/**)","Read(//run/credentials/**)"],"blockReadsOutsideWorkingDirectories":true}}' \
             --allowedTools Read,Glob,Grep \
