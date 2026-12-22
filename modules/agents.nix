@@ -397,6 +397,7 @@ in
         serviceConfig.LoadCredential = [
           "claude-token:${secret "claude-token"}"
           "forgejo-token:${secret "forgejo-token"}"
+          "github-token:${secret "github-token"}"
         ];
         script = lib.mkAfter ''
           api -X PATCH "$base/admin/users/agents" \
@@ -413,6 +414,8 @@ in
             api -X PUT "$base/repos/marcos/infra/actions/secrets/CLAUDE_CODE_OAUTH_TOKEN" --data @- > /dev/null
           jaq -n --rawfile value "$CREDENTIALS_DIRECTORY/forgejo-token" -f ${pkgs.writeText "actions-secret.jq" ''{data: ($value | rtrimstr("\n"))}''} |
             api -X PUT "$base/repos/marcos/infra/actions/secrets/AGENTS_FORGEJO_TOKEN" --data @- > /dev/null
+          jaq -n --rawfile value "$CREDENTIALS_DIRECTORY/github-token" -f ${pkgs.writeText "actions-secret.jq" ''{data: ($value | rtrimstr("\n"))}''} |
+            api -X PUT "$base/repos/marcos/infra/actions/secrets/UPDATE_GITHUB_TOKEN" --data @- > /dev/null
         '';
       };
       systemd.services.forgejo.preStart = lib.mkIf config.services.forgejo.enable (
@@ -447,6 +450,7 @@ in
             restartUnits = [ "forgejo-config.timer" ];
           };
           agents-forgejo-token.restartUnits = [ "forgejo-config.timer" ];
+          agents-github-token.restartUnits = [ "forgejo-config.timer" ];
         }
         (lib.listToAttrs (
           map (

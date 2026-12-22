@@ -196,9 +196,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "05c4b8c8030fb4787fdbfdb7714df3bdd7e52973",
-    "narHash": "sha256-Ny+7wTGZf5uL0Vg59s2TqYVPIgoY18MZwVDqDSFkB5g=",
-    "lastModified": 1797902056,
+    "rev": "b1645bc40fa632d9a2abc3f683c8be608e53487f",
+    "narHash": "sha256-rcq4M1I9ux7kyDBLZySf06eWezCp3cCRfa84JMH8fnw=",
+    "lastModified": 1797911756,
     "public": true
   },
   "hermes-baikal": {
@@ -556,9 +556,9 @@
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "7f20ff3dfab3ff8ef4099cb401e565aba728c790",
-    "narHash": "sha256-Y8I+0CK30+qMQf6cTrmoZf6ibBicKwTOfHiwmMUbx1k=",
-    "lastModified": 1797731597,
+    "rev": "58d2fbe5a74142e9e6cd1911bd664c87b3d82033",
+    "narHash": "sha256-2lN7wGUmg+bA0wniS91M5vK3kNhb2verflXTsNDQReU=",
+    "lastModified": 1797908987,
     "public": true
   },
   "zen-theme-store": {

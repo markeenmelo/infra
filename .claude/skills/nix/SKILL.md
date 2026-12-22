@@ -168,7 +168,7 @@ The daily vulnix report and its whitelist are [vulnerabilities.nix](../../../mod
 GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. nix-update bumps `pkgs/caddy.nix` with its
 hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
 (Caddy plugin versions, the JobOps, invidious-companion, MinusPod, its Claude wrapper and Wallos image digests, tack's resolver after a tack bump, each OpenTofu
-provider's constraint and lock). The `update` workflow runs it daily and opens the result as a pull request ([services: forgejo](../services/forgejo.md)). The operator reads the
+provider's constraint and lock). The `update` workflow runs its two steps daily as two steps of its own, so only tack's holds a GitHub token, and opens the result as a pull request ([services: forgejo](../services/forgejo.md)); a step added to the app goes into the workflow too. The operator reads the
 diff before merging, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
 Claude Code plugins as `marcos` in the agent guest, and the Paseo plugins
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with

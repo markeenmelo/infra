@@ -167,7 +167,8 @@ file, read by `tea` and Git, and the Paseo password goes to the Paseo daemon, wh
   [hermes](hermes.md#credentials), [forgejo](../services/forgejo.md)).
 - `agents/typesafe-api-key`: billed per token; revoke it in TypeSafe's console.
 - `agents/github-token`: a classic token with no scopes, so it reads public repositories and nothing
-  else, for the read-only GitHub MCP server and as `GITHUB_TOKEN` for tack, `gh` and `update-pins`.
+  else, for the read-only GitHub MCP server and as `GITHUB_TOKEN` for tack, `gh` and `update-pins`,
+  and, as the `UPDATE_GITHUB_TOKEN` Actions secret, for tack in the daily `update` workflow.
   Revoke it in GitHub's settings.
 
 Commits from the guest carry the operator's Git identity ([git.nix](../../../modules/git.nix)) and

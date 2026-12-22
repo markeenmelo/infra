@@ -88,7 +88,7 @@ rather than `actions/checkout`, so no third-party action runs on bastion. `revie
 package on the runner's path) over the base checkout and the pull request's diff as data,
 with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
 through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` that
-`forgejo-config` sets from `agents/claude-token` (below). `update` ([update.yml](../../../.forgejo/workflows/update.yml), which holds when it opens, skips and closes pin pull requests) pushes with `AGENTS_FORGEJO_TOKEN`, the agents account's token: Forgejo starts no workflow for an event the job token causes, so `check` and `review` would never run on its pull request. The updater runs upstream code taken that day (OpenTofu's
+`forgejo-config` sets from `agents/claude-token` (below). `update` ([update.yml](../../../.forgejo/workflows/update.yml), which holds when it opens, skips and closes pin pull requests) pushes with `AGENTS_FORGEJO_TOKEN`, the agents account's token: Forgejo starts no workflow for an event the job token causes, so `check` and `review` would never run on its pull request. Its `tack` step alone gets `UPDATE_GITHUB_TOKEN`, so tack can tell a pin ahead from one it cannot verify; `update-pins` runs in the next step, a process tree with no ancestor holding the token. The updater runs upstream code taken that day (OpenTofu's
 providers through `validate`) in the tree the token step then commits from. That step commits
 through a git directory of its own, fetched afresh, with an empty `HOME` and no global or system
 git config, so what the updater leaves in `.git` or the runner user's home does not configure its
@@ -177,7 +177,7 @@ sweeps any `config-` token a killed run left, so no admin token is kept. It sets
 [forgejo.nix](../../../modules/forgejo.nix), the agents module's part (`agents` restricted,
 non-admin and unable to create repositories, and every `agents` token older than the one in
 `agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
-`CLAUDE_CODE_OAUTH_TOKEN` and `AGENTS_FORGEJO_TOKEN` Actions secrets from `agents/claude-token` and `agents/forgejo-token`. It keeps the push mirror that
+`CLAUDE_CODE_OAUTH_TOKEN`, `AGENTS_FORGEJO_TOKEN` and `UPDATE_GITHUB_TOKEN` Actions secrets from `agents/claude-token`, `agents/forgejo-token` and `agents/github-token`. It keeps the push mirror that
 copies `main`, and only `main`, to GitHub on every merge and every 8 hours: it recreates the
 mirror (the new one first, then the old ones deleted) and asks for a sync when not exactly one points at GitHub, when that one's branch filter or sync
 on commit differ from the module's, or when the declared settings or `forgejo/github-mirror-token`,
