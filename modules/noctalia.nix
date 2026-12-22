@@ -362,7 +362,7 @@
               "privacy"
               "tray"
               "gap"
-              "tailnet"
+              "tailscale"
               "network"
               "bluetooth"
               "volume"
@@ -396,9 +396,9 @@
             sysmon.visualization = "none";
             weather.show_condition = false;
             network.show_label = false;
-            tailnet = {
-              type = "rylos/tailnet:bar";
-              show_count = false;
+            tailscale = {
+              type = "davemhammer/tailscale:status";
+              show_counts = false;
             };
             agenda.type = "marcos/agenda:bar";
           };
@@ -419,7 +419,7 @@
           };
           plugins = {
             enabled = [
-              "rylos/tailnet"
+              "davemhammer/tailscale"
               "marcos/agenda"
               "cleboost/zed-provider"
               "knyrps/nix-search"
@@ -579,6 +579,7 @@
         folders
         pkgs.sqlite
         pkgs.nix-search-tv
+        pkgs.jq
       ];
       programs.noctalia.settings.theme.templates = {
         builtin_ids = [

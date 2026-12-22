@@ -17,6 +17,7 @@ let
     "search"
     "fitness"
     "cloud"
+    "jobops"
   ];
   mcp = import ./_mcp.nix { inherit lib domain; };
   # the Radicale home of marcos's OpenCloud account
@@ -122,8 +123,14 @@ let
               ];
               env.API_ACCESS_TOKEN = "\${SPARKYFITNESS_API_KEY}";
             };
+            jobops.url = "https://jobops.${domain}/ojcp/mcp";
           }
         ];
+        extraPackages = [
+          pkgs.curl
+          pkgs.jq
+        ];
+        hermesHomeFiles."skills/productivity/jobops/SKILL.md" = ../assets/hermes-jobops-skill.md;
         extraPlugins = [
           (pkgs.runCommand "hermes-baikal" { } "cp -r ${inputs.hermes-baikal} $out")
           (pkgs.runCommand connector { } "cp -r ${inputs.hermes-official-plugins}/${connector} $out")
@@ -180,6 +187,8 @@ let
           {
             BAIKAL_CALDAV_URL = calendarHome;
             BAIKAL_USERNAME = calendarUser;
+            JOBOPS_URL = "https://jobops.${domain}";
+            JOBOPS_USERNAME = "marcos";
             CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND = lib.getExe pkgs.claude-code;
           }
         ];
@@ -259,11 +268,13 @@ in
           hermes-blackboard-ical-url.key = "hermes/blackboard-ical-url";
           hermes-grafana-token.key = "agents/grafana-token";
           hermes-sparkyfitness-key.key = "agents/sparkyfitness-key";
+          hermes-jobops-password.key = "hermes/jobops-password-base64";
         };
         templates.hermes-env = {
           content = ''
             GRAFANA_SERVICE_ACCOUNT_TOKEN=${config.sops.placeholder.hermes-grafana-token}
             SPARKYFITNESS_API_KEY=${config.sops.placeholder.hermes-sparkyfitness-key}
+            JOBOPS_PASSWORD_BASE64=${config.sops.placeholder.hermes-jobops-password}
             BAIKAL_PASSWORD=${config.sops.placeholder.hermes-caldav-token}
             CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.hermes-claude-token}
           '';

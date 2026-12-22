@@ -14,6 +14,6 @@ stdenvNoCC.mkDerivation {
   '';
   installPhase = ''
     mkdir "$out"
-    cp -r tailnet zed-provider nix-search "$out/"
+    cp -r tailscale zed-provider nix-search "$out/"
   '';
 }

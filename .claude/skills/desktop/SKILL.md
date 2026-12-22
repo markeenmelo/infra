@@ -115,8 +115,8 @@ names the machine it is on.
   Umbriel's implicit `default` pad, whose stock binds stay parked there.
 - Launcher: Noctalia's, on `Mod + Space`; Umbriel's stock tap on `Mod` is parked
   ([umbriel.nix](../../../modules/umbriel.nix)). The pinned
-  [launcher plugins](../../../pkgs/noctalia-plugins.nix) add `/zed` and `/nix`; `/nix` searches
-  public catalogs, so check its results against the fleet pins.
+  [launcher plugins](../../../pkgs/noctalia-plugins.nix) add `/zed`, `/nix` and `/ts` (`/ts exit` picks or
+  clears the tailnet exit node); `/nix` searches public catalogs, so check its results against the fleet pins.
 - Motion: a quick ease-out with no bounce; workspace switches stay instant.
 - Spacing: 10 px between windows and to the screen edge (the bar's edge counts as the screen's).
 - Column widths: `Mod + Alt + 2/3/4` sets a half, third or quarter, so a quarter, half and quarter

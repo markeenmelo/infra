@@ -40,6 +40,19 @@ The MCP servers are Grafana and SearXNG from the agents' ([_mcp.nix](../../../mo
 which only Hermes gets: `mcp-proxy` sends `agents/sparkyfitness-key`, a full-access API key of the operator's
 account, so Hermes can log, edit and delete its entries and goals, and so can a prompt injected through anything
 it reads; that health data goes to the model's provider.
+JobOps's OJCP endpoint (`https://jobops.DOMAIN/ojcp/mcp`, [services: jobops](../services/jobops.md)) adds a
+read-only live job search that holds no credential and reads nothing from the JobOps database; its queries go to
+FreeHire from the PIA namespace. Everything else in JobOps goes through its REST API, which the `jobops` skill
+([hermes-jobops-skill.md](../../../assets/hermes-jobops-skill.md), installed under `HERMES_HOME/skills`) teaches:
+Hermes signs in as `marcos` with `JOBOPS_PASSWORD_BASE64` and `curl` once per terminal command, whose token it
+revokes when the command ends: Hermes's local terminal runs each command in a fresh `bash` and carries over only
+exported variables, which the token is not. Each request gives up after 30 seconds, so a slow JobOps fails the
+command and still revokes the token; a command the terminal kills at its own timeout first leaves its token live
+for the day it lasts. JobOps has no API keys
+or scopes, so that is the whole account, settings, connected Gmail, backups and database routes included, and the
+LAN proxy does not narrow it: a prompt injected through anything Hermes reads can change or wipe the job search
+and start runs that spend the Claude subscription. The skill lists the API at JobOps's pinned release, so a JobOps
+update is checked against it.
 
 Each boot deep-merges the declared servers into `/var/lib/hermes/.hermes/config.yaml` and deletes none, and `hermes mcp remove`
 saves nothing while NixOS manages Hermes, so a server dropped from hermes.nix keeps starting until its entry under
@@ -87,7 +100,10 @@ account.
 
 Bastion renders `hermes-env` from the agents' Grafana token, the Claude token (as
 `CLAUDE_CODE_OAUTH_TOKEN`, below), the SparkyFitness key (`agents/sparkyfitness-key`, which only
-Hermes reads despite its path) and
+Hermes reads despite its path), `hermes/jobops-password-base64`, the password of `marcos`'s JobOps account in base64, since the guest reads
+`hermes-env` as a systemd `EnvironmentFile=`, which drops a backslash and strips quotes and edge whitespace from a
+plain value (changing it in JobOps means storing it again as the app token below, with `base64 -w0` before `jaq`,
+under `["hermes"]["jobops-password-base64"]`), and
 `hermes/caldav-token`, an OpenCloud app token of `marcos`, which OpenCloud accepts on every route: whatever
 holds it can read, change and delete that account's files, contacts and shares as well as its calendars. From the guest, the LAN proxy admits it only on `cloud.`'s CalDAV paths (`paths.cloud` in hermes.nix's `fleet.web.clients` entry), so only a copy taken out of the guest reaches the rest. Bastion copies the file into the secrets share as root's; the
 gateway reads it as its environment, which MCP servers and plugins take their `${VAR}` values from, and a changed

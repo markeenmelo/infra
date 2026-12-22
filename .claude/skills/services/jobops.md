@@ -32,7 +32,9 @@ addresses more often than home ones, so a search may fail or meet a Cloudflare c
 People sign in through Authelia as a public OIDC client with PKCE, so it holds no client secret.
 JobOps creates no account on a first SSO sign-in: make the account in its onboarding wizard, sign
 in with its password, and connect Authelia under Settings → Environment & Workspaces → Security →
-Connected accounts; the password stays as a fallback on the LAN and the tailnet. Until that first
+Connected accounts; the password stays as a fallback on the LAN and the tailnet, and Hermes signs in
+with it to drive the API ([guests: hermes](../guests/hermes.md#tools)), so changing it means storing it for
+Hermes again. Until that first
 account exists, its setup endpoint makes the owner of whoever calls it, from the LAN, the tailnet
 or the arr namespace, so after a deploy onto an empty `/srv/jobops` finish the wizard as soon as
 the unit is active and check that its user list holds only that account. Seeding the owner from
