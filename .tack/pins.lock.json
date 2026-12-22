@@ -16,7 +16,7 @@
     "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage",
     "hermes-agent": "github:NousResearch/hermes-agent",
     "hermes-baikal": "github:tedlefter/hermes-baikal",
-    "hermes-official-plugins": "github:NousResearch/hermes-official-plugins?rev=104633dfa7e0f3a8e9fe20462ddc7dd3f16c0060",
+    "hermes-official-plugins": "github:NousResearch/hermes-official-plugins?rev=f8af18119e300bcc4bc6afaa49058ece21fc52d2",
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
@@ -221,12 +221,12 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-official-plugins",
-    "rev": "104633dfa7e0f3a8e9fe20462ddc7dd3f16c0060",
-    "narHash": "sha256-WxZpnCg/JB0vYRdTt9ApMKxvHQ6d4g6FyDLwe2CIXk8=",
-    "lastModified": 1797664317,
+    "rev": "f8af18119e300bcc4bc6afaa49058ece21fc52d2",
+    "narHash": "sha256-V6LdAeAgj6EB5lCLenZ4pzUrlJnXBUJDvNTmzm4h33w=",
+    "lastModified": 1797885134,
     "archive": {
-      "hash": "sha256-kCy0ffzVBlJ+VtFOTWnSMj7pDV2SUPwt65/B6GvGyv0=",
-      "outHash": "sha256-4Ou9BAKbB8jptdx8O1uszH3uOqWtVR6yPMO9l7kixig="
+      "hash": "sha256-m3+FkS2SXxFRPdWBGBz2A/vZnYHHgtlDmHMoQJTKYcM=",
+      "outHash": "sha256-xRuE4xlWgFPmZiyEJoLrOi3a/VkTQ8K768E+5rIk6bA="
     },
     "public": true
   },

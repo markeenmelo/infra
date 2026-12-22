@@ -2,7 +2,7 @@
 
 [hermes.nix](../../../modules/hermes.nix) runs the guest `hermes` as `microvm@hermes` on bastion, built the
 way [agents.md](agents.md) describes for `agents` (cloud-hypervisor, userborn, the secrets share, from [_microvm-guest.nix](../../../modules/_microvm-guest.nix)), except that a
-deploy that changes it restarts it, with upstream's `services.hermes-agent` module from the `hermes-agent` pin.
+deploy that changes it restarts it, with upstream's `services.hermes-agent` module from the `hermes-agent` pin and the package from `llm-agents`, whose heavy part its cache serves ([nix skill](../nix/SKILL.md)).
 Its tap's /24 is shared only with bastion, and the `hermes` nftables table lets it reach the internet alone and
 nothing reach it but bastion itself. It joins the tailnet as `tag:hermes`
 ([main.tf](../../../opentofu/tailscale/main.tf)): admin clients reach its port 22, which its firewall opens on the
@@ -61,12 +61,13 @@ saves nothing while NixOS manages Hermes, so a server dropped from hermes.nix ke
 The calendar is the `hermes-baikal` plugin (the pin of that name, from Hermes's catalog): its tools read, create,
 change and delete events and todos in the operator's Radicale home through OpenCloud's proxy at `cloud.DOMAIN`
 ([services: calendar](../services/calendar.md)), `family` included, which every account shares. The plugin has
-no contact tools. It runs inside the gateway, whose environment holds every token here, so its code is read before each pin move: at the pinned release it reads only the `BAIKAL_*` variables, sends only through one HTTP client bound to the configured origin, and runs no subprocess, `exec` or socket of its own. Upstream's flake stamps the package `0.0.0`, which fails every plugin's `requires_hermes`, so
-hermes.nix stamps the version from the pin's `pyproject.toml`, so it moves with each update. The same override replaces the package's optional dependency groups with a chosen list: the Anthropic SDK and the
-web search backends stay, so a key added later needs no rebuild; the chat platforms (Telegram,
+no contact tools. It runs inside the gateway, whose environment holds every token here, so its code is read before each pin move: at the pinned release it reads only the `BAIKAL_*` variables, sends only through one HTTP client bound to the configured origin, and runs no subprocess, `exec` or socket of its own.
+
+The `extras` override in hermes.nix replaces the package's optional dependencies with a chosen list, which rebuilds only
+its wrapper: the Anthropic SDK, MCP and the web search backends stay, so a key added later needs no rebuild; the chat platforms (Telegram,
 Discord, Slack, Matrix, Feishu), speech (local speech-to-text and the Edge and ElevenLabs voices), the cloud terminal
-backends and the AWS, Azure and FAL clients, which this guest does not run, are left out, so adding one means adding its group in hermes.nix. With speech gone, hermes.nix also disables the `tts` toolset, so bringing a speech group back means re-enabling it. The gateway's own HTTP stack (aiohttp,
-FastAPI, uvicorn) is a core dependency on its Python 3.14, not part of any group.
+backends and the AWS, Azure and FAL clients, which this guest does not run, are left out, so adding one means adding its extra in hermes.nix. With speech gone, hermes.nix also disables the `tts` toolset, so bringing a speech extra back means re-enabling it. The gateway's own HTTP stack (aiohttp,
+FastAPI, uvicorn) is a core dependency on its Python 3.14, not part of any extra.
 
 `College` in the same home is a copy of the Blackboard calendar feed. A timer on bastion fetches the feed
 (`hermes/blackboard-ical-url`, a private link that reads the whole course calendar) every hour and, when it changed
@@ -84,8 +85,7 @@ notifications (Settings → Notifications → Set up notifications in the app). 
 pairing names, with previews encrypted end to end, so the relay and Google see only that a notification went out.
 The same plugin would let Hermes ask the paired phone for its calendar, reminders, health, contacts, location and alarms;
 hermes.nix disables that `mobile_device` toolset, because a page the browser reads could steer it and send the results out. Like `hermes-baikal`, it runs inside the gateway with every token, so its code is read
-before each pin move, which hermes.nix forces by asserting the pin matches the commit the `hermes-agent`
-pin's catalog lists: at the pinned revision it reads only its own `HERMES_MOBILE_PUSH_*` settings, its `push` block in `config.yaml` and the session context, posts
+before each pin move, which hermes.nix forces when the `hermes-agent` pin's catalog moves the Claude provider below, the commit it asserts the pin matches: at the pinned revision it reads only its own `HERMES_MOBILE_PUSH_*` settings, its `push` block in `config.yaml` and the session context, posts
 only to the paired relay URL (`/notify`, `/activity`, `/devices/ID/wake`, https required), and runs no
 subprocess, `exec` or socket of its own.
 
@@ -117,9 +117,9 @@ read -rs t && printf %s "$t" | jaq -R . |
 
 hermes.nix sets the default model and provider (`settings.model`), merged into `config.yaml` at each boot, so a
 model picked in the app or with `hermes model` lasts until the guest restarts. The default is Claude's `opus` alias,
-which the plugin resolves. Claude runs on the agents' subscription through the `claude-subscription-directsdk` plugin from the
+which the plugin resolves from its own table, so a new Opus arrives with a move of its pin. Claude runs on the agents' subscription through the `claude-subscription-directsdk` plugin from the
 `hermes-official-plugins` pin, picked as "Claude Code (subscription)" (provider
-`claude-subscription-directsdk-experimental`). Each turn starts nixpkgs' `claude` (named by
+`claude-subscription-directsdk-experimental`). Each turn starts llm-agents' `claude` (named by
 `CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND`) with `CLAUDE_CODE_OAUTH_TOKEN`, with no tools
 and an MCP server that refuses every call, so Hermes still runs every tool; the plugin relays the one request through
 a listener on 127.0.0.1 to api.anthropic.com. It drops Anthropic API keys from the child's environment, but its
@@ -134,5 +134,5 @@ imports a provider plugin from `plugins/model-providers/` without `plugins.enabl
 place, which fails on a read-only store tree, so the gateway's `preStart` copies this one there writable at each start
 rather than `extraPlugins` linking it. It is
 read before each pin move like the connector above. The assertion that stops a pin move names both plugins, but it
-compares the pin with the connector's catalog commit alone: the catalog lists this plugin at a newer one, whose releases
-change sign-in and pooling, not the turn.
+compares the pin with this plugin's catalog commit alone, since its table decides the models: a move of the connector's
+commit in the catalog goes unnoticed until then.

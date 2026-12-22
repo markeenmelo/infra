@@ -49,11 +49,22 @@ let
     }:
     let
       inherit (config.services.hermes-agent) user group;
+      hermes = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.hermes-agent.override {
+        extras = [
+          "anthropic"
+          "exa"
+          "firecrawl"
+          "mcp"
+          "parallel-web"
+        ];
+      };
       connector = "hermes-mobile-app-connector";
       claudeProvider = "claude-subscription-directsdk";
       catalogSha = lib.removePrefix "sha: " (
         lib.findFirst (lib.hasPrefix "sha: ") "" (
-          lib.splitString "\n" (builtins.readFile "${inputs.hermes-agent}/plugin-catalog/${connector}.yaml")
+          lib.splitString "\n" (
+            builtins.readFile "${inputs.hermes-agent}/plugin-catalog/${claudeProvider}.yaml"
+          )
         )
       );
     in
@@ -74,7 +85,7 @@ let
       assertions = [
         {
           assertion = (lib.importJSON ../.tack/pins.lock.json).hermes-official-plugins.rev == catalogSha;
-          message = "the hermes-agent pin's catalog moved ${connector} to ${catalogSha}: read its code and ${claudeProvider}'s at that commit as .claude/skills/guests/hermes.md asks, then set ?rev=${catalogSha} on hermes-official-plugins in .tack/pins.toml and run `nix run .#tack -- update hermes-official-plugins`";
+          message = "the hermes-agent pin's catalog moved ${claudeProvider} to ${catalogSha}: read its code and ${connector}'s at that commit as .claude/skills/guests/hermes.md asks, then set ?rev=${catalogSha} on hermes-official-plugins in .tack/pins.toml and run `nix run .#tack -- update hermes-official-plugins`";
         }
       ];
       microvm = {
@@ -105,16 +116,13 @@ let
       services.hermes-agent = {
         enable = true;
         addToSystemPackages = true;
-        # shortcut: upstream's flake stamps 0.0.0, which fails every plugin's requires_hermes; drop `version` once the flake stamps its release
-        package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
-          version = (lib.importTOML "${inputs.hermes-agent}/pyproject.toml").project.version;
-          defaultDependencyGroups = [
-            "anthropic"
-            "exa"
-            "firecrawl"
-            "parallel-web"
-          ];
-        };
+        # shortcut: upstream's module renders config.yaml with its own package's hermesVenv, which llm-agents' lacks; drop the attribute once llm-agents exposes one
+        package = lib.extendDerivation true {
+          hermesVenv = pkgs.writeShellScriptBin "python3" ''
+            export PYTHONPATH=${hermes.unwrapped}/${hermes.unwrapped.python.sitePackages}
+            exec ${hermes.pythonEnv}/bin/python3 "$@"
+          '';
+        } hermes;
         mcpServers = lib.mkMerge [
           (lib.mapAttrs (_: server: removeAttrs server [ "type" ]) (
             lib.getAttrs [ "grafana" "searxng" ] (mcp pkgs).mcpServers

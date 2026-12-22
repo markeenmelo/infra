@@ -88,11 +88,11 @@ build, even when its upstream flake is ahead: rtk, Umbriel and its portal, Lucio
 `tack`, Noctalia. A pin then supplies only what nixpkgs lacks, the module (Umbriel's and
 Luciole's Home Manager modules, set to nixpkgs' package; niks3's NixOS module); the Luciole and
 Umbriel pins are frozen at the package's minor release ([Pins](#pins)). Claude Code, its ACP adapter,
-Paseo and its desktop app are the exception: they come from the `llm-agents` pin, which nixpkgs trails by days
+Paseo, its desktop app and Hermes come from the `llm-agents` pin, which nixpkgs trails by days
 on a model release (Paseo lists the models it offers itself), and that pin, like `rexia`, keeps upstream's nixpkgs so its build is the one
 upstream's cache holds; the `paseo` pin supplies only Paseo's NixOS module, frozen at the minor
-release of llm-agents' Paseo. A package nixpkgs lacks comes from a pin built against our nixpkgs, unless that build is too large to repeat (Zed)
-or upstream says its flake is not for consumers (Tailscale), or upstream's build breaks against ours (Hermes, a `shortcut:` in [pins.toml](../../../.tack/pins.toml)).
+release of llm-agents' Paseo, and the `hermes-agent` pin Hermes's module, plugin catalog and desktop app. A package nixpkgs lacks comes from a pin built against our nixpkgs, unless that build is too large to repeat (Zed)
+or upstream says its flake is not for consumers (Tailscale), or upstream's build breaks against ours (Hermes Desktop, a `shortcut:` in [pins.toml](../../../.tack/pins.toml)).
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
 asleep, so every host gives up on an unreachable one sooner than Nix's defaults
 (`connect-timeout`, `download-attempts` in [base.nix](../../../modules/base.nix)), and `fallback` then
@@ -175,7 +175,7 @@ hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [upda
 provider's constraint and lock). The `update` workflow runs its two steps daily as two steps of its own, so only tack's holds a GitHub token, and opens the result as a pull request ([services: forgejo](../services/forgejo.md)); a step added to the app goes into the workflow too. The operator reads the
 diff before merging, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
 Claude Code plugins as `marcos` in the agent guest, `llm-agents`, which follows its branch and
-supplies the Claude Code that runs in that guest, in Hermes and in the review job with its tokens, and the Paseo daemon
+supplies the Claude Code that runs in that guest, in Hermes and in the review job with its tokens, Hermes itself, and the Paseo daemon
 that runs that guest's agents and the workstations' Paseo app, and the Paseo plugins
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md)), and `dorian` and `easynews-indexer`, which
