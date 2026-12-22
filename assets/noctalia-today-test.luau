@@ -64,6 +64,9 @@ ui = {
 	label = function(t)
 		return { kind = "label", text = t.text }
 	end,
+	box = function(t)
+		return { kind = "box", fill = t.fill }
+	end,
 	glyph = function(t)
 		return { kind = "glyph", name = t.name }
 	end,
@@ -83,15 +86,26 @@ local function nextMinute(minute)
 	return rendered.children
 end
 
+local function agenda(c)
+	local out = {}
+	for _, row in ipairs(c[#c].kind == "column" and c[#c].children or {}) do
+		local text = row.children[2].children
+		table.insert(out, text[2].text .. "  " .. text[1].text .. " " .. row.children[1].fill)
+	end
+	return out
+end
+
 local c = rendered.children
 assert(renders == 1, "renders " .. renders)
-assert(c[1].text == "%H:%M" and c[2].text == "%A, %d %B")
+assert(c[1].text == "%A %D %B" and c[2].text == "%H:%M")
 assert(c[3].kind == "row" and c[3].children[1].name == "weather-cloud-snow", "glyph")
-assert(c[3].children[2].text == "-3°  ↑-1° ↓-7°", "temperature: " .. c[3].children[2].text)
-assert(#c == 6, "items " .. #c)
-assert(c[4].text == "now  Standup", c[4].text)
-assert(c[5].text == "%H:%M  Later", c[5].text)
-assert(c[6].text == "Wed %H:%M  Tomorrow thing", c[6].text)
+assert(c[3].children[2].text == "-3°", "temperature: " .. c[3].children[2].text)
+assert(c[3].children[3].text == "↑-1°  ↓-7°", "range: " .. c[3].children[3].text)
+local a = agenda(c)
+assert(#c == 4 and #a == 3, "items " .. #c .. " events " .. #a)
+assert(a[1] == "now  Standup primary", a[1])
+assert(a[2] == "%H:%M  Later outline_variant", a[2])
+assert(a[3] == "Wed %H:%M  Tomorrow thing outline_variant", a[3])
 
 update()
 assert(renders == 1, "the same minute rendered again")
@@ -99,17 +113,17 @@ assert(renders == 1, "the same minute rendered again")
 cache.snapshot.forecast_days[2].date_iso = "2026-12-20"
 c = nextMinute("2026-12-22 21:01")
 assert(renders == 2, "a new minute did not render")
-assert(c[3].children[2].text == "-3°", "a high and low from another day: " .. c[3].children[2].text)
+assert(c[3].children[3] == nil, "a high and low from another day")
 
 cache.snapshot.fetched_at = NOW / 1000 - 4 * 3600
 c = nextMinute("2026-12-22 21:02")
-assert(c[3].kind == "label", "stale weather shown")
+assert(#c == 3 and c[3].kind == "column", "stale weather shown")
 
 readFile = function()
 	error("no such file")
 end
 c = nextMinute("2026-12-22 21:03")
-assert(c[1].text == "%H:%M" and c[3].kind == "label", "a missing cache stopped the widget")
+assert(c[2].text == "%H:%M" and c[3].kind == "column", "a missing cache stopped the widget")
 
 calendar = {
 	{ title = "Birthday", allDay = true, startMs = NOW - 20 * 3600000, endMs = NOW + 4 * 3600000 },
@@ -118,5 +132,10 @@ calendar = {
 	{ title = "Meeting", startMs = NOW + 1200000, endMs = NOW + 3600000 },
 }
 c = nextMinute("2026-12-22 21:04")
-assert(c[3].text == "%H:%M  Meeting", "an all-day event crowded out a meeting: " .. c[3].text)
+assert(agenda(c)[1] == "%H:%M  Meeting outline_variant", "an all-day event crowded out a meeting: " .. agenda(c)[1])
+assert(agenda(c)[2] == "all day  Trip outline_variant", "an all-day event took the accent: " .. agenda(c)[2])
+
+calendar = {}
+c = nextMinute("2026-12-22 21:05")
+assert(#c == 2, "an empty agenda left a block")
 print("ok")

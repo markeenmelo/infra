@@ -150,7 +150,10 @@ names the machine it is on.
 - Desktop widgets: one, our [today](../../../assets/noctalia-plugins/today/widget.luau) plugin, in
   the top left of every declared output, placed in pixels from that corner so it needs no output
   size, on the same 10 px spacing as windows: the time, today's weather and the next three events
-  within 36 hours. It reads the weather from the cache Noctalia's own weather service writes
+  within 36 hours, styled after a phone widget in the interface font's weights alone: a
+  half-opaque card that asks the compositor for blur behind it, a light clock, and an agenda whose
+  bar takes the accent only for an event under way. It reads the weather from the cache Noctalia's
+  own weather service writes
   (`~/.cache/noctalia/weather.json`, an undocumented format), so it makes no request of its own, and
   shows no weather line while that file is missing or unreadable. It stays out of screenshots and
   screen sharing ([umbriel.nix](../../../modules/umbriel.nix)), whose layer rule matches the

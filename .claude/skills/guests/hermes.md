@@ -31,7 +31,7 @@ signs in through the Webapp's own login page, and its tools run on the guest. It
 to start, so it never runs Hermes on a workstation. Authelia's forward auth stays off: the
 apps cannot pass a login wall in front of the Webapp. Hermes's own sign-in is the gate instead, self-hosted OIDC
 against Authelia with the `hermes` client, which admits `marcos` alone with two factors
-([services: identity](../services/identity.md)), since everyone who signs in acts as its one owner. A loopback
+([services: identity](../services/identity.md)), since everyone who signs in acts as its one owner. It asks for `offline_access`, so the Webapp and the apps refresh their sign-in with a rotating refresh token, under OpenCloud's six-month `sync` lifespan and Hermes's own 30-day cookie, instead of falling back to Authelia's session, which a restart of Authelia ends. A loopback
 guard on the tap keeps bastion's processes other than Caddy off the port. The Webapp trusts bastion's tap address for forwarded headers and accepts only its public host name.
 
 ## Tools

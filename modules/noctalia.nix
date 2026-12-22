@@ -506,13 +506,14 @@
               "today-${output}" = {
                 type = "marcos/today:today";
                 inherit output;
-                cx = 220.0;
-                cy = 177.0;
-                box_width = 420.0;
-                box_height = 270.0;
+                cx = 198.0;
+                cy = 206.0;
+                box_width = 376.0;
+                box_height = 328.0;
                 settings = {
-                  background_opacity = 0.78;
+                  background_opacity = 0.5;
                   background_radius = 0.0;
+                  background_padding = 18.0;
                 };
               };
             }) config.programs.umbriel.settings.output;

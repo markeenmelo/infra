@@ -24,6 +24,12 @@ let
   calendarHome = "https://cloud.${domain}/caldav/cd645625-c9ea-4677-8d0f-3dbc022bc776/";
   calendarUser = "marcos";
   hostname = "hermes.${domain}";
+  oidcScopes = [
+    "openid"
+    "offline_access"
+    "profile"
+    "email"
+  ];
   tap = "vm-hermes";
   hostAddress = "10.202.0.1";
   guestAddress = "10.202.0.2";
@@ -173,6 +179,7 @@ let
               self_hosted = {
                 issuer = "https://auth.${domain}";
                 client_id = "hermes";
+                scopes = lib.concatStringsSep " " oidcScopes;
               };
             };
           };
@@ -367,6 +374,12 @@ in
         public = true;
         people = [ "marcos" ];
         redirect_uris = [ "https://${hostname}/auth/callback" ];
+        scopes = oidcScopes;
+        grant_types = [
+          "authorization_code"
+          "refresh_token"
+        ];
+        lifespan = "sync";
       };
       fleet.loopbackGuards.hermes = {
         interface = tap;

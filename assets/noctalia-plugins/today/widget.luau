@@ -3,6 +3,7 @@ local EVENTS = 3
 local HORIZON_MS = 36 * 3600000
 local TITLE_CHARS = 32
 local WEATHER_MAX_AGE_S = 3 * 3600
+local WIDTH = 340
 
 desktopWidget.setWantsSecondTicks(true)
 
@@ -44,7 +45,7 @@ local function weather(now)
 	if not temp or not fetched or now / 1000 - fetched > WEATHER_MAX_AGE_S then
 		return nil
 	end
-	local text = degrees(temp)
+	local text, range = degrees(temp), nil
 	local date = noctalia.formatTime("%Y-%m-%d")
 	for _, day in ipairs(type(snapshot.forecast_days) == "table" and snapshot.forecast_days or {}) do
 		if
@@ -53,17 +54,18 @@ local function weather(now)
 			and tonumber(day.temperature_max_c)
 			and tonumber(day.temperature_min_c)
 		then
-			text = text .. "  ↑" .. degrees(day.temperature_max_c) .. " ↓" .. degrees(day.temperature_min_c)
+			range = "↑" .. degrees(day.temperature_max_c) .. "  ↓" .. degrees(day.temperature_min_c)
 			break
 		end
 	end
-	return ui.row({ gap = 8, align = "center", justify = "center" }, {
+	return ui.row({ gap = 8, align = "center" }, {
 		ui.glyph({
 			name = glyphForCode(tonumber(current.weather_code) or 3, current.is_day ~= false),
 			color = "on_surface",
-			size = 22,
+			size = 20,
 		}),
-		ui.label({ text = text, fontSize = 18, color = "on_surface" }),
+		ui.label({ text = text, fontSize = 17, fontWeight = "medium", color = "on_surface" }),
+		range and ui.label({ text = range, fontSize = 14, color = "on_surface_variant" }),
 	})
 end
 
@@ -91,11 +93,22 @@ local function events(now)
 		end
 		table.insert(
 			rows,
-			ui.label({
-				text = when .. "  " .. shorten(event.title or ""),
-				fontSize = 15,
-				color = "on_surface_variant",
-				maxLines = 1,
+			ui.row({ gap = 10, align = "center" }, {
+				ui.box({
+					width = 3,
+					height = 36,
+					fill = event.startMs <= now and not event.allDay and "primary" or "outline_variant",
+				}),
+				ui.column({ gap = 0 }, {
+					ui.label({
+						text = shorten(event.title or ""),
+						fontSize = 15,
+						fontWeight = "medium",
+						color = "on_surface",
+						maxLines = 1,
+					}),
+					ui.label({ text = when, fontSize = 13, color = "on_surface_variant" }),
+				}),
 			})
 		)
 	end
@@ -112,17 +125,23 @@ function update()
 	shown = minute
 	local now = noctalia.nowMs()
 	local items = {
-		ui.label({ text = noctalia.formatTime("%H:%M"), fontSize = 64, color = "on_surface" }),
-		ui.label({ text = noctalia.formatTime("%A, %d %B"), fontSize = 17, color = "on_surface_variant" }),
+		ui.label({
+			text = string.upper(noctalia.formatTime("%A %d %B")),
+			fontSize = 13,
+			fontWeight = "semibold",
+			color = "on_surface_variant",
+		}),
+		ui.label({ text = noctalia.formatTime("%H:%M"), fontSize = 76, fontWeight = "light", color = "on_surface" }),
 	}
 	local forecast = weather(now)
 	if forecast then
 		table.insert(items, forecast)
 	end
-	for _, row in ipairs(events(now)) do
-		table.insert(items, row)
+	local agenda = events(now)
+	if #agenda > 0 then
+		table.insert(items, ui.column({ gap = 8, paddingV = 6 }, agenda))
 	end
-	desktopWidget.render(ui.column({ gap = 6, align = "center", justify = "center" }, items))
+	desktopWidget.render(ui.column({ gap = 4, width = WIDTH, align = "start" }, items))
 end
 
 update()
