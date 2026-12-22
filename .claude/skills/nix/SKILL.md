@@ -84,12 +84,14 @@ Extend an upstream default list at its priority: `mkDefault (mkAfter …)`.
 
 **Inputs** — an input is a tack pin ([Pins](#pins)). Since the flake itself declares no inputs, flake-parts' `inputs'` and `self.inputs`
 are empty: read `inputs`. A package nixpkgs ships comes from nixpkgs, for cache.nixos.org's
-build, even when its upstream flake is ahead: rtk, Paseo and its desktop app, Umbriel and its portal, Luciole, niks3, deploy-rs,
+build, even when its upstream flake is ahead: rtk, Umbriel and its portal, Luciole, niks3, deploy-rs,
 `tack`, Noctalia. A pin then supplies only what nixpkgs lacks, the module (Umbriel's and
-Luciole's Home Manager modules, set to nixpkgs' package; Paseo's and niks3's NixOS modules); the
-Paseo, Luciole and Umbriel pins are frozen at the package's minor release ([Pins](#pins)). Claude Code and its ACP adapter are the exception: they come from the `llm-agents` pin, which nixpkgs trails by days
-on a model release, and that pin, like `rexia`, keeps upstream's nixpkgs so its build is the one
-upstream's cache holds. A package nixpkgs lacks comes from a pin built against our nixpkgs, unless that build is too large to repeat (Zed)
+Luciole's Home Manager modules, set to nixpkgs' package; niks3's NixOS module); the Luciole and
+Umbriel pins are frozen at the package's minor release ([Pins](#pins)). Claude Code, its ACP adapter,
+Paseo and its desktop app are the exception: they come from the `llm-agents` pin, which nixpkgs trails by days
+on a model release (Paseo lists the models it offers itself), and that pin, like `rexia`, keeps upstream's nixpkgs so its build is the one
+upstream's cache holds; the `paseo` pin supplies only Paseo's NixOS module, frozen at the minor
+release of llm-agents' Paseo. A package nixpkgs lacks comes from a pin built against our nixpkgs, unless that build is too large to repeat (Zed)
 or upstream says its flake is not for consumers (Tailscale), or upstream's build breaks against ours (Hermes, a `shortcut:` in [pins.toml](../../../.tack/pins.toml)).
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
 asleep, so every host gives up on an unreachable one sooner than Nix's defaults
@@ -147,9 +149,10 @@ inputs it never uses in `omit_inputs`.
   its branch head; a pin whose upstream has no usable tags carries a `shortcut:` above its table.
   `frozen` or a `?rev=` in the URL holds a pin. The `wallpapers` group is frozen so a favourite's file never
   vanishes; `nix run .#tack -- update wallpapers` moves it once the list is checked. The Paseo, Luciole and Umbriel pins are frozen, and
-  each module asserts its pin's minor release matches nixpkgs' package's (agents.nix, desktop.nix,
-  umbriel.nix): once nixpkgs ships a new minor, `nix run .#tack -- update NAME` moves that pin to
-  upstream's newest tag, which must be that minor.
+  each module asserts its pin's minor release matches its package's (agents.nix against llm-agents',
+  desktop.nix and umbriel.nix against nixpkgs'): once that package moves to a new minor, `nix run .#tack -- update NAME` moves that pin to
+  upstream's newest tag, which must be that minor. Until it does, the assertion fails the evaluation of
+  the update pull request that moved the package, so that run goes into the same pull request.
 - `nix run .#tack -- look -v` shows what an update would move, commit by commit;
   `nix run .#tack -- undo` reverts tack's last change to `.tack`.
 - Never hand-edit `pins.lock.json`: the resolver fetches a locked input by `narHash`, so a revision
@@ -172,7 +175,8 @@ hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [upda
 provider's constraint and lock). The `update` workflow runs its two steps daily as two steps of its own, so only tack's holds a GitHub token, and opens the result as a pull request ([services: forgejo](../services/forgejo.md)); a step added to the app goes into the workflow too. The operator reads the
 diff before merging, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
 Claude Code plugins as `marcos` in the agent guest, `llm-agents`, which follows its branch and
-supplies the Claude Code that runs in that guest, in Hermes and in the review job with its tokens, and the Paseo plugins
+supplies the Claude Code that runs in that guest, in Hermes and in the review job with its tokens, and the Paseo daemon
+that runs that guest's agents and the workstations' Paseo app, and the Paseo plugins
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md)), and `dorian` and `easynews-indexer`, which
 follow a branch and run on bastion with the Discord token and the Usenet credentials, each unit

@@ -107,7 +107,8 @@ read-only link from [ponytail.nix](../../../modules/ponytail.nix): `/ponytail LE
 the session, `/ponytail default LEVEL` cannot save it, and a file put in its place is replaced at the
 next activation.
 
-Paseo's module comes from the `paseo` pin ([nix skill](../nix/SKILL.md)). What a session reads from
+Paseo's daemon comes from the `llm-agents` pin and its module from the `paseo` pin, frozen at the
+daemon's minor release ([nix skill](../nix/SKILL.md)). What a session reads from
 Grafana, logs with host names, addresses, user names and request paths, goes to Anthropic. Only the
 skill directory of the `typesafe-skills` pin is copied, never its plugin manifest, so an upstream
 commit cannot add hooks, commands or MCP servers; its moves are instructions Claude Code follows,

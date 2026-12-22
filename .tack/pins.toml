@@ -74,7 +74,7 @@ url = "github:NixOS/nixpkgs/nixos-unstable"
 url = "github:getpaseo/paseo"
 tag = "v{version}"
 type = "fetch"
-frozen = "eed4cb7b0d5343afc1d6ece1a7b78b4a1cf60510"
+frozen = "065d94f59e1d684b2290a5cd95860081164ada4e"
 
 [inputs.ponytail]
 url = "github:DietrichGebert/ponytail"

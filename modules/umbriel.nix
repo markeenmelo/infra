@@ -235,7 +235,7 @@
               "Mod+Alt+2" = "window-set-primary-extent 0.5";
               "Mod+Alt+3" = "window-set-primary-extent 0.333";
               "Mod+Alt+4" = "window-set-primary-extent 0.25";
-              "Mod+A" = spawn pkgs.paseo-desktop;
+              "Mod+A" = spawn inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop;
               "Mod+B" = spawn config.programs.zen-browser.package;
               "Mod+E" = spawn config.programs.luciole.package;
               "Mod+Escape" = noctalia "panel-toggle session";

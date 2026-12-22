@@ -196,7 +196,7 @@ in
             ln -sf ${spotifyColors} "$extension"
           '';
         }))
-        pkgs.paseo-desktop
+        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop
         (inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.desktop.override {
           hermesAgent = pkgs.writeShellScriptBin "hermes" ''
             echo "hermes-desktop: Hermes runs only on the hermes guest; connect to its Webapp address" >&2
