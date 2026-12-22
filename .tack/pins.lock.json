@@ -145,9 +145,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "disko",
-    "rev": "3e14a26897708a94c42a5ffdf1a5b5b20a46138f",
-    "narHash": "sha256-g3pRPnE1Tp53eoaaEpDQSryDX2CSKh25rW2f+Hz+l78=",
-    "lastModified": 1797831594,
+    "rev": "2e99380b326b8007a24c3ab27551a9de8c652e1c",
+    "narHash": "sha256-XwF3dhY89Ztg4EbR8qpMmMKSh+DkQxdv7xvbB/QtM/w=",
+    "lastModified": 1797949780,
     "public": true
   },
   "dorian": {
@@ -197,9 +197,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "9d3cb1c5457a64e1937f6db1ff4f3cdf6dd0c092",
-    "narHash": "sha256-iILIlDhRA4ZXlbJ2Kimo5YWv/BcaF62ueAV5y4oUZdU=",
-    "lastModified": 1797942536,
+    "rev": "e0ddf47d2d1ea83864eaf72f73eba6ba7d40ffa5",
+    "narHash": "sha256-Omc9EYXFwPi+K7UsK3jEBHaFxhYQfMOtcL2RoyXKzmA=",
+    "lastModified": 1797952630,
     "public": true
   },
   "hermes-baikal": {

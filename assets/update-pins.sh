@@ -59,15 +59,14 @@ read_against() {
 }
 
 update_jobops() {
-  local jobops=modules/jobops.nix image=ghcr.io/dakheera47/job-ops tag digest claude current
+  local jobops=modules/jobops.nix image=ghcr.io/dakheera47/job-ops tag digest claude
   newest_tag "$image" '^v[0-9]+\.[0-9]+\.[0-9]+$' || return 1
   amd64_digest "$image:$tag" || return 1
   claude=$(skopeo inspect --config "docker://$image@$digest" | jaq -r '.history[].created_by' |
     grep -F 'npm install -g @anthropic-ai/claude-code@' | grep -oP 'CLAUDE_CLI_VERSION=\K[0-9][0-9A-Za-z.-]*' | sort -u) || return 1
   [[ $claude =~ ^[0-9][0-9A-Za-z.-]*$ ]] || return 1
-  current=$(read_against "$jobops") || return 1
-  if [ "$claude" != "$current" ]; then
-    echo "update-pins: JobOps $tag bundles Claude Code $claude, not $current; left at its pin until modules/_claude-sealed-policy.nix is read against the new CLI's tools and lists it (services/jobops.md)" >&2
+  if ! grep -qxF "    \"$claude\"" modules/_claude-sealed-policy.nix; then
+    echo "update-pins: JobOps $tag bundles Claude Code $claude; left at its pin until modules/_claude-sealed-policy.nix is read against the new CLI's tools and lists it (services/jobops.md)" >&2
     return 1
   fi
   pin_image "$jobops" "$image" "$digest" "$tag"

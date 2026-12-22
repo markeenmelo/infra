@@ -23,7 +23,14 @@ in
         arch = "amd64";
       };
       inherit (config.vpnNamespaces.${vpn}) namespaceAddress bridgeAddress;
-      claudePolicy = import ./_claude-sealed-policy.nix pkgs "2.1.211";
+      # shortcut: the image bundles 2.1.211, which predates every 5.5 and 5.6 model, and nothing moves this version; drop it once `update` holds a release for bundling a newer one
+      claudeVersion = "2.1.354";
+      claude = pkgs.fetchurl {
+        url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/${claudeVersion}/linux-x64/claude";
+        hash = "sha256-6YhIaDDY+5EaeOMXzi7Ojjaeep32deu3L8SJwZ0RWKM=";
+        executable = true;
+      };
+      claudePolicy = import ./_claude-sealed-policy.nix pkgs claudeVersion;
     in
     {
       assertions = [
@@ -49,6 +56,7 @@ in
         environmentFiles = [ config.sops.templates."jobops.env".path ];
         volumes = [
           "${root}:/app/data"
+          "${claude}:/root/.local/bin/claude:ro"
           "${claudePolicy}:/etc/claude-code/managed-settings.json:ro"
         ];
         extraOptions = [
