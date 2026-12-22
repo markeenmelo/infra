@@ -8,12 +8,11 @@ stdenvNoCC.mkDerivation {
   inherit src;
   patches = [
     ../assets/noctalia-git-companion-ci.patch
-    ../assets/noctalia-modernclock.patch
   ];
   postPatch = ''
-    rm -r modernclock/fonts
     substituteInPlace tailscale/launcher.luau \
-      --replace-fail 'function search(query)' 'function search(query) snapshot = noctalia.state.get(STATE_KEY) or snapshot'
+      --replace-fail 'function search(query)' 'function onQuery(query)' \
+      --replace-fail 'function activate(id)' 'function onActivate(id)'
     substituteInPlace pomodoro/plugin.toml --replace-fail 'dependencies = ["ffplay"]' 'dependencies = []'
     substituteInPlace zed-provider/plugin.toml --replace-fail '"zed", "nohup"' '"zeditor", "nohup"'
     substituteInPlace zed-provider/zed_provider.luau \
@@ -29,6 +28,6 @@ stdenvNoCC.mkDerivation {
   '';
   installPhase = ''
     mkdir "$out"
-    cp -r tailscale zed-provider nix-search git_companion podcasts pomodoro modernclock "$out/"
+    cp -r tailscale zed-provider nix-search git_companion pomodoro screen-toolkit "$out/"
   '';
 }

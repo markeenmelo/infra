@@ -3,6 +3,11 @@
   perSystem =
     { pkgs, ... }:
     {
+      checks.noctalia-today = pkgs.runCommand "noctalia-today" { nativeBuildInputs = [ pkgs.luau ]; } ''
+        sed -e '/^-- WIDGET$/{r ${../assets/noctalia-plugins/today/widget.luau}' -e 'd}' ${../assets/noctalia-today-test.luau} > test.luau
+        luau test.luau
+        touch "$out"
+      '';
       checks.noctalia-clear-favorites =
         pkgs.runCommand "noctalia-clear-favorites" { nativeBuildInputs = [ pkgs.python3 ]; }
           ''
@@ -362,6 +367,7 @@
               "pomodoro"
             ];
             end = [
+              "screen-toolkit"
               "privacy"
               "tray"
               "gap"
@@ -372,7 +378,6 @@
               "gap"
               "sysmon"
               "battery"
-              "weather"
               "git"
               "notifications"
             ];
@@ -398,7 +403,6 @@
             bluetooth.hide_when_no_connected_device = true;
             notifications.hide_when_no_unread = true;
             sysmon.visualization = "none";
-            weather.show_condition = false;
             network.show_label = false;
             tailscale = {
               type = "davemhammer/tailscale:status";
@@ -407,6 +411,7 @@
             agenda.type = "marcos/agenda:bar";
             git.type = "tphilippot/git_companion:widget";
             pomodoro.type = "thepunkoff/pomodoro:widget";
+            screen-toolkit.type = "alexander/screen-toolkit:widget";
           };
           weather = {
             enabled = true;
@@ -425,7 +430,7 @@
           };
           plugin_settings = {
             "tphilippot/git_companion".platform = "gitea";
-            "fel/podcasts".mpris_path = "${pkgs.mpvScripts.mpris}/share/mpv/scripts/mpris.so";
+            "alexander/screen-toolkit".hide-when-unused = true;
             "thepunkoff/pomodoro" = {
               enable-work-timer-sound = false;
               use-bundled-alarm-sound = false;
@@ -436,12 +441,12 @@
             enabled = [
               "davemhammer/tailscale"
               "marcos/agenda"
+              "marcos/today"
               "cleboost/zed-provider"
               "knyrps/nix-search"
               "tphilippot/git_companion"
-              "fel/podcasts"
               "thepunkoff/pomodoro"
-              "styrish/modernclock"
+              "alexander/screen-toolkit"
             ];
             source = [
               {
@@ -489,46 +494,20 @@
           };
           desktop_widgets = {
             enabled = true;
-            widget = lib.concatMapAttrs (
-              output: _:
-              let
-                tile = type: cx: cy: box_width: box_height: settings: {
-                  inherit
-                    type
-                    output
-                    cx
-                    cy
-                    box_width
-                    box_height
-                    ;
-                  settings = lib.mkMerge [
-                    {
-                      background_opacity = 0.78;
-                      background_radius = 0.0;
-                    }
-                    settings
-                  ];
+            widget = lib.concatMapAttrs (output: _: {
+              "today-${output}" = {
+                type = "marcos/today:today";
+                inherit output;
+                cx = 220.0;
+                cy = 177.0;
+                box_width = 420.0;
+                box_height = 270.0;
+                settings = {
+                  background_opacity = 0.78;
+                  background_radius = 0.0;
                 };
-              in
-              {
-                "clock-${output}" = {
-                  type = "styrish/modernclock:clock";
-                  inherit output;
-                  cx = 320.0;
-                  cy = 127.0;
-                  box_width = 620.0;
-                  box_height = 170.0;
-                };
-                "weather-${output}" = tile "weather" 110.0 301.0 200.0 158.0 { show_forecast = true; };
-                "cpu-${output}" = tile "sysmon" 320.0 301.0 200.0 158.0 {
-                  stat = "cpu_usage";
-                  stat2 = "cpu_temp";
-                };
-                "memory-${output}" = tile "sysmon" 530.0 301.0 200.0 158.0 { stat = "ram_pct"; };
-                "calendar-${output}" = tile "calendar" 320.0 595.0 620.0 410.0 { };
-                "media-${output}" = tile "media_player" 320.0 880.0 620.0 140.0 { hide_when_no_media = true; };
-              }
-            ) config.programs.umbriel.settings.output;
+              };
+            }) config.programs.umbriel.settings.output;
           };
           nightlight = {
             enabled = true;
@@ -608,8 +587,14 @@
         pkgs.nix-search-tv
         pkgs.jq
         pkgs.gitea-cli
-        pkgs.mpv
-        pkgs.socat
+        pkgs.slurp
+        (pkgs.tesseract.override { enableLanguages = [ "eng" ]; })
+        pkgs.imagemagick
+        pkgs.zbar
+        pkgs.qrencode
+        pkgs.wl-screenrec
+        pkgs.ffmpeg
+        pkgs.pulseaudio
       ];
       programs.noctalia.settings.theme.templates = {
         builtin_ids = [

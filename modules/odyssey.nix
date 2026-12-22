@@ -8,14 +8,7 @@
     { lib, pkgs, ... }:
     {
       home.packages = [ pkgs.ddcutil ];
-      programs.noctalia.settings = {
-        brightness.enable_ddcutil = true;
-        bar.default.monitor.odyssey = {
-          match = "HCSY300098";
-          auto_hide = true;
-          reserve_space = false;
-        };
-      };
+      programs.noctalia.settings.brightness.enable_ddcutil = true;
       programs.umbriel.settings.output."Samsung Electric Company Odyssey G93SC HCSY300098" = {
         mode = lib.mkDefault "5120x1440@120";
         sdr_white = 160;

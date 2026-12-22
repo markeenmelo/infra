@@ -129,7 +129,7 @@
             };
             layer_rule = [
               {
-                match.namespace = "^noctalia-desktop-widget-calendar-";
+                match.namespace = "^noctalia-desktop-widget-marcos/today:today-";
                 block_capture = true;
               }
             ];
@@ -240,6 +240,7 @@
               "Mod+Shift+A" = noctalia "screenshot-annotate";
               "Mod+Ctrl+A" = noctalia "annotate";
               "Mod+N" = noctalia "panel-toggle control-center";
+              "Mod+Shift+S" = noctalia "panel-toggle alexander/screen-toolkit:panel";
               "Mod+Ctrl+Space" = noctalia "panel-toggle wallpaper";
               "Mod+Shift+L" = noctalia "session lock";
               "Print" = noctalia "screenshot-region";
