@@ -20,9 +20,9 @@ in
     let
       image = pkgs.dockerTools.pullImage {
         imageName = "docker.io/ttlequals0/minuspod";
-        imageDigest = "sha256:5bf7d93cf6538426a611d86c8527e07ee532056f8c32e7192321e3d7caaea64c";
-        hash = "sha256-c2AHts5pmaX9tbqbO7DJAirDwjRv//fBYH7VvDjSosQ=";
-        finalImageTag = "2.105.5-cpu";
+        imageDigest = "sha256:0a70c559bc305a9bdd93f634505b5d9d678625fb12364048b712c4490d3ba1c1";
+        hash = "sha256-gt6lU71m8CHb9piVfgPmegCqh/akIagr/OHlFH6tz+4=";
+        finalImageTag = "2.105.6-cpu";
         arch = "amd64";
       };
       claudeImage = pkgs.dockerTools.pullImage {
