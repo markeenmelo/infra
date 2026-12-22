@@ -148,12 +148,15 @@ names the machine it is on.
   https://git.DOMAIN`. The token holds only the read scopes `read:issue`, `read:repository` and
   `read:user`, since any process in the desktop session can use it.
 - Desktop widgets: one, our [today](../../../assets/noctalia-plugins/today/widget.luau) plugin, in
-  the top left of every declared output, placed in pixels from that corner so it needs no output
-  size, on the same 10 px spacing as windows: the time, today's weather and the next three events
-  within 36 hours, styled after a phone widget in the interface font's weights alone: a
-  half-opaque card that asks the compositor for blur behind it, a light clock, and an agenda whose
-  bar takes the accent only for an event under way. It reads the weather from the cache Noctalia's
-  own weather service writes
+  the top right of every declared output, on the same 10 px spacing as windows. Noctalia places
+  widgets only from the top left, so each output's width comes from `fleet.outputWidths`
+  ([umbriel.nix](../../../modules/umbriel.nix)), read from its `mode` or set beside an output
+  without one, as the thinkpad's panel is. Notifications open over it. It shows the time, today's
+  weather and the next three events within 36 hours, styled after the Modern Clock plugin: no
+  card, centred letter-spaced capitals with a text shadow, an event under way brighter than the
+  rest. Its width is fixed, wide enough for WEDNESDAY, so Noctalia's fit-to-box scale stays the
+  same every day. It reads the weather from
+  the cache Noctalia's own weather service writes
   (`~/.cache/noctalia/weather.json`, an undocumented format), so it makes no request of its own, and
   shows no weather line while that file is missing or unreadable. It stays out of screenshots and
   screen sharing ([umbriel.nix](../../../modules/umbriel.nix)), whose layer rule matches the
@@ -188,7 +191,8 @@ The base16 names are slots, not colors: each takes the current Noctalia palette'
 Families in [theme.nix](../../../modules/theme.nix), which every app reads (see Theming), except the
 bar's weight ([noctalia.nix](../../../modules/noctalia.nix)). Monospace is JetBrainsMono Nerd Font
 Mono, the interface NotoSans Nerd Font Propo. No families beyond theme.nix's: nixpkgs' default font
-set is off.
+set is off. The one exception is the today widget, which loads Modern Clock's FN Octahedron and
+Poppins (OFL) from the `noctalia-plugins` pin into Noctalia alone.
 Glyph icons come from the Nerd Font, never from a second icon font.
 
 ## Cursor, icons and wallpaper

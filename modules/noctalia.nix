@@ -460,7 +460,13 @@
               {
                 name = "local";
                 kind = "path";
-                location = "${../assets/noctalia-plugins}";
+                location = "${pkgs.runCommand "noctalia-local-plugins" { } ''
+                  cp -r ${../assets/noctalia-plugins} "$out"
+                  chmod -R u+w "$out"
+                  cp -r ${inputs.noctalia-plugins}/modernclock/fonts "$out/today/fonts"
+                  test -f "$out/today/fonts/fn-octahedron-v11.otf"
+                  test -f "$out/today/fonts/Poppins.ttf"
+                ''}";
                 enabled = true;
               }
               {
@@ -506,15 +512,11 @@
               "today-${output}" = {
                 type = "marcos/today:today";
                 inherit output;
-                cx = 198.0;
-                cy = 206.0;
-                box_width = 376.0;
-                box_height = 328.0;
-                settings = {
-                  background_opacity = 0.5;
-                  background_radius = 0.0;
-                  background_padding = 18.0;
-                };
+                cx = config.fleet.outputWidths.${output} - 390.0;
+                cy = 177.0;
+                box_width = 760.0;
+                box_height = 270.0;
+                settings.background = false;
               };
             }) config.programs.umbriel.settings.output;
           };

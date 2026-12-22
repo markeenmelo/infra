@@ -6,6 +6,9 @@
       pkgs,
       ...
     }:
+    let
+      panel = 1920;
+    in
     {
       hardware = {
         firmware = [ pkgs.sof-firmware ];
@@ -146,10 +149,11 @@
         "/var/lib/boltd"
         "/var/lib/power-profile-ac"
       ];
+      home-manager.users.marcos.fleet.outputWidths.eDP-1 = panel;
       home-manager.users.marcos.programs.umbriel.settings.output =
         let
           above = width: height: [
-            ((1920 - width) / 2)
+            ((panel - width) / 2)
             (-height)
           ];
         in

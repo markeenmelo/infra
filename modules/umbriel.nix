@@ -58,7 +58,18 @@
       terminal = "^com\\.mitchellh\\.ghostty$";
     in
     {
-      imports = [ inputs.umbriel.homeModules.default ];
+      imports = [
+        inputs.umbriel.homeModules.default
+        {
+          options.fleet.outputWidths = lib.mkOption {
+            type = lib.types.attrsOf lib.types.int;
+            description = "Each Umbriel output's logical width in pixels, for what is placed from its right edge; an output with a `mode` fills it from that, any other sets it beside the output.";
+          };
+          config.fleet.outputWidths = lib.mapAttrs (
+            _: output: lib.toInt (lib.head (lib.splitString "x" output.mode))
+          ) (lib.filterAttrs (_: output: output ? mode) config.programs.umbriel.settings.output);
+        }
+      ];
       assertions = [
         {
           assertion =

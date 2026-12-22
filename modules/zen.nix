@@ -42,7 +42,7 @@ let
         installation_mode = "force_installed";
         install_url = "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi";
         private_browsing = true;
-        default_area = "menupanel";
+        default_area = "navbar";
       };
       "addon@simplelogin" = {
         installation_mode = "force_installed";
@@ -52,7 +52,7 @@ let
       "floccus@handmadeideas.org" = {
         installation_mode = "force_installed";
         install_url = "https://addons.mozilla.org/firefox/downloads/latest/floccus/latest.xpi";
-        default_area = "menupanel";
+        default_area = "navbar";
       };
     };
     AutofillAddressEnabled = false;
