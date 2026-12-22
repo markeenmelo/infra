@@ -80,12 +80,12 @@
     "type": "github",
     "owner": "crowdsecurity",
     "repo": "hub",
-    "rev": "0692f96c2ff678a4b7ec748da681513658118fff",
-    "narHash": "sha256-+nYddIrFlDBMQbFfB5A8aVuSscsELAVBLbsQRR/2gfQ=",
-    "lastModified": 1797876304,
+    "rev": "3e7c02c276a28d0693d9a5d510d0fd2db0ae6a78",
+    "narHash": "sha256-lFcJZNsIgakUAi+40Ci77LSdA2ZOK7OqfhvCLQjBQNw=",
+    "lastModified": 1797919339,
     "archive": {
-      "hash": "sha256-vWChuEEgAAF2QgVthtyrUHZ5rFIgnLT2cdysexGvN+s=",
-      "outHash": "sha256-R+Yi3HiYvZfo6TMfyg2yVzXKP3nW5fUh1UpzUGMS2fk="
+      "hash": "sha256-Lfhbzp6HwWoSdohrF0z7KfAYGiMM0D+B00Al9lgmN0M=",
+      "outHash": "sha256-dNpeGKVDv1XqDjtAmcj7MC+SVF3Io2iyvRWsCmgy/Dc="
     },
     "public": true
   },
@@ -196,9 +196,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "b1645bc40fa632d9a2abc3f683c8be608e53487f",
-    "narHash": "sha256-rcq4M1I9ux7kyDBLZySf06eWezCp3cCRfa84JMH8fnw=",
-    "lastModified": 1797911756,
+    "rev": "9d3cb1c5457a64e1937f6db1ff4f3cdf6dd0c092",
+    "narHash": "sha256-iILIlDhRA4ZXlbJ2Kimo5YWv/BcaF62ueAV5y4oUZdU=",
+    "lastModified": 1797942536,
     "public": true
   },
   "hermes-baikal": {
@@ -233,9 +233,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "85679df5b9599b65f9585b2cd0a763839bc3b5e5",
-    "narHash": "sha256-2V/4Rjnoj03zHPd8u4Y1iREXmCli9cF/SktcbP6Ge4I=",
-    "lastModified": 1797895189,
+    "rev": "69436795f4d77a0db0af50be012a19f746a44517",
+    "narHash": "sha256-yZuW6rHmTeupJsav/wrLQDd98EelpRHY67BN71h4G/A=",
+    "lastModified": 1797920665,
     "public": true
   },
   "import-tree": {
@@ -465,12 +465,12 @@
     "type": "github",
     "owner": "hackrdotsh",
     "repo": "rexia",
-    "rev": "6a144259dbbcccb47eac61ab77a4664ad1a8f4f1",
-    "narHash": "sha256-azNNRxv8yYHpnf14HDQ84fEjPPNc0iJGvwtryDWHREo=",
-    "lastModified": 1797895727,
+    "rev": "0cd47b45fcf03e6edc36fced638f737af89167a4",
+    "narHash": "sha256-/XAlPe12zC5hD7xmuM5KZYpCLf1DqchXyTZI1I3dCYY=",
+    "lastModified": 1797934679,
     "public": true,
-    "tag": "v0.9.0",
-    "version": "0.9.0"
+    "tag": "v0.10.0",
+    "version": "0.10.0"
   },
   "sops-nix": {
     "type": "github",
