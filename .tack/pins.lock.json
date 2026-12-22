@@ -234,9 +234,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "69436795f4d77a0db0af50be012a19f746a44517",
-    "narHash": "sha256-yZuW6rHmTeupJsav/wrLQDd98EelpRHY67BN71h4G/A=",
-    "lastModified": 1797920665,
+    "rev": "2bceff1495c3d01fd16f646361c7916b4c1a577c",
+    "narHash": "sha256-k43TF/UcOVGea9bDjoanhevvhwjc2xe+JACCdN8cMys=",
+    "lastModified": 1797947730,
     "public": true
   },
   "import-tree": {
@@ -475,12 +475,12 @@
     "type": "github",
     "owner": "hackrdotsh",
     "repo": "rexia",
-    "rev": "0cd47b45fcf03e6edc36fced638f737af89167a4",
-    "narHash": "sha256-/XAlPe12zC5hD7xmuM5KZYpCLf1DqchXyTZI1I3dCYY=",
-    "lastModified": 1797934679,
+    "rev": "16133419080e63ce5158f6791b497caeca014235",
+    "narHash": "sha256-/T1HeE2nyJ7+kgCQsR+RMm+WGPnEjD6UFpXAk4cHBqc=",
+    "lastModified": 1797945604,
     "public": true,
-    "tag": "v0.10.0",
-    "version": "0.10.0"
+    "tag": "v0.11.0",
+    "version": "0.11.0"
   },
   "sops-nix": {
     "type": "github",
