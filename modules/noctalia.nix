@@ -412,7 +412,10 @@ in
               hide_empty_workspaces = true;
               group_single_icon_per_app = true;
               workspace_group_capsule = false;
-              show_workspace_label = false;
+              workspace_label_placement = "inside";
+              label_source = "id";
+              minimal = true;
+              focused_output_only = true;
             };
             active_window = {
               display = "text_only";
@@ -589,7 +592,10 @@ in
           offset_x = 10;
           offset_y = 10;
         };
-        osd.background_opacity = 0.85;
+        osd = {
+          background_opacity = 0.85;
+          follow_focused_output = true;
+        };
         wallpaper = {
           default.path = "${../assets/wallpaper.jpg}";
           favorite = map (

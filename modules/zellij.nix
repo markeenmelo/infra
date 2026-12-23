@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.modules.homeManager.desktop = {
+  flake.modules.homeManager.desktop = { config, pkgs, ... }: {
     programs.zellij = {
       enable = true;
       enableZshIntegration = false;
@@ -17,6 +17,18 @@
         session_name = "main";
         attach_to_session = true;
         ui.pane_frames.hide_session_name = true;
+        plugins.compact-bar = {
+          _props.location = "file:${config.xdg.configHome}/zellij/plugins/zjstatus.wasm";
+          format_left = " {tabs}";
+          format_right = "{mode} ";
+          tab_normal = "#[fg=bright_black]{index} {name}{fullscreen_indicator}{floating_indicator}   ";
+          tab_active = "#[fg=blue,bold]{index} {name}{fullscreen_indicator}{floating_indicator}   ";
+          tab_fullscreen_indicator = " 󰊓";
+          tab_floating_indicator = " 󰉈";
+          mode_normal = "";
+          mode_tmux = "#[fg=yellow,bold]{name}";
+          mode_default_to_mode = "tmux";
+        };
       };
       extraConfig = ''
         keybinds {
@@ -52,6 +64,7 @@
         }
       '';
     };
+    xdg.configFile."zellij/plugins/zjstatus.wasm".source = pkgs.zellijPlugins.zjstatus;
     programs.noctalia.settings.theme.templates.user.zellij = {
       input_path = "${inputs.noctalia-templates}/zellij/zellij.kdl";
       output_path = "$XDG_CONFIG_HOME/zellij/themes/noctalia.kdl";

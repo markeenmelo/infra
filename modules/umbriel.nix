@@ -126,6 +126,11 @@
             appearance = {
               blur.passes = 3;
               corner_radius = 10;
+              tab_bar = {
+                font = "${lib.head osConfig.fonts.fontconfig.defaultFonts.monospace} Semi-Bold 10";
+                height = config.programs.noctalia.settings.bar.default.thickness;
+                tab_gap = 10;
+              };
             };
             input = {
               keyboard = {
@@ -155,25 +160,6 @@
             ];
             workspaces.back_and_forth = true;
             window_rule = [
-              {
-                match = {
-                  app_id = "^zen";
-                  title = "^(?!Extension: |Picture-in-Picture$).";
-                };
-                default_workspace = "web";
-              }
-              {
-                match.app_id = "^dev\\.zed\\.Zed";
-                default_workspace = "code";
-              }
-              {
-                match.app_id = [
-                  "^vesktop$"
-                  "^org\\.telegram\\.desktop$"
-                  "^com\\.github\\.dagmoller\\.whatsapp-electron$"
-                ];
-                default_workspace = "chat";
-              }
               {
                 match.is_only_window = true;
                 border_width = 0;

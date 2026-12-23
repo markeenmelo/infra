@@ -44,9 +44,9 @@ community template's `apply.sh` runs.
   appends to Ghostty's config.
 - The command-line tools in [shell.nix](../../../modules/shell.nix) take the terminal's ANSI
   colors, and a tool added later does too, never a fixed palette.
-- Websites follow only Noctalia's mode: Zen passes the system color scheme to sites with their own
-  dark mode, and Dark Reader ([zen.nix](../../../modules/zen.nix)) darkens the rest; it takes no settings from policies, so its Automation is set to the system color scheme once
-  by hand. Nothing recolors pages from the palette: Pywalfox needs Zen's Firefox themes, which the
+- Websites follow only Noctalia's mode: the browsers pass the system color scheme to sites with
+  their own dark mode, and the rest stay light. Zen's policy blocks Dark Reader, since Firefox keeps
+  an extension that merely leaves the policy. Nothing recolors pages from the palette: Pywalfox needs Zen's Firefox themes, which the
   Zen sheets override, and zen-wabi needs chrome JavaScript and a Zen Boost per domain.
 
 Spotify is Spicetify's build from the `spicetify-nix` pin ([desktop.nix](../../../modules/desktop.nix))
@@ -72,7 +72,10 @@ Floccus app reads the same file and opens links in it. Rexia ([rexia.nix](../../
 Noctalia live; its `rexia-bind-port` polkit action is never read from the Home Manager profile, so binding a
 privileged port is unavailable.
 
-Ghostty runs Zellij as its command; no shell starts it. Zellij and Rex share one tmux-style keymap
+Ghostty runs Zellij as its command; no shell starts it. Zellij's `compact-bar` is nixpkgs' zjstatus,
+styled after the desktop bar in the terminal's ANSI colors: tab numbers, the current one in the
+accent, and the mode only outside normal. Its path stays the same across updates because Zellij
+remembers the plugin's permission by path; the first start asks once, with `y` on the bar's row. Zellij and Rex share one tmux-style keymap
 behind `Ctrl a` ([zellij.nix](../../../modules/zellij.nix), and for
 Rex the `init.lua` of every host's server in [rex.nix](../../../modules/rex.nix), since Rexia's own
 shortcuts take no arguments, so the keys follow whichever server Rexia attaches to). A running Rex
@@ -125,13 +128,9 @@ names the machine it is on.
 - Spacing: 10 px between windows and to the screen edge, the bar included.
 - Column widths: `Mod + R` cycles a quarter, third, half and two thirds, `Mod + Shift + R` backwards,
   so a quarter, half and quarter fit across the Odyssey.
-- Workspaces: `web`, `code` and `chat` always exist, are the first three and live on the Odyssey when
-  it is connected ([odyssey.nix](../../../modules/odyssey.nix)); Zen, Zed and the chat apps open on
-  theirs ([umbriel.nix](../../../modules/umbriel.nix)) and focus follows, but Zen's extension pop-outs
-  and picture-in-picture open where they were called. Steam's
-  Proton games open on `games`, which exists only while used
-  ([gaming.nix](../../../modules/gaming.nix)). Any others come and go after them. The key of the
-  current workspace returns to the previous one.
+- Workspaces: none is named and no app is tied to one, so every window opens where it was called. Each
+  output adds and removes its own, numbered by position. The key of the current workspace returns to
+  the previous one.
 - Keybinds: one key per action, only the arrows for focusing and moving windows (no `H/J/K/L`),
   `Mod` to focus or open and `Mod + Shift` to move or for the variant,
   with nothing of ours on `Ctrl` or `Alt` but `Alt + Tab`. The session menu's `1` locks, so
@@ -141,6 +140,7 @@ names the machine it is on.
 - Rounding: 10 px on windows, the same as the gap, and Noctalia's `corner_radius_scale` brings its
   panels and notifications close to that. The lock screen's password field keeps Noctalia's
   `input_radius`, which the scale does not reach.
+- Window tabs (`Mod + W`): the bar's font, weight and height, with the windows' gap between them.
 - Bar: top, floating 10 px from the screen edges, rounded like the windows,
   translucent and blurred, on every output, the
   Odyssey included. Status items are text or one monochrome Nerd Font glyph, no colored icons, no
@@ -148,9 +148,9 @@ names the machine it is on.
   weather is on the desktop widget, not the bar.
 - Brightness on the Odyssey: its desktop runs in HDR, where SDR windows take Umbriel's SDR white;
   [odyssey.nix](../../../modules/odyssey.nix) sets it below Umbriel's default to slow panel wear.
-- Workspace indicator: each workspace with windows shows one icon per app, clicked to focus it, with
-  a wider gap between workspaces and a dot under the focused app. It has no labels: the icons tell
-  the workspaces apart, and Umbriel sends Noctalia no index to show as a number. The focused window's title follows, without an icon.
+- Workspace indicator: each workspace with windows shows its number, the one its `Mod` key takes,
+  and one icon per app, clicked to focus it; the current number takes the accent, on the focused
+  output only, and the focused app a dot. The number is the name Umbriel gives an unnamed workspace, so naming one replaces it. The focused window's title follows, without an icon.
 - Launcher: no bar button; a click on empty bar opens it. The next event sits beside the
   clock, which stays centred whether or not there is one; it shows the date without the weekday.
 - Tray: app icons sit in a drawer behind one button, since they are the only items whose look the
@@ -189,6 +189,7 @@ names the machine it is on.
   its OLED: windows usually cover it. Noctalia saves the whole layout to `settings.toml` on an
   output change or a drag, and that saved list replaces the declared widgets, so each Home Manager
   activation drops it as it does the favourites and the lock screen's saved widgets, and a drag lasts only until the next deploy.
+- Volume, brightness and toggle popups show only on the focused output.
 - Notifications: top right, `base01` background, a 2 px `base0D` border, or `base08` for critical
   ones.
 - Lock screen: over the desktop at Noctalia's strongest blur, since the capture shows whatever was
@@ -219,7 +220,8 @@ The base16 names are slots, not colors: each takes the current Noctalia palette'
 ## Type
 
 Families in [theme.nix](../../../modules/theme.nix), which every app reads (see Theming), except the
-bar's weight ([noctalia.nix](../../../modules/noctalia.nix)). Monospace is JetBrainsMono Nerd Font
+bar's weight ([noctalia.nix](../../../modules/noctalia.nix)) and the window tabs' matching one
+([umbriel.nix](../../../modules/umbriel.nix)). Monospace is JetBrainsMono Nerd Font
 Mono, the interface NotoSans Nerd Font Propo. No families beyond theme.nix's: nixpkgs' default font
 set is off. The one exception is the today widget, which loads Modern Clock's FN Octahedron and
 Poppins (OFL) from the `noctalia-plugins` pin into Noctalia alone. The lock screen's clock names the

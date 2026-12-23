@@ -39,10 +39,7 @@ let
         default_area = "menupanel";
       };
       "addon@darkreader.org" = {
-        installation_mode = "force_installed";
-        install_url = "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi";
-        private_browsing = true;
-        default_area = "navbar";
+        installation_mode = "blocked";
       };
       "addon@simplelogin" = {
         installation_mode = "force_installed";

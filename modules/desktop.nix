@@ -34,7 +34,6 @@ in
         enable = true;
         extensions = [
           "mnjggcdmjocbbbhaepdhchncahnbgone" # SponsorBlock
-          "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
           "dphilobhebphkdjbpfohgikllaljmgbn" # SimpleLogin
           "fnaicdffflnofjppbagibeoednhnbjhg" # Floccus
         ];
