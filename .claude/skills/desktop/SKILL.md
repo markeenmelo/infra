@@ -148,11 +148,11 @@ names the machine it is on.
   weather is on the desktop widget, not the bar.
 - Brightness on the Odyssey: its desktop runs in HDR, where SDR windows take Umbriel's SDR white;
   [odyssey.nix](../../../modules/odyssey.nix) sets it below Umbriel's default to slow panel wear.
-- Workspace indicator: each workspace with windows shows its name and one icon per app, clicked to
-  focus it; the current name takes the accent and the focused app a dot. Umbriel sends Noctalia no
-  workspace index, so a named workspace cannot show its number. The focused window's title follows, without an icon.
+- Workspace indicator: each workspace with windows shows one icon per app, clicked to focus it, with
+  a wider gap between workspaces and a dot under the focused app. It has no labels: the icons tell
+  the workspaces apart, and Umbriel sends Noctalia no index to show as a number. The focused window's title follows, without an icon.
 - Launcher: no bar button; a click on empty bar opens it. The next event sits beside the
-  clock, which stays centred whether or not there is one; its tooltip has the date.
+  clock, which stays centred whether or not there is one; it shows the date without the weekday.
 - Tray: app icons sit in a drawer behind one button, since they are the only items whose look the
   apps decide.
 - Grouping: a small gap between groups of related items, no capsules. An item shows only while it carries news; a steady "all fine" state stays in its

@@ -109,7 +109,7 @@ in
             };
             clock = {
               time_format = "{:%H:%M}";
-              date_format = "%A %d %B";
+              date_format = "%d %B";
               time_font_size = 128;
               date_font_size = 24;
             };
@@ -400,8 +400,8 @@ in
               length = 12;
             };
             clock = {
-              format = "{:%A %H:%M}";
-              tooltip_format = "{:%A %d %B %Y}";
+              format = "{:%d %b %H:%M}";
+              tooltip_format = "{:%d %B %Y}";
               anchor = true;
             };
             tray.drawer = true;
@@ -412,11 +412,7 @@ in
               hide_empty_workspaces = true;
               group_single_icon_per_app = true;
               workspace_group_capsule = false;
-              workspace_label_placement = "inside";
-              label_source = "id";
-              minimal = true;
-              icon_scale = 1.25;
-              focused_output_only = true;
+              show_workspace_label = false;
             };
             active_window = {
               display = "text_only";
@@ -533,7 +529,7 @@ in
               in
               {
                 "time-${output}" = clock "{:%H:%M}" 33.0 1000.0 200.0;
-                "date-${output}" = clock "{:%A %d %B}" 46.0 600.0 60.0;
+                "date-${output}" = clock "{:%d %B}" 46.0 600.0 60.0;
               }
             ) config.programs.umbriel.settings.output;
           };
@@ -604,8 +600,8 @@ in
               { palette_source = if wallpaper.preset ? builtin_palette then "builtin" else "custom"; }
             ]
           ) wallpapers;
-          transition = [ "fade" ];
-          transition_duration = 500;
+          transition = [ "disc" ];
+          transition_duration = 1000;
         };
       };
       home.activation.noctaliaSaved = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
