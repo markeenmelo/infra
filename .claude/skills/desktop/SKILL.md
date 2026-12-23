@@ -135,7 +135,8 @@ names the machine it is on.
   Proton games open on `games`, which exists only while used
   ([gaming.nix](../../../modules/gaming.nix)). Any others come and go after them. The key of the
   current workspace returns to the previous one.
-- Keybinds: one key per action, `Mod` to focus or open and `Mod + Shift` to move or for the variant,
+- Keybinds: one key per action, only the arrows for focusing and moving windows (no `H/J/K/L`),
+  `Mod` to focus or open and `Mod + Shift` to move or for the variant,
   with nothing of ours on `Ctrl` or `Alt` but `Alt + Tab`. The session menu's `1` locks, so
   locking has no key of its own, and the screen toolkit holds every capture beyond a region.
 - Borders: 2 px, the palette's primary on the focused window and its surface variant on the others,

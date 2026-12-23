@@ -261,6 +261,12 @@
               "Mod+Space"
               "Mod+Shift+Space"
               "Mod+Tab"
+              "Mod+H"
+              "Mod+J"
+              "Mod+K"
+              "Mod+L"
+              "Mod+M"
+              "Mod+Ctrl+F"
             ];
           }
           {
@@ -282,10 +288,10 @@
               }
             ];
             keybinds = {
-              "Mod+Shift+H" = "column-move-left";
-              "Mod+Shift+J" = "window-move-down";
-              "Mod+Shift+K" = "window-move-up";
-              "Mod+Shift+L" = "column-move-right";
+              "Mod+M" = {
+                action = "window-toggle-maximize";
+                repeat = false;
+              };
               "Mod+Shift+Return" = {
                 action = "scratchpad-toggle terminal";
                 repeat = false;
