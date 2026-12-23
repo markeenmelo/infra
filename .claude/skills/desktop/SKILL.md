@@ -20,7 +20,7 @@ Noctalia and before the disk unlocks, and Limine's config is enrolled in its sig
 follows the palette.
 
 Noctalia holds the palette at runtime ([noctalia.nix](../../../modules/noctalia.nix)): one picked
-in its wallpaper panel (`Mod + Ctrl + Space`) lasts until the next pick, kept in
+in its wallpaper panel (`Mod + Shift + Space`) lasts until the next pick, kept in
 `~/.local/state/noctalia/settings.toml`. Its mode (`noctalia msg theme-mode-set dark|light|auto`)
 also sets the system color scheme. Its templates reach Umbriel
 ([umbriel.nix](../../../modules/umbriel.nix)), GTK and Qt (noctalia.nix), Ghostty ([ghostty.nix](../../../modules/ghostty.nix)), Zellij
@@ -113,10 +113,10 @@ names the machine it is on.
   not fractions, because the outputs run from 1920 to 5120 wide.
 - Quick terminal: `Mod + Shift + Return` toggles Umbriel's `terminal` scratchpad, a Ghostty on its
   own Zellij session `scratchpad` ([umbriel.nix](../../../modules/umbriel.nix)). Naming it drops
-  Umbriel's implicit `default` pad, whose stock binds stay parked there.
+  Umbriel's implicit `default` pad.
 - Dimming: Noctalia's floating panels, such as the launcher and the session menu, dim what is behind
   them; a panel attached to the bar does not, since the dim would cover the bar too.
-- Launcher: Noctalia's, on `Mod + Space`; Umbriel's stock tap on `Mod` is parked
+- Launcher: Noctalia's, on `Mod + Space`
   ([umbriel.nix](../../../modules/umbriel.nix)). The pinned [launcher
   plugins](../../../pkgs/noctalia-plugins.nix) add `/zed`, `/nix` and `/ts` (`/ts exit` picks or
   clears the tailnet exit node); `/nix` searches public catalogs, so check its results against the
@@ -124,8 +124,16 @@ names the machine it is on.
 - Motion: a quick ease-out with no bounce; a workspace switch slides for 200 ms to show
   its direction.
 - Spacing: 10 px between windows and to the screen edge, the bar included.
-- Column widths: `Mod + Alt + 2/3/4` sets a half, third or quarter, so a quarter, half and quarter
-  fit across the Odyssey.
+- Column widths: `Mod + R` cycles a quarter, third, half and two thirds, `Mod + Shift + R` backwards,
+  so a quarter, half and quarter fit across the Odyssey.
+- Workspaces: `web`, `code` and `chat` always exist, are the first three and live on the Odyssey when
+  it is connected ([odyssey.nix](../../../modules/odyssey.nix)); Zen, Zed and the chat apps open on
+  theirs ([umbriel.nix](../../../modules/umbriel.nix)) and focus follows, but Zen's extension pop-outs
+  and picture-in-picture open where they were called. Any others come and go after
+  them. The key of the current workspace returns to the previous one.
+- Keybinds: one key per action, `Mod` to focus or open and `Mod + Shift` to move or for the variant,
+  with nothing of ours on `Ctrl` or `Alt` but `Alt + Tab`. The session menu's `1` locks, so
+  locking has no key of its own, and the screen toolkit holds every capture beyond a region.
 - Borders: 2 px, the palette's primary on the focused window and its surface variant on the others,
   which are also dimmed slightly. A window alone on its workspace has none.
 - Rounding: 10 px on windows, the same as the gap, and Noctalia's `corner_radius_scale` brings its
@@ -138,6 +146,9 @@ names the machine it is on.
   weather is on the desktop widget, not the bar.
 - Brightness on the Odyssey: its desktop runs in HDR, where SDR windows take Umbriel's SDR white;
   [odyssey.nix](../../../modules/odyssey.nix) sets it below Umbriel's default to slow panel wear.
+- Workspace indicator: a dot for each workspace with windows and a pill with the focused app's tinted
+  icon for the current one; hovering names it. The focused window's title follows it, without an icon
+  since the pill has it.
 - Grouping: a small gap between groups of related items, no capsules. An item shows only while it carries news; a steady "all fine" state stays in its
   tooltip; only the CPU load always shows, as Omarchy's monitor does.
 - Bar items: [noctalia.nix](../../../modules/noctalia.nix) sets them and their order, with the
@@ -174,7 +185,8 @@ names the machine it is on.
   ones.
 - Lock screen: over the desktop at Noctalia's strongest blur, since the capture shows whatever was
   open. The blur is in pixels, so check a new display with large text open.
-- Icons: Nerd Font glyphs in the text color; color only where it carries state.
+- Icons: Nerd Font glyphs in the text color; color only where it carries state. The workspace
+  indicator's app icon is the one exception, tinted like text.
 
 ## Color roles
 
@@ -209,7 +221,7 @@ Glyph icons come from the Nerd Font, never from a second icon font.
   too.
 - Icons: Papirus with the folder color closest to the accent
   ([folder themes](../../../assets/papirus-folders.py), [noctalia.nix](../../../modules/noctalia.nix));
-  bar and status glyphs stay Nerd Font.
+  bar and status glyphs follow the Icons rule above.
 - Wallpaper: [wallpaper.jpg](../../../assets/wallpaper.jpg) is the desktop default
   ([noctalia.nix](../../../modules/noctalia.nix)); one picked in the wallpaper panel stays until the
   next pick. The greeter follows the desktop: Noctalia syncs its wallpaper, palette and mode there on
@@ -253,8 +265,9 @@ keychain, so none stays signed in there.
 - Keychron keyboards and mice open to the logged-in user through nixpkgs' QMK and Keychron udev
   rules, so the Keychron Launcher and VIA reach them over WebHID in Helium.
 - PipeWire's Bluetooth outputs never suspend when idle: waking one drops the first seconds of sound.
-- `programs.umbriel.settings` is layered over Umbriel's packaged `config.toml` (tables merge by key,
-  the last file wins), so only changes to stock are written; `Mod + /` lists the keybinds.
+- `programs.umbriel.settings` is layered over the pin's stock `config.toml` without its keybinds
+  (tables merge by key, the last file wins), so only changes to stock are written. Umbriel's
+  compiled-in window and workspace binds stay, since it cannot unbind a key; `Mod + /` lists them all.
 - Apps Noctalia launches run as their own systemd units, so a shell restart does not take them
   down. The `desktop-config-HOST` check fails on any key Umbriel's or Noctalia's validator rejects or
   warns about.

@@ -55,6 +55,7 @@
         "^dev\\.noctalia\\.luciole$"
         "^dev\\.hackr\\.rexia$"
       ];
+      stock = lib.importTOML "${inputs.umbriel}/examples/config.toml";
       terminal = "^com\\.mitchellh\\.ghostty$";
     in
     {
@@ -154,7 +155,27 @@
                 block_capture = true;
               }
             ];
+            workspaces.back_and_forth = true;
             window_rule = [
+              {
+                match = {
+                  app_id = "^zen";
+                  title = "^(?!Extension: |Picture-in-Picture$).";
+                };
+                default_workspace = "web";
+              }
+              {
+                match.app_id = "^dev\\.zed\\.Zed";
+                default_workspace = "code";
+              }
+              {
+                match.app_id = [
+                  "^vesktop$"
+                  "^org\\.telegram\\.desktop$"
+                  "^com\\.github\\.dagmoller\\.whatsapp-electron$"
+                ];
+                default_workspace = "chat";
+              }
               {
                 match.is_only_window = true;
                 border_width = 0;
@@ -223,7 +244,7 @@
           }
           {
             include.files = [
-              "${osConfig.programs.umbriel.package}/share/umbriel/config.toml"
+              "${(pkgs.formats.toml { }).generate "umbriel-stock.toml" (removeAttrs stock [ "keybinds" ])}"
             ];
             include.optional.files = [ "noctalia.toml" ];
             events = {
@@ -237,35 +258,29 @@
                 hide_when_empty = true;
               }
             ];
-            keybinds = {
+            keybinds = lib.filterAttrs (key: _: lib.hasPrefix "XF86" key) stock.keybinds // {
+              "Mod+Shift+Escape" = stock.keybinds."Mod+Shift+Escape";
               "Mod+Shift+Return" = {
                 action = "scratchpad-toggle terminal";
                 repeat = false;
               };
-              "Mod+Alt+2" = "window-set-primary-extent 0.5";
-              "Mod+Alt+3" = "window-set-primary-extent 0.333";
-              "Mod+Alt+4" = "window-set-primary-extent 0.25";
               "Mod+A" = spawn inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop;
               "Mod+B" = spawn config.programs.zen-browser.package;
               "Mod+E" = spawn config.programs.luciole.package;
+              "Mod+Z" = spawn config.programs.zed-editor.package;
+              "Mod+Space" = noctalia "panel-toggle launcher";
+              "Mod+Shift+Space" = noctalia "panel-toggle wallpaper";
+              "Mod+N" = noctalia "panel-toggle control-center";
               "Mod+Escape" = noctalia "panel-toggle session";
               "Mod+Slash" = "cheatsheet-toggle";
-              "Mod+Space" = noctalia "panel-toggle launcher";
-              # shortcut: Umbriel cannot unbind a stock key, so the stock bare-Mod launcher and scratchpad binds do nothing through cheatsheet-close; drop when it can
-              "Mod" = "cheatsheet-close";
-              "Mod+Shift+Space" = "cheatsheet-close";
-              "Mod+Tab" = "cheatsheet-close";
-              "Mod+Z" = spawn config.programs.zed-editor.package;
+              "Mod+Tab" = {
+                action = "overview-toggle";
+                repeat = false;
+              };
               "Alt+Tab" = noctalia "window-switcher hold";
               "Alt+Shift+Tab" = noctalia "window-switcher hold reverse";
-              "Mod+Shift+A" = noctalia "screenshot-annotate";
-              "Mod+Ctrl+A" = noctalia "annotate";
-              "Mod+N" = noctalia "panel-toggle control-center";
-              "Mod+Shift+S" = noctalia "panel-toggle alexander/screen-toolkit:panel";
-              "Mod+Ctrl+Space" = noctalia "panel-toggle wallpaper";
-              "Mod+Shift+L" = noctalia "session lock";
               "Print" = noctalia "screenshot-region";
-              "Shift+Print" = noctalia "screenshot-fullscreen";
+              "Mod+Shift+S" = noctalia "panel-toggle alexander/screen-toolkit:panel";
             };
           }
         ];

@@ -369,6 +369,7 @@
             start = [
               "launcher"
               "workspaces"
+              "active_window"
               "gap"
               "agenda"
               "media"
@@ -400,8 +401,15 @@
             };
             clock.format = "{:%A %H:%M}";
             workspaces = {
-              style = "minimal";
+              style = "focus_hint";
+              colorize_icons = true;
+              hide_when_empty = true;
               focused_output_only = true;
+            };
+            active_window = {
+              display = "text_only";
+              max_length = 320;
+              title_scroll = "on_hover";
             };
             media = {
               hide_when_no_media = true;
