@@ -140,7 +140,6 @@ names the machine it is on.
 - Rounding: 10 px on windows, the same as the gap, and Noctalia's `corner_radius_scale` brings its
   panels and notifications close to that. The lock screen's password field keeps Noctalia's
   `input_radius`, which the scale does not reach.
-- Window tabs (`Mod + W`): the bar's font, weight and height, with the windows' gap between them.
 - Bar: top, floating 10 px from the screen edges, rounded like the windows,
   translucent and blurred, on every output, the
   Odyssey included. Status items are text or one monochrome Nerd Font glyph, no colored icons, no
@@ -220,8 +219,7 @@ The base16 names are slots, not colors: each takes the current Noctalia palette'
 ## Type
 
 Families in [theme.nix](../../../modules/theme.nix), which every app reads (see Theming), except the
-bar's weight ([noctalia.nix](../../../modules/noctalia.nix)) and the window tabs' matching one
-([umbriel.nix](../../../modules/umbriel.nix)). Monospace is JetBrainsMono Nerd Font
+bar's weight ([noctalia.nix](../../../modules/noctalia.nix)). Monospace is JetBrainsMono Nerd Font
 Mono, the interface NotoSans Nerd Font Propo. No families beyond theme.nix's: nixpkgs' default font
 set is off. The one exception is the today widget, which loads Modern Clock's FN Octahedron and
 Poppins (OFL) from the `noctalia-plugins` pin into Noctalia alone. The lock screen's clock names the

@@ -126,11 +126,6 @@
             appearance = {
               blur.passes = 3;
               corner_radius = 10;
-              tab_bar = {
-                font = "${lib.head osConfig.fonts.fontconfig.defaultFonts.monospace} Semi-Bold 10";
-                height = config.programs.noctalia.settings.bar.default.thickness;
-                tab_gap = 10;
-              };
             };
             input = {
               keyboard = {
@@ -251,6 +246,12 @@
               "Mod+L"
               "Mod+M"
               "Mod+Ctrl+F"
+              "Mod+Comma"
+              "Mod+Period"
+              "Mod+Ctrl+Comma"
+              "Mod+Ctrl+Period"
+              "Mod+Shift+Escape"
+              "Mod+W"
             ];
           }
           {
