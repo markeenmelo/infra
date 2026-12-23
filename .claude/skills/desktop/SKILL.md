@@ -14,7 +14,7 @@ colors whatever palette Noctalia holds, on this stack instead of Hyprland.
 No color is fixed at build time: every app with a runtime takes Noctalia's palette, and nothing
 else carries one. [theme.nix](../../../modules/theme.nix) holds what is not a color. A module reads the family from `fonts.fontconfig.defaultFonts`
 (`osConfig` in Home Manager) and the application font from `gtk.font`, never a font literal, so a
-font change reaches it; the lock screen's clock is the exception (see Type). No output scale is set: a screen that needs larger text gets larger fonts,
+font change reaches it; the lock screen's clock and the greeter are the exception (see Type). No output scale is set: a screen that needs larger text gets larger fonts,
 set per app in its own module. The boot screens run before
 Noctalia and before the disk unlocks, and Limine's config is enrolled in its signed binary, so none
 follows the palette.
@@ -120,7 +120,7 @@ names the machine it is on.
   plugins](../../../pkgs/noctalia-plugins.nix) add `/zed`, `/nix` and `/ts` (`/ts exit` picks or
   clears the tailnet exit node); `/nix` searches public catalogs, so check its results against the
   fleet pins.
-- Motion: a quick ease-out with no bounce; a workspace switch slides for 200 ms to show
+- Motion: a quick ease-out with no bounce; windows wipe in from the left and back out; a workspace switch slides for 200 ms to show
   its direction.
 - Spacing: 10 px between windows and to the screen edge, the bar included.
 - Column widths: `Mod + R` cycles a quarter, third, half and two thirds, `Mod + Shift + R` backwards,
@@ -148,22 +148,21 @@ names the machine it is on.
   weather is on the desktop widget, not the bar.
 - Brightness on the Odyssey: its desktop runs in HDR, where SDR windows take Umbriel's SDR white;
   [odyssey.nix](../../../modules/odyssey.nix) sets it below Umbriel's default to slow panel wear.
-- Workspace indicator: each workspace with windows shows its number, the one its `Mod` key takes, and
-  one icon per app, clicked to focus it; the current number takes the accent and the focused app a
-  dot. The focused window's title follows, without an icon.
-- Launcher: no bar button; a click on empty bar opens it. The clock stays centred while the pomodoro
-  beside it changes width, and its tooltip has the date.
+- Workspace indicator: each workspace with windows shows its name and one icon per app, clicked to
+  focus it; the current name takes the accent and the focused app a dot. Umbriel sends Noctalia no
+  workspace index, so a named workspace cannot show its number. The focused window's title follows, without an icon.
+- Launcher: no bar button; a click on empty bar opens it. The next event sits beside the
+  clock, which stays centred whether or not there is one; its tooltip has the date.
 - Tray: app icons sit in a drawer behind one button, since they are the only items whose look the
   apps decide.
 - Grouping: a small gap between groups of related items, no capsules. An item shows only while it carries news; a steady "all fine" state stays in its
-  tooltip; only the CPU load always shows, as Omarchy's monitor does.
+  tooltip.
 - Bar items: [noctalia.nix](../../../modules/noctalia.nix) sets them and their order, with the
   [agenda](../../../assets/noctalia-plugins/agenda/widget.luau) and
   [awake](../../../assets/noctalia-plugins/awake/widget.luau) plugins. Awake shows a cup only while
   caffeine is on, read from logind's inhibitor list since Noctalia exposes no caffeine state, and a
   click turns it off. An item that holds more
-  opens a `base01` popup next to it on click. The pomodoro beside the clock is a control, so it
-  shows its glyph while idle. The pinned screen-toolkit (OCR, colour picker, QR, measure, annotate,
+  opens a `base01` popup next to it on click. The pinned screen-toolkit (OCR, colour picker, QR, measure, annotate,
   recording) opens on `Mod + Shift + S` and shows in the bar only while it records; its Share and
   Lens tools upload the capture to public file hosts and Google, so they are for captures that may
   leave the machine. The git item is the pinned git_companion in its Gitea mode, counting the
@@ -224,7 +223,8 @@ bar's weight ([noctalia.nix](../../../modules/noctalia.nix)). Monospace is JetBr
 Mono, the interface NotoSans Nerd Font Propo. No families beyond theme.nix's: nixpkgs' default font
 set is off. The one exception is the today widget, which loads Modern Clock's FN Octahedron and
 Poppins (OFL) from the `noctalia-plugins` pin into Noctalia alone. The lock screen's clock names the
-interface family's Light face, since Noctalia draws clocks bold.
+interface family's Light face, since Noctalia draws clocks bold, and so does the whole greeter,
+whose clock takes no font of its own.
 Glyph icons come from the Nerd Font, never from a second icon font.
 
 ## Cursor, icons and wallpaper

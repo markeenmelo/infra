@@ -13,7 +13,6 @@ stdenvNoCC.mkDerivation {
     substituteInPlace tailscale/launcher.luau \
       --replace-fail 'function search(query)' 'function onQuery(query)' \
       --replace-fail 'function activate(id)' 'function onActivate(id)'
-    substituteInPlace pomodoro/plugin.toml --replace-fail 'dependencies = ["ffplay"]' 'dependencies = []'
     substituteInPlace zed-provider/plugin.toml --replace-fail '"zed", "nohup"' '"zeditor", "nohup"'
     substituteInPlace zed-provider/zed_provider.luau \
       --replace-fail 'sqlite3 -separator' 'sqlite3 -readonly -separator' \
@@ -28,6 +27,6 @@ stdenvNoCC.mkDerivation {
   '';
   installPhase = ''
     mkdir "$out"
-    cp -r tailscale zed-provider nix-search git_companion pomodoro screen-toolkit "$out/"
+    cp -r tailscale zed-provider nix-search git_companion screen-toolkit "$out/"
   '';
 }

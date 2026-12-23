@@ -1,4 +1,7 @@
 { inputs, ... }:
+let
+  lightFont = "NotoSans NFP Light";
+in
 {
   perSystem =
     { pkgs, ... }:
@@ -100,13 +103,15 @@
             session.default = "Umbriel";
             user.default = "marcos";
             appearance = {
-              font_family = lib.head config.fonts.fontconfig.defaultFonts.sansSerif;
+              font_family = lightFont;
               hide_logo = true;
               scheme_selector_position = "hidden";
             };
             clock = {
               time_format = "{:%H:%M}";
-              date_format = "%a %d %b";
+              date_format = "%A %d %B";
+              time_font_size = 128;
+              date_font_size = 24;
             };
             output = {
               layout = entries placed (
@@ -368,27 +373,24 @@
               "taskbar"
               "active_window"
               "gap"
-              "agenda"
               "media"
             ];
             center = [
+              "agenda"
               "clock"
-              "pomodoro"
             ];
             end = [
               "screen-toolkit"
               "privacy"
               "awake"
               "tray"
+              "git"
               "gap"
               "tailscale"
               "network"
               "bluetooth"
               "volume"
-              "gap"
-              "sysmon"
               "battery"
-              "git"
               "notifications"
             ];
           };
@@ -433,7 +435,6 @@
             privacy.hide_inactive = true;
             bluetooth.hide_when_no_connected_device = true;
             notifications.hide_when_no_unread = true;
-            sysmon.visualization = "none";
             network.show_label = false;
             tailscale = {
               type = "davemhammer/tailscale:status";
@@ -442,7 +443,6 @@
             agenda.type = "marcos/agenda:bar";
             awake.type = "marcos/awake:bar";
             git.type = "tphilippot/git_companion:widget";
-            pomodoro.type = "thepunkoff/pomodoro:widget";
             screen-toolkit.type = "alexander/screen-toolkit:widget";
           };
           weather = {
@@ -463,11 +463,6 @@
           plugin_settings = {
             "tphilippot/git_companion".platform = "gitea";
             "alexander/screen-toolkit".hide-when-unused = true;
-            "thepunkoff/pomodoro" = {
-              enable-work-timer-sound = false;
-              use-bundled-alarm-sound = false;
-              bypass-noctalia-sound-globals = false;
-            };
           };
           plugins = {
             enabled = [
@@ -478,7 +473,6 @@
               "cleboost/zed-provider"
               "knyrps/nix-search"
               "tphilippot/git_companion"
-              "thepunkoff/pomodoro"
               "alexander/screen-toolkit"
             ];
             source = [
@@ -531,7 +525,7 @@
                   box_height = height;
                   settings = {
                     inherit format;
-                    font_family = "NotoSans NFP Light";
+                    font_family = lightFont;
                     background = false;
                     center_text = true;
                   };

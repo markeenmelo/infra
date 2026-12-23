@@ -104,13 +104,11 @@
               overview.workspace_curve = "easeOutQuint";
               border.duration_ms = 150;
               windows_in = {
-                style = "popin";
-                scale = 0.94;
+                effect = "reveal";
                 duration_ms = 220;
               };
               windows_out = {
-                style = "popin";
-                scale = 0.94;
+                effect = "reveal";
                 curve = "linear";
                 duration_ms = 120;
               };
@@ -272,6 +270,7 @@
           {
             effects.screen_cast = "vignette";
             include.files = [
+              "${osConfig.programs.umbriel.package}/share/umbriel/effects/animation/reveal/effect.toml"
               "${osConfig.programs.umbriel.package}/share/umbriel/effects/screen/vignette/effect.toml"
               "${(pkgs.formats.toml { }).generate "umbriel-stock.toml" (removeAttrs stock [ "keybinds" ])}"
             ];

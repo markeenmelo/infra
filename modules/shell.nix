@@ -142,7 +142,6 @@ in
       programs = {
         neovim.enable = false;
         btop.settings = {
-          rounded_corners = false;
           presets = "cpu:0:default,proc:0:default mem:0:default,net:0:default,proc:0:default";
         };
         fastfetch = {
