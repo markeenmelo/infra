@@ -358,7 +358,6 @@
             font_weight = 600;
             background_opacity = 0.78;
             radius = 10;
-            capsule_radius = 0;
             shadow = false;
             widget_spacing = 8;
             dead_zone.actions = {
@@ -367,7 +366,6 @@
               scroll_down = "workspace-switch next";
             };
             start = [
-              "launcher"
               "workspaces"
               "active_window"
               "gap"
@@ -399,7 +397,13 @@
               type = "spacer";
               length = 12;
             };
-            clock.format = "{:%A %H:%M}";
+            clock = {
+              format = "{:%A %H:%M}";
+              tooltip_format = "{:%A %d %B %Y}";
+              anchor = true;
+            };
+            volume.peek = true;
+            battery.hide_when_full = true;
             workspaces = {
               style = "focus_hint";
               colorize_icons = true;
@@ -416,6 +420,7 @@
               hide_when_idle = true;
               hide_album_art = true;
               hide_artist = true;
+              title_scroll = "on_hover";
               max_length = 180;
             };
             privacy.hide_inactive = true;
@@ -488,6 +493,14 @@
               }
             ];
           };
+          control_center.shortcuts = map (type: { inherit type; }) [
+            "wifi"
+            "bluetooth"
+            "notification"
+            "caffeine"
+            "nightlight"
+            "dark_mode"
+          ];
           lockscreen = {
             transition = [ ];
             blurred_desktop = true;
@@ -499,22 +512,25 @@
             widget = lib.concatMapAttrs (
               output: _:
               let
-                clock = format: cy: height: {
+                clock = format: cy: width: height: {
                   type = "clock";
                   inherit output cy;
-                  cx = 260.0;
-                  box_width = 400.0;
+                  cx = 50.0;
+                  placement_width = 100.0;
+                  placement_height = 100.0;
+                  box_width = width;
                   box_height = height;
                   settings = {
                     inherit format;
+                    font_family = "NotoSans NFP Light";
                     background = false;
                     center_text = true;
                   };
                 };
               in
               {
-                "time-${output}" = clock "{:%H:%M}" 150.0 140.0;
-                "date-${output}" = clock "{:%a %d %b}" 250.0 44.0;
+                "time-${output}" = clock "{:%H:%M}" 33.0 1000.0 200.0;
+                "date-${output}" = clock "{:%A %d %B}" 46.0 600.0 60.0;
               }
             ) config.programs.umbriel.settings.output;
           };

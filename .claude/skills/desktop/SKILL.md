@@ -14,7 +14,7 @@ colors whatever palette Noctalia holds, on this stack instead of Hyprland.
 No color is fixed at build time: every app with a runtime takes Noctalia's palette, and nothing
 else carries one. [theme.nix](../../../modules/theme.nix) holds what is not a color. A module reads the family from `fonts.fontconfig.defaultFonts`
 (`osConfig` in Home Manager) and the application font from `gtk.font`, never a font literal, so a
-font change reaches it. No output scale is set: a screen that needs larger text gets larger fonts,
+font change reaches it; the lock screen's clock is the exception (see Type). No output scale is set: a screen that needs larger text gets larger fonts,
 set per app in its own module. The boot screens run before
 Noctalia and before the disk unlocks, and Limine's config is enrolled in its signed binary, so none
 follows the palette.
@@ -114,6 +114,8 @@ names the machine it is on.
 - Quick terminal: `Mod + Shift + Return` toggles Umbriel's `terminal` scratchpad, a Ghostty on its
   own Zellij session `scratchpad` ([umbriel.nix](../../../modules/umbriel.nix)). Naming it drops
   Umbriel's implicit `default` pad.
+- Screen sharing: an output darkens towards its corners while something captures it whole, a
+  screenshot included; viewers do not see it.
 - Dimming: Noctalia's floating panels, such as the launcher and the session menu, dim what is behind
   them; a panel attached to the bar does not, since the dim would cover the bar too.
 - Launcher: Noctalia's, on `Mod + Space`
@@ -129,8 +131,10 @@ names the machine it is on.
 - Workspaces: `web`, `code` and `chat` always exist, are the first three and live on the Odyssey when
   it is connected ([odyssey.nix](../../../modules/odyssey.nix)); Zen, Zed and the chat apps open on
   theirs ([umbriel.nix](../../../modules/umbriel.nix)) and focus follows, but Zen's extension pop-outs
-  and picture-in-picture open where they were called. Any others come and go after
-  them. The key of the current workspace returns to the previous one.
+  and picture-in-picture open where they were called. Steam's
+  Proton games open on `games`, which exists only while used
+  ([gaming.nix](../../../modules/gaming.nix)). Any others come and go after them. The key of the
+  current workspace returns to the previous one.
 - Keybinds: one key per action, `Mod` to focus or open and `Mod + Shift` to move or for the variant,
   with nothing of ours on `Ctrl` or `Alt` but `Alt + Tab`. The session menu's `1` locks, so
   locking has no key of its own, and the screen toolkit holds every capture beyond a region.
@@ -149,6 +153,8 @@ names the machine it is on.
 - Workspace indicator: a dot for each workspace with windows and a pill with the focused app's tinted
   icon for the current one; hovering names it. The focused window's title follows it, without an icon
   since the pill has it.
+- Launcher: no bar button; a click on empty bar opens it. The clock stays centred while the pomodoro
+  beside it changes width, and its tooltip has the date.
 - Grouping: a small gap between groups of related items, no capsules. An item shows only while it carries news; a steady "all fine" state stays in its
   tooltip; only the CPU load always shows, as Omarchy's monitor does.
 - Bar items: [noctalia.nix](../../../modules/noctalia.nix) sets them and their order, with the
@@ -184,7 +190,9 @@ names the machine it is on.
 - Notifications: top right, `base01` background, a 2 px `base0D` border, or `base08` for critical
   ones.
 - Lock screen: over the desktop at Noctalia's strongest blur, since the capture shows whatever was
-  open. The blur is in pixels, so check a new display with large text open.
+  open. The blur is in pixels, so check a new display with large text open. A large light clock
+  and the date sit centred above the password; their positions are percentages and
+  their boxes pixels, which clear each other from 1000 px of height.
 - Icons: Nerd Font glyphs in the text color; color only where it carries state. The workspace
   indicator's app icon is the one exception, tinted like text.
 
@@ -212,7 +220,8 @@ Families in [theme.nix](../../../modules/theme.nix), which every app reads (see 
 bar's weight ([noctalia.nix](../../../modules/noctalia.nix)). Monospace is JetBrainsMono Nerd Font
 Mono, the interface NotoSans Nerd Font Propo. No families beyond theme.nix's: nixpkgs' default font
 set is off. The one exception is the today widget, which loads Modern Clock's FN Octahedron and
-Poppins (OFL) from the `noctalia-plugins` pin into Noctalia alone.
+Poppins (OFL) from the `noctalia-plugins` pin into Noctalia alone. The lock screen's clock names the
+interface family's Light face, since Noctalia draws clocks bold.
 Glyph icons come from the Nerd Font, never from a second icon font.
 
 ## Cursor, icons and wallpaper
@@ -266,8 +275,9 @@ keychain, so none stays signed in there.
   rules, so the Keychron Launcher and VIA reach them over WebHID in Helium.
 - PipeWire's Bluetooth outputs never suspend when idle: waking one drops the first seconds of sound.
 - `programs.umbriel.settings` is layered over the pin's stock `config.toml` without its keybinds
-  (tables merge by key, the last file wins), so only changes to stock are written. Umbriel's
-  compiled-in window and workspace binds stay, since it cannot unbind a key; `Mod + /` lists them all.
+  (tables merge by key, the last file wins), so only changes to stock are written. The keybinds are
+  the stock ones minus a list we drop, plus ours: Umbriel's compiled-in binds apply only without any
+  config file, so a key missing there is gone. `Mod + /` lists them all.
 - Apps Noctalia launches run as their own systemd units, so a shell restart does not take them
   down. The `desktop-config-HOST` check fails on any key Umbriel's or Noctalia's validator rejects or
   warns about.

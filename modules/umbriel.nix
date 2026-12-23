@@ -243,7 +243,30 @@
             ];
           }
           {
+            keybinds = removeAttrs stock.keybinds [
+              "Mod"
+              "Mod+Return"
+              "Mod+Ctrl+Space"
+              "Mod+Shift+T"
+              "Mod+Alt+F"
+              "Mod+Minus"
+              "Mod+Equal"
+              "Mod+Ctrl+Minus"
+              "Mod+Ctrl+Equal"
+              "Mod+Alt+Left"
+              "Mod+Alt+Right"
+              "Mod+Ctrl+WheelUp"
+              "Mod+Ctrl+WheelDown"
+              "Mod+Escape"
+              "Mod+Space"
+              "Mod+Shift+Space"
+              "Mod+Tab"
+            ];
+          }
+          {
+            effects.screen_cast = "vignette";
             include.files = [
+              "${osConfig.programs.umbriel.package}/share/umbriel/effects/screen/vignette/effect.toml"
               "${(pkgs.formats.toml { }).generate "umbriel-stock.toml" (removeAttrs stock [ "keybinds" ])}"
             ];
             include.optional.files = [ "noctalia.toml" ];
@@ -258,8 +281,11 @@
                 hide_when_empty = true;
               }
             ];
-            keybinds = lib.filterAttrs (key: _: lib.hasPrefix "XF86" key) stock.keybinds // {
-              "Mod+Shift+Escape" = stock.keybinds."Mod+Shift+Escape";
+            keybinds = {
+              "Mod+Shift+H" = "column-move-left";
+              "Mod+Shift+J" = "window-move-down";
+              "Mod+Shift+K" = "window-move-up";
+              "Mod+Shift+L" = "column-move-right";
               "Mod+Shift+Return" = {
                 action = "scratchpad-toggle terminal";
                 repeat = false;

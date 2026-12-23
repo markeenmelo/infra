@@ -88,9 +88,16 @@ in
         );
         output_path = "$XDG_CONFIG_HOME/MangoHud/MangoHud.conf";
       };
+      programs.umbriel.settings.workspace = [
+        {
+          name = "games";
+          persistent = false;
+        }
+      ];
       programs.umbriel.settings.window_rule = [
         {
           match.app_id = "^steam_app_.*$";
+          default_workspace = "games";
           tearing = true;
           vrr = "always";
           confine_pointer = true;
