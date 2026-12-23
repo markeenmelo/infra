@@ -339,7 +339,6 @@
               layout = "simple";
               compact = true;
               categories = false;
-              colorize_icons = true;
               show_app_origin_indicator = false;
             };
             panel = {
@@ -379,6 +378,7 @@
             end = [
               "screen-toolkit"
               "privacy"
+              "awake"
               "tray"
               "gap"
               "tailscale"
@@ -402,11 +402,13 @@
               tooltip_format = "{:%A %d %B %Y}";
               anchor = true;
             };
+            tray.drawer = true;
             volume.peek = true;
             battery.hide_when_full = true;
             workspaces = {
               style = "focus_hint";
-              colorize_icons = true;
+              scale = 1.25;
+              focused_color = "surface_container_highest";
               hide_when_empty = true;
               focused_output_only = true;
             };
@@ -420,6 +422,7 @@
               hide_when_idle = true;
               hide_album_art = true;
               hide_artist = true;
+              show_progress = true;
               title_scroll = "on_hover";
               max_length = 180;
             };
@@ -433,6 +436,7 @@
               show_counts = false;
             };
             agenda.type = "marcos/agenda:bar";
+            awake.type = "marcos/awake:bar";
             git.type = "tphilippot/git_companion:widget";
             pomodoro.type = "thepunkoff/pomodoro:widget";
             screen-toolkit.type = "alexander/screen-toolkit:widget";
@@ -465,6 +469,7 @@
             enabled = [
               "davemhammer/tailscale"
               "marcos/agenda"
+              "marcos/awake"
               "marcos/today"
               "cleboost/zed-provider"
               "knyrps/nix-search"
@@ -587,7 +592,6 @@
           background_opacity = 0.85;
           border_color = "primary";
           border_width = 2;
-          colorize_icons = true;
           offset_x = 10;
           offset_y = 10;
         };

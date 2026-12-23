@@ -151,15 +151,20 @@ names the machine it is on.
   weather is on the desktop widget, not the bar.
 - Brightness on the Odyssey: its desktop runs in HDR, where SDR windows take Umbriel's SDR white;
   [odyssey.nix](../../../modules/odyssey.nix) sets it below Umbriel's default to slow panel wear.
-- Workspace indicator: a dot for each workspace with windows and a pill with the focused app's tinted
-  icon for the current one; hovering names it. The focused window's title follows it, without an icon
+- Workspace indicator: a dot for each workspace with windows and a pill with the focused app's icon
+  for the current one, neutral so any icon stands out; hovering names it. The focused window's title follows it, without an icon
   since the pill has it.
 - Launcher: no bar button; a click on empty bar opens it. The clock stays centred while the pomodoro
   beside it changes width, and its tooltip has the date.
+- Tray: app icons sit in a drawer behind one button, since they are the only items whose look the
+  apps decide.
 - Grouping: a small gap between groups of related items, no capsules. An item shows only while it carries news; a steady "all fine" state stays in its
   tooltip; only the CPU load always shows, as Omarchy's monitor does.
 - Bar items: [noctalia.nix](../../../modules/noctalia.nix) sets them and their order, with the
-  [agenda](../../../assets/noctalia-plugins/agenda/widget.luau) plugin. An item that holds more
+  [agenda](../../../assets/noctalia-plugins/agenda/widget.luau) and
+  [awake](../../../assets/noctalia-plugins/awake/widget.luau) plugins. Awake shows a cup only while
+  caffeine is on, read from logind's inhibitor list since Noctalia exposes no caffeine state, and a
+  click turns it off. An item that holds more
   opens a `base01` popup next to it on click. The pomodoro beside the clock is a control, so it
   shows its glyph while idle. The pinned screen-toolkit (OCR, colour picker, QR, measure, annotate,
   recording) opens on `Mod + Shift + S` and shows in the bar only while it records; its Share and
@@ -194,8 +199,8 @@ names the machine it is on.
   open. The blur is in pixels, so check a new display with large text open. A large light clock
   and the date sit centred above the password; their positions are percentages and
   their boxes pixels, which clear each other from 1000 px of height.
-- Icons: Nerd Font glyphs in the text color; color only where it carries state. The workspace
-  indicator's app icon is the one exception, tinted like text.
+- Icons: Nerd Font glyphs in the text color; color only where it carries state. App icons
+  are the one exception: they keep their own colors everywhere, since Noctalia's tint made them faint.
 
 ## Color roles
 
