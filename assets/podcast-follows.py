@@ -77,8 +77,8 @@ for url, changed, deleted in pending:
             call(*request)
             print(f"{request[0]} {url.partition('?')[0]}")
         except OSError as error:
-            refused = isinstance(error, urllib.error.HTTPError) and error.code in (400, 404, 409)
             detail = error.read().decode() if isinstance(error, urllib.error.HTTPError) else ""
+            refused = isinstance(error, urllib.error.HTTPError) and error.code in (400, 404, 409) and "Could not resolve" not in detail
             print(f"{request[0]} {url.partition('?')[0]} failed: {error} {detail}", file=sys.stderr)
             since = failing.pop(url, time.time())
             if not refused and time.time() - since < RETRY_SECONDS:

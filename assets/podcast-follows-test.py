@@ -35,6 +35,8 @@ class MinusPod(BaseHTTPRequestHandler):
         posts.append(url)
         if "broken" in url:
             return self.answer(400, {"error": "no feed"})
+        if "unresolved" in url:
+            return self.answer(400, {"error": "Could not resolve the host name in the feed URL"})
         if "flaky" in url:
             return self.answer(500, {"error": "later"})
         slug = url.rsplit("/", 1)[1]
@@ -145,3 +147,7 @@ posts.clear()
 run(code=1)
 run(code=1)
 assert len(set(posts)) == 4, "failing feeds take turns"
+
+change("https://a.example/unresolved")
+run(code=1)
+assert "https://a.example/unresolved" in json.loads(state.read_text())["failing"], "a DNS failure is retried"

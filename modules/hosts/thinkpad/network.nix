@@ -28,7 +28,7 @@
             }
             case "''${1:-}" in
               up)
-                if pgrep -x gpclient > /dev/null; then
+                if pgrep -x 'gpclient|\.gpclient-wrapp' > /dev/null; then
                   echo "seneca-vpn: already connected; run seneca-vpn down first" >&2
                   exit 1
                 fi

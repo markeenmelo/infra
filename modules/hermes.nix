@@ -352,6 +352,13 @@ in
           '';
         };
       };
+      preservation.preserveAt."/persist".directories = [
+        {
+          directory = "/var/lib/private/hermes-college-calendar";
+          configureParent = true;
+          parent.mode = "0700";
+        }
+      ];
 
       fleet.web.apps.hermes = {
         port = uiPort;

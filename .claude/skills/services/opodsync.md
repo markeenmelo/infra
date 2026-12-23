@@ -19,8 +19,8 @@ file, because the release reads `BASE_URL` from no environment variable.
   subscribed feeds are deleted, never YouTube or local ones. MinusPod withdrawing its own feeds
   looks the same in the database, so a removal seen while its sync does not push subscribed feeds
   is recorded and never acted on, and any other waits until the sync is on and idle.
-- A feed MinusPod refuses is logged and not retried until it is followed again; any other failure
-  is retried for a day and fails the unit meanwhile.
+- A feed MinusPod refuses is logged and not retried until it is followed again; any other failure,
+  a host name it cannot resolve included, is retried for a day and fails the unit meanwhile.
 
 The service runs as its own user, which reads oPodSync's database through its group, so the PHP app
 the LAN reaches neither holds MinusPod's API token nor may connect to MinusPod.

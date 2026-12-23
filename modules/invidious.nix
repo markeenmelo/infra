@@ -67,6 +67,7 @@ in
         ];
       };
       systemd.services = {
+        podman-invidious-companion.serviceConfig.LogFilterPatterns = "~^(<--|-->)";
         invidious-companion-key = {
           description = "Generate the key Invidious and its companion share";
           unitConfig.RequiresMountsFor = keys;

@@ -65,6 +65,10 @@
             printf '[[wallpaper.favorite]]\npath = "/a"\n\n[desktop_widgets]\nwidget_order = [ "a" ]\n\n[desktop_widgets.widget.a]\ntype = "calendar"\n\n[theme]\nmode = "dark"\n' > both.toml
             clear both.toml
             printf '[theme]\nmode = "dark"\n' | diff - both.toml
+
+            printf '[lockscreen_widgets]\nwidget_order = [ "a" ]\n\n[lockscreen_widgets.widget.a]\ntype = "clock"\n\n[theme]\nmode = "dark"\n' > lockscreen.toml
+            clear lockscreen.toml
+            printf '[theme]\nmode = "dark"\n' | diff - lockscreen.toml
             touch $out
           '';
     };
@@ -581,7 +585,7 @@
       home.activation.noctaliaSaved = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         settings="${config.xdg.stateHome}/noctalia/settings.toml"
         if [[ -v DRY_RUN ]]; then
-          echo "Would drop the favourites and desktop widgets saved in $settings"
+          echo "Would drop the favourites and the desktop and lock-screen widgets saved in $settings"
         elif [[ -f $settings ]]; then
           (umask 077; ${lib.getExe pkgs.python3} -I ${../assets/noctalia-drop-saved.py} "$settings") || true
         fi
