@@ -197,9 +197,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "17dd6f4319c3f0cb11a77446cddd0488ec4fa62f",
-    "narHash": "sha256-tTlhPZadvYCPb1AhZ4KOzR8BJdaS3pSaKq/SvCkCKZg=",
-    "lastModified": 1797982858,
+    "rev": "c080d3496615cbee89c848b52b0157eb52354ed4",
+    "narHash": "sha256-aFtYg7f/Xv+plehnGXSu7YEEOGM4ElOlL8oM40FlTzw=",
+    "lastModified": 1797992424,
     "public": true
   },
   "hermes-baikal": {
@@ -262,9 +262,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "bb6f430c262539e5f9761e856ca232c498fdfc08",
-    "narHash": "sha256-uX4oCGNG/G8bWZJmu6+lqUm6YkzBrc9cO/fUhv4ynf4=",
-    "lastModified": 1797984630,
+    "rev": "a9ce5bcccbe7e932470190ef344b8c954e31ad68",
+    "narHash": "sha256-nBjtRxFPBLTvEZjzn0OJf9hiyYl4+MUai2gRO1JJ65w=",
+    "lastModified": 1798001356,
     "public": true
   },
   "luciole": {
@@ -558,17 +558,17 @@
     "type": "git",
     "url": "https://git.marcosmelo.dev/marcos/xuxulo.git",
     "ref": "refs/heads/master",
-    "rev": "02f7805940e3688dff00a678dafbc06bfc420c15",
-    "narHash": "sha256-HtA3azJtYKXcrt5YfCLzaJ2j3yeKOeIdYBHq+5GFaK0=",
-    "lastModified": 1797818916
+    "rev": "dc3261eff9cfcac650930e62b24c25667591fec0",
+    "narHash": "sha256-IXAvyUqIb3+LtpAwt/TgR3SknB2DPd1TGeHMPVhkIQA=",
+    "lastModified": 1797994711
   },
   "zen-browser": {
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "e88cbfb2d6aa458f2878a39af39ce951b98cfc08",
-    "narHash": "sha256-Fquw5FRTtjg0m2t3uTzQ/EiHMNWqbq1P8KQjNVP951Y=",
-    "lastModified": 1797964808,
+    "rev": "cb75f999cdc39fb1640c4fb54b7c70ca580adf2e",
+    "narHash": "sha256-9jW0w9zu8jpfkimW4lPRvefMLYd8xzh6ZC0Ci0JNBMw=",
+    "lastModified": 1798002116,
     "public": true
   },
   "zen-theme-store": {
