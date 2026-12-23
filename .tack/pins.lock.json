@@ -81,12 +81,12 @@
     "type": "github",
     "owner": "crowdsecurity",
     "repo": "hub",
-    "rev": "1509fb1f457e605cf67b222023f52352b23f6216",
-    "narHash": "sha256-scoq/FT2DUI/4Ln5Tv8ydz2mPbCt/f8PuO0HuB7U4Gk=",
-    "lastModified": 1797962718,
+    "rev": "5b742ae39dc717ea4408b5b82b397706a22d2e9e",
+    "narHash": "sha256-oBFMYYnq3gHaaqyii6J5CHLhDiZRnr5Rg4nkW48k5YQ=",
+    "lastModified": 1798005740,
     "archive": {
-      "hash": "sha256-pYQSK4mUMBtAYB5ZAsCiUZZ0VNV+R/8yGVPczBqXMmU=",
-      "outHash": "sha256-0uidGop6ku/nnkwrzSl1pP+Ie549Qt8HmXAaTZsEc1U="
+      "hash": "sha256-o3egUMpJkfXoBkKBBzzYoz33pM1wf62JNfbkgwAv6m4=",
+      "outHash": "sha256-/AaVuDRsftLiONTTyTfnWBgXddtSrlP0vprNf+spGcQ="
     },
     "public": true
   },
@@ -197,9 +197,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "c080d3496615cbee89c848b52b0157eb52354ed4",
-    "narHash": "sha256-aFtYg7f/Xv+plehnGXSu7YEEOGM4ElOlL8oM40FlTzw=",
-    "lastModified": 1797992424,
+    "rev": "daade848aa69a257e4f646d5cb1ff6a27c408441",
+    "narHash": "sha256-Sd33HnrvGK250h8angASlcUte3LO345AczB5nK+uOo4=",
+    "lastModified": 1798029403,
     "public": true
   },
   "hermes-baikal": {
@@ -262,9 +262,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "a9ce5bcccbe7e932470190ef344b8c954e31ad68",
-    "narHash": "sha256-nBjtRxFPBLTvEZjzn0OJf9hiyYl4+MUai2gRO1JJ65w=",
-    "lastModified": 1798001356,
+    "rev": "e5e483bbf77175d7f71e3e656021c6644bd2f774",
+    "narHash": "sha256-rIsZCNtX69UwUtzWCSPoAKdZxHiAnJx0MHiueylEz7o=",
+    "lastModified": 1798005845,
     "public": true
   },
   "luciole": {
@@ -306,12 +306,12 @@
     "type": "github",
     "owner": "Infinidoge",
     "repo": "nix-minecraft",
-    "rev": "ff5bf8caeb04d127c89c1a3c1bf341606ae146cd",
-    "narHash": "sha256-S1AsH5c3DQ6MTCkF6VePAXRn0fDFB5+YDQF6OhCKKh4=",
-    "lastModified": 1797829393,
+    "rev": "5173b86d04dcc9981a23f59cad1d3711cbb0478e",
+    "narHash": "sha256-JNxKcFT2REGKuuyZoIXrXFUugr9psZPJNHWZvH1me8M=",
+    "lastModified": 1798004520,
     "archive": {
-      "hash": "sha256-vkrbuCW26zq2C3jR8Ln9nF2qu9fTzEGBgm3LTGBziwY=",
-      "outHash": "sha256-0Pp49pfr0ejZa1SpJcThDyi9pE7VPwO1s3s61G205Ho="
+      "hash": "sha256-Wsm+uV1Yz+sMk/5EfqOfERFJQsaEjS+LT3MLt6XQQow=",
+      "outHash": "sha256-kqQoi12NUzA//H5d4tHjITyzejJGy6lut7XAsYx8cUw="
     },
     "public": true
   },
