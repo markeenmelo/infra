@@ -111,9 +111,6 @@ names the machine it is on.
   opens without taking focus from Zen. Both Bitwarden
   windows stay out of screenshots and screen sharing. Sizes are pixels,
   not fractions, because the outputs run from 1920 to 5120 wide.
-- Quick terminal: `Mod + Shift + Return` toggles Umbriel's `terminal` scratchpad, a Ghostty on its
-  own Zellij session `scratchpad` ([umbriel.nix](../../../modules/umbriel.nix)). Naming it drops
-  Umbriel's implicit `default` pad.
 - Screen sharing: an output darkens towards its corners while something captures it whole, a
   screenshot included; viewers do not see it.
 - Dimming: Noctalia's floating panels, such as the launcher and the session menu, dim what is behind
@@ -151,9 +148,9 @@ names the machine it is on.
   weather is on the desktop widget, not the bar.
 - Brightness on the Odyssey: its desktop runs in HDR, where SDR windows take Umbriel's SDR white;
   [odyssey.nix](../../../modules/odyssey.nix) sets it below Umbriel's default to slow panel wear.
-- Workspace indicator: a dot for each workspace with windows and a pill with the focused app's icon
-  for the current one, neutral so any icon stands out; hovering names it. The focused window's title follows it, without an icon
-  since the pill has it.
+- Workspace indicator: each workspace with windows shows its number, the one its `Mod` key takes, and
+  one icon per app, clicked to focus it; the current number takes the accent and the focused app a
+  dot. The focused window's title follows, without an icon.
 - Launcher: no bar button; a click on empty bar opens it. The clock stays centred while the pomodoro
   beside it changes width, and its tooltip has the date.
 - Tray: app icons sit in a drawer behind one button, since they are the only items whose look the

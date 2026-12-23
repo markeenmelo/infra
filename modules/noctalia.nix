@@ -365,7 +365,7 @@
               scroll_down = "workspace-switch next";
             };
             start = [
-              "workspaces"
+              "taskbar"
               "active_window"
               "gap"
               "agenda"
@@ -405,11 +405,15 @@
             tray.drawer = true;
             volume.peek = true;
             battery.hide_when_full = true;
-            workspaces = {
-              style = "focus_hint";
-              scale = 1.25;
-              focused_color = "surface_container_highest";
-              hide_when_empty = true;
+            taskbar = {
+              group_by_workspace = true;
+              hide_empty_workspaces = true;
+              group_single_icon_per_app = true;
+              workspace_group_capsule = false;
+              workspace_label_placement = "inside";
+              label_source = "id";
+              minimal = true;
+              icon_scale = 1.25;
               focused_output_only = true;
             };
             active_window = {

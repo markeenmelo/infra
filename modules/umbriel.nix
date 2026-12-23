@@ -280,20 +280,9 @@
               lid_close = panel "disable";
               lid_open = panel "enable";
             };
-            scratchpad = [
-              {
-                name = "terminal";
-                spawn_when_empty = "${lib.getExe config.programs.ghostty.package} -e ${lib.getExe config.programs.zellij.package} attach --create scratchpad";
-                hide_when_empty = true;
-              }
-            ];
             keybinds = {
               "Mod+M" = {
                 action = "window-toggle-maximize";
-                repeat = false;
-              };
-              "Mod+Shift+Return" = {
-                action = "scratchpad-toggle terminal";
                 repeat = false;
               };
               "Mod+A" = spawn inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop;
@@ -310,7 +299,6 @@
                 repeat = false;
               };
               "Alt+Tab" = noctalia "window-switcher hold";
-              "Alt+Shift+Tab" = noctalia "window-switcher hold reverse";
               "Print" = noctalia "screenshot-region";
               "Mod+Shift+S" = noctalia "panel-toggle alexander/screen-toolkit:panel";
             };
