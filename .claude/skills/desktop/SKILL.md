@@ -1,12 +1,13 @@
 ---
 name: desktop
-description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: Omarchy-style design, the palette Noctalia holds at runtime, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,wifi,printing,odyssey,bitwarden,theme,gaming,zen,zed,ghostty,zellij,rex,rexia,neovim,shell,home,git}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
+description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: the rounded, floating design, the palette Noctalia holds at runtime, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,wifi,printing,odyssey,bitwarden,theme,gaming,zen,zed,ghostty,zellij,rex,rexia,neovim,shell,home,git}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
 ---
 
 # Desktop
 
-The workstation runs Umbriel for windows and Noctalia for the bar. The design follows Omarchy:
-square and gapped, its colors whatever palette Noctalia holds, on this stack instead of Hyprland.
+The workstation runs Umbriel for windows and Noctalia for the bar. The design started from
+Omarchy's and is now softer: rounded, gapped, under a floating bar, its
+colors whatever palette Noctalia holds, on this stack instead of Hyprland.
 
 ## Theming
 
@@ -113,20 +114,25 @@ names the machine it is on.
 - Quick terminal: `Mod + Shift + Return` toggles Umbriel's `terminal` scratchpad, a Ghostty on its
   own Zellij session `scratchpad` ([umbriel.nix](../../../modules/umbriel.nix)). Naming it drops
   Umbriel's implicit `default` pad, whose stock binds stay parked there.
+- Dimming: Noctalia's floating panels, such as the launcher and the session menu, dim what is behind
+  them; a panel attached to the bar does not, since the dim would cover the bar too.
 - Launcher: Noctalia's, on `Mod + Space`; Umbriel's stock tap on `Mod` is parked
   ([umbriel.nix](../../../modules/umbriel.nix)). The pinned [launcher
   plugins](../../../pkgs/noctalia-plugins.nix) add `/zed`, `/nix` and `/ts` (`/ts exit` picks or
   clears the tailnet exit node); `/nix` searches public catalogs, so check its results against the
   fleet pins.
-- Motion: a quick ease-out with no bounce; workspace switches stay instant.
-- Spacing: 10 px between windows and to the screen edge (the bar's edge counts as the screen's).
+- Motion: a quick ease-out with no bounce; a workspace switch slides for 200 ms to show
+  its direction.
+- Spacing: 10 px between windows and to the screen edge, the bar included.
 - Column widths: `Mod + Alt + 2/3/4` sets a half, third or quarter, so a quarter, half and quarter
   fit across the Odyssey.
 - Borders: 2 px, the palette's primary on the focused window and its surface variant on the others,
   which are also dimmed slightly. A window alone on its workspace has none.
-- Rounding: none (Noctalia's `corner_radius_scale = 0`). Only the lock screen's password field keeps
-  Noctalia's `input_radius`, which the scale does not reach.
-- Bar: top, flush with the screen edges, square, translucent and blurred, on every output, the
+- Rounding: 10 px on windows, the same as the gap, and Noctalia's `corner_radius_scale` brings its
+  panels and notifications close to that. The lock screen's password field keeps Noctalia's
+  `input_radius`, which the scale does not reach.
+- Bar: top, floating 10 px from the screen edges, rounded like the windows,
+  translucent and blurred, on every output, the
   Odyssey included. Status items are text or one monochrome Nerd Font glyph, no colored icons, no
   graphs; a third-party item that colors its text for no state is patched to the text color. The
   weather is on the desktop widget, not the bar.
@@ -166,6 +172,8 @@ names the machine it is on.
   activation drops it as it does the favourites and the lock screen's saved widgets, and a drag lasts only until the next deploy.
 - Notifications: top right, `base01` background, a 2 px `base0D` border, or `base08` for critical
   ones.
+- Lock screen: over the desktop at Noctalia's strongest blur, since the capture shows whatever was
+  open. The blur is in pixels, so check a new display with large text open.
 - Icons: Nerd Font glyphs in the text color; color only where it carries state.
 
 ## Color roles
@@ -202,9 +210,11 @@ Glyph icons come from the Nerd Font, never from a second icon font.
 - Icons: Papirus with the folder color closest to the accent
   ([folder themes](../../../assets/papirus-folders.py), [noctalia.nix](../../../modules/noctalia.nix));
   bar and status glyphs stay Nerd Font.
-- Wallpaper: [wallpaper.jpg](../../../assets/wallpaper.jpg) is the greeter and desktop default
+- Wallpaper: [wallpaper.jpg](../../../assets/wallpaper.jpg) is the desktop default
   ([noctalia.nix](../../../modules/noctalia.nix)); one picked in the wallpaper panel stays until the
-  next pick. The favourites carry one palette each, so picking one switches the palette with it.
+  next pick. The greeter follows the desktop: Noctalia syncs its wallpaper, palette and mode there on
+  every change, and a wallpaper declared for the greeter would override the synced one.
+  The favourites carry one palette each, so picking one switches the palette with it.
   They come from the frozen `wallpapers` tack group (r4chl and vyrx-dev repos), only images at least
   5120 px wide so the Odyssey never upscales. Favourites match by path, and each lands under its
   palette's folder, so one image may serve two palettes. Only the chosen files enter the closure,

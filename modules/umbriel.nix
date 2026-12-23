@@ -117,11 +117,17 @@
                 curve = "quick";
                 duration_ms = 180;
               };
-              workspaces.enabled = false;
+              workspaces = {
+                curve = "easeOutQuint";
+                duration_ms = 200;
+              };
               dim_unfocused.dim = 0.1;
             };
             general.show_cheatsheet = false;
-            appearance.corner_radius = 0;
+            appearance = {
+              blur.passes = 3;
+              corner_radius = 10;
+            };
             input = {
               keyboard = {
                 repeat_rate = 40;
@@ -139,6 +145,10 @@
               gap = 10;
             };
             layer_rule = [
+              {
+                match.namespace = "^noctalia-panel$";
+                dim_behind = 0.3;
+              }
               {
                 match.namespace = "^noctalia-desktop-widget-marcos/today:today-";
                 block_capture = true;

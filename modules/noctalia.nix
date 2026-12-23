@@ -100,10 +100,6 @@
             session.default = "Umbriel";
             user.default = "marcos";
             appearance = {
-              wallpaper = {
-                path = "${../assets/wallpaper.jpg}";
-                fill_mode = "crop";
-              };
               font_family = lib.head config.fonts.fontconfig.defaultFonts.sansSerif;
               hide_logo = true;
               scheme_selector_position = "hidden";
@@ -332,11 +328,12 @@
                   "shutdown"
                 ];
             polkit_agent = true;
+            greeter_sync.auto_sync = true;
             launch_apps_as_systemd_services = true;
             clipboard_enabled = false;
             umbriel_overview_type_to_launch_enabled = true;
             umbriel_overview_close_on_launch_enabled = true;
-            corner_radius_scale = 0;
+            corner_radius_scale = 0.8;
             font_family = config.gtk.font.name;
             launcher = {
               layout = "simple";
@@ -348,17 +345,19 @@
             panel = {
               open_near_click_control_center = true;
               open_near_click_session = true;
+              session_placement = "floating";
               transparency_mode = "soft";
+              floating_offset = 10;
             };
           };
           bar.default = {
-            margin_ends = 0;
-            margin_edge = 0;
+            margin_ends = 10;
+            margin_edge = 10;
             thickness = lib.mkDefault 32;
             font_family = mono;
             font_weight = 600;
             background_opacity = 0.78;
-            radius = 0;
+            radius = 10;
             capsule_radius = 0;
             shadow = false;
             widget_spacing = 8;
@@ -483,7 +482,8 @@
           };
           lockscreen = {
             transition = [ ];
-            blur_intensity = 0.35;
+            blurred_desktop = true;
+            blur_intensity = 1.0;
             tint_intensity = 0.45;
           };
           lockscreen_widgets = {
@@ -517,7 +517,7 @@
                 type = "marcos/today:today";
                 inherit output;
                 cx = config.fleet.outputWidths.${output} - 390.0;
-                cy = 177.0;
+                cy = 187.0;
                 box_width = 760.0;
                 box_height = 270.0;
                 settings.background = false;
