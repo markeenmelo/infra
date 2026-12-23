@@ -113,6 +113,9 @@ let
       };
       users.groups.${group}.gid = hermesId;
 
+      programs.xfconf.enable = true;
+      fonts.enableDefaultPackages = true;
+
       services.hermes-agent = {
         enable = true;
         addToSystemPackages = true;
@@ -143,6 +146,17 @@ let
         extraPackages = [
           pkgs.curl
           pkgs.jq
+          pkgs.tigervnc
+          pkgs.xfwm4
+          pkgs.xfce4-panel
+          pkgs.xfdesktop
+          pkgs.xfce4-settings
+          pkgs.dbus
+          pkgs.xauth
+          pkgs.xdpyinfo
+          pkgs.xprop
+          pkgs.xset
+          pkgs.setxkbmap
         ];
         hermesHomeFiles."skills/productivity/jobops/SKILL.md" = ../assets/hermes-jobops-skill.md;
         extraPlugins = [

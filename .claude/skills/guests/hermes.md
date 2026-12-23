@@ -89,6 +89,12 @@ before each pin move, which hermes.nix forces when the `hermes-agent` pin's cata
 only to the paired relay URL (`/notify`, `/activity`, `/devices/ID/wake`, https required), and runs no
 subprocess, `exec` or socket of its own.
 
+Hermes's own screen, an Xfce desktop on TigerVNC, is started from Hermes Desktop's Screen pane or with
+`hermes computer-use screen start`, and Hermes stops it when idle. It listens on a Unix socket alone and is watched or
+taken over through the gateway's sign-in. Its packages are in hermes.nix, since Hermes's Install button knows only apt,
+dnf and pacman; when it reports one missing after a pin move, compare them with `REQUIRED_BINARIES` in upstream's
+`bots/desktop/runtime.py`. Its log is `/var/lib/hermes/.hermes/bot-desktop/launcher.log`.
+
 The browser is nixpkgs' Chromium, headless, started by Hermes for a session, with one profile kept in
 `/var/lib/hermes/browser`, so a site Hermes signs in to (Kijiji, say) stays signed in across sessions and restarts,
 and whatever reads a page can act as that account there. It browses from the guest's internet access and its tailnet node, so it
