@@ -16,7 +16,7 @@
     "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage",
     "hermes-agent": "github:NousResearch/hermes-agent",
     "hermes-baikal": "github:tedlefter/hermes-baikal",
-    "hermes-official-plugins": "github:NousResearch/hermes-official-plugins?rev=f8af18119e300bcc4bc6afaa49058ece21fc52d2",
+    "hermes-official-plugins": "github:NousResearch/hermes-official-plugins?rev=4ee5f2e99f354acd93753763439c268fa40af808",
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
@@ -197,9 +197,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "e0ddf47d2d1ea83864eaf72f73eba6ba7d40ffa5",
-    "narHash": "sha256-Omc9EYXFwPi+K7UsK3jEBHaFxhYQfMOtcL2RoyXKzmA=",
-    "lastModified": 1797952630,
+    "rev": "17dd6f4319c3f0cb11a77446cddd0488ec4fa62f",
+    "narHash": "sha256-tTlhPZadvYCPb1AhZ4KOzR8BJdaS3pSaKq/SvCkCKZg=",
+    "lastModified": 1797982858,
     "public": true
   },
   "hermes-baikal": {
@@ -221,12 +221,12 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-official-plugins",
-    "rev": "f8af18119e300bcc4bc6afaa49058ece21fc52d2",
-    "narHash": "sha256-V6LdAeAgj6EB5lCLenZ4pzUrlJnXBUJDvNTmzm4h33w=",
-    "lastModified": 1797885134,
+    "rev": "4ee5f2e99f354acd93753763439c268fa40af808",
+    "narHash": "sha256-5Z3M3J7+ezgDi/l+SCDN5kHE24X4MlECI+jsx3omR4U=",
+    "lastModified": 1797964619,
     "archive": {
-      "hash": "sha256-m3+FkS2SXxFRPdWBGBz2A/vZnYHHgtlDmHMoQJTKYcM=",
-      "outHash": "sha256-xRuE4xlWgFPmZiyEJoLrOi3a/VkTQ8K768E+5rIk6bA="
+      "hash": "sha256-Pe5BGljTQMtpyWaP6dyAn6MmaGRC/queWzfRKMZ4hqE=",
+      "outHash": "sha256-kXltz4axpaGxT/f8DW2FkqJgDbYjlKzSoYKhPQj2u7s="
     },
     "public": true
   },
@@ -262,9 +262,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "a322642814db9fbd89d954caad857fc02181cd1f",
-    "narHash": "sha256-JeOmd8VfIZzUNTifZnY/beCDIwEpOZrNFSXIZG35KSE=",
-    "lastModified": 1797966666,
+    "rev": "bb6f430c262539e5f9761e856ca232c498fdfc08",
+    "narHash": "sha256-uX4oCGNG/G8bWZJmu6+lqUm6YkzBrc9cO/fUhv4ynf4=",
+    "lastModified": 1797984630,
     "public": true
   },
   "luciole": {
@@ -475,12 +475,12 @@
     "type": "github",
     "owner": "hackrdotsh",
     "repo": "rexia",
-    "rev": "16133419080e63ce5158f6791b497caeca014235",
-    "narHash": "sha256-/T1HeE2nyJ7+kgCQsR+RMm+WGPnEjD6UFpXAk4cHBqc=",
-    "lastModified": 1797945604,
+    "rev": "7ed855fa83555dc266fdcaee1cadd87bd6739302",
+    "narHash": "sha256-OnZGcG83cJxwJfbxvdwpusbWgN/O3EhoiPGIcQ29beI=",
+    "lastModified": 1797971531,
     "public": true,
-    "tag": "v0.11.0",
-    "version": "0.11.0"
+    "tag": "v0.12.0",
+    "version": "0.12.0"
   },
   "sops-nix": {
     "type": "github",

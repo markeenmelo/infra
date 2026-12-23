@@ -117,12 +117,14 @@ read -rs t && printf %s "$t" | jaq -R . |
 
 hermes.nix sets the default model and provider (`settings.model`), merged into `config.yaml` at each boot, so a
 model picked in the app or with `hermes model` lasts until the guest restarts. The default is Claude's `opus` alias,
-which the plugin resolves from its own table, so a new Opus arrives with a move of its pin. Claude runs on the agents' subscription through the `claude-subscription-directsdk` plugin from the
+which the plugin resolves to what the pinned `claude` last answered for it (recorded per binary under `.hermes/plugin-data`, read once at start), or from its own table until
+`claude` has answered, so a new Opus arrives with a move of the `llm-agents` pin or the plugin's and a gateway restart. Claude runs on the agents' subscription through the `claude-subscription-directsdk` plugin from the
 `hermes-official-plugins` pin, picked as "Claude Code (subscription)" (provider
 `claude-subscription-directsdk-experimental`). Each turn starts llm-agents' `claude` (named by
 `CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND`) with `CLAUDE_CODE_OAUTH_TOKEN`, with no tools
 and an MCP server that refuses every call, so Hermes still runs every tool; the plugin relays the one request through
-a listener on 127.0.0.1 to api.anthropic.com. It drops Anthropic API keys from the child's environment, but its
+a listener on 127.0.0.1 to api.anthropic.com. The plugin would also run `claude update` once per plugin version,
+installing a Claude Code no pin names; `DISABLE_AUTOUPDATER` in the gateway's environment makes the plugin skip it, and `DISABLE_UPDATES` makes `claude` refuse any update. It drops Anthropic API keys from the child's environment, but its
 wider scrub calls a core module the pinned Hermes moved, so it logs that and the child inherits the gateway's other
 tokens, which a tool-less `claude` has no way to use. Turns
 draw on the same plan as the token's other holders ([operating: secrets](../operating/secrets.md)) and the agents guest, at up to four `claude` processes of
@@ -134,5 +136,5 @@ imports a provider plugin from `plugins/model-providers/` without `plugins.enabl
 place, which fails on a read-only store tree, so the gateway's `preStart` copies this one there writable at each start
 rather than `extraPlugins` linking it. It is
 read before each pin move like the connector above. The assertion that stops a pin move names both plugins, but it
-compares the pin with this plugin's catalog commit alone, since its table decides the models: a move of the connector's
+compares the pin with this plugin's catalog commit alone, since its table is the models' fallback: a move of the connector's
 commit in the catalog goes unnoticed until then.

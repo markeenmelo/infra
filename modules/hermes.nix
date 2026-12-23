@@ -204,6 +204,8 @@ let
             BAIKAL_USERNAME = calendarUser;
             JOBOPS_URL = "https://jobops.${domain}";
             JOBOPS_USERNAME = "marcos";
+            DISABLE_UPDATES = "1";
+            DISABLE_AUTOUPDATER = "1";
             CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND =
               lib.getExe
                 inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
