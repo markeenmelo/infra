@@ -56,8 +56,10 @@ the package shares the cap, Jellyfin's and Frigate's iGPU included. A live switc
 fan2go drives both fans on curves of the package temperature. A sweep found the CPU fan
 spinning at PWM 32 and stopped at 24, so its floor sits a step above. The rear fan, a Noctua that
 also cools the drives, never stops down to PWM 16 and is inaudible up to 192, so it idles at 96 and
-reaches 192 at 65 °C, where the CPU fan starts to speed up;
-at full speed under full load it held the package some 7 °C cooler and the CPU fan a third slower than at the firmware's floor. The
+reaches 192 at 65 °C, before the CPU fan leaves its floor at 75 °C, and passes it only above 85 °C.
+The temperature is averaged over some 20 s, so a short burst does not rev the fans. At full
+speed under full load the rear fan held the package some 7 °C cooler and the CPU fan a third slower
+than at the firmware's floor. The
 [fan2go module](SKILL.md) hands each channel back to the firmware when fan2go stops; on the
 IT8613 a channel's manual PWM and its firmware curve's start value are one register, which is why
 the module writes back the PWM it recorded before start.
