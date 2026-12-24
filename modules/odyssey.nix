@@ -7,14 +7,23 @@
   flake.modules.homeManager.desktop =
     {
       lib,
-      osConfig,
       pkgs,
       ...
     }:
     let
-      otherInput = {
-        thinkpad = "0x0f"; # DisplayPort-1, beast
-        beast = "0x12"; # HDMI-2, thinkpad
+      switchInput = pkgs.writeShellApplication {
+        name = "odyssey-switch-input";
+        runtimeInputs = [ pkgs.ddcutil ];
+        text = ''
+          monitor=(--model "Odyssey G93SC")
+          # 0x0f is DisplayPort-1, beast; 0x12 is HDMI-2, the thinkpad
+          case "$(ddcutil "''${monitor[@]}" --terse getvcp 60)" in
+            *" x0f") input=0x12 ;;
+            *" x12") input=0x0f ;;
+            *) exit 1 ;;
+          esac
+          ddcutil "''${monitor[@]}" --noverify setvcp 60 "$input"
+        '';
       };
     in
     {
@@ -27,9 +36,7 @@
           layout.scrolling.default_extent_fraction = 1.0 / 3;
         };
         keybinds."Mod+I" = {
-          action = "spawn ${lib.getExe pkgs.ddcutil} --model 'Odyssey G93SC' --noverify setvcp 60 ${
-            otherInput.${osConfig.networking.hostName}
-          }";
+          action = "spawn ${lib.getExe switchInput}";
           repeat = false;
         };
       };

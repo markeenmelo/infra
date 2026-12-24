@@ -8,6 +8,7 @@ in
     {
       services.printing = {
         enable = true;
+        startWhenNeeded = false;
         drivers = [ pkgs.epson-escpr2 ];
       };
       hardware.printers = {
@@ -25,19 +26,12 @@ in
       };
       hardware.sane = {
         enable = true;
-        extraBackends = [
-          pkgs.sane-airscan
-          (pkgs.writeTextFile {
-            name = "airscan-et-3850";
-            destination = "/etc/sane.d/airscan.conf";
-            passthru.saneBackendNames = [ ];
-            text = ''
-              [devices]
-              "EPSON ET-3850" = https://${printer}/eSCL, escl
-            '';
-          })
-        ];
+        extraBackends = [ pkgs.sane-airscan ];
       };
+      environment.etc."sane.d/airscan.conf".text = ''
+        [devices]
+        "EPSON ET-3850" = https://${printer}/eSCL, escl
+      '';
       users.users.marcos.extraGroups = [
         "lp"
         "scanner"

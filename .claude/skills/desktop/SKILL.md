@@ -148,7 +148,7 @@ names the machine it is on.
   weather is on the desktop widget, not the bar.
 - Brightness on the Odyssey: its desktop runs in HDR, where SDR windows take Umbriel's SDR white;
   [odyssey.nix](../../../modules/odyssey.nix) sets it below Umbriel's default to slow panel wear.
-- Input on the Odyssey: `Mod + I` hands the screen to the other machine, the thinkpad or beast. The
+- Input on the Odyssey: `Mod + I` on either machine flips the screen between the thinkpad and beast. The
   codes in [odyssey.nix](../../../modules/odyssey.nix) follow the cables, so moving one changes them.
 - Workspace indicator: each workspace with windows shows its number, the one its `Mod` key takes,
   and one icon per app, clicked to focus it; the current number takes the accent, on the focused

@@ -27,8 +27,8 @@
           linear = {
             sensor = "cpu";
             steps = [
-              { "60" = "0%"; }
-              { "75" = "60%"; }
+              { "50" = "0%"; }
+              { "65" = "60%"; }
               { "90" = "100%"; }
             ];
           };
@@ -78,6 +78,7 @@
       power-profiles-daemon.enable = true;
       udev.extraRules = ''
         ACTION=="add", SUBSYSTEM=="pci", ATTR{class}!="0x020000", ATTR{power/control}="auto"
+        ACTION!="remove", SUBSYSTEM=="powercap", KERNEL=="intel-rapl:0", ATTR{constraint_0_power_limit_uw}="12000000", ATTR{constraint_1_power_limit_uw}="15000000"
       '';
     };
   };

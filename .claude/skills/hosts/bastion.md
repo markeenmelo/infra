@@ -48,24 +48,28 @@ client, runs as a dynamic user no rule can name.
 [power.nix](../../../modules/hosts/bastion/power.nix) puts every PCI device but the NIC under runtime power management and sets the
 two sysctls powertop would (no NMI watchdog, 15 s writeback); SATA link power comes from `ahci.mobile_lpm_policy`, and USB devices stay awake by default.
 
-The Pentium runs at the firmware's power limits: with the cooler clean, sustained full load draws
-about 15 W. fan2go drives both fans on curves of the package temperature. A sweep found the CPU fan
+A udev rule in [power.nix](../../../modules/hosts/bastion/power.nix) caps the package's sustained and
+short-term power below the firmware's limits, trading some build speed for quiet fans. Everything on
+the package shares the cap, Jellyfin's and Frigate's iGPU included. A live switch does not replay the
+`add` event; `sudo udevadm trigger --settle -s powercap` applies a changed cap.
+
+fan2go drives both fans on curves of the package temperature. A sweep found the CPU fan
 spinning at PWM 32 and stopped at 24, so its floor sits a step above. The rear fan, a Noctua that
 also cools the drives, never stops down to PWM 16 and is inaudible up to 192, so it idles at 96 and
-reaches 192 at 75 °C; at full speed under full load it held the package some 7 °C cooler and the
-CPU fan a third slower than at the firmware's floor. The
+reaches 192 at 65 °C, where the CPU fan starts to speed up;
+at full speed under full load it held the package some 7 °C cooler and the CPU fan a third slower than at the firmware's floor. The
 [fan2go module](SKILL.md) hands each channel back to the firmware when fan2go stops; on the
 IT8613 a channel's manual PWM and its firmware curve's start value are one register, which is why
 the module writes back the PWM it recorded before start.
 
 When the package reaches 100 °C under load again (`node_cpu_package_throttles_total` grows), clean
-the cooler first; a RAPL cap is the fallback. On bastion, the draw over five seconds (a negative
+the cooler first, then lower the cap. On bastion, the draw over five seconds (a negative
 figure means the counter wrapped; run it again), then a cap to try, lost at the next reboot:
 
 ```sh
 z=/sys/class/powercap/intel-rapl:0
 e=$(sudo cat $z/energy_uj); sleep 5; echo "package $(( ($(sudo cat $z/energy_uj) - e) / 5000000 )) W, cap $(( $(cat $z/constraint_0_power_limit_uw) / 1000000 )) W"
-sudo -v; echo 12000000 | sudo tee $z/constraint_0_power_limit_uw >/dev/null
+sudo -v; echo 10000000 | sudo tee $z/constraint_0_power_limit_uw >/dev/null
 ```
 
 The IT8613's sensors come from the out-of-tree `it87` ([hardware.nix](../../../modules/hosts/bastion/hardware.nix)); its watchdog (in-tree `it87_wdt`) is armed by systemd, so the firmware watchdog stays off;
