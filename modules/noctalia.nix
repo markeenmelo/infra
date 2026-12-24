@@ -311,6 +311,10 @@ in
         ) palettes
       );
       mono = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
+      hiddenEntry = ''
+        [Desktop Entry]
+        Hidden=true
+      '';
     in
     {
       programs.noctalia = {
@@ -618,6 +622,8 @@ in
           (umask 077; ${lib.getExe pkgs.python3} -I ${../assets/noctalia-drop-saved.py} "$settings") || true
         fi
       '';
+      xdg.dataFile."applications/qt5ct.desktop".text = hiddenEntry;
+      xdg.dataFile."applications/qt6ct.desktop".text = hiddenEntry;
       xdg.dataFile.wallpapers.source = pkgs.runCommand "wallpapers" { } (
         lib.concatMapStrings (wallpaper: ''
           install -Dm444 ${lib.escapeShellArg "${wallpaper.image}"} "$out"/${lib.escapeShellArg wallpaper.name}
@@ -643,6 +649,7 @@ in
         builtin_ids = [
           "gtk3"
           "gtk4"
+          "luciole"
           "qt"
         ];
         enable_community_templates = false;

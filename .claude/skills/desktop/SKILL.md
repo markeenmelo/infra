@@ -23,7 +23,7 @@ Noctalia holds the palette at runtime ([noctalia.nix](../../../modules/noctalia.
 in its wallpaper panel (`Mod + Shift + Space`) lasts until the next pick, kept in
 `~/.local/state/noctalia/settings.toml`. Its mode (`noctalia msg theme-mode-set dark|light|auto`)
 also sets the system color scheme. Its templates reach Umbriel
-([umbriel.nix](../../../modules/umbriel.nix)), GTK and Qt (noctalia.nix), Ghostty ([ghostty.nix](../../../modules/ghostty.nix)), Zellij
+([umbriel.nix](../../../modules/umbriel.nix)), GTK, Qt and Luciole (noctalia.nix), Ghostty ([ghostty.nix](../../../modules/ghostty.nix)), Zellij
 ([zellij.nix](../../../modules/zellij.nix)), Zed ([zed.nix](../../../modules/zed.nix)), Neovim
 ([neovim.nix](../../../modules/neovim.nix)), Zen ([zen.nix](../../../modules/zen.nix)), Vesktop
 ([desktop.nix](../../../modules/desktop.nix)) and MangoHud ([gaming.nix](../../../modules/gaming.nix)).
@@ -252,7 +252,8 @@ Glyph icons come from the Nerd Font, never from a second icon font.
 
 - GTK and Qt: both take Noctalia's colors and mode ([noctalia.nix](../../../modules/noctalia.nix)),
   never a second theme engine such as Kvantum. Only Noctalia writes the system color scheme, so an
-  activation never resets it.
+  activation never resets it. qt5ct and qt6ct stay installed for the platform plugin that applies the
+  colors; their settings apps are hidden from the launcher, since the template rewrites their config.
 - Sound: no event or notification sounds; alerts are visual.
 - System accent: where the OS has one, it is blue, matching `base0D`.
 
