@@ -17,9 +17,9 @@ in
       vpn = config.nixflix.vpn.namespace;
       image = pkgs.dockerTools.pullImage {
         imageName = "ghcr.io/dakheera47/job-ops";
-        imageDigest = "sha256:48b629cd26eb8a6040792f548293e664c5a075908bed858b1c9ba6c89308fa19";
-        hash = "sha256-xw1RJJNF5njM8SmVXn52g1iIFPh2ZeEaqnJot0C0gQE=";
-        finalImageTag = "v0.14.0";
+        imageDigest = "sha256:a879db757b8db445eeb9e3d2eb2dcd1e8b4c83539342c27f5265d43e416f49ab";
+        hash = "sha256-zpvRrhggWxO5OlxoQZyHqriIuMg2X2SK713UxlpAgrY=";
+        finalImageTag = "v0.15.0";
         arch = "amd64";
       };
       inherit (config.vpnNamespaces.${vpn}) namespaceAddress bridgeAddress;
