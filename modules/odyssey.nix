@@ -11,6 +11,7 @@
       ...
     }:
     let
+      odyssey = "Samsung Electric Company Odyssey G93SC HCSY300098";
       switchInput = pkgs.writeShellApplication {
         name = "odyssey-switch-input";
         runtimeInputs = [ pkgs.ddcutil ];
@@ -30,14 +31,21 @@
       home.packages = [ pkgs.ddcutil ];
       programs.noctalia.settings.brightness.enable_ddcutil = true;
       programs.umbriel.settings = {
-        output."Samsung Electric Company Odyssey G93SC HCSY300098" = {
+        output.${odyssey} = {
           mode = lib.mkDefault "5120x1440@120";
           sdr_white = 160;
           layout.scrolling.default_extent_fraction = 1.0 / 3;
         };
-        keybinds."Mod+I" = {
-          action = "spawn ${lib.getExe switchInput}";
-          repeat = false;
+        keybinds = {
+          "Mod+I" = {
+            action = "spawn ${lib.getExe switchInput}";
+            repeat = false;
+          };
+          "Mod+Shift+I" = {
+            action = "output-toggle '${odyssey}'";
+            allow_when_locked = true;
+            repeat = false;
+          };
         };
       };
     };

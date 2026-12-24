@@ -150,6 +150,10 @@ names the machine it is on.
   [odyssey.nix](../../../modules/odyssey.nix) sets it below Umbriel's default to slow panel wear.
 - Input on the Odyssey: `Mod + I` on either machine flips the screen between the thinkpad and beast. The
   codes in [odyssey.nix](../../../modules/odyssey.nix) follow the cables, so moving one changes them.
+  `Mod + Shift + I` takes the Odyssey off this machine's desktop and back, its windows moving to
+  another screen meanwhile. Without a signal the monitor goes to standby, and input does not wake it
+  as it would after `dpms-off`. The key works while locked, since on beast the idle lock can engage
+  with the only screen off.
 - Workspace indicator: each workspace with windows shows its number, the one its `Mod` key takes,
   and one icon per app, clicked to focus it; the current number takes the accent, on the focused
   output only, and the focused app a dot. The number is the name Umbriel gives an unnamed workspace, so naming one replaces it. The focused window's title follows, without an icon.
