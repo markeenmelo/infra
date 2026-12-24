@@ -134,7 +134,8 @@ names the machine it is on.
   the previous one.
 - Keybinds: one key per action, only the arrows for focusing and moving windows (no `H/J/K/L`),
   `Mod` to focus or open and `Mod + Shift` to move or for the variant,
-  with nothing of ours on `Ctrl` or `Alt` but `Alt + Tab`. The session menu's `1` locks, so
+  with nothing of ours on `Ctrl` or `Alt` but `Alt + Tab`. Up and down carry on to the display
+  above or below once the column ends. The session menu's `1` locks, so
   locking has no key of its own, and the screen toolkit holds every capture beyond a region.
 - Borders: 2 px, the palette's primary on the focused window and its surface variant on the others,
   which are also dimmed slightly. A window alone on its workspace has none.

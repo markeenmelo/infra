@@ -250,6 +250,10 @@
               "Mod+Ctrl+Period"
               "Mod+Shift+Escape"
               "Mod+W"
+              "Mod+Up"
+              "Mod+Down"
+              "Mod+Shift+Up"
+              "Mod+Shift+Down"
             ];
           }
           {
@@ -269,6 +273,10 @@
                 action = "window-toggle-maximize";
                 repeat = false;
               };
+              "Mod+Up" = "window-focus-or-output-up";
+              "Mod+Down" = "window-focus-or-output-down";
+              "Mod+Shift+Up" = "window-move-or-output-up";
+              "Mod+Shift+Down" = "window-move-or-output-down";
               "Mod+A" = spawn inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop;
               "Mod+B" = spawn config.programs.zen-browser.package;
               "Mod+E" = spawn config.programs.luciole.package;
