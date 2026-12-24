@@ -1,7 +1,12 @@
 { config, ... }:
 let
   inherit (config.flake.modules.nixos) caddy;
-  inherit (config.fleet) domain hosts;
+  inherit (config.fleet)
+    bansPort
+    domain
+    hosts
+    publicPort
+    ;
 in
 {
   flake.modules.nixos.lan-proxy =
@@ -10,13 +15,18 @@ in
       tailnet = hosts.${config.networking.hostName}.tailnetAddress;
       inherit (hosts) edge;
       tailscale = config.services.tailscale.interfaceName;
+      admitted = [
+        publicPort
+        bansPort
+      ]
+      ++ lib.optionals (edge.telemetry != null) (lib.attrValues edge.telemetry);
     in
     {
       imports = [ caddy ];
       assertions = [
         {
           assertion = edge.tailnetAddress6 != null;
-          message = "lan-proxy: fleet.hosts.edge.tailnetAddress6 is unset, so the LAN proxy cannot drop the edge over IPv6; set it from `tailscale ip -6 edge`.";
+          message = "lan-proxy: fleet.hosts.edge.tailnetAddress6 is unset, so bastion cannot drop the edge over IPv6; set it from `tailscale ip -6 edge`.";
         }
         {
           assertion = lib.all (name: !lib.hasInfix "." name) (lib.attrNames config.fleet.web.clients);
@@ -71,6 +81,7 @@ in
               handle @${name} {
                 ${lib.optionalString app.forwardAuth "import authelia"}
                 ${lib.optionalString app.media "import media"}
+                ${lib.optionalString (app.address == edge.tailnetAddress) "import remote"}
                 ${lib.optionalString (name != "auth") "import session"}
                 ${lib.concatImapStrings (i: matcher: ''
                   @${name}-blocked-${toString i} {
@@ -108,8 +119,18 @@ in
         content = ''
           chain input {
             type filter hook input priority -200; policy accept;
-            iifname "${tailscale}" ip saddr ${edge.tailnetAddress} meta l4proto { tcp, udp } th dport { 80, 443 } drop
-            iifname "${tailscale}" ip6 saddr ${edge.tailnetAddress6} meta l4proto { tcp, udp } th dport { 80, 443 } drop
+            iifname "${tailscale}" ip saddr ${edge.tailnetAddress} jump edge
+            iifname "${tailscale}" ip6 saddr ${edge.tailnetAddress6} jump edge
+          }
+          chain forward {
+            type filter hook forward priority -200; policy accept;
+            iifname "${tailscale}" ip saddr ${edge.tailnetAddress} drop
+            iifname "${tailscale}" ip6 saddr ${edge.tailnetAddress6} drop
+          }
+          chain edge {
+            ct state established,related accept
+            tcp dport { ${lib.concatMapStringsSep ", " toString admitted} } accept
+            drop
           }
         '';
       };

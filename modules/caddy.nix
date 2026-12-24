@@ -145,6 +145,7 @@ in
         let
           inherit (nixos.config.services) caddy;
           auth = nixos.config.fleet.web.apps.auth or null;
+          edge = config.fleet.hosts.edge.tailnetAddress;
           limits = lib.concatLists (
             lib.mapAttrsToList (
               _: client:
@@ -188,6 +189,13 @@ in
               -f ${../assets/caddy-client-paths.jq} config.json > /dev/null
             ${lib.getExe nixos.pkgs.jaq} -e --argjson clients '${builtins.toJSON clients}' \
               -f ${../assets/caddy-client-apps.jq} config.json > /dev/null
+            ${lib.optionalString
+              (lib.any (app: app.address == edge) (lib.attrValues nixos.config.fleet.web.apps))
+              ''
+                ${lib.getExe nixos.pkgs.jaq} -e --arg edge ${edge} \
+                  -f ${../assets/caddy-remote.jq} config.json > /dev/null
+              ''
+            }
             ${lib.optionalString (auth != null) ''
               ${lib.getExe nixos.pkgs.jaq} -e --arg auth ${auth.address}:${toString auth.port} \
                 -f ${../assets/caddy-session.jq} config.json > /dev/null
@@ -294,6 +302,13 @@ in
                 }
               )
             }"
+          }
+          (remote) {
+            header {
+              -Set-Cookie
+              -Clear-Site-Data
+              Content-Security-Policy "default-src 'none'; sandbox"
+            }
           }
           (identity) {
             ${lib.concatMapStrings (header: "request_header -${header}\n") identityHeaders}

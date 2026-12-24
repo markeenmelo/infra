@@ -11,7 +11,7 @@ deploy, which is nearly all substitution from cache.nixos.org.
 The provider runs the hypervisor and can read the instance's memory, so no disk encryption hides
 a running host from it. The design answer is that nothing worth reading lives here: the host
 holds its SSH host key, its tailnet node key, the initrd host key, the sops age key, the key that reads ban
-decisions and LiveKit's API secret, which signs room tokens for the LiveKit that runs here and nothing else (the calls it relays are encrypted between the browsers, [services: xuxulo](../services/xuxulo.md#video)), and each only reaches what the tailnet policy grants the host. Nobody logs in: the host has no `operator-login`, so no `marcos`, no password hash, no Home Manager and no Rex
+decisions and LiveKit's API secret, which signs room tokens for the LiveKit that runs here and nothing else (the calls it relays are encrypted between the browsers, [services: xuxulo](../services/xuxulo.md#video)), and each only reaches what the tailnet policy grants the host, which bastion's firewall repeats ([proxy skill](../proxy/SKILL.md)). Nobody logs in: the host has no `operator-login`, so no `marcos`, no password hash, no Home Manager and no Rex
 server, and the one account SSH admits is `deploy`, from `tag:admin-client`
 ([operating: deploy](../operating/deploy.md)). A change is a deploy, and what the host did is read in Loki; a root shell
 there means deploying one. What it can see of the

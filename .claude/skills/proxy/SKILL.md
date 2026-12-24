@@ -25,10 +25,11 @@ proxy's process and holding its wildcard certificate, obtained from Let's Encryp
 Porkbun DNS-01. It takes the client's address from the PROXY header of the edge host alone and
 refuses a header from any other source; the firewall admits the port from that host on the
 tailnet interface only, and the tailnet policy's test keeps the edge off the LAN proxy, the
-cache and the state database ([opentofu skill](../opentofu/SKILL.md)); bastion's
-`lan-proxy-edge` table also drops the edge's IPv4 and IPv6 tailnet addresses on 80 and 443 (`tofu tailscale plan` fails
+cache, the state database, the game cache and the routed LAN subnets ([opentofu skill](../opentofu/SKILL.md)); bastion's
+`lan-proxy-edge` table also drops whatever the edge's IPv4 and IPv6 tailnet addresses open on bastion but this listener, the ban API and
+the edge's telemetry ports, and whatever they send for bastion to forward (`tofu tailscale plan` fails
 when the edge's real addresses drift from them), so a
-policy mistake still leaves the LAN proxy, which has no geofence or bans, out of its reach. A connection that reaches
+policy mistake still leaves the LAN proxy, which has no geofence or bans, and the LAN behind bastion out of its reach. A connection that reaches
 the listener with no header counts as its sender: the edge's own address is outside `countries`
 and is aborted, so a passthrough that stops sending the header fails closed. The loopback
 exemption in `policy` is for the edge's probes of its own port, run while an app is published, which arrive with a loopback
@@ -51,7 +52,9 @@ that signs in through Authelia means publishing `auth.` with it, because the sin
 redirects there from wherever the user is.
 An app whose pages use the camera and microphone sets `media`, which replaces the default
 `Permissions-Policy` (camera and microphone denied) with one allowing them for the app's own origin.
-`video.` is the one app served from another host: LiveKit on the edge, reached over the tailnet.
+`video.` is the one app served from another host: LiveKit on the edge, reached over the tailnet. Both proxies import
+`remote` for an app at the edge's address: its responses lose `Set-Cookie` and `Clear-Site-Data` and carry a Content-Security-Policy that loads and runs
+nothing, so the edge can neither set a cookie on the domain nor run a page under it.
 
 Every app is reachable on the LAN and the tailnet, and a `public` one on the WAN as well; there
 is no third tier. That includes ntfy, whose `alerts` topic describes the fleet and is readable
@@ -84,7 +87,7 @@ run), and Caddy rolls the file itself, keeping a week (`roll_keep_for`), which C
 and a week of debugging need. The `caddyfile-HOST` check validates the generated
 Caddyfile, as configured and with every app forced `public` so the unpublished routes stay tested, with the pinned Caddy, which also compiles every regex, and asserts on the adapted
 config that identity headers are stripped before any proxying route and that Authelia's session cookie
-reaches no upstream but Authelia ([caddy-session.jq](../../../assets/caddy-session.jq)), and that
+reaches no upstream but Authelia ([caddy-session.jq](../../../assets/caddy-session.jq)), that an app at the edge's address is proxied only after the `remote` headers ([caddy-remote.jq](../../../assets/caddy-remote.jq)), and that
 each client's path limit aborts before its app's routes ([caddy-client-paths.jq](../../../assets/caddy-client-paths.jq)) and each client's
 allow-list aborts before any route serving an app outside it ([caddy-client-apps.jq](../../../assets/caddy-client-apps.jq)), so a bad matcher, filter
 or directive order fails CI instead of the edge. A config reload gives running requests a minute

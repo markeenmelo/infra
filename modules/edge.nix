@@ -153,6 +153,7 @@ let
           import authelia
         ''
         + lib.optionalString app.media "import media\n"
+        + lib.optionalString (app.address == edge) "import remote\n"
         + lib.optionalString (name != "auth") ''
           import session
         ''
