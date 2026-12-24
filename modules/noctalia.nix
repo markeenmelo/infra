@@ -311,10 +311,6 @@ in
         ) palettes
       );
       mono = lib.head osConfig.fonts.fontconfig.defaultFonts.monospace;
-      hiddenEntry = ''
-        [Desktop Entry]
-        Hidden=true
-      '';
     in
     {
       programs.noctalia = {
@@ -622,8 +618,23 @@ in
           (umask 077; ${lib.getExe pkgs.python3} -I ${../assets/noctalia-drop-saved.py} "$settings") || true
         fi
       '';
-      xdg.dataFile."applications/qt5ct.desktop".text = hiddenEntry;
-      xdg.dataFile."applications/qt6ct.desktop".text = hiddenEntry;
+      xdg.dataFile.applications = {
+        recursive = true;
+        source = pkgs.runCommand "hidden-launcher-entries" { } ''
+          mkdir "$out"
+          for entry in \
+            ${pkgs.libsForQt5.qt5ct}/share/applications/qt5ct.desktop \
+            ${pkgs.qt6Packages.qt6ct}/share/applications/qt6ct.desktop \
+            ${osConfig.services.printing.package}/share/applications/cups.desktop \
+            ${config.programs.noctalia.package}/share/applications/dev.noctalia.Noctalia.desktop \
+            ${config.programs.zellij.package}/share/applications/dev.zellij.Zellij.desktop \
+            ${config.programs.btop.package}/share/applications/btop.desktop \
+            ${pkgs.yazi-unwrapped}/share/applications/yazi.desktop \
+            ${pkgs.neovim-unwrapped}/share/applications/org.neovim.nvim.desktop; do
+            sed '/^\[Desktop Entry\]$/a NoDisplay=true' "$entry" > "$out/''${entry##*/}"
+          done
+        '';
+      };
       xdg.dataFile.wallpapers.source = pkgs.runCommand "wallpapers" { } (
         lib.concatMapStrings (wallpaper: ''
           install -Dm444 ${lib.escapeShellArg "${wallpaper.image}"} "$out"/${lib.escapeShellArg wallpaper.name}

@@ -228,8 +228,6 @@
               "Mod+Ctrl+Space"
               "Mod+Shift+T"
               "Mod+Alt+F"
-              "Mod+Minus"
-              "Mod+Equal"
               "Mod+Ctrl+Minus"
               "Mod+Ctrl+Equal"
               "Mod+Alt+Left"

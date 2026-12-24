@@ -13,6 +13,13 @@
       environment.systemPackages = [
         pkgs.gpauth
         pkgs.gpclient
+        (lib.hiPrio (
+          pkgs.runCommand "gpgui-hidden" { } ''
+            mkdir -p "$out/share/applications"
+            sed '/^\[Desktop Entry\]$/a NoDisplay=true' \
+              ${pkgs.gpclient}/share/applications/gpgui.desktop > "$out/share/applications/gpgui.desktop"
+          ''
+        ))
         (pkgs.writeShellApplication {
           name = "seneca-vpn";
           runtimeInputs = [ pkgs.procps ];

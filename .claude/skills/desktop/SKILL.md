@@ -127,7 +127,8 @@ names the machine it is on.
   its direction.
 - Spacing: 10 px between windows and to the screen edge, the bar included.
 - Column widths: `Mod + R` cycles a quarter, third, half and two thirds, `Mod + Shift + R` backwards,
-  so a quarter, half and quarter fit across the Odyssey.
+  so a quarter, half and quarter fit across the Odyssey. `Mod + -` and `Mod + =` nudge the width by
+  2% of the screen.
 - Workspaces: none is named and no app is tied to one, so every window opens where it was called. Each
   output adds and removes its own, numbered by position. The key of the current workspace returns to
   the previous one.
@@ -147,6 +148,8 @@ names the machine it is on.
   weather is on the desktop widget, not the bar.
 - Brightness on the Odyssey: its desktop runs in HDR, where SDR windows take Umbriel's SDR white;
   [odyssey.nix](../../../modules/odyssey.nix) sets it below Umbriel's default to slow panel wear.
+- Input on the Odyssey: `Mod + I` hands the screen to the other machine, the thinkpad or beast. The
+  codes in [odyssey.nix](../../../modules/odyssey.nix) follow the cables, so moving one changes them.
 - Workspace indicator: each workspace with windows shows its number, the one its `Mod` key takes,
   and one icon per app, clicked to focus it; the current number takes the accent, on the focused
   output only, and the focused app a dot. The number is the name Umbriel gives an unnamed workspace, so naming one replaces it. The focused window's title follows, without an icon.
@@ -253,7 +256,12 @@ Glyph icons come from the Nerd Font, never from a second icon font.
 - GTK and Qt: both take Noctalia's colors and mode ([noctalia.nix](../../../modules/noctalia.nix)),
   never a second theme engine such as Kvantum. Only Noctalia writes the system color scheme, so an
   activation never resets it. qt5ct and qt6ct stay installed for the platform plugin that applies the
-  colors; their settings apps are hidden from the launcher, since the template rewrites their config.
+  colors; the template rewrites the config their settings apps edit.
+- Hidden from the launcher: those settings apps, the terminal tools, CUPS' Manage Printing and
+  Noctalia's own entry
+  ([noctalia.nix](../../../modules/noctalia.nix)), and GP Connect
+  ([network.nix](../../../modules/hosts/thinkpad/network.nix)). They take `NoDisplay`, not `Hidden`,
+  so each still opens its file types and GP Connect still receives the VPN's browser sign-in.
 - Sound: no event or notification sounds; alerts are visual.
 - System accent: where the OS has one, it is blue, matching `base0D`.
 
