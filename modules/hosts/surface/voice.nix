@@ -36,6 +36,8 @@ in
       '';
     in
     {
+      nixpkgs.config.allowUnfreePackages = [ "soloist" ];
+      environment.systemPackages = [ pkgs.soloist ];
       security.rtkit.enable = true;
       services.pipewire = {
         enable = true;
@@ -59,6 +61,22 @@ in
       systemd.user.services = {
         pipewire = { inherit environment; };
         wireplumber = { inherit environment; };
+        music = {
+          description = "Spotify speaker";
+          wantedBy = [ "default.target" ];
+          unitConfig = {
+            ConditionUser = "kiosk";
+            StartLimitIntervalSec = 0;
+          };
+          serviceConfig = {
+            StateDirectory = "soloist";
+            StateDirectoryMode = "0700";
+            CacheDirectory = "soloist";
+            ExecStart = "${lib.getExe pkgs.soloist} --device-name Surface --initial-volume 100 --cache-size 1000 --data-dir %S/soloist";
+            Restart = "always";
+            RestartSec = 30;
+          };
+        };
         voice = {
           description = "Voice assistant for Home Assistant";
           enableStrictShellChecks = true;

@@ -64,6 +64,23 @@ it asks for the key, which this prints:
 ssh surface sudo cat /home/kiosk/.local/state/voice/encryption.key
 ```
 
+## Music
+
+voice.nix also runs Soloist, Spotify's own player, as a user service of `kiosk`: a Spotify Connect speaker named Surface that plays through
+PipeWire. Home Assistant picks what it plays ([Music](../services/home-assistant.md#music)). A build stops working 90 days after
+Spotify made it, so a tablet that gets no updates for that long goes quiet. Its API key and Spotify login stay in the preserved
+`~kiosk/.local/state/soloist`, not in SOPS, and it restarts every half minute until it has the key.
+
+Set it up once. The key comes from the Soloist page of Spotify's developer site, with a Premium account; the first command waits for
+it to be pasted, then Enter and Ctrl+D. The second opens the tablet's firewall to its Wi-Fi, since Spotify picks a random port for pairing:
+
+```sh
+ssh -t surface sudo -u kiosk soloist setup-api-key --data-dir /home/kiosk/.local/state/soloist
+ssh -t surface sudo nft insert rule inet nixos-fw input-allow iifname wlp1s0 accept
+```
+
+Then pick Surface among the speakers in the Spotify app, on the home Wi-Fi, and close the firewall again by restarting the tablet.
+
 ## Unlock and Secure Boot
 
 The TPM2 token takes no PIN, since nobody types one at a wall. This TPM fills only its SHA1 bank of PCRs, so

@@ -3,7 +3,7 @@
 [home-assistant.nix](../../../modules/home-assistant.nix) runs nixpkgs' Home Assistant at
 `home.DOMAIN` through the LAN proxy, on the LAN and the tailnet only
 ([proxy skill](../proxy/SKILL.md)), and `extraComponents` carries the
-packages of the integrations set up in its UI: Ecovacs for the vacuum, by the Ecovacs account, and Remote Calendar for the family's
+packages of the integrations set up in its UI: Ecovacs for the vacuum, by the Ecovacs account, Spotify ([Music](#music)), and Remote Calendar for the family's
 Google calendar, by its secret iCal address, which reads events and adds none. Setting it drops the option's
 default, so `default_config`, `met` and `esphome`, whose packages the onboarding needs, are listed too. Both credentials sit in its `.storage`. Frigate's integration is a
 custom component, set up in the UI after MQTT: broker `127.0.0.1:1883` without a login, then Frigate at `http://127.0.0.1:5000` ([frigate.md](frigate.md)). Its option "Enable the
@@ -40,6 +40,17 @@ Voice reaches only what is ticked under Settings > Voice assistants > Expose.
 In the UI, add the Wyoming Protocol integration twice, at `127.0.0.1` ports 10300 (speech to text) and 10200
 (text to speech), then pick both in the assistant under Settings > Voice assistants. `internal_url` is the public name too: a speaker is told to
 fetch the spoken answer from it, and without it Home Assistant names port 8123 on the LAN, which is closed. The tablet that listens is [surface](../hosts/surface.md#voice).
+
+## Music
+
+"Play QUERY" searches Spotify and plays on [surface](../hosts/surface.md#music). Home Assistant's own Spotify integration cannot search, so
+[spotify-search.nix](../../../pkgs/spotify-search.nix) replaces it with a copy that can and that starts everything on the
+speaker named Surface, whatever else is playing, or fails when Spotify does not list it. Songs come first, but an artist or album of exactly
+that name wins unless the top song has it too, so "play Queen" is the band and not a lesser song called Queen; "play the album QUERY", or artist, song or playlist, searches just that kind.
+
+Add the Spotify integration in the UI with the client ID and secret of an app of your own from Spotify's developer dashboard, whose redirect
+URI is `https://my.home-assistant.io/redirect/oauth`; both stay in `.storage`. Then expose its player to the assistant and put it in
+the same area as the tablet's device: without an area on both, "play" finds no speaker.
 
 ## Sign-in
 

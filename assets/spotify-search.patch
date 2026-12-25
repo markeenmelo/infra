@@ -1,0 +1,133 @@
+--- a/homeassistant/components/spotify/browse_media.py
++++ b/homeassistant/components/spotify/browse_media.py
+@@ -12,7 +12,7 @@
+     SpotifyClient,
+     Track,
+ )
+-from spotifyaio.models import Episode, ItemType, SimplifiedEpisode
++from spotifyaio.models import Episode, ItemType, SearchResult, SimplifiedEpisode
+ import yarl
+ 
+ from homeassistant.components.media_player import (
+@@ -470,6 +470,30 @@
+     )
+ 
+ 
++def search_payloads(found: SearchResult, query: str) -> list[BrowseMedia]:
++    """Put an artist or album of that name first, unless the top song has it too."""
++    artists: list[ItemPayload] = [
++        {
++            "id": artist.artist_id,
++            "name": artist.name,
++            "type": MediaType.ARTIST,
++            "uri": artist.uri,
++            "thumbnail": None,
++        }
++        for artist in found.artists or ()
++    ]
++    albums = [_get_album_item_payload(album) for album in found.albums or ()]
++    tracks = [_get_track_item_payload(track) for track in found.tracks or ()]
++    playlists = [_get_playlist_item_payload(item) for item in found.playlists or ()]
++
++    def named(items: list[ItemPayload]) -> list[ItemPayload]:
++        return [item for item in items if item["name"].casefold() == query.casefold()]
++
++    first = named(tracks[:1]) or named([*artists, *albums])
++    rest = [item for item in [*tracks, *artists, *albums, *playlists] if item not in first]
++    return [item_payload(item, can_play_artist=True) for item in [*first, *rest]]
++
++
+ async def library_payload(*, can_play_artist: bool) -> BrowseMedia:
+     """Create response payload to describe contents of a specific library.
+ 
+--- a/homeassistant/components/spotify/media_player.py
++++ b/homeassistant/components/spotify/media_player.py
+@@ -14,7 +14,7 @@
+     RepeatMode as SpotifyRepeatMode,
+     Track,
+ )
+-from spotifyaio.models import ProductType
++from spotifyaio.models import ProductType, SearchType
+ from yarl import URL
+ 
+ from homeassistant.components.media_player import (
+@@ -26,11 +26,14 @@
+     MediaPlayerState,
+     MediaType,
+     RepeatMode,
++    SearchMedia,
++    SearchMediaQuery,
+ )
+ from homeassistant.core import HomeAssistant, callback
++from homeassistant.exceptions import HomeAssistantError
+ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+ 
+-from .browse_media import async_browse_media_internal
++from .browse_media import async_browse_media_internal, search_payloads
+ from .const import (
+     MEDIA_PLAYER_PREFIX,
+     MEDIA_TYPE_USER_SAVED_TRACKS,
+@@ -53,6 +56,7 @@
+     | MediaPlayerEntityFeature.PLAY_MEDIA
+     | MediaPlayerEntityFeature.PREVIOUS_TRACK
+     | MediaPlayerEntityFeature.REPEAT_SET
++    | MediaPlayerEntityFeature.SEARCH_MEDIA
+     | MediaPlayerEntityFeature.SEEK
+     | MediaPlayerEntityFeature.SELECT_SOURCE
+     | MediaPlayerEntityFeature.SHUFFLE_SET
+@@ -69,6 +73,13 @@
+     value: key for key, value in REPEAT_MODE_MAPPING_TO_HA.items()
+ }
+ AFTER_REQUEST_SLEEP = 1
++SPEAKER = "Surface"
++SEARCH_TYPES = [
++    SearchType.TRACK,
++    SearchType.ARTIST,
++    SearchType.ALBUM,
++    SearchType.PLAYLIST,
++]
+ 
+ 
+ async def async_setup_entry(
+@@ -143,7 +154,11 @@
+         if product is not None and product != ProductType.PREMIUM:
+             return MediaPlayerEntityFeature(0)
+         if not self.currently_playing or self.currently_playing.device.is_restricted:
+-            return MediaPlayerEntityFeature.SELECT_SOURCE
++            return (
++                MediaPlayerEntityFeature.PLAY_MEDIA
++                | MediaPlayerEntityFeature.SEARCH_MEDIA
++                | MediaPlayerEntityFeature.SELECT_SOURCE
++            )
+         if not self.currently_playing.device.supports_volume:
+             return SUPPORT_SPOTIFY & ~MediaPlayerEntityFeature.VOLUME_SET
+         return SUPPORT_SPOTIFY
+@@ -379,8 +394,11 @@
+             _LOGGER.error("Media type %s is not supported", media_type)
+             return
+ 
+-        if not self.currently_playing and self.devices.data:
+-            kwargs["device_id"] = self.devices.data[0].device_id
++        await self.devices.async_refresh()
++        speaker = next((d for d in self.devices.data if d.name == SPEAKER), None)
++        if speaker is None:
++            raise HomeAssistantError(f"Spotify does not list the speaker {SPEAKER}")
++        kwargs["device_id"] = speaker.device_id
+ 
+         if enqueue == MediaPlayerEnqueue.ADD:
+             if media_type not in {
+@@ -438,6 +456,14 @@
+             media_content_id,
+         )
+ 
++    @override
++    async def async_search_media(self, query: SearchMediaQuery) -> SearchMedia:
++        """Search Spotify."""
++        wanted = {str(media_class) for media_class in query.media_filter_classes or ()}
++        types = [kind for kind in SEARCH_TYPES if kind in wanted] or SEARCH_TYPES
++        found = await self.coordinator.client.search(query.search_query, types)
++        return SearchMedia(result=search_payloads(found, query.search_query))
++
+     @callback
+     def _handle_devices_update(self) -> None:
+         """Handle updated data from the coordinator."""
