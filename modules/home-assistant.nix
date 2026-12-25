@@ -2,6 +2,8 @@
 let
   inherit (config.fleet) domain hosts;
   port = 8123;
+  transcribePort = 10300;
+  speakPort = 10200;
 in
 {
   flake.modules.nixos.home-assistant =
@@ -45,6 +47,26 @@ in
           icon = "mdi:desk";
         };
       };
+      # shortcut: nothing moves the speech model or the voice, so a better one is swapped in by hand; follow them with tack once upstream tags them by version
+      parakeet = pkgs.fetchzip {
+        url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2";
+        hash = "sha256-uQ/Udq2GbyYId7Kkbh4bk2uPrFXQq7zoHMxxWs2+bZU=";
+      };
+      voice = "en_US-lessac-medium";
+      voiceFiles = pkgs.linkFarm "piper-voice" (
+        lib.mapAttrs
+          (
+            file: hash:
+            pkgs.fetchurl {
+              url = "https://huggingface.co/rhasspy/piper-voices/resolve/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/${file}";
+              inherit hash;
+            }
+          )
+          {
+            "${voice}.onnx" = "sha256-Xv4J5pkCGHgnr2RuGm6dJp3udp+Yd9F7FrG0buqvAZ8=";
+            "${voice}.onnx.json" = "sha256-7+GcQXvtBV8taZCCSMa6ZQ+hNbyGiw5quz2hgdq2kKA=";
+          }
+      );
     in
     {
       services.home-assistant = {
@@ -56,6 +78,7 @@ in
           "met"
           "mqtt"
           "remote_calendar"
+          "wyoming"
         ];
         customComponents = [
           (pkgs.callPackage ../pkgs/ecovacs-login.nix { })
@@ -183,6 +206,28 @@ in
           }
         ];
       };
+      services.wyoming = {
+        faster-whisper.servers.home = {
+          enable = true;
+          sttLibrary = "sherpa";
+          model = "${parakeet}";
+          language = "en";
+          uri = "tcp://127.0.0.1:${toString transcribePort}";
+          zeroconf.enable = false;
+          extraArgs = [ "--local-files-only" ];
+        };
+        piper.servers.home = {
+          enable = true;
+          inherit voice;
+          uri = "tcp://127.0.0.1:${toString speakPort}";
+          zeroconf.enable = false;
+          extraArgs = [
+            "--data-dir"
+            "${voiceFiles}"
+            "--local-files-only"
+          ];
+        };
+      };
       systemd.services.home-assistant = {
         wants = [ "caddy.service" ];
         after = [ "caddy.service" ];
@@ -199,6 +244,13 @@ in
         }
       ];
       fleet = {
+        loopbackGuards.speech = {
+          ports = [
+            transcribePort
+            speakPort
+          ];
+          users = [ "hass" ];
+        };
         web = {
           apps.home = { inherit port; };
           clients.surface = {

@@ -140,7 +140,7 @@ inputs it never uses in `omit_inputs`.
   built from it is a `pkgs/NAME.nix` that takes `src` from `inputs`. A release file is a
   `type = "fixed"` pin with a `tag` template, read as `inputs.NAME`, its version from
   `pins.lock.json`. Only what a pin cannot lock is left to nix-update: a build with its own
-  dependency hash (Caddy with its plugins). Nothing moves the PyPI py-cord in `pkgs/dorian.nix` or
+  dependency hash (Caddy with its plugins). Nothing moves the PyPI py-cord in `pkgs/dorian.nix`, the speech model and voice in home-assistant.nix or
   the Minecraft pack, mod, game and loader versions in kid-desktop.nix; each says so with a `shortcut:`. A pin the fleet reads only from `pins.lock.json` (a
   commit or version), never as a tree, or a large tree read only at build time, takes `fetch_mode = "build"`, so
   neither evaluation nor CI's `pinSources` step downloads it (`crowdsec-hub`, the `wallpapers`

@@ -30,6 +30,13 @@ vacuum's rooms are matched to in its entity's settings, Map vacuum segments to a
 ignored: `atomic-calendar-revive` shows today and tomorrow, which the built-in calendar card cannot. `kiosk-mode` hides the
 sidebar and header where the address ends in `?kiosk`, as on [surface](../hosts/surface.md#dashboard), which `web.clients` keeps to this app.
 
+## Voice
+
+Speech is handled on bastion, in English, and nothing said leaves it: Parakeet turns it into text and Piper answers
+aloud, both behind Wyoming servers that download nothing, their model and voice fixed in the module.
+In the UI, add the Wyoming Protocol integration twice, at `127.0.0.1` ports 10300 (speech to text) and 10200
+(text to speech), then pick both in the assistant under Settings > Voice assistants.
+
 ## Sign-in
 
 Home Assistant has no OpenID Connect, so it keeps its own login, like Frigate. The first person
