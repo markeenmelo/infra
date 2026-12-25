@@ -9,6 +9,13 @@ in
     {
       services.home-assistant = {
         enable = true;
+        extraComponents = [
+          "default_config"
+          "ecovacs"
+          "esphome"
+          "met"
+          "remote_calendar"
+        ];
         config = lib.mergeAttrsList [
           (lib.genAttrs [
             "assist_pipeline"
