@@ -69,3 +69,7 @@ It joins MN-IoT with its permanent MAC, which the UniFi project fixes to 192.168
 `Surface`, with the passphrase from `iot-wifi-psk`. That network has no WPA3, so the profile asks for
 `wpa-psk`. Its tag is `tag:satellite` ([opentofu skill](../opentofu/SKILL.md)), and it does not take the
 tailnet's DNS (`--accept-dns=false`), since the tag cannot reach bastion's resolver.
+
+The Wi-Fi chip's firmware can fail to wake from power saving; the driver then fails to reset it and crashes the kernel's
+worker, which leaves the tablet running without a network until a restart. So NetworkManager keeps power saving off, and
+hardware.nix has the kernel restart the tablet after any such crash. The crash's log is in `/var/lib/systemd/pstore` until the next restart.

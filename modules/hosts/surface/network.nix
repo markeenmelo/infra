@@ -8,6 +8,7 @@
       };
       networking.networkmanager = {
         enable = true;
+        wifi.powersave = false;
         ensureProfiles = {
           environmentFiles = [ config.sops.templates."iot-wifi.env".path ];
           profiles.MN-IoT = {
