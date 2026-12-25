@@ -3,6 +3,8 @@ let
   inherit (config.flake.modules.nixos) postgresql;
   inherit (config.fleet) domain;
   port = 8080;
+  user = "miniflux";
+  uid = 370;
   hostname = "news.${domain}";
   admin = "marcos";
   feeds = {
@@ -85,6 +87,12 @@ in
     in
     {
       imports = [ postgresql ];
+      users.users.${user} = {
+        isSystemUser = true;
+        group = user;
+        inherit uid;
+      };
+      users.groups.${user}.gid = uid;
       sops = {
         secrets = {
           miniflux-admin-password = secret "admin-password" [ ];
@@ -142,6 +150,7 @@ in
             Type = "oneshot";
             RemainAfterExit = true;
             DynamicUser = true;
+            User = user;
             LoadCredential = [ "netrc:${config.sops.templates.miniflux-netrc.path}" ];
           };
           script = ''
@@ -155,8 +164,7 @@ in
       fleet = {
         web.apps.news = {
           inherit port;
-          # shortcut: miniflux and its feed import run as dynamic users the guard cannot name, so its login alone guards the port; guard it once both run as a fixed account
-          localClients = null;
+          localClients = [ user ];
         };
         oidc.clients.miniflux = {
           client_name = "Miniflux";

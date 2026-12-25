@@ -9,15 +9,15 @@ Ryzen 5000, Barcelo graphics, AX210 Wi-Fi), used for Minecraft and mostly on AC.
 
 The Minecraft launcher entry starts the Prism instance `fo`: the Fabulously Optimized modpack, fetched from
 Modrinth and pinned by `packHash` with nix-minecraft's fetcher, minus e4mc, which would open a LAN
-world to the internet, plus WorldEdit, pinned by its Modrinth URL and hash, for pasting schematics
+world to the internet, plus WorldEdit for pasting schematics
 from `.minecraft/config/worldedit/schematics` in worlds with cheats on, and Mutant Monsters with
 Puzzles Lib, the one library it needs that the pack lacks. It runs on the Temurin 25 JRE with a 4 to 6 GB heap, and the laptop carries only DejaVu and Noto Color Emoji, not nixpkgs' default font set. At every boot and deploy,
 Home Manager (`programs.prismlauncher` and an activation step in [kid-desktop.nix](../../../modules/kid-desktop.nix)) links the pack's mods and resource packs into the instance read-only, writes
 `mmc-pack.json` and the settings keys Nix declares into Prism's files while keeping the keys Prism
 adds, and copies the pack's configs only where none exist, since the mods rewrite them. A bump
-therefore moves the pack's mods, game and loader versions together on the next deploy, while each extra mod stays on
-its own pin. To bump: set `version` and `url` from Modrinth, the Minecraft and loader versions from
-its index, each extra mod's `url` and `sha512` from its Modrinth build for that Minecraft version, and an
+therefore moves the pack's mods, game and loader versions together on the next deploy, while each extra mod is
+a pin of tack's `minecraft` group, frozen until `nix run .#tack -- update minecraft` moves it within that Minecraft version. To bump the pack: set `version` and `url` from Modrinth, the Minecraft and loader versions from
+its index, the Minecraft version in the extra mods' pins ([pins.toml](../../../.tack/pins.toml)), then `nix run .#tack -- update minecraft`, and an
 empty `packHash`, build, and paste the hash the build prints. Worlds in `.minecraft/saves` are
 Ian's and no deploy touches them, but Minecraft upgrades a world when it opens it, and an upgraded
 world no longer opens in the older version. The Microsoft sign-in is the one step by hand, and the
@@ -26,9 +26,9 @@ tokens Prism keeps in `accounts.json` stay out of Nix.
 The Godzilla entry starts the Prism instance `godzilla`: Godzilla: Reborn alone on Forge for
 Minecraft 1.20.1, on the Temurin 17 JRE with the same heap, since no kaiju mod is built for Fabric on
 `fo`'s Minecraft. Its worlds are its own; `fo`'s do not open in it. Home Manager writes its settings
-and links its mods the same way. A mod added to it must be a Forge 1.20.1 build; a bump moves its
-mod's `url` and `sha512` and the Forge version, from Prism's recommended build for that Minecraft
-version, together.
+and links its mods the same way. A mod added to it must be a Forge 1.20.1 build; its
+mod is the `greborn` pin of the same group, and the Forge version, set by hand, is Prism's recommended build for that
+Minecraft version.
 
 ## Disk and boot
 

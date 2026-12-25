@@ -3,8 +3,8 @@
 [dorian.nix](../../../modules/dorian.nix) runs the Discord slash-command bot
 [Cthulu-Dice-Roller](https://github.com/markeenmelo/Cthulu-Dice-Roller) (`/croll`) as a
 `DynamicUser` unit on bastion. The package is [pkgs/dorian.nix](../../../pkgs/dorian.nix),
-built from the `dorian` tack pin, which `nix run .#update` moves to the repository's head; it builds
-py-cord from PyPI.
+built from the `dorian` tack pin, which `nix run .#update` moves to the repository's head, and the
+`py-cord` pin, which it moves to PyPI's newest stable release.
 
 ## Secrets
 

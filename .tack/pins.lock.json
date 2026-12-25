@@ -13,6 +13,7 @@
     "dorian": "github:markeenmelo/Cthulu-Dice-Roller",
     "easynews-indexer": "github:Sanket9225/Easynews_as_indexer",
     "flake-parts": "github:hercules-ci/flake-parts",
+    "greborn": "https://cdn.modrinth.com/data/c0psytNm/versions/{build}/greborn-{version}-forge-1.20.1.jar",
     "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage",
     "hermes-agent": "github:NousResearch/hermes-agent",
     "hermes-baikal": "github:tedlefter/hermes-baikal",
@@ -22,8 +23,8 @@
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
     "linux-voice-assistant": "github:OHF-Voice/linux-voice-assistant",
     "llm-agents": "github:numtide/llm-agents.nix",
-    "luciole": "github:noctalia-dev/luciole",
     "microvm": "github:microvm-nix/microvm.nix",
+    "mutant-monsters": "https://cdn.modrinth.com/data/derP0ten/versions/{build}/mutantmonsters-v{version}-mc26.3.x%2Bfabric.jar",
     "niks3": "github:Mic92/niks3",
     "nix-minecraft": "github:Infinidoge/nix-minecraft",
     "nixflix": "github:kiriwalawren/nixflix",
@@ -37,6 +38,8 @@
     "paseo-kit": "github:a31521424/paseo-kit",
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
+    "puzzles-lib": "https://cdn.modrinth.com/data/QAGBst4M/versions/{build}/puzzleslib-v{version}-mc26.3.x%2Bfabric.jar",
+    "py-cord": "https://files.pythonhosted.org/packages/source/p/py-cord/py_cord-{version}.tar.gz",
     "pymicro-features": "github:rhasspy/pymicro-features",
     "pymicro-wakeword": "github:OHF-Voice/pymicro-wakeword",
     "r4chl-wallpapers": "github:r4chl/Wallpapers",
@@ -48,6 +51,7 @@
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel",
     "vyrx-wallpapers": "github:vyrx-dev/Wallpapers",
+    "worldedit": "https://cdn.modrinth.com/data/1u6JkXh5/versions/{build}/worldedit-mod-{version}.jar",
     "xuxulo": "git+https://git.marcosmelo.dev/marcos/xuxulo.git?ref=master",
     "zen-browser": "github:0xc000022070/zen-browser-flake",
     "zen-theme-store": "github:zen-browser/theme-store"
@@ -188,6 +192,14 @@
     "lastModified": 1796169493,
     "public": true
   },
+  "greborn": {
+    "type": "fixed",
+    "url": "https://cdn.modrinth.com/data/c0psytNm/versions/VVDQEfzp/greborn-1.0.1-forge-1.20.1.jar",
+    "sha256": "sha256-OhSre+Dxf0dbfZ43UfA/AjqaXY4zhyqDC5CQ7XD+JpY=",
+    "unpack": "file",
+    "tag": "versions/VVDQEfzp/greborn-1.0.1-forge-1.20.1.jar",
+    "version": "1.0.1"
+  },
   "helium": {
     "type": "fixed",
     "url": "https://github.com/imputnet/helium-linux/releases/download/0.23.4.1/helium-0.23.4.1-x86_64.AppImage",
@@ -285,17 +297,6 @@
     "lastModified": 1798233431,
     "public": true
   },
-  "luciole": {
-    "type": "github",
-    "owner": "noctalia-dev",
-    "repo": "luciole",
-    "rev": "36ce1a3913c47397f4da41cc68fe0b720d3ade15",
-    "narHash": "sha256-gYDbi+9Ljy+xsvdeybLBd1XZ0yYAG3+ZpbOVKqJK5lQ=",
-    "lastModified": 1797938808,
-    "public": true,
-    "tag": "v1.3.0",
-    "version": "1.3.0"
-  },
   "microvm": {
     "type": "github",
     "owner": "microvm-nix",
@@ -304,6 +305,14 @@
     "narHash": "sha256-GwexaK7LLtI1jiKCI2K31xhmishSUhwZUXqPcvJS9ng=",
     "lastModified": 1798140963,
     "public": true
+  },
+  "mutant-monsters": {
+    "type": "fixed",
+    "url": "https://cdn.modrinth.com/data/derP0ten/versions/rSpVjOg8/mutantmonsters-v26.3.4-mc26.3.x%2Bfabric.jar",
+    "sha256": "sha256-iQjyswpHKodIRZxi0necDjbhCYlo3xxuc/USITY1KVg=",
+    "unpack": "file",
+    "tag": "versions/rSpVjOg8/mutantmonsters-v26.3.4-mc26.3.x%2Bfabric.jar",
+    "version": "26.3.4"
   },
   "niks3": {
     "type": "github",
@@ -470,6 +479,22 @@
     "lastModified": 1792953443,
     "public": true
   },
+  "puzzles-lib": {
+    "type": "fixed",
+    "url": "https://cdn.modrinth.com/data/QAGBst4M/versions/DD11hxwX/puzzleslib-v26.3.19-mc26.3.x%2Bfabric.jar",
+    "sha256": "sha256-tiqDJEn67d+AJYE1FMdGEEQgzW5/0XrHWNGQhmA5kGs=",
+    "unpack": "file",
+    "tag": "versions/DD11hxwX/puzzleslib-v26.3.19-mc26.3.x%2Bfabric.jar",
+    "version": "26.3.19"
+  },
+  "py-cord": {
+    "type": "fixed",
+    "url": "https://files.pythonhosted.org/packages/48/99/371cafe39067d46db88477a4badbbf4128938d5a11971f9f0b8f4581efa1/py_cord-2.8.1.tar.gz",
+    "sha256": "sha256-sevSJBaUG77MttJt9cvWX/ax1H/LvJZS764DnkbopWI=",
+    "unpack": "file",
+    "tag": "py_cord-2.8.1.tar.gz",
+    "version": "2.8.1"
+  },
   "pymicro-features": {
     "type": "github",
     "owner": "rhasspy",
@@ -601,6 +626,14 @@
       "outHash": "sha256-1PFRRA1unCnxlP96smRqAqWTgVVupPwOG5RJSZvi6GM="
     },
     "public": true
+  },
+  "worldedit": {
+    "type": "fixed",
+    "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/ByRNkO83/worldedit-mod-7.4.6.jar",
+    "sha256": "sha256-JPIzisnV5yBfFc20oRiSTF2cvUirDKv4ujawe31kwis=",
+    "unpack": "file",
+    "tag": "versions/ByRNkO83/worldedit-mod-7.4.6.jar",
+    "version": "7.4.6"
   },
   "xuxulo": {
     "type": "git",

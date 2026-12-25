@@ -171,20 +171,10 @@ in
       mono = lib.head defaultFonts.monospace;
     in
     {
-      imports = [
-        inputs.luciole.homeModules.default
-        inputs.spicetify-nix.homeManagerModules.default
-      ];
-      assertions = [
-        {
-          assertion =
-            lib.versions.majorMinor config.programs.luciole.package.version
-            == lib.versions.majorMinor (lib.importJSON ../.tack/pins.lock.json).luciole.version;
-          message = "Luciole's Home Manager module comes from the luciole pin and its package from nixpkgs (${config.programs.luciole.package.version}): move the frozen pin only to nixpkgs' minor release";
-        }
-      ];
+      imports = [ inputs.spicetify-nix.homeManagerModules.default ];
       home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [
         pkgs.loupe
+        pkgs.luciole
         pkgs.papers
         pkgs.telegram-desktop
         pkgs.whatsapp-electron
@@ -226,10 +216,6 @@ in
         fi
       '';
       programs = {
-        luciole = {
-          enable = true;
-          package = pkgs.luciole;
-        };
         vesktop = {
           enable = true;
           vencord = {

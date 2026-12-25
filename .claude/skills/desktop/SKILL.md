@@ -301,7 +301,7 @@ keychain, so none stays signed in there.
 - Noctalia, Umbriel and its portal are nixpkgs' packages: they load the host's mesa drivers into
   their process, where the drivers bind to the process's glibc, wayland and libdrm, so a build from
   upstream's nixpkgs breaks login whenever its mesa trails ours.
-- Umbriel and Luciole bring their own Home Manager modules, so a bump can change their options too.
+- Umbriel brings its own Home Manager module, so a bump can change its options too.
 - A game's `performance` hold ends when it exits, and the thinkpad's power-saver hold on battery
   ([hardware.nix](../../../modules/hosts/thinkpad/hardware.nix)) outranks it. The player is in the
   `gamemode` group, which GameMode's polkit rule requires.

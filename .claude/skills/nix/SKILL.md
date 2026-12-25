@@ -62,8 +62,7 @@ Answer each before the module is done; a reviewer will ask otherwise.
 - Exposure: ports opened, on which interface, and what admits or denies traffic. A
   `fleet.web.apps` entry on `127.0.0.1` is guarded to Caddy and its `localClients`
   ([caddy.nix](../../../modules/caddy.nix)); name every other local account that calls it there,
-  the app's own included when its unit probes itself, or `null` with a `shortcut:` when
-  none can be named. Any other local port that answers without authentication gets a `fleet.loopbackGuards` entry
+  the app's own included when its unit probes itself, giving a dynamic one a fixed uid. Any other local port that answers without authentication gets a `fleet.loopbackGuards` entry
   ([loopback-guards.nix](../../../modules/loopback-guards.nix)). A container on podman's bridge
   gets a second one on its bridge (`podman0` for podman's default network) for its in-container
   port, which local processes reach directly.
@@ -85,9 +84,9 @@ Extend an upstream default list at its priority: `mkDefault (mkAfter …)`.
 **Inputs** — an input is a tack pin ([Pins](#pins)). Since the flake itself declares no inputs, flake-parts' `inputs'` and `self.inputs`
 are empty: read `inputs`. A package nixpkgs ships comes from nixpkgs, for cache.nixos.org's
 build, even when its upstream flake is ahead: rtk, Umbriel and its portal, Luciole, niks3, deploy-rs,
-`tack`, Noctalia. A pin then supplies only what nixpkgs lacks, the module (Umbriel's and
-Luciole's Home Manager modules, set to nixpkgs' package; niks3's NixOS module); the Luciole and
-Umbriel pins are frozen at the package's minor release ([Pins](#pins)). Claude Code, its ACP adapter,
+`tack`, Noctalia. A pin then supplies only what nixpkgs lacks, the module (Umbriel's
+Home Manager module, beside nixpkgs' package; niks3's NixOS module); the
+Umbriel pin is frozen at the package's minor release ([Pins](#pins)). Claude Code, its ACP adapter,
 Paseo, its desktop app and Hermes come from the `llm-agents` pin, which nixpkgs trails by days
 on a model release (Paseo lists the models it offers itself), and that pin, like `rexia`, keeps upstream's nixpkgs so its build is the one
 upstream's cache holds; the `paseo` pin supplies only Paseo's NixOS module, frozen at the minor
@@ -140,17 +139,22 @@ inputs it never uses in `omit_inputs`.
   built from it is a `pkgs/NAME.nix` that takes `src` from `inputs`. A release file is a
   `type = "fixed"` pin with a `tag` template, read as `inputs.NAME`, its version from
   `pins.lock.json`. Only what a pin cannot lock is left to nix-update: a build with its own
-  dependency hash (Caddy with its plugins). Nothing moves the PyPI py-cord in `pkgs/dorian.nix`, the speech model and voice in home-assistant.nix or
-  the Minecraft pack, mod, game and loader versions in kid-desktop.nix; each says so with a `shortcut:`. A pin the fleet reads only from `pins.lock.json` (a
+  dependency hash (Caddy with its plugins). Nothing moves the speech model and voice in home-assistant.nix or
+  the Minecraft pack, game and loader versions in kid-desktop.nix; each says so with a `shortcut:`. A pin the fleet reads only from `pins.lock.json` (a
   commit or version), never as a tree, or a large tree read only at build time, takes `fetch_mode = "build"`, so
   neither evaluation nor CI's `pinSources` step downloads it (`crowdsec-hub`, the `wallpapers`
   group).
 - Movement: a pin with a `tag` template follows upstream's newest matching release tag, any other
   its branch head; a pin whose upstream has no usable tags carries a `shortcut:` above its table.
   `frozen` or a `?rev=` in the URL holds a pin. The `wallpapers` group is frozen so a favourite's file never
-  vanishes; `nix run .#tack -- update wallpapers` moves it once the list is checked. The Paseo, Luciole and Umbriel pins are frozen, and
+  vanishes; `nix run .#tack -- update wallpapers` moves it once the list is checked. The `grafana` group (the dashboards) and the
+  `minecraft` group (the mods added to the pack, held to its Minecraft version by their `tag` and `tags_from`) are frozen too, and move the same way,
+  as is the `home-assistant` group (the tablet's voice satellite: `linux-voice-assistant`, `pymicro-features` and `pymicro-wakeword`), which runs on surface as `kiosk` with the
+  microphone and the dashboard's Home Assistant session: read its diff before moving it, and `pymicro-wakeword`'s release carries a prebuilt library no diff shows. The
+  `home` group is Home Manager and the pins that supply its modules, and follows upstream; the `desktop` group is Noctalia's assets with Umbriel,
+  so naming it in an update moves that frozen pin too. The Paseo and Umbriel pins are frozen, and
   each module asserts its pin's minor release matches its package's (agents.nix against llm-agents',
-  desktop.nix and umbriel.nix against nixpkgs'): once that package moves to a new minor, `nix run .#tack -- update NAME` moves that pin to
+  umbriel.nix against nixpkgs'): once that package moves to a new minor, `nix run .#tack -- update NAME` moves that pin to
   upstream's newest tag, which must be that minor. Until it does, the assertion fails the evaluation of
   the update pull request that moved the package, so that run goes into the same pull request.
 - `nix run .#tack -- look -v` shows what an update would move, commit by commit;
@@ -179,10 +183,8 @@ supplies the Claude Code that runs in that guest, in Hermes and in the review jo
 that runs that guest's agents and the workstations' Paseo app, and the Paseo plugins
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md)), and `dorian` and `easynews-indexer`, which
-follow a branch and run on bastion with the Discord token and the Usenet credentials, each unit
+follow a branch and run on bastion with the Discord token and the Usenet credentials, `py-cord` beside the first, each unit
 sandboxed by [_sandboxed-service.nix](../../../modules/_sandboxed-service.nix);
-`linux-voice-assistant`, `pymicro-features` and `pymicro-wakeword`, whose release carries a prebuilt library no diff shows, which run on surface as `kiosk`
-with the microphone and the dashboard's Home Assistant session;
 a provider move needs a `tofu plan` with no changes. Updates take the newest release
 at once, with no release-age cool-down: that read is the only gate.
 

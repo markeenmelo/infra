@@ -24,7 +24,7 @@ in
           forgeJava
         ];
       };
-      # shortcut: no pin moves the Modrinth pack, WorldEdit, Mutant Monsters, Puzzles Lib, Godzilla: Reborn, Minecraft, Fabric or Forge loader versions here, so they are bumped together by hand; follow them with tack once it reads Modrinth
+      # shortcut: the pack's packHash covers every mod it lists, which no pin can lock, so the pack, Minecraft and the Fabric and Forge loaders are bumped together by hand, with the Minecraft version in the minecraft pins; follow the pack with tack once it can lock a build's hash
       pack = pkgs.callPackage "${inputs.nix-minecraft}/pkgs/tools/fetchModrinthModpack" { } {
         pname = "fabulously-optimized";
         version = "15.0.0";
@@ -38,20 +38,9 @@ in
         paths = [
           "${pack}/mods"
           (pkgs.linkFarm "extra-mods" {
-            "worldedit-mod-7.4.6.jar" = pkgs.fetchurl {
-              url = "https://cdn.modrinth.com/data/1u6JkXh5/versions/ByRNkO83/worldedit-mod-7.4.6.jar";
-              sha512 = "3bc4fbf2ee36746f54dc036283b3ded3f17fd91991eaa1ead76b0861aa902cd7ffbc0962db0065d8690e46d1c4890847ebe97ee0b4e36a979b41168c30586ee4";
-            };
-            "mutantmonsters-v26.3.4-mc26.3.x+fabric.jar" = pkgs.fetchurl {
-              name = "mutantmonsters-v26.3.4-mc26.3.x-fabric.jar";
-              url = "https://cdn.modrinth.com/data/derP0ten/versions/rSpVjOg8/mutantmonsters-v26.3.4-mc26.3.x%2Bfabric.jar";
-              sha512 = "d6863364e498d95e6dff358dc37869192dc9dd1b53e7fb56ad33386f3f413f4ce15992373d2c80701b14934d2bbac162af54d83a1b67e43ee097e29647c39fec";
-            };
-            "puzzleslib-v26.3.19-mc26.3.x+fabric.jar" = pkgs.fetchurl {
-              name = "puzzleslib-v26.3.19-mc26.3.x-fabric.jar";
-              url = "https://cdn.modrinth.com/data/QAGBst4M/versions/DD11hxwX/puzzleslib-v26.3.19-mc26.3.x%2Bfabric.jar";
-              sha512 = "fe974d66f6ab0390de5f1893e13abcfb5566430c7d188f3a38f034b8d3ffc8d004ea8335b472085a4b19313085474f7d4aa471d628774122feb6c1546bd940f9";
-            };
+            "mutant-monsters.jar" = inputs.mutant-monsters;
+            "puzzles-lib.jar" = inputs.puzzles-lib;
+            "worldedit.jar" = inputs.worldedit;
           })
         ];
       };
@@ -69,15 +58,11 @@ in
           version = "0.20.1";
         };
       };
-      godzilla = pkgs.fetchurl {
-        url = "https://cdn.modrinth.com/data/c0psytNm/versions/VVDQEfzp/greborn-1.0.1-forge-1.20.1.jar";
-        sha512 = "165d433a21b0641c881694dc38f43310c6fb71f5f48487ef249314ff7ea3a0739df993b3b73d22457b9b8e07ccddb3d556b9b17d44b4bf18d46ead5661b37209";
-      };
       instances.godzilla = {
         name = "Godzilla";
         java = forgeJava;
         jvmArgs = "";
-        mods = pkgs.linkFarm "godzilla-mods" { "greborn-1.0.1-forge-1.20.1.jar" = godzilla; };
+        mods = pkgs.linkFarm "godzilla-mods" { "greborn.jar" = inputs.greborn; };
         minecraft = "1.20.1";
         loader = {
           uid = "net.minecraftforge";
@@ -257,7 +242,7 @@ in
             name = "Godzilla";
             exec = "${lib.getExe prism} --launch godzilla";
             icon = "${pkgs.runCommand "godzilla.png" { }
-              "${lib.getExe pkgs.unzip} -p ${godzilla} logo.png > $out"
+              "${lib.getExe pkgs.unzip} -p ${inputs.greborn} logo.png > $out"
             }";
             categories = [ "Game" ];
           };

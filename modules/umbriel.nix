@@ -279,7 +279,7 @@
               "Mod+Shift+Down" = "window-move-or-output-down";
               "Mod+A" = spawn inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop;
               "Mod+B" = spawn config.programs.zen-browser.package;
-              "Mod+E" = spawn config.programs.luciole.package;
+              "Mod+E" = spawn pkgs.luciole;
               "Mod+Z" = spawn config.programs.zed-editor.package;
               "Mod+Space" = noctalia "panel-toggle launcher";
               "Mod+Shift+Space" = noctalia "panel-toggle wallpaper";

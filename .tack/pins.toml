@@ -42,17 +42,9 @@ type = "fetch"
 url = "github:hercules-ci/flake-parts"
 follows = { nixpkgs-lib = "nixpkgs" }
 
-[inputs.home-manager]
-url = "github:nix-community/home-manager"
-
 [inputs.import-tree]
 url = "github:denful/import-tree"
 tag = "v{version}"
-
-[inputs.luciole]
-url = "github:noctalia-dev/luciole"
-tag = "v{version}"
-frozen = "36ce1a3913c47397f4da41cc68fe0b720d3ade15"
 
 [inputs.microvm]
 url = "github:microvm-nix/microvm.nix"
@@ -86,32 +78,6 @@ url = "github:nix-community/preservation"
 
 [inputs.sops-nix]
 url = "github:Mic92/sops-nix"
-
-[inputs.umbriel]
-url = "github:noctalia-dev/umbriel"
-tag = "v{version}"
-frozen = "612abd99c7713c36c07567bd1126533b5c75dc48"
-
-[inputs.spicetify-nix]
-url = "github:Gerg-L/spicetify-nix"
-
-[inputs.zen-browser]
-url = "github:0xc000022070/zen-browser-flake"
-follows = { home-manager = "home-manager" }
-
-# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
-[inputs.noctalia-plugins]
-url = "github:noctalia-dev/community-plugins"
-type = "fetch"
-
-[inputs.noctalia-templates]
-url = "github:noctalia-dev/community-templates"
-type = "fetch"
-
-# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
-[inputs.noctalia-palettes]
-url = "github:noctalia-dev/community-palettes"
-type = "fetch"
 
 [inputs.helium]
 url = "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage"
@@ -151,14 +117,6 @@ tag = "v{version}"
 url = "github:zen-browser/theme-store"
 type = "fetch"
 
-[inputs.nvf]
-url = "github:NotAShelf/nvf"
-tag = "v{version}"
-omit_inputs = ["flake-compat"]
-
-[inputs.rex]
-url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
-
 [inputs.llm-agents]
 # shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
 # shortcut: keeps upstream's nixpkgs so its packages match what cache.numtide.com holds; follow ours once the fleet builds them itself
@@ -188,55 +146,12 @@ tag = "v{version}"
 url = "github:NousResearch/hermes-official-plugins?rev=4ee5f2e99f354acd93753763439c268fa40af808"
 type = "fetch"
 
-[inputs.dashboard-apcupsd]
-url = "https://grafana.com/api/dashboards/21119/revisions/{version}/download"
+[inputs.py-cord]
+url = "https://files.pythonhosted.org/packages/source/p/py-cord/py_cord-{version}.tar.gz"
 type = "fixed"
 unpack = "file"
-tag = "\"revision\":{version}"
-tags_from = "https://grafana.com/api/dashboards/21119"
-
-[inputs.dashboard-caddy]
-url = "https://grafana.com/api/dashboards/22870/revisions/{version}/download"
-type = "fixed"
-unpack = "file"
-tag = "\"revision\":{version}"
-tags_from = "https://grafana.com/api/dashboards/22870"
-
-[inputs.dashboard-crowdsec]
-url = "https://grafana.com/api/dashboards/21419/revisions/{version}/download"
-type = "fixed"
-unpack = "file"
-tag = "\"revision\":{version}"
-tags_from = "https://grafana.com/api/dashboards/21419"
-
-[inputs.dashboard-node-exporter-full]
-url = "https://grafana.com/api/dashboards/1860/revisions/{version}/download"
-type = "fixed"
-unpack = "file"
-tag = "\"revision\":{version}"
-tags_from = "https://grafana.com/api/dashboards/1860"
-
-[inputs.dashboard-smartctl]
-url = "https://grafana.com/api/dashboards/22604/revisions/{version}/download"
-type = "fixed"
-unpack = "file"
-tag = "\"revision\":{version}"
-tags_from = "https://grafana.com/api/dashboards/22604"
-
-[inputs.linux-voice-assistant]
-url = "github:OHF-Voice/linux-voice-assistant"
-type = "fetch"
-tag = "v{version}"
-
-[inputs.pymicro-features]
-url = "github:rhasspy/pymicro-features"
-type = "fetch"
-tag = "v{version}"
-
-[inputs.pymicro-wakeword]
-url = "github:OHF-Voice/pymicro-wakeword"
-type = "fetch"
-tag = "v{version}"
+tag = "py_cord-{version}.tar.gz"
+tags_from = "https://pypi.org/simple/py-cord/"
 
 [inputs.crowdsec-hub]
 url = "github:crowdsecurity/hub"
@@ -254,3 +169,113 @@ frozen = "ea8be87c6fb8b7e29376f08483cd8ab3f453dfc2"
 [inputs.wallpapers.vyrx-wallpapers]
 url = "github:vyrx-dev/Wallpapers"
 frozen = "53e29b35fc242370e13f7dc1413ac8f5054e391e"
+
+[inputs.home.home-manager]
+url = "github:nix-community/home-manager"
+
+[inputs.home.nvf]
+url = "github:NotAShelf/nvf"
+tag = "v{version}"
+omit_inputs = ["flake-compat"]
+
+[inputs.home.rex]
+url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
+
+[inputs.home.spicetify-nix]
+url = "github:Gerg-L/spicetify-nix"
+
+[inputs.home.zen-browser]
+url = "github:0xc000022070/zen-browser-flake"
+follows = { home-manager = "home-manager" }
+
+[inputs.desktop.umbriel]
+url = "github:noctalia-dev/umbriel"
+tag = "v{version}"
+frozen = "612abd99c7713c36c07567bd1126533b5c75dc48"
+
+# shortcut: noctalia's three asset repositories have no tags, so these follow their default branches; add tag = "v{version}" to each once it tags a release
+[inputs.desktop.noctalia-palettes]
+url = "github:noctalia-dev/community-palettes"
+type = "fetch"
+
+[inputs.desktop.noctalia-plugins]
+url = "github:noctalia-dev/community-plugins"
+type = "fetch"
+
+[inputs.desktop.noctalia-templates]
+url = "github:noctalia-dev/community-templates"
+type = "fetch"
+
+[groups.grafana]
+type = "fixed"
+unpack = "file"
+tag = "\"revision\":{version}"
+
+[inputs.grafana.dashboard-apcupsd]
+url = "https://grafana.com/api/dashboards/21119/revisions/{version}/download"
+tags_from = "https://grafana.com/api/dashboards/21119"
+frozen = true
+
+[inputs.grafana.dashboard-caddy]
+url = "https://grafana.com/api/dashboards/22870/revisions/{version}/download"
+tags_from = "https://grafana.com/api/dashboards/22870"
+frozen = true
+
+[inputs.grafana.dashboard-crowdsec]
+url = "https://grafana.com/api/dashboards/21419/revisions/{version}/download"
+tags_from = "https://grafana.com/api/dashboards/21419"
+frozen = true
+
+[inputs.grafana.dashboard-node-exporter-full]
+url = "https://grafana.com/api/dashboards/1860/revisions/{version}/download"
+tags_from = "https://grafana.com/api/dashboards/1860"
+frozen = true
+
+[inputs.grafana.dashboard-smartctl]
+url = "https://grafana.com/api/dashboards/22604/revisions/{version}/download"
+tags_from = "https://grafana.com/api/dashboards/22604"
+frozen = true
+
+[groups.home-assistant]
+type = "fetch"
+tag = "v{version}"
+
+[inputs.home-assistant.linux-voice-assistant]
+url = "github:OHF-Voice/linux-voice-assistant"
+frozen = "a9363adc83906b06fe9829e9a89f37b4922293fb"
+
+[inputs.home-assistant.pymicro-features]
+url = "github:rhasspy/pymicro-features"
+frozen = "96bd69cfad79aa67697e176570d3dd87052c3def"
+
+[inputs.home-assistant.pymicro-wakeword]
+url = "github:OHF-Voice/pymicro-wakeword"
+frozen = "333da550c54b95192af472cfe37d98dab2f2086e"
+
+[groups.minecraft]
+type = "fixed"
+unpack = "file"
+
+[inputs.minecraft.greborn]
+url = "https://cdn.modrinth.com/data/c0psytNm/versions/{build}/greborn-{version}-forge-1.20.1.jar"
+tag = "versions/{build}/greborn-{version}-forge-1.20.1.jar"
+tags_from = "https://api.modrinth.com/v2/project/c0psytNm/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22forge%22%5D"
+frozen = true
+
+[inputs.minecraft.mutant-monsters]
+url = "https://cdn.modrinth.com/data/derP0ten/versions/{build}/mutantmonsters-v{version}-mc26.3.x%2Bfabric.jar"
+tag = "versions/{build}/mutantmonsters-v{version}-mc26.3.x%2Bfabric.jar"
+tags_from = "https://api.modrinth.com/v2/project/derP0ten/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
+frozen = true
+
+[inputs.minecraft.puzzles-lib]
+url = "https://cdn.modrinth.com/data/QAGBst4M/versions/{build}/puzzleslib-v{version}-mc26.3.x%2Bfabric.jar"
+tag = "versions/{build}/puzzleslib-v{version}-mc26.3.x%2Bfabric.jar"
+tags_from = "https://api.modrinth.com/v2/project/QAGBst4M/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
+frozen = true
+
+[inputs.minecraft.worldedit]
+url = "https://cdn.modrinth.com/data/1u6JkXh5/versions/{build}/worldedit-mod-{version}.jar"
+tag = "versions/{build}/worldedit-mod-{version}.jar"
+tags_from = "https://api.modrinth.com/v2/project/1u6JkXh5/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
+frozen = true

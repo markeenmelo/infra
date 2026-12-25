@@ -1,23 +1,19 @@
 {
   src,
-  fetchPypi,
+  py-cord-src,
+  py-cord-version,
   lib,
   python3,
   writeShellApplication,
 }:
 let
-  # shortcut: py-cord is not in nixpkgs and no pin moves this PyPI release, so it is bumped by hand; make it a tack pin on the PyPI sdist once tack can follow PyPI
-  version = "2.8.1";
   py-cord = python3.pkgs.buildPythonPackage {
     pname = "py-cord";
-    inherit version;
+    version = py-cord-version;
     pyproject = true;
 
-    src = fetchPypi {
-      pname = "py_cord";
-      inherit version;
-      hash = "sha256-sevSJBaUG77MttJt9cvWX/ax1H/LvJZS764DnkbopWI=";
-    };
+    src = py-cord-src;
+    unpackCmd = "tar xzf $curSrc";
 
     postPatch = ''
       substituteInPlace pyproject.toml \
@@ -35,7 +31,7 @@ let
       typing-extensions
     ];
 
-    env.SETUPTOOLS_SCM_PRETEND_VERSION = version;
+    env.SETUPTOOLS_SCM_PRETEND_VERSION = py-cord-version;
 
     doCheck = false;
 

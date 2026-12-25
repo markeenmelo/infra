@@ -26,7 +26,13 @@
           {
             DynamicUser = true;
             EnvironmentFile = config.sops.templates."dorian.env".path;
-            ExecStart = lib.getExe (pkgs.callPackage ../pkgs/dorian.nix { src = inputs.dorian; });
+            ExecStart = lib.getExe (
+              pkgs.callPackage ../pkgs/dorian.nix {
+                src = inputs.dorian;
+                py-cord-src = inputs.py-cord;
+                py-cord-version = (lib.importJSON ../.tack/pins.lock.json).py-cord.version;
+              }
+            );
             Restart = "always";
             RestartSec = 5;
           }
