@@ -23,7 +23,8 @@ forces it off.
 on Home Assistant's Family dashboard; its policy blocks every other site. Whoever stands at the tablet has what that session
 has, so it signs in as a Home Assistant user of its own that is not an administrator, once, with a USB keyboard and "Keep me
 logged in" ticked; the session lives in the preserved `/home/kiosk`. `?kiosk` in the address hides the sidebar and header on
-this tablet alone. The host file names bastion's tailnet address for `home.`, since the tablet has no tailnet DNS.
+this tablet alone. The screen's own scale enlarges the page, since Chromium's scale flag shrinks its window
+to a quarter of the screen under cage. The host file names bastion's tailnet address for `home.`, since the tablet has no tailnet DNS.
 Ctrl+Alt+F2 on a keyboard reaches a login prompt.
 
 ## Sound

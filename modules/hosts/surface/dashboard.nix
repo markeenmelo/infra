@@ -10,12 +10,12 @@ in
       user = "kiosk";
       directory = "/home/${user}";
       browser = pkgs.writeShellScript "dashboard" ''
+        ${lib.getExe pkgs.wlr-randr} --output DSI-1 --scale 1.5
         exec ${lib.getExe pkgs.chromium} \
           --kiosk \
           --no-first-run \
           --hide-crash-restore-bubble \
           --ozone-platform=wayland \
-          --force-device-scale-factor=1.5 \
           "https://${home}/nixos-lovelace?kiosk"
       '';
     in
