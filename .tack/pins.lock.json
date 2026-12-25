@@ -84,12 +84,12 @@
     "type": "github",
     "owner": "crowdsecurity",
     "repo": "hub",
-    "rev": "80f270b473ac02a8e1e96e021a44fa4aa8cb33a2",
-    "narHash": "sha256-9C9Y6Sllb8z66nKwI2W4y7pqDln+rbn8Wg0t5U+nBms=",
-    "lastModified": 1798178515,
+    "rev": "96e17c90ca9cc0b0bc9f4ad3aa81690da4f8da82",
+    "narHash": "sha256-6A65McoZaoIz76CkAW6t+nJbSm0lVMckZHQ7VSO0MzI=",
+    "lastModified": 1798221893,
     "archive": {
-      "hash": "sha256-4GVrVxRsKvuOOeOcQTcDGAwm+ds4vRMQjed2lNL4pNQ=",
-      "outHash": "sha256-N5zc2UhzeaEvgAvIglRn3PHRz9AcAcToLSqByKJ1sjI="
+      "hash": "sha256-vidqx8jSrC9A3loPaj0ldkhRAwN4Thnl6jfuk83RVKY=",
+      "outHash": "sha256-/T/d0xX05nKuCZ4imej+RzpxnRVafx3tqJtT/fBM+5c="
     },
     "public": true
   },
@@ -200,9 +200,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "5abc6e4a3110a9b6d7766f545a385d270834156d",
-    "narHash": "sha256-bhRWzbJT3W1oVo/hBZpHjEXRBPm8/U+C/lW7fCZPrT0=",
-    "lastModified": 1798199720,
+    "rev": "23501ee43ea7cbdc4c4ee0fb3be4cde699003207",
+    "narHash": "sha256-YcAY7GptK84uigKwqFlbX+uE0Eoc9B4lQ+bATBJA904=",
+    "lastModified": 1798236459,
     "public": true
   },
   "hermes-baikal": {
@@ -280,9 +280,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "5e4913b73623c8c07ac9a52f55744527f7d4e636",
-    "narHash": "sha256-4WKyfu5aLJGqMKK+vbMgpmVFUO0HDix5ifz749SpQ00=",
-    "lastModified": 1798172209,
+    "rev": "b0bf33a322077cb9ff9cb312341a972958f1af4e",
+    "narHash": "sha256-dni4NJ1vlhBczprXUXDNar4CX9G09q11zlGOX0TLaZ8=",
+    "lastModified": 1798233431,
     "public": true
   },
   "luciole": {
@@ -614,9 +614,9 @@
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "69251743bd1dba9b347f2017d9c5d43ec271854f",
-    "narHash": "sha256-98XLyk/pMRWQTxp8QLXclya7BVyh93wDihsD/ldkYVE=",
-    "lastModified": 1798123618,
+    "rev": "381367fc438b09f7b01c13d70a459e46ccdf4de5",
+    "narHash": "sha256-Lwo1QngGoScfLQkmcUl9FvT8jxcRMZJuJV9/oeZAXzY=",
+    "lastModified": 1798224762,
     "public": true
   },
   "zen-theme-store": {
