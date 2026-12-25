@@ -63,6 +63,11 @@ in
       services.nginx = {
         enable = true;
         package = pkgs.nginxStable.override { withSlice = true; };
+        # shortcut: skips both checks for every virtual host of this nginx, Frigate's included, since gixy cannot skip one for a single server; narrow it to the cache's once gixy can
+        checkConfig.skips = [
+          "ssrf"
+          "resolver_external"
+        ];
         appendHttpConfig = ''
           proxy_cache_path ${cache}/data levels=2:2 keys_zone=lancache:500m inactive=3650d max_size=950g use_temp_path=off;
           map $host $lancache_allowed {

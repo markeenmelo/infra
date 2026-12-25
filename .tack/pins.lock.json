@@ -84,12 +84,12 @@
     "type": "github",
     "owner": "crowdsecurity",
     "repo": "hub",
-    "rev": "52fbcc85c4f81da0337e7f77d347f9523edbc81e",
-    "narHash": "sha256-/2437jn3BG24WNZms7gkS8hY3vLR/+SMTDfYbUB/ELo=",
-    "lastModified": 1798135491,
+    "rev": "80f270b473ac02a8e1e96e021a44fa4aa8cb33a2",
+    "narHash": "sha256-9C9Y6Sllb8z66nKwI2W4y7pqDln+rbn8Wg0t5U+nBms=",
+    "lastModified": 1798178515,
     "archive": {
-      "hash": "sha256-CumgRF8rDUm5acHqYYRaGKyUy3gpg3fILkpfkAWWy9k=",
-      "outHash": "sha256-PWnsygg85CimbfSvsbri+mxqEootf10TU5QWSUKbalY="
+      "hash": "sha256-4GVrVxRsKvuOOeOcQTcDGAwm+ds4vRMQjed2lNL4pNQ=",
+      "outHash": "sha256-N5zc2UhzeaEvgAvIglRn3PHRz9AcAcToLSqByKJ1sjI="
     },
     "public": true
   },
@@ -200,9 +200,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "4995029f53e5034b8df9698351072c63625011e5",
-    "narHash": "sha256-7VZKR9sR48IXhSH2wmG8HcuhcftmMxtZri2XOTtPlMI=",
-    "lastModified": 1798167355,
+    "rev": "5abc6e4a3110a9b6d7766f545a385d270834156d",
+    "narHash": "sha256-bhRWzbJT3W1oVo/hBZpHjEXRBPm8/U+C/lW7fCZPrT0=",
+    "lastModified": 1798199720,
     "public": true
   },
   "hermes-baikal": {
@@ -280,21 +280,21 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "e160667e5cdde7c735a8b901c4c90cd13f869b4a",
-    "narHash": "sha256-pAVkpxn3ZdKt3KFSZd7MgCzDd4TxB07Z89dndggVj3o=",
-    "lastModified": 1798158634,
+    "rev": "5e4913b73623c8c07ac9a52f55744527f7d4e636",
+    "narHash": "sha256-4WKyfu5aLJGqMKK+vbMgpmVFUO0HDix5ifz749SpQ00=",
+    "lastModified": 1798172209,
     "public": true
   },
   "luciole": {
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "luciole",
-    "rev": "0005e9057087d3924fe3b6f061bb8d81057f8e19",
-    "narHash": "sha256-OrLo4gV0JF9kNYSeZpy0Vk8KW3YjuUJMsdZsdd/wTZQ=",
-    "lastModified": 1797257131,
+    "rev": "36ce1a3913c47397f4da41cc68fe0b720d3ade15",
+    "narHash": "sha256-gYDbi+9Ljy+xsvdeybLBd1XZ0yYAG3+ZpbOVKqJK5lQ=",
+    "lastModified": 1797938808,
     "public": true,
-    "tag": "v1.2.0",
-    "version": "1.2.0"
+    "tag": "v1.3.0",
+    "version": "1.3.0"
   },
   "microvm": {
     "type": "github",
@@ -309,27 +309,27 @@
     "type": "github",
     "owner": "Mic92",
     "repo": "niks3",
-    "rev": "3a0b84e4f909726de179b9f210e1ed1e56767b2e",
-    "narHash": "sha256-shQ1apGK+oPUvQhTaMXkTlSKyFWSy34iyisqTqQPvaQ=",
-    "lastModified": 1795171452,
+    "rev": "fad8dfbf435a7f2519c101122e61c8731efb3066",
+    "narHash": "sha256-q7DzX4DZJ1eLeQtbwEEmY1Uj4vzB3DxHcdF08jG8GjY=",
+    "lastModified": 1798197876,
     "archive": {
-      "hash": "sha256-1Qs2yOl8hs1I46f2hJztu+thMPExLky1PgiS400LbP4=",
-      "outHash": "sha256-hUVpXnb2EWQor3ccZe7i1rsedc9UzfKMmiKfAjpe5KU="
+      "hash": "sha256-pAuDUEN1b90ps0lBRtPp1PhEgxHN7JxgZ0L4O0d96PQ=",
+      "outHash": "sha256-fhyET4QUMBkkZWympfHBn8OBtZMmgx6WtC50Za+UncA="
     },
     "public": true,
-    "tag": "v1.19.0",
-    "version": "1.19.0"
+    "tag": "v1.20.0",
+    "version": "1.20.0"
   },
   "nix-minecraft": {
     "type": "github",
     "owner": "Infinidoge",
     "repo": "nix-minecraft",
-    "rev": "156dcd0d96acf10792bf6cc0074e93ee6fc5f7b9",
-    "narHash": "sha256-jZCmbUN0koyCTgTX5vmhxy9l/EXxGmfPH2LaigdxvnI=",
-    "lastModified": 1798091108,
+    "rev": "d09a6dfd1ac953234ff8fe3139786609b5ef7ad7",
+    "narHash": "sha256-gWkemo1rjglLRDrYQkfVh3PtDx+42Sn2KkVFYPD55G8=",
+    "lastModified": 1798176900,
     "archive": {
-      "hash": "sha256-XKdEEa1nNN+mgovSOEXrqXBUll5YJV5m/OLE6h49Q+Q=",
-      "outHash": "sha256-czBBdcHkfioJNkkDaGn/8+Y12uB8fFVbUlNt8IExiww="
+      "hash": "sha256-wmlT8QxRsCzMjTIdos9BJYvDxUFktaNTwoS9fQBBKFU=",
+      "outHash": "sha256-TgM1iUDYn7noxP8h2IGzAL/JegC/vwXd/e7K+6fTvJ8="
     },
     "public": true
   },
@@ -348,9 +348,9 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
-    "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
-    "lastModified": 1797460341,
+    "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+    "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
+    "lastModified": 1798133650,
     "public": true
   },
   "noctalia-palettes": {

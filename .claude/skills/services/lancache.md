@@ -39,3 +39,7 @@ takes the tailnet's DNS resolves them to the cache wherever it is, so away from 
 comes over the home uplink, the names stop resolving while bastion is down; members' devices
 hold the same grant as the admin clients, since macOS and Windows clients take bastion's subnet
 routes even at home.
+
+nginx's config check (gixy) skips `ssrf` and `resolver_external` for bastion's whole nginx
+(`checkConfig.skips` in [lancache.nix](../../../modules/lancache.nix)): the allowed-name maps are what
+limit the upstreams, and the public resolvers are deliberate.

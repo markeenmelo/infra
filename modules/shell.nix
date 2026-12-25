@@ -166,7 +166,7 @@ in
             ];
           };
         };
-        devenv.enable = true;
+        # shortcut: devenv is off while nixpkgs' build fails against libgit2 2.0 and no cache holds it; set devenv.enable = true once cache.nixos.org has it
         direnv = {
           enable = true;
           silent = true;

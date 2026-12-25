@@ -54,7 +54,12 @@ python3Packages.buildPythonApplication {
     pyopen-wakeword
     soundcard
     types-protobuf
-    webrtc-noise-gain
+    # shortcut: webrtc-noise-gain 1.3.0 subclasses the compiler of setuptools' private distutils, which setuptools 84 no longer takes; drop once nixpkgs' webrtc-noise-gain builds
+    (webrtc-noise-gain.overridePythonAttrs (old: {
+      postPatch = old.postPatch + ''
+        substituteInPlace setup.py --replace-fail "from setuptools._distutils.unixccompiler" "from distutils.unixccompiler"
+      '';
+    }))
     websockets
     zeroconf
   ]);

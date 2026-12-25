@@ -9,7 +9,10 @@
         runtimeInputs = [
           pkgs.bash
           pkgs.coreutils
-          pkgs.oci-cli
+          # shortcut: oci-cli 3.99.1 caps python-dateutil below nixpkgs' 4.0.0; drop once nixpkgs' oci-cli builds
+          (pkgs.oci-cli.overridePythonAttrs (old: {
+            pythonRelaxDeps = old.pythonRelaxDeps ++ [ "python-dateutil" ];
+          }))
         ];
         text = ''
           export OCI_CLI_USER=''${TF_VAR_user_ocid:?} OCI_CLI_TENANCY=''${TF_VAR_tenancy_ocid:?} OCI_CLI_FINGERPRINT=''${TF_VAR_fingerprint:?}

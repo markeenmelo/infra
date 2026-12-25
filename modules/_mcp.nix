@@ -13,7 +13,18 @@ in
   mcpServers = {
     nixos = {
       type = "stdio";
-      command = lib.getExe pkgs.mcp-nixos;
+      # shortcut: this fastmcp 3.4.7 test expects a client record without the issuer field its mcp now adds; drop once nixpkgs' fastmcp builds
+      command = lib.getExe (
+        pkgs.mcp-nixos.override (old: {
+          python3Packages = old.python3Packages.overrideScope (
+            _: prev: {
+              fastmcp = prev.fastmcp.overridePythonAttrs (old: {
+                disabledTests = old.disabledTests ++ [ "test_storage_data_structure" ];
+              });
+            }
+          );
+        })
+      );
     };
     grafana = {
       type = "stdio";
