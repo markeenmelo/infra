@@ -8,8 +8,8 @@
       };
       boot = {
         initrd.availableKernelModules = [ "sdhci_acpi" ];
-        # shortcut: no boot with the i915 driver is known to work here, so the console runs on the firmware's framebuffer, without acceleration or brightness; upgrade when the dashboard needs either, by testing a boot without this
-        kernelParams = [ "nomodeset" ];
+        # quirk 0x1130: digital microphone 1 on pin IN2N and 2 on IN2P, headset detection mode 3
+        extraModprobeConfig = "options snd_soc_rt5645 quirk=0x1130";
       };
       services.logind.settings.Login = {
         HandleLidSwitch = "ignore";

@@ -17,12 +17,17 @@ trial, so bastion raises no alert when it goes quiet; it turns true once the tab
 telemetry. `nix run .#shutdown -- surface` powers it off, and holding the power button
 forces it off.
 
-`nomodeset` was on in every boot that worked, so it stays until a boot without it is tested: the
-`shortcut:` in hardware.nix.
+## Sound
+
+The kernel's entry for this tablet puts the built-in microphones on the codec's IN2P pin, where they record
+silence; measured on the tablet, they are on IN2N as digital microphone 1, which the `quirk` option in hardware.nix sets. ALSA's profile for the
+card still selects an analog microphone, which picks up only noise, so a recorder has to set `Int Mic Switch` on, both
+`Sto1 ADC MIX` ADC2 switches on and the ADC1 ones off, `Stereo1 ADC2 Mux` to DMIC and `Stereo1 DMIC Mux` to DMIC1.
 
 ## Unlock and Secure Boot
 
-The TPM2 token takes no PIN, since nobody types one at a wall
+The TPM2 token takes no PIN, since nobody types one at a wall. This TPM fills only its SHA1 bank of PCRs, so
+`systemd-cryptenroll` warns and binds the token to that one
 ([enrollment](SKILL.md#secure-boot-and-tpm-enrollment)). The passphrase, asked for until the token is
 sealed and after a firmware change, needs a USB keyboard. Holding volume up while pressing power opens the
 firmware's setup, where Delete All Secure Boot Keys under Secure Boot Control is setup mode.
