@@ -26,7 +26,7 @@ and the decisions taken against.
 | [mealie.md](mealie.md) | Mealie recipes and meal plans | `mealie.nix` |
 | [wallos.md](wallos.md) | Wallos subscription tracker, in a container | `wallos.nix` |
 | [actual.md](actual.md) | Actual envelope budget and its sign-in | `actual.nix` |
-| [home-assistant.md](home-assistant.md) | Home Assistant | `home-assistant.nix` |
+| [home-assistant.md](home-assistant.md) | Home Assistant | `home-assistant.nix`, `pkgs/ecovacs-login.nix` |
 | [frigate.md](frigate.md) | Frigate NVR | `frigate.nix` |
 | [dorian.md](dorian.md) | Dorian Discord dice bot | `dorian.nix`, `pkgs/dorian.nix` |
 | [xuxulo.md](xuxulo.md) | Xuxulo, the Call of Cthulhu table, behind forward-auth | `xuxulo.nix` |

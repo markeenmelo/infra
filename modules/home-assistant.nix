@@ -39,6 +39,68 @@ in
           (pkgs.callPackage ../pkgs/ecovacs-login.nix { })
           pkgs.home-assistant-custom-components.frigate
         ];
+        customLovelaceModules = [ pkgs.home-assistant-custom-lovelace-modules.atomic-calendar-revive ];
+        lovelaceConfig.views = [
+          {
+            title = "Family";
+            type = "sections";
+            max_columns = 3;
+            sections = [
+              {
+                type = "grid";
+                column_span = 2;
+                cards = [
+                  {
+                    type = "picture-entity";
+                    entity = "camera.front_yard_tapo";
+                    camera_view = "live";
+                    show_name = false;
+                    show_state = false;
+                    grid_options.columns = "full";
+                  }
+                ];
+              }
+              {
+                type = "grid";
+                cards = [
+                  {
+                    type = "clock";
+                    clock_size = "large";
+                  }
+                  {
+                    type = "custom:atomic-calendar-revive";
+                    entities = [ { entity = "calendar.family"; } ];
+                    maxDaysToShow = 2;
+                    showNoEventDays = true;
+                    showMultiDay = true;
+                    grid_options.columns = "full";
+                  }
+                  {
+                    type = "tile";
+                    entity = "vacuum.kitchen_empreguete";
+                    name = "Empreguete";
+                    features = [
+                      {
+                        type = "vacuum-commands";
+                        commands = [
+                          "start_pause"
+                          "return_home"
+                          "locate"
+                        ];
+                      }
+                    ];
+                  }
+                  {
+                    type = "picture-entity";
+                    entity = "image.kitchen_empreguete_map";
+                    show_name = false;
+                    show_state = false;
+                  }
+                ];
+              }
+            ];
+          }
+        ];
         config = lib.mergeAttrsList [
           (lib.genAttrs [
             "assist_pipeline"
@@ -63,6 +125,13 @@ in
           ] (_: { }))
           {
             homeassistant.external_url = "https://home.${domain}";
+            lovelace.dashboards.nixos-lovelace = {
+              mode = "yaml";
+              filename = "ui-lovelace.yaml";
+              title = "Family";
+              icon = "mdi:home-heart";
+              show_in_sidebar = true;
+            };
           }
         ];
       };
