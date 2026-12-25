@@ -70,7 +70,7 @@ in
         wants = [ "tailscaled.service" ];
         after = [ "tailscaled.service" ];
         serviceConfig = {
-          ExecStartPre = "-+${lib.getExe pkgs.brightnessctl} --device=intel_backlight set 40%";
+          ExecStartPre = "-+${lib.getExe pkgs.brightnessctl} --device=intel_backlight set 25%";
           Restart = "always";
           RestartSec = 5;
         };

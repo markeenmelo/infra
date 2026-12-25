@@ -28,7 +28,7 @@ to a quarter of the screen under cage. The host file names bastion's tailnet add
 The screen turns off when nobody has touched it for a while, even with the camera playing, and a touch turns it on; that
 first touch presses nothing, as cage has no screen to place it on. The power button turns it off or on: logind only sends its
 lock signal, which swayidle takes as idle, a second later so that the button's own release does not wake the screen, and not
-when that press has just woken it. The text login on the first terminal is off, since a deploy would start it over the dashboard; Ctrl+Alt+F2 on a keyboard reaches a login prompt.
+when that press has just woken it. Holding it for more than a second turns the screen off and on again. The text login on the first terminal is off, since a deploy would start it over the dashboard; Ctrl+Alt+F2 on a keyboard reaches a login prompt.
 
 ## Sound
 
