@@ -5,8 +5,10 @@ only ([proxy skill](../proxy/SKILL.md)); it is not public, and Frigate's own log
 The empty `appendConfig` drops the RTMP listener the upstream nginx config adds. The loopback ports behind
 that login (nginx's unauthenticated 5000, Frigate's API, go2rtc's API and RTSP) refuse every local
 user except `frigate` and `nginx`, by an nftables output rule, so another service on bastion
-cannot reach the cameras or Frigate's admin API. MQTT is off: nothing
-consumes Frigate's events.
+cannot reach the cameras or Frigate's admin API. Home Assistant is the exception: `hass` may reach 5000, which acts as
+Frigate's admin without a login, and RTSP, so whoever signs in to Home Assistant can see the cameras. Frigate's
+events reach it over Mosquitto, which listens on loopback without a password and admits only `frigate` and `hass`
+by the same rule; it keeps no state, since Frigate publishes again when it reconnects.
 
 The Tapo C120 sits on the Cameras VLAN, which bastion may reach on RTSP and ONVIF and which has
 no internet. go2rtc pulls its main and sub streams once and restreams them on loopback; Frigate

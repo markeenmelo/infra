@@ -4,6 +4,7 @@ let
   port = 8971;
   rtspPort = 8554;
   go2rtcPort = 1984;
+  mqttPort = 1883;
   streams = {
     tapo = "FRIGATE_TAPO_MAIN";
     tapo_sub = "FRIGATE_TAPO_SUB";
@@ -74,6 +75,11 @@ in
               enabled = true;
               cookie_secure = true;
             };
+            mqtt = {
+              enabled = true;
+              host = "127.0.0.1";
+              port = mqttPort;
+            };
             logger.logs."frigate.app" = "warning";
             telemetry.version_check = false;
             detectors.ov = {
@@ -142,6 +148,19 @@ in
             };
           };
         };
+        mosquitto = {
+          enable = true;
+          persistence = false;
+          listeners = [
+            {
+              address = "127.0.0.1";
+              port = mqttPort;
+              omitPasswordAuth = true;
+              settings.allow_anonymous = true;
+              acl = [ "topic readwrite #" ];
+            }
+          ];
+        };
         go2rtc = {
           enable = true;
           settings = {
@@ -172,25 +191,49 @@ in
         };
       };
       fleet.web.apps.frigate.port = port;
-      fleet.loopbackGuards.frigate = {
-        ports = [
-          go2rtcPort
-          5000
-          5001
-          5002
-          8082
-          rtspPort
-        ];
-        users = [
-          "frigate"
-          "nginx"
-        ];
+      fleet.loopbackGuards = {
+        frigate = {
+          ports = [
+            go2rtcPort
+            5001
+            5002
+            8082
+          ];
+          users = [
+            "frigate"
+            "nginx"
+          ];
+        };
+        frigate-home-assistant = {
+          ports = [
+            5000
+            rtspPort
+          ];
+          users = [
+            "frigate"
+            "hass"
+            "nginx"
+          ];
+        };
+        mqtt = {
+          ports = [ mqttPort ];
+          users = [
+            "frigate"
+            "hass"
+          ];
+        };
       };
       systemd.tmpfiles.rules = [ "d /run/frigate-log 0750 root frigate -" ];
       systemd.services = {
         frigate = {
-          wants = [ gpu ];
-          after = [ gpu ];
+          wants = [
+            gpu
+            "mosquitto.service"
+          ];
+          after = [
+            gpu
+            "mosquitto.service"
+          ];
           unitConfig.RequiresMountsFor = "/var/lib/frigate";
           # AV_LOG_FATAL
           environment.OPENCV_FFMPEG_LOGLEVEL = "8";

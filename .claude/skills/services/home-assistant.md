@@ -5,9 +5,18 @@
 ([proxy skill](../proxy/SKILL.md)), and `extraComponents` carries the
 packages of the integrations set up in its UI: Ecovacs for the vacuum, by the Ecovacs account, and Remote Calendar for the family's
 Google calendar, by its secret iCal address, which reads events and adds none. Setting it drops the option's
-default, so `default_config`, `met` and `esphome`, whose packages the onboarding needs, are listed too. Both credentials sit in its `.storage`. The module lists
+default, so `default_config`, `met` and `esphome`, whose packages the onboarding needs, are listed too. Both credentials sit in its `.storage`. Frigate's integration is a
+custom component, set up in the UI after MQTT: broker `127.0.0.1:1883` without a login, then Frigate at `http://127.0.0.1:5000` ([frigate.md](frigate.md)). Its option "Enable the
+unauthenticated notification event proxy" is on by default and serves an event's snapshots and clips
+without a login to anyone who has its id, so turn it off. The module lists
 `default_config`'s parts instead of loading it, leaving out `cloud` and `homeassistant_alerts`,
 which polls alerts.home-assistant.io; a release that adds a part to `default_config` needs it added here.
+
+Home Assistant ignores an `http` block in `configuration.yaml` once it has imported it, and drops the
+import unless someone confirms it in the UI within five minutes. So the unit writes the HTTP settings
+to `.storage/http` before every start, in the store's version 1 format: Home Assistant upgrades that
+as the confirmed settings, checks it and fills in the defaults. A change under Settings > System >
+Network > HTTP server lasts until the next start.
 
 ## Sign-in
 

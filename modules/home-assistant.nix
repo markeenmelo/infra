@@ -5,7 +5,25 @@ let
 in
 {
   flake.modules.nixos.home-assistant =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      httpStorage = (pkgs.formats.json { }).generate "home-assistant-http.json" {
+        version = 1;
+        key = "http";
+        data = {
+          server_host = [ "127.0.0.1" ];
+          server_port = port;
+          use_x_forwarded_for = true;
+          trusted_proxies = [ "127.0.0.1" ];
+          login_attempts_threshold = 5;
+        };
+      };
+    in
     {
       services.home-assistant = {
         enable = true;
@@ -14,8 +32,10 @@ in
           "ecovacs"
           "esphome"
           "met"
+          "mqtt"
           "remote_calendar"
         ];
+        customComponents = [ pkgs.home-assistant-custom-components.frigate ];
         config = lib.mergeAttrsList [
           (lib.genAttrs [
             "assist_pipeline"
@@ -40,19 +60,15 @@ in
           ] (_: { }))
           {
             homeassistant.external_url = "https://home.${domain}";
-            http = {
-              server_host = [ "127.0.0.1" ];
-              server_port = port;
-              use_x_forwarded_for = true;
-              trusted_proxies = [ "127.0.0.1" ];
-              login_attempts_threshold = 5;
-            };
           }
         ];
       };
       systemd.services.home-assistant = {
         wants = [ "caddy.service" ];
         after = [ "caddy.service" ];
+        preStart = ''
+          install -Dm600 ${httpStorage} ${config.services.home-assistant.configDir}/.storage/http
+        '';
       };
       preservation.preserveAt."/persist".directories = [
         {
