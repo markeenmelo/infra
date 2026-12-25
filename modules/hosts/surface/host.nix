@@ -2,6 +2,7 @@
 {
   fleet.hosts.surface = {
     tailnetAddress = "100.106.24.126";
+    tailnetAddress6 = "fd7a:115c:a1e0::5d2c:1880";
     alwaysOn = false;
     telemetry = {
       metrics = 9094;

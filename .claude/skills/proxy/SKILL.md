@@ -135,7 +135,7 @@ everything else; another record type for those names gets an empty answer (`loca
 dnsmasq would otherwise refuse it and a client would retry; LAN clients through the gateway's wildcard record to bastion's LAN address.
 It serves 443 on the LAN and the tailnet, and the tailnet policy keeps the edge off it. It also
 listens on the arr namespace's bridge. A client in `fleet.web.clients` ([caddy.nix](../../../modules/caddy.nix)), the arr
-namespace and the two guests, reaches only the apps its entry lists: the LAN proxy aborts every other
+namespace, the two guests and [surface](../hosts/surface.md#dashboard), reaches only the apps its entry lists: the LAN proxy aborts every other
 host from its addresses ([services: arr.md](../services/arr.md), [guests](../guests/SKILL.md)). This proxy and
 bastion's public listener share [caddy.nix](../../../modules/caddy.nix): the package, the Porkbun keys, the
 persisted certificates, and the DNS-01 snippet, whose checks ask public resolvers, since

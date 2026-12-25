@@ -1,6 +1,6 @@
 { config, ... }:
 let
-  inherit (config.fleet) domain;
+  inherit (config.fleet) domain hosts;
   port = 8123;
 in
 {
@@ -39,7 +39,9 @@ in
           (pkgs.callPackage ../pkgs/ecovacs-login.nix { })
           pkgs.home-assistant-custom-components.frigate
         ];
-        customLovelaceModules = [ pkgs.home-assistant-custom-lovelace-modules.atomic-calendar-revive ];
+        customLovelaceModules = lib.attrValues {
+          inherit (pkgs.home-assistant-custom-lovelace-modules) atomic-calendar-revive kiosk-mode;
+        };
         lovelaceConfig.views = [
           {
             title = "Family";
@@ -151,7 +153,16 @@ in
         }
       ];
       fleet = {
-        web.apps.home = { inherit port; };
+        web = {
+          apps.home = { inherit port; };
+          clients.surface = {
+            addresses = [
+              hosts.surface.tailnetAddress
+              hosts.surface.tailnetAddress6
+            ];
+            apps = [ "home" ];
+          };
+        };
       };
     };
 }

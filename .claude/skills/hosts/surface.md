@@ -2,7 +2,7 @@
 
 [modules/hosts/surface/](../../../modules/hosts/surface/) is a Microsoft Surface 3 (not the Pro: Atom
 x7-Z8700, 4 GB of memory, eMMC, Marvell Wi-Fi), kept on its charger in a shared room. It is to replace
-an Amazon Echo as a voice satellite for Home Assistant; voice, touch and a dashboard are not
+an Amazon Echo as a voice satellite for Home Assistant; it shows the family dashboard, and voice is not
 set up yet. It has one full-size USB port, so a keyboard and a stick do not fit at once without a hub.
 
 It does not import `server`, which brings networkd and refuses the Bluetooth driver.
@@ -16,6 +16,15 @@ goes off again, `journalctl -b -1 -e` holds the last lines before it. `alwaysOn`
 trial, so bastion raises no alert when it goes quiet; it turns true once the tablet has stayed up and is sending
 telemetry. `nix run .#shutdown -- surface` powers it off, and holding the power button
 forces it off.
+
+## Dashboard
+
+[dashboard.nix](../../../modules/hosts/surface/dashboard.nix) boots to Chromium full screen under cage, as the user `kiosk`,
+on Home Assistant's Family dashboard; its policy blocks every other site. Whoever stands at the tablet has what that session
+has, so it signs in as a Home Assistant user of its own that is not an administrator, once, with a USB keyboard and "Keep me
+logged in" ticked; the session lives in the preserved `/home/kiosk`. `?kiosk` in the address hides the sidebar and header on
+this tablet alone. The host file names bastion's tailnet address for `home.`, since the tablet has no tailnet DNS.
+Ctrl+Alt+F2 on a keyboard reaches a login prompt.
 
 ## Sound
 

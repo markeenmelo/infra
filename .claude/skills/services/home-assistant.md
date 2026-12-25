@@ -26,7 +26,8 @@ Network > HTTP server lasts until the next start.
 The Family dashboard is `lovelaceConfig`, so the UI cannot edit it; others made there stay in `.storage`. It names
 entities as the UI does, so renaming one there breaks its card here. A card Home Assistant lacks comes from
 `customLovelaceModules`, which moves the card list into Nix, so one added under Settings > Dashboards > Resources is
-ignored: `atomic-calendar-revive` shows today and tomorrow, which the built-in calendar card cannot.
+ignored: `atomic-calendar-revive` shows today and tomorrow, which the built-in calendar card cannot. `kiosk-mode` hides the
+sidebar and header where the address ends in `?kiosk`, as on [surface](../hosts/surface.md#dashboard), which `web.clients` keeps to this app.
 
 ## Sign-in
 
