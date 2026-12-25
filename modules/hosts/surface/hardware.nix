@@ -13,7 +13,7 @@
       };
       services.logind.settings.Login = {
         HandleLidSwitch = "ignore";
-        HandlePowerKey = "ignore";
+        HandlePowerKey = "lock";
       };
       systemd.targets.sleep.enable = false;
     };

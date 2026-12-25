@@ -10,7 +10,7 @@ It does not import `server`, which brings networkd and refuses the Bluetooth dri
 ## Power and display
 
 Booted from a stick, the tablet turned itself off partway through more than one boot, with and
-without the i915 driver, and the cause was never found. It has run since with the lid sensor and the power button ignored and sleep
+without the i915 driver, and the cause was never found. It has run since with the lid sensor ignored, the power button kept from switching it off and sleep
 off, so [hardware.nix](../../../modules/hosts/surface/hardware.nix) keeps all three; if it
 goes off again, `journalctl -b -1 -e` holds the last lines before it. `alwaysOn` is false while it is on
 trial, so bastion raises no alert when it goes quiet; it turns true once the tablet has stayed up and is sending
@@ -25,8 +25,10 @@ has, so it signs in as a Home Assistant user of its own that is not an administr
 logged in" ticked; the session lives in the preserved `/home/kiosk`. `?kiosk` in the address hides the sidebar and header on
 this tablet alone. The screen's own scale enlarges the page, since Chromium's scale flag shrinks its window
 to a quarter of the screen under cage. The host file names bastion's tailnet address for `home.`, since the tablet has no tailnet DNS.
-The screen turns off when nobody has touched it for a while, even with the camera playing, and a touch or the power button, which
-logind ignores, turns it on; that first touch presses nothing, as cage has no screen to place it on. Ctrl+Alt+F2 on a keyboard reaches a login prompt.
+The screen turns off when nobody has touched it for a while, even with the camera playing, and a touch turns it on; that
+first touch presses nothing, as cage has no screen to place it on. The power button turns it off or on: logind only sends its
+lock signal, which swayidle takes as idle, a second later so that the button's own release does not wake the screen, and not
+when that press has just woken it. The text login on the first terminal is off, since a deploy would start it over the dashboard; Ctrl+Alt+F2 on a keyboard reaches a login prompt.
 
 ## Sound
 

@@ -10,10 +10,19 @@ in
       user = "kiosk";
       directory = "/home/${user}";
       screen = "${lib.getExe pkgs.wlr-randr} --output DSI-1";
+      wake = pkgs.writeShellScript "wake" ''
+        touch "$XDG_RUNTIME_DIR/woke"
+        ${screen} --on --mode 1920x1280 --scale 1.5
+        sleep 2
+        rm -f "$XDG_RUNTIME_DIR/woke"
+      '';
+      powerButton = pkgs.writeShellScript "power-button" ''
+        sleep 1
+        [ -e "$XDG_RUNTIME_DIR/woke" ] || ${lib.getExe' pkgs.procps "pkill"} -USR1 -x -u ${user} swayidle
+      '';
       browser = pkgs.writeShellScript "dashboard" ''
         ${screen} --scale 1.5
-        ${lib.getExe pkgs.swayidle} -w timeout 300 "${screen} --off" \
-          resume "${screen} --on --mode 1920x1280 --scale 1.5" &
+        ${lib.getExe pkgs.swayidle} timeout 300 "${screen} --off" resume ${wake} lock ${powerButton} &
         exec ${lib.getExe pkgs.chromium} \
           --kiosk \
           --force-dark-mode \
@@ -56,6 +65,7 @@ in
           "-s"
         ];
       };
+      systemd.services."autovt@tty1".enable = false;
       systemd.services.cage-tty1 = {
         wants = [ "tailscaled.service" ];
         after = [ "tailscaled.service" ];
