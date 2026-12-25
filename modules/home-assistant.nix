@@ -60,22 +60,10 @@ in
                     show_state = false;
                     grid_options.columns = "full";
                   }
-                ];
-              }
-              {
-                type = "grid";
-                cards = [
                   {
-                    type = "clock";
-                    clock_size = "large";
-                  }
-                  {
-                    type = "custom:atomic-calendar-revive";
-                    entities = [ { entity = "calendar.family"; } ];
-                    maxDaysToShow = 2;
-                    showNoEventDays = true;
-                    showMultiDay = true;
-                    grid_options.columns = "full";
+                    type = "weather-forecast";
+                    entity = "weather.home";
+                    forecast_type = "daily";
                   }
                   {
                     type = "tile";
@@ -97,6 +85,28 @@ in
                     entity = "image.kitchen_empreguete_map";
                     show_name = false;
                     show_state = false;
+                    fit_mode = "contain";
+                    grid_options = {
+                      columns = 6;
+                      rows = 4;
+                    };
+                  }
+                ];
+              }
+              {
+                type = "grid";
+                cards = [
+                  {
+                    type = "clock";
+                    clock_size = "large";
+                  }
+                  {
+                    type = "custom:atomic-calendar-revive";
+                    entities = [ { entity = "calendar.family"; } ];
+                    maxDaysToShow = 2;
+                    showNoEventDays = true;
+                    showMultiDay = true;
+                    grid_options.columns = "full";
                   }
                 ];
               }
@@ -111,7 +121,6 @@ in
             "dhcp"
             "energy"
             "file"
-            "go2rtc"
             "history"
             "logbook"
             "media_source"

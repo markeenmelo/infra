@@ -9,8 +9,8 @@ default, so `default_config`, `met` and `esphome`, whose packages the onboarding
 custom component, set up in the UI after MQTT: broker `127.0.0.1:1883` without a login, then Frigate at `http://127.0.0.1:5000` ([frigate.md](frigate.md)). Its option "Enable the
 unauthenticated notification event proxy" is on by default and serves an event's snapshots and clips
 without a login to anyone who has its id, so turn it off. The module lists
-`default_config`'s parts instead of loading it, leaving out `cloud` and `homeassistant_alerts`,
-which polls alerts.home-assistant.io; a release that adds a part to `default_config` needs it added here.
+`default_config`'s parts instead of loading it, leaving out `cloud`, `homeassistant_alerts`,
+which polls alerts.home-assistant.io, and `go2rtc`, which needs a server of its own: the camera plays over HLS. A release that adds a part to `default_config` needs it added here.
 
 Ecovacs refuses the login Home Assistant ships, so [ecovacs-login.nix](../../../pkgs/ecovacs-login.nix) replaces
 that integration with a copy of itself carrying an unmerged upstream fix, which signs in as the current app does.
