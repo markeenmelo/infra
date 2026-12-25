@@ -20,7 +20,11 @@ in
         sleep 1
         [ -e "$XDG_RUNTIME_DIR/woke" ] || ${lib.getExe' pkgs.procps "pkill"} -USR1 -x -u ${user} swayidle
       '';
+      restart = pkgs.writeShellScriptBin "xdg-open" ''
+        [ "$1" != reboot:now ] || exec ${lib.getExe' pkgs.systemd "systemctl"} reboot
+      '';
       browser = pkgs.writeShellScript "dashboard" ''
+        export PATH=${restart}/bin:$PATH
         ${screen} --scale 1.5
         ${lib.getExe pkgs.swayidle} timeout 300 "${screen} --off" resume ${wake} lock ${powerButton} &
         exec ${lib.getExe pkgs.chromium} \
@@ -49,7 +53,16 @@ in
         enable = true;
         extraOpts = {
           URLBlocklist = [ "*" ];
-          URLAllowlist = [ "https://${home}" ];
+          URLAllowlist = [
+            "https://${home}"
+            "reboot:*"
+          ];
+          AutoLaunchProtocolsFromOrigins = [
+            {
+              protocol = "reboot";
+              allowed_origins = [ "https://${home}" ];
+            }
+          ];
           PasswordManagerEnabled = false;
           TranslateEnabled = false;
           MetricsReportingEnabled = false;
@@ -65,6 +78,13 @@ in
           "-s"
         ];
       };
+      security.polkit.extraConfig = ''
+        polkit.addRule(function(action, subject) {
+          var reboot = ["org.freedesktop.login1.reboot", "org.freedesktop.login1.reboot-multiple-sessions"];
+          if (reboot.indexOf(action.id) >= 0 && subject.user === "${user}")
+            return polkit.Result.YES;
+        });
+      '';
       systemd.services."autovt@tty1".enable = false;
       systemd.services.cage-tty1 = {
         wants = [ "tailscaled.service" ];

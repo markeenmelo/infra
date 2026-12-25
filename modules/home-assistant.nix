@@ -184,7 +184,32 @@ in
                     target.entity_id = "vacuum.kitchen_empreguete";
                     data.cleaning_area_id = [ area ];
                   };
-                }) rooms;
+                }) rooms
+                ++ [
+                  {
+                    type = "button";
+                    name = "Restart tablet";
+                    icon = "mdi:restart";
+                    grid_options.columns = 4;
+                    tap_action = {
+                      action = "url";
+                      url_path = "reboot:now";
+                      confirmation.text = "Restart the tablet?";
+                    };
+                  }
+                  {
+                    type = "tile";
+                    entity = "media_player.surface_media_player";
+                    name = "Volume";
+                    icon = "mdi:volume-high";
+                    hide_state = true;
+                    tap_action.action = "none";
+                    icon_tap_action.action = "none";
+                    grid_options.columns = "full";
+                    features_position = "inline";
+                    features = [ { type = "media-player-volume-slider"; } ];
+                  }
+                ];
               }
             ];
           }

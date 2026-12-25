@@ -9,6 +9,7 @@
       };
       boot = {
         initrd.availableKernelModules = [ "sdhci_acpi" ];
+        kernelParams = [ "module_blacklist=dw_dmac" ];
         # quirk 0x1130: digital microphone 1 on pin IN2N and 2 on IN2P, headset detection mode 3
         extraModprobeConfig = "options snd_soc_rt5645 quirk=0x1130";
         kernel.sysctl = {

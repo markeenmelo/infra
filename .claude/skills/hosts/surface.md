@@ -28,8 +28,15 @@ The screen turns off when nobody has touched it for a while, even with the camer
 first touch presses nothing, as cage has no screen to place it on. The power button turns it off or on: logind only sends its
 lock signal, which swayidle takes as idle, a second later so that the button's own release does not wake the screen, and not
 when that press has just woken it. Holding it for more than a second turns the screen off and on again. The text login on the first terminal is off, since a deploy would start it over the dashboard; Ctrl+Alt+F2 on a keyboard reaches a login prompt.
+The touchscreen's bus locks up at random when it transfers by DMA ("SPI transfer timed out"), and touch is then dead until a restart. So
+hardware.nix keeps the kernel from loading the DMA controller's driver, `dw_dmac`, and the bus works without it; a blacklist in modprobe's
+configuration would not do, since the bus driver asks for that module itself.
 Chromium decodes video on the graphics chip through `intel-vaapi-driver` in hardware.nix, the one driver that knows a chip this old: decoding
 Frigate's recordings in software fails, on any machine.
+
+The dashboard's restart button opens the address `reboot:now`, which the policy hands without a question to the `xdg-open` that
+dashboard.nix puts first on Chromium's PATH; it knows only that address and restarts the tablet itself, so the button works with the network
+down, and nothing outside the tablet can press it. On any other device the button does nothing.
 
 ## Sound
 
@@ -38,8 +45,8 @@ silence; measured on the tablet, they are on IN2N as digital microphone 1, which
 card has that microphone but selects it by the card's name and would give this tablet an analog one that picks up only noise, so
 [voice.nix](../../../modules/hosts/surface/voice.nix) adds the tablet to that list for PipeWire; `alsaucm` run by hand still reads the unpatched profile.
 
-Cage gives the volume keys no meaning, so triggerhappy reads them and moves PipeWire's volume as `kiosk`. The voice's own volume, set in Home
-Assistant, is applied on top.
+Cage gives the volume keys no meaning, so triggerhappy reads them and moves PipeWire's volume as `kiosk`. The voice program holds
+that same volume (`--enable-volume-hardware-sync`), so the keys and the dashboard's slider move together.
 
 ## Voice
 

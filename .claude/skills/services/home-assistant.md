@@ -28,7 +28,7 @@ entities as the UI does, so renaming one there breaks its card here. Its room bu
 vacuum's rooms are matched to in its entity's settings, Map vacuum segments to areas; a room not matched there is not cleaned. A card Home Assistant lacks comes from
 `customLovelaceModules`, which moves the card list into Nix, so one added under Settings > Dashboards > Resources is
 ignored: `atomic-calendar-revive` shows today and tomorrow, which the built-in calendar card cannot. `advanced-camera-card`
-plays the camera live and opens what Frigate recorded, from its gallery and timeline buttons, through the Frigate integration. The timers set by voice on the tablet show under the clock. `kiosk-mode` hides the
+plays the camera live and opens what Frigate recorded, from its gallery and timeline buttons, through the Frigate integration. The timers set by voice on the tablet show under the clock. The volume slider and the restart button act on the [tablet](../hosts/surface.md#dashboard). `kiosk-mode` hides the
 sidebar and header where the address ends in `?kiosk`, as on [surface](../hosts/surface.md#dashboard), which `web.clients` keeps to this app.
 
 ## Voice

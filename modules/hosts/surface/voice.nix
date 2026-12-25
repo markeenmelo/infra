@@ -93,6 +93,8 @@ in
               "--enable-encryption"
               "--enable-zeroconf"
               "0"
+              "--enable-volume-hardware-sync"
+              "1"
               "--enable-sendspin-bridge"
               "0"
               "--disable-peripheral-api"
