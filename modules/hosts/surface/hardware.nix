@@ -5,6 +5,7 @@
       hardware = {
         cpu.intel.updateMicrocode = true;
         firmware = [ pkgs.linux-firmware ];
+        graphics.extraPackages = [ pkgs.intel-vaapi-driver ];
       };
       boot = {
         initrd.availableKernelModules = [ "sdhci_acpi" ];

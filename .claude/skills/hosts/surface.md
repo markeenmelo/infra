@@ -28,6 +28,8 @@ The screen turns off when nobody has touched it for a while, even with the camer
 first touch presses nothing, as cage has no screen to place it on. The power button turns it off or on: logind only sends its
 lock signal, which swayidle takes as idle, a second later so that the button's own release does not wake the screen, and not
 when that press has just woken it. Holding it for more than a second turns the screen off and on again. The text login on the first terminal is off, since a deploy would start it over the dashboard; Ctrl+Alt+F2 on a keyboard reaches a login prompt.
+Chromium decodes video on the graphics chip through `intel-vaapi-driver` in hardware.nix, the one driver that knows a chip this old: decoding
+Frigate's recordings in software fails, on any machine.
 
 ## Sound
 
