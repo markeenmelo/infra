@@ -85,11 +85,17 @@ in
           pkgs.home-assistant-custom-components.frigate
         ];
         customLovelaceModules = lib.attrValues {
-          inherit (pkgs.home-assistant-custom-lovelace-modules)
-            advanced-camera-card
-            atomic-calendar-revive
-            kiosk-mode
-            ;
+          inherit (pkgs.home-assistant-custom-lovelace-modules) atomic-calendar-revive kiosk-mode;
+          # shortcut: the card strips only the container's /media/frigate from thumbnail paths, so every preview fails, and browsers keep a card for a month per address, hence the entrypoint; drop once nixpkgs or the card handles NixOS's /var/lib/frigate
+          advanced-camera-card =
+            pkgs.home-assistant-custom-lovelace-modules.advanced-camera-card.overrideAttrs
+              (old: {
+                postPatch = old.postPatch + ''
+                  substituteInPlace src/camera-manager/frigate/util.ts \
+                    --replace-fail '\/media\/frigate\/' '\/var\/lib\/frigate\/'
+                '';
+                passthru.entrypoint = "advanced-camera-card.js?nixos";
+              });
         };
         lovelaceConfig.views = [
           {
