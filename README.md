@@ -13,6 +13,7 @@ to be read; nothing here is meant to be reused as is.
 | `thinkpad` | x86_64-linux | Operator laptop | bastion |
 | `beast` | x86_64-linux | Operator gaming desktop | bastion |
 | `inspiron` | x86_64-linux | Ian's laptop on the Kids VLAN: Umbriel and Noctalia, floating windows and a dock, with Minecraft and Steam | bastion, through the deploying admin host |
+| `surface` | x86_64-linux | Surface 3 tablet on the IoT VLAN, to become a voice satellite for Home Assistant | bastion, through the deploying admin host |
 
 ## Quick start
 

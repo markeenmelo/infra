@@ -87,6 +87,7 @@ locals {
     "Alen Air Purifier"  = { mac = "fc:3c:d7:dd:cc:8f", ip = "192.168.4.15" }
     "Blink Camera 1"     = { mac = "7c:63:05:c3:62:62", ip = "192.168.4.16", cloud = true }
     "Blink Camera 2"     = { mac = "90:23:5b:fc:40:29", ip = "192.168.4.17", cloud = true }
+    "Surface"            = { mac = "98:5f:d3:55:b0:7a", ip = "192.168.4.18", cloud = true, shared = true }
     "Printer"            = { mac = "e0:bb:9e:39:04:5b", ip = "192.168.4.20", shared = true }
     "ThinkPad"           = { mac = "84:7b:57:95:b1:ae", ip = "192.168.10.2", admin = true }
     "Dock"               = { mac = "8c:ae:4c:af:7c:1e", ip = "192.168.10.3", admin = true }

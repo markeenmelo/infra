@@ -8,7 +8,7 @@ operator's login key ([_operator-key.nix](../../../modules/_operator-key.nix)): 
 Bitwarden SSH agent, which asks before each use. The other path to root is `marcos`, who logs in
 on bastion and the workstations with the login key (`operator-login` in [access.nix](../../../modules/access.nix)) and runs sudo with
 the password, so root there needs either the deploy key with its Bitwarden prompt or the login key plus the
-password. Inspiron takes a password of its own ([secrets](secrets.md)), and edge has no `marcos` at all ([hosts: edge](../hosts/edge.md)), so the public host holds no password hash and its only way to root is the deploy key.
+password. Inspiron and surface each take a password of their own ([secrets](secrets.md)), and edge has no `marcos` at all ([hosts: edge](../hosts/edge.md)), so the public host holds no password hash and its only way to root is the deploy key.
 [server.nix](../../../modules/server.nix) sets `security.sudo-rs.execWheelOnly`, so no service account can run
 sudo on a server; `deploy` is in `wheel` there only to run the wrapper, and since `wheel`'s own rule asks for a
 password `deploy` does not have, it still runs only the commands listed below. IPv6 stays on host-wide, also for the
@@ -29,9 +29,9 @@ nixpkgs' package, taken from the binary cache ([deploy.nix](../../../modules/dep
 neither builds locally nor sends builds out. Bastion and the edge build themselves. ThinkPad and beast import
 `remote-builds` from [builder.nix](../../../modules/builder.nix), whose only build machine is bastion, so a deploy of
 either has its own daemon send the build to bastion and fetch the result; `max-jobs = 0` prevents a local
-build when bastion is unreachable. Inspiron has `max-jobs = 0` and no builder key: `deploy` builds it on the
+build when bastion is unreachable. Inspiron and surface have `max-jobs = 0` and no builder key: `deploy` builds them on the
 deploying admin machine, which sends the build to bastion, receives the closure and pushes it with
-`--substitute-on-destination`, so inspiron fetches what it can from bastion's niks3 cache.
+`--substitute-on-destination`, so they fetch what they can from bastion's niks3 cache.
 Bastion's `builder` trusts the admin clients' build keys (`builderKeys`) alone: the edge builds itself, and the
 tailnet policy keeps it off the cache ([opentofu skill](../opentofu/SKILL.md)), so a compromised edge
 cannot reach bastion's store. A build key is a trusted user on bastion, and whatever it builds is signed

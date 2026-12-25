@@ -32,9 +32,9 @@ their consumers (`grep -rn sopsFile modules` finds the shared files' readers).
 - `hosts/HOST.yaml`: what only that host reads, its `tailscale-auth-key` ([tailnet.md](tailnet.md))
   first; on bastion also every app's and guest's credentials.
 - `shared/login.yaml`: `marcos`'s password hash for bastion and the workstations. Inspiron
-  keeps its own hash, of a password of its own, in its host file
-  ([inspiron](../../../modules/hosts/inspiron/login.nix)),
-  so it does not hold the hash that opens sudo elsewhere; edge has no login and holds none.
+  and surface each keep a hash of a password of their own in their host file
+  ([inspiron](../../../modules/hosts/inspiron/login.nix), [surface](../../../modules/hosts/surface/login.nix)),
+  so neither holds the hash that opens sudo elsewhere; edge has no login and holds none.
 - `shared/agents.yaml`: the hosted model credentials of the agents guest, and its scope-less
   GitHub token, which reads public repositories alone
   ([guests: agents](../guests/agents.md#credentials)); its Claude token goes to JobOps and MinusPod on bastion, the hermes guest and the reviewer's

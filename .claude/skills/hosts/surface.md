@@ -1,0 +1,35 @@
+# Surface
+
+[modules/hosts/surface/](../../../modules/hosts/surface/) is a Microsoft Surface 3 (not the Pro: Atom
+x7-Z8700, 4 GB of memory, eMMC, Marvell Wi-Fi), kept on its charger in a shared room. It is to replace
+an Amazon Echo as a voice satellite for Home Assistant; voice, touch and a dashboard are not
+set up yet. It has one full-size USB port, so a keyboard and a stick do not fit at once without a hub.
+
+It does not import `server`, which brings networkd and refuses the Bluetooth driver.
+
+## Power and display
+
+Booted from a stick, the tablet turned itself off partway through more than one boot, with and
+without the i915 driver, and the cause was never found. It has run since with the lid sensor and the power button ignored and sleep
+off, so [hardware.nix](../../../modules/hosts/surface/hardware.nix) keeps all three; if it
+goes off again, `journalctl -b -1 -e` holds the last lines before it. `alwaysOn` is false while it is on
+trial, so bastion raises no alert when it goes quiet; it turns true once the tablet has stayed up and is sending
+telemetry. `nix run .#shutdown -- surface` powers it off, and holding the power button
+forces it off.
+
+`nomodeset` was on in every boot that worked, so it stays until a boot without it is tested: the
+`shortcut:` in hardware.nix.
+
+## Unlock and Secure Boot
+
+The TPM2 token takes no PIN, since nobody types one at a wall
+([enrollment](SKILL.md#secure-boot-and-tpm-enrollment)). The passphrase, asked for until the token is
+sealed and after a firmware change, needs a USB keyboard. Holding volume up while pressing power opens the
+firmware's setup, where Delete All Secure Boot Keys under Secure Boot Control is setup mode.
+
+## Network
+
+It joins MN-IoT with its permanent MAC, which the UniFi project fixes to 192.168.4.18 as the client
+`Surface`, with the passphrase from `iot-wifi-psk`. That network has no WPA3, so the profile asks for
+`wpa-psk`. Its tag is `tag:satellite` ([opentofu skill](../opentofu/SKILL.md)), and it does not take the
+tailnet's DNS (`--accept-dns=false`), since the tag cannot reach bastion's resolver.

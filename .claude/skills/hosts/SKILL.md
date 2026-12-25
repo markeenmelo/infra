@@ -1,6 +1,6 @@
 ---
 name: hosts
-description: "Each host's hardware, disks, boot and recovery: bastion (UGREEN NAS, LUKS with TPM2, Limine Secure Boot, the hand-made ZFS pools and declared mounts, snapshots, subnet routes, UPS, firmware), edge (Oracle Cloud Ampere instance, LUKS without TPM unlocked over SSH in the initrd, the unlock, wake and install apps), thinkpad (LUKS with TPM2 and PIN, Secure Boot, remote builds, reinstall), beast (gaming desktop, LUKS with TPM2, Secure Boot, the games drive outside disko) and inspiron (Ian's Umbriel and Noctalia laptop, LUKS with TPM2, Secure Boot). Use before touching modules/hosts/, modules/{storage,kernel,unlock,wake,fwupd,fan2go,secure-boot,kid-desktop}.nix, any ZFS pool or dataset, Secure Boot or TPM enrollment, firmware, or rebooting, unlocking or reinstalling a host."
+description: "Each host's hardware, disks, boot and recovery: bastion (UGREEN NAS, LUKS with TPM2, Limine Secure Boot, the hand-made ZFS pools and declared mounts, snapshots, subnet routes, UPS, firmware), edge (Oracle Cloud Ampere instance, LUKS without TPM unlocked over SSH in the initrd, the unlock, wake and install apps), thinkpad (LUKS with TPM2 and PIN, Secure Boot, remote builds, reinstall), beast (gaming desktop, LUKS with TPM2, Secure Boot, the games drive outside disko), inspiron (Ian's Umbriel and Noctalia laptop, LUKS with TPM2, Secure Boot) and surface (Surface 3 tablet, LUKS with TPM2, Secure Boot). Use before touching modules/hosts/, modules/{storage,kernel,unlock,wake,fwupd,fan2go,secure-boot,kid-desktop}.nix, any ZFS pool or dataset, Secure Boot or TPM enrollment, firmware, or rebooting, unlocking or reinstalling a host."
 ---
 
 # Hosts
@@ -15,6 +15,7 @@ The host table and where each builds are in [README.md](../../../README.md#hosts
 | [thinkpad.md](thinkpad.md) | Operator laptop: disk, unlock, boot | `modules/hosts/thinkpad/` |
 | [beast.md](beast.md) | Gaming desktop: disks, the games drive, unlock, install | `modules/hosts/beast/` |
 | [inspiron.md](inspiron.md) | Ian's Minecraft laptop: disk, floating Umbriel session, Kids network | `modules/hosts/inspiron/`, `kid-desktop.nix` |
+| [surface.md](surface.md) | Surface 3 tablet: power and display, unlock, IoT network | `modules/hosts/surface/` |
 
 Every host runs `storage` ([storage.nix](../../../modules/storage.nix)), which `base` imports: a btrfs
 root on LUKS, rolled back at every boot, with state preserved under `/persist`. Activation runs no
@@ -30,7 +31,7 @@ the unit writes back the PWM and the automatic mode it recorded before start, wh
 host's file says which fans it drives and why their floors sit where they do.
 
 [fwupd.nix](../../../modules/fwupd.nix) runs fwupd on bastion, thinkpad, beast and inspiron, not edge, whose firmware is
-Oracle's. Bastion, thinkpad, beast and inspiron boot Limine with their own Secure Boot keys (the `secure-boot` module, [secure-boot.nix](../../../modules/secure-boot.nix): signing on, sbctl, `/var/lib/sbctl` carried and preserved), so nixpkgs' Limine module signs fwupd's EFI
+Oracle's, nor surface, whose firmware only Windows Update carries. Bastion, thinkpad, beast, inspiron and surface boot Limine with their own Secure Boot keys (the `secure-boot` module, [secure-boot.nix](../../../modules/secure-boot.nix): signing on, sbctl, `/var/lib/sbctl` carried and preserved), so nixpkgs' Limine module signs fwupd's EFI
 app with the sbctl keys (`fwupd-efi.service`) and has capsule updates boot it without shim, which
 none of them has. A capsule update reflashes the firmware, after which the TPM may not unseal and LUKS asks for the passphrase; re-seal as below.
 Of the boot path, only Limine's EFI binary is signed (fwupd's app, above, is signed too): the hash of its config is enrolled into it, and the config pins
@@ -40,14 +41,23 @@ that already exist), `chattr -i` the files it names first.
 
 ## Secure Boot and TPM enrollment
 
-LUKS on these four opens with a TPM2 token sealed to PCR 7, the passphrase kept as fallback. With
+LUKS on these five opens with a TPM2 token sealed to PCR 7, the passphrase kept as fallback. With
 Secure Boot off PCR 7 is the same for any loader, so the token is sealed only once it is on. The
 keys are enrolled beside Microsoft's CA, which firmware drivers and option ROMs need; PCR 7 then
 also matches under a Microsoft-signed loader that does not measure what it boots, so a stolen box
 can unseal the key unless the token also takes a PIN (`--tpm2-with-pin=yes`). Each host's file
 says which it chose.
 
-The keys live in `/persist/var/lib/sbctl`, which `install` carries. The first deploy that turns
+The keys live in `/persist/var/lib/sbctl`, which `install` carries. A new host that starts with
+signing on gets them in its identity directory before the install:
+
+```sh
+keys=~/.config/sops/enroll/HOST/persist/var/lib/sbctl
+(umask 077 && mkdir "$keys")
+nix run nixpkgs#sbctl -- --disable-landlock create-keys --export "$keys/keys" --database-path "$keys/GUID"
+```
+
+On a host already installed without it, the first deploy that turns
 signing on installs Limine before Preservation mounts `/var/lib/sbctl`, and the installer reads the
 keys only there and ignores a failed `sbctl sign`, so the keys are bound in by hand first and the
 signature is checked before the firmware enforces it:
