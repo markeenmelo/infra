@@ -12,6 +12,11 @@ without a login to anyone who has its id, so turn it off. The module lists
 `default_config`'s parts instead of loading it, leaving out `cloud` and `homeassistant_alerts`,
 which polls alerts.home-assistant.io; a release that adds a part to `default_config` needs it added here.
 
+Ecovacs refuses the login Home Assistant ships, so [ecovacs-login.nix](../../../pkgs/ecovacs-login.nix) replaces
+that integration with a copy of itself carrying an unmerged upstream fix, which signs in as the current app does.
+An update that touches the patched files, or brings the fix, fails the build: drop the package if the release can
+log in, else move the patch.
+
 Home Assistant ignores an `http` block in `configuration.yaml` once it has imported it, and drops the
 import unless someone confirms it in the UI within five minutes. So the unit writes the HTTP settings
 to `.storage/http` before every start, in the store's version 1 format: Home Assistant upgrades that

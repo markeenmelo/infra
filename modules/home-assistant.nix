@@ -35,7 +35,10 @@ in
           "mqtt"
           "remote_calendar"
         ];
-        customComponents = [ pkgs.home-assistant-custom-components.frigate ];
+        customComponents = [
+          (pkgs.callPackage ../pkgs/ecovacs-login.nix { })
+          pkgs.home-assistant-custom-components.frigate
+        ];
         config = lib.mergeAttrsList [
           (lib.genAttrs [
             "assist_pipeline"
