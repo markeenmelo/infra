@@ -197,9 +197,9 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "66406086c0b4058286899cf0c555163b854b5023",
-    "narHash": "sha256-AxkK27u4Djf3nEmTm+C91Am0fown+3Cg0T3R9+R1LJw=",
-    "lastModified": 1798150204,
+    "rev": "4995029f53e5034b8df9698351072c63625011e5",
+    "narHash": "sha256-7VZKR9sR48IXhSH2wmG8HcuhcftmMxtZri2XOTtPlMI=",
+    "lastModified": 1798167355,
     "public": true
   },
   "hermes-baikal": {
@@ -262,9 +262,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "a801b8e6d7c0dfaa6de3c24a15f28f666bb98f69",
-    "narHash": "sha256-aMycs17/2W8GTkR8q7hWBm6P1OlanuY70cT1k5w3200=",
-    "lastModified": 1798149369,
+    "rev": "e160667e5cdde7c735a8b901c4c90cd13f869b4a",
+    "narHash": "sha256-pAVkpxn3ZdKt3KFSZd7MgCzDd4TxB07Z89dndggVj3o=",
+    "lastModified": 1798158634,
     "public": true
   },
   "luciole": {
@@ -495,16 +495,16 @@
     "type": "github",
     "owner": "CodeWithCJ",
     "repo": "SparkyFitness",
-    "rev": "6aa67c3a352cf011717abded5b70d1d13b645af6",
-    "narHash": "sha256-VyJabD4X5wckLcbBpkSDURt6tgqRznEu3jAhOdNnUOg=",
-    "lastModified": 1796065330,
+    "rev": "cb7c3f260b0c2f32f4e0832e7e073a4c358fe625",
+    "narHash": "sha256-lLdQofjC4amuFzrcY2fTFVlQMOqicpzeKZJ4BsgxZCo=",
+    "lastModified": 1798165973,
     "archive": {
-      "hash": "sha256-uzsk1Aumy1J6v3R4P/1s/R4s4fm/JRKtXYiAcX/YhPI=",
-      "outHash": "sha256-XSRqORbQFaqgu8sefKV1BMcNwSNEn9rXGrXHDDtd4zo="
+      "hash": "sha256-uZyHgie6qRT80prt1Aa50Jn4W8t037giO1cIU/0KYXo=",
+      "outHash": "sha256-+gtEbu0SNk3Zx+Pq9lHkruUmK0eJc1fHrRPrztC87+I="
     },
     "public": true,
-    "tag": "v1.13.2",
-    "version": "1.13.2"
+    "tag": "v1.14.1",
+    "version": "1.14.1"
   },
   "spicetify-nix": {
     "type": "github",
