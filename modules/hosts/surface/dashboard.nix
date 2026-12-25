@@ -9,10 +9,14 @@ in
     let
       user = "kiosk";
       directory = "/home/${user}";
+      screen = "${lib.getExe pkgs.wlr-randr} --output DSI-1";
       browser = pkgs.writeShellScript "dashboard" ''
-        ${lib.getExe pkgs.wlr-randr} --output DSI-1 --scale 1.5
+        ${screen} --scale 1.5
+        ${lib.getExe pkgs.swayidle} -w timeout 300 "${screen} --off" \
+          resume "${screen} --on --mode 1920x1280 --scale 1.5" &
         exec ${lib.getExe pkgs.chromium} \
           --kiosk \
+          --force-dark-mode \
           --no-first-run \
           --hide-crash-restore-bubble \
           --ozone-platform=wayland \
@@ -56,6 +60,7 @@ in
         wants = [ "tailscaled.service" ];
         after = [ "tailscaled.service" ];
         serviceConfig = {
+          ExecStartPre = "-+${lib.getExe pkgs.brightnessctl} --device=intel_backlight set 40%";
           Restart = "always";
           RestartSec = 5;
         };

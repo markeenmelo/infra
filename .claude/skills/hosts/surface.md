@@ -25,7 +25,8 @@ has, so it signs in as a Home Assistant user of its own that is not an administr
 logged in" ticked; the session lives in the preserved `/home/kiosk`. `?kiosk` in the address hides the sidebar and header on
 this tablet alone. The screen's own scale enlarges the page, since Chromium's scale flag shrinks its window
 to a quarter of the screen under cage. The host file names bastion's tailnet address for `home.`, since the tablet has no tailnet DNS.
-Ctrl+Alt+F2 on a keyboard reaches a login prompt.
+The screen turns off when nobody has touched it for a while, even with the camera playing, and a touch or the power button, which
+logind ignores, turns it on; that first touch presses nothing, as cage has no screen to place it on. Ctrl+Alt+F2 on a keyboard reaches a login prompt.
 
 ## Sound
 

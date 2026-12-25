@@ -23,6 +23,28 @@ in
           login_attempts_threshold = 5;
         };
       };
+      rooms = {
+        bedroom = {
+          name = "Bedroom";
+          icon = "mdi:bed";
+        };
+        corridor = {
+          name = "Corridor";
+          icon = "mdi:door-open";
+        };
+        kids_room = {
+          name = "Kids room";
+          icon = "mdi:teddy-bear";
+        };
+        living_room = {
+          name = "Living room";
+          icon = "mdi:sofa";
+        };
+        study = {
+          name = "Study";
+          icon = "mdi:desk";
+        };
+      };
     in
     {
       services.home-assistant = {
@@ -66,9 +88,28 @@ in
                     forecast_type = "daily";
                   }
                   {
+                    type = "custom:atomic-calendar-revive";
+                    entities = [ { entity = "calendar.family"; } ];
+                    maxDaysToShow = 2;
+                    showNoEventDays = true;
+                    showMultiDay = true;
+                    grid_options.columns = 12;
+                  }
+                ];
+              }
+              {
+                type = "grid";
+                cards = [
+                  {
+                    type = "clock";
+                    clock_size = "large";
+                    grid_options.columns = "full";
+                  }
+                  {
                     type = "tile";
                     entity = "vacuum.kitchen_empreguete";
                     name = "Empreguete";
+                    grid_options.columns = "full";
                     features = [
                       {
                         type = "vacuum-commands";
@@ -80,6 +121,19 @@ in
                       }
                     ];
                   }
+                ]
+                ++ lib.mapAttrsToList (area: room: {
+                  type = "button";
+                  inherit (room) name icon;
+                  grid_options.columns = 4;
+                  tap_action = {
+                    action = "perform-action";
+                    perform_action = "vacuum.clean_area";
+                    target.entity_id = "vacuum.kitchen_empreguete";
+                    data.cleaning_area_id = [ area ];
+                  };
+                }) rooms
+                ++ [
                   {
                     type = "picture-entity";
                     entity = "image.kitchen_empreguete_map";
@@ -87,26 +141,9 @@ in
                     show_state = false;
                     fit_mode = "contain";
                     grid_options = {
-                      columns = 6;
+                      columns = "full";
                       rows = 4;
                     };
-                  }
-                ];
-              }
-              {
-                type = "grid";
-                cards = [
-                  {
-                    type = "clock";
-                    clock_size = "large";
-                  }
-                  {
-                    type = "custom:atomic-calendar-revive";
-                    entities = [ { entity = "calendar.family"; } ];
-                    maxDaysToShow = 2;
-                    showNoEventDays = true;
-                    showMultiDay = true;
-                    grid_options.columns = "full";
                   }
                 ];
               }
