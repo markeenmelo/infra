@@ -85,7 +85,11 @@ in
           pkgs.home-assistant-custom-components.frigate
         ];
         customLovelaceModules = lib.attrValues {
-          inherit (pkgs.home-assistant-custom-lovelace-modules) atomic-calendar-revive kiosk-mode;
+          inherit (pkgs.home-assistant-custom-lovelace-modules)
+            advanced-camera-card
+            atomic-calendar-revive
+            kiosk-mode
+            ;
         };
         lovelaceConfig.views = [
           {
@@ -98,11 +102,25 @@ in
                 column_span = 2;
                 cards = [
                   {
-                    type = "picture-entity";
-                    entity = "camera.front_yard_tapo";
-                    camera_view = "live";
-                    show_name = false;
-                    show_state = false;
+                    type = "custom:advanced-camera-card";
+                    cameras = [
+                      {
+                        camera_entity = "camera.front_yard_tapo";
+                        live_provider = "ha";
+                        media.reviewed = "all";
+                      }
+                    ];
+                    profiles = [ "low-performance" ];
+                    media_gallery.controls.thumbnails.style = "overlay";
+                    media_viewer.auto_play = [
+                      "selected"
+                      "visible"
+                    ];
+                    menu = {
+                      style = "overlay";
+                      buttons.timeline.enabled = true;
+                    };
+                    view.default_reset.after_interaction = true;
                     grid_options.columns = "full";
                   }
                   {
@@ -126,6 +144,11 @@ in
                   {
                     type = "clock";
                     clock_size = "large";
+                    grid_options.columns = "full";
+                  }
+                  {
+                    type = "timer-list";
+                    entity = "timer_list.surface_timers";
                     grid_options.columns = "full";
                   }
                   {
@@ -155,20 +178,7 @@ in
                     target.entity_id = "vacuum.kitchen_empreguete";
                     data.cleaning_area_id = [ area ];
                   };
-                }) rooms
-                ++ [
-                  {
-                    type = "picture-entity";
-                    entity = "image.kitchen_empreguete_map";
-                    show_name = false;
-                    show_state = false;
-                    fit_mode = "contain";
-                    grid_options = {
-                      columns = "full";
-                      rows = 4;
-                    };
-                  }
-                ];
+                }) rooms;
               }
             ];
           }
@@ -227,7 +237,6 @@ in
           extraArgs = [
             "--data-dir"
             "${voiceFiles}"
-            "--local-files-only"
           ];
         };
       };

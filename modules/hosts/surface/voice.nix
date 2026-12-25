@@ -30,6 +30,10 @@ in
         '';
       });
       environment.ALSA_CONFIG_UCM2 = "${profiles}/share/alsa/ucm2";
+      volume = pkgs.writeShellScript "volume" ''
+        XDG_RUNTIME_DIR=/run/user/$(${lib.getExe' pkgs.coreutils "id"} -u) \
+          exec ${lib.getExe' pkgs.wireplumber "wpctl"} set-volume -l 1 @DEFAULT_AUDIO_SINK@ "$1"
+      '';
     in
     {
       security.rtkit.enable = true;
@@ -38,6 +42,16 @@ in
         alsa.enable = true;
         pulse.enable = true;
         wireplumber.extraConfig.volume."wireplumber.settings"."device.routes.default-sink-volume" = 1.0;
+      };
+      services.triggerhappy = {
+        enable = true;
+        user = "kiosk";
+        extraConfig = ''
+          KEY_VOLUMEUP 1 ${volume} 5%+
+          KEY_VOLUMEUP 2 ${volume} 5%+
+          KEY_VOLUMEDOWN 1 ${volume} 5%-
+          KEY_VOLUMEDOWN 2 ${volume} 5%-
+        '';
       };
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
         port

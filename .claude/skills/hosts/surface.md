@@ -36,6 +36,9 @@ silence; measured on the tablet, they are on IN2N as digital microphone 1, which
 card has that microphone but selects it by the card's name and would give this tablet an analog one that picks up only noise, so
 [voice.nix](../../../modules/hosts/surface/voice.nix) adds the tablet to that list for PipeWire; `alsaucm` run by hand still reads the unpatched profile.
 
+Cage gives the volume keys no meaning, so triggerhappy reads them and moves PipeWire's volume as `kiosk`. The voice's own volume, set in Home
+Assistant, is applied on top.
+
 ## Voice
 
 voice.nix runs [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) as a user service of `kiosk`, so
