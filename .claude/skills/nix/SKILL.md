@@ -181,6 +181,8 @@ that runs that guest's agents and the workstations' Paseo app, and the Paseo plu
 every credential it holds ([guests: agents](../guests/agents.md)), and `dorian` and `easynews-indexer`, which
 follow a branch and run on bastion with the Discord token and the Usenet credentials, each unit
 sandboxed by [_sandboxed-service.nix](../../../modules/_sandboxed-service.nix);
+`linux-voice-assistant`, `pymicro-features` and `pymicro-wakeword`, whose release carries a prebuilt library no diff shows, which run on surface as `kiosk`
+with the microphone and the dashboard's Home Assistant session;
 a provider move needs a `tofu plan` with no changes. Updates take the newest release
 at once, with no release-age cool-down: that read is the only gate.
 

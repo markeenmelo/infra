@@ -2,8 +2,7 @@
 
 [modules/hosts/surface/](../../../modules/hosts/surface/) is a Microsoft Surface 3 (not the Pro: Atom
 x7-Z8700, 4 GB of memory, eMMC, Marvell Wi-Fi), kept on its charger in a shared room. It is to replace
-an Amazon Echo as a voice satellite for Home Assistant; it shows the family dashboard, and voice is not
-set up yet. It has one full-size USB port, so a keyboard and a stick do not fit at once without a hub.
+an Amazon Echo as a voice satellite for Home Assistant, and shows the family dashboard. It has one full-size USB port, so a keyboard and a stick do not fit at once without a hub.
 
 It does not import `server`, which brings networkd and refuses the Bluetooth driver.
 
@@ -34,8 +33,24 @@ when that press has just woken it. Holding it for more than a second turns the s
 
 The kernel's entry for this tablet puts the built-in microphones on the codec's IN2P pin, where they record
 silence; measured on the tablet, they are on IN2N as digital microphone 1, which the `quirk` option in hardware.nix sets. ALSA's profile for the
-card still selects an analog microphone, which picks up only noise, so a recorder has to set `Int Mic Switch` on, both
-`Sto1 ADC MIX` ADC2 switches on and the ADC1 ones off, `Stereo1 ADC2 Mux` to DMIC and `Stereo1 DMIC Mux` to DMIC1.
+card has that microphone but selects it by the card's name and would give this tablet an analog one that picks up only noise, so
+[voice.nix](../../../modules/hosts/surface/voice.nix) adds the tablet to that list for PipeWire; `alsaucm` run by hand still reads the unpatched profile.
+
+## Voice
+
+voice.nix runs [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) as a user service of `kiosk`, so
+sound belongs to the dashboard's session. It hears "Hey Jarvis" on the tablet and only then sends sound to Home Assistant, which
+does the rest ([Voice](../services/home-assistant.md#voice)). It starts before the microphone exists and exits until it does; systemd
+retries. `--wake-model` counts only on the first start: the wake word, volume and sensitivity are then set on its device in Home
+Assistant and kept in the preserved `~kiosk/.local/state/voice`.
+
+Home Assistant connects to the tablet, not the other way round, and only bastion may (`fleet.voicePort`). The connection wants the key the
+program makes on its first start. Add it once in Home Assistant with the ESPHome integration, the tablet's tailnet address and that port;
+it asks for the key, which this prints:
+
+```sh
+ssh surface sudo cat /home/kiosk/.local/state/voice/encryption.key
+```
 
 ## Unlock and Secure Boot
 

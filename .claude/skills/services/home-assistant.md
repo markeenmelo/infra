@@ -35,7 +35,8 @@ sidebar and header where the address ends in `?kiosk`, as on [surface](../hosts/
 Speech is handled on bastion, in English, and nothing said leaves it: Parakeet turns it into text and Piper answers
 aloud, both behind Wyoming servers that download nothing, their model and voice fixed in the module.
 In the UI, add the Wyoming Protocol integration twice, at `127.0.0.1` ports 10300 (speech to text) and 10200
-(text to speech), then pick both in the assistant under Settings > Voice assistants.
+(text to speech), then pick both in the assistant under Settings > Voice assistants. `internal_url` is the public name too: a speaker is told to
+fetch the spoken answer from it, and without it Home Assistant names port 8123 on the LAN, which is closed. The tablet that listens is [surface](../hosts/surface.md#voice).
 
 ## Sign-in
 

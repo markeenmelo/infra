@@ -195,7 +195,10 @@ in
             "zeroconf"
           ] (_: { }))
           {
-            homeassistant.external_url = "https://home.${domain}";
+            homeassistant = {
+              external_url = "https://home.${domain}";
+              internal_url = "https://home.${domain}";
+            };
             lovelace.dashboards.nixos-lovelace = {
               mode = "yaml";
               filename = "ui-lovelace.yaml";

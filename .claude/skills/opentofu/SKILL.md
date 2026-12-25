@@ -61,7 +61,8 @@ all of these; `acls_externally_managed_on` says so.
 - `tag:kid` is inspiron, Ian's laptop on the Kids VLAN; its grants and their tests in `main.tf`
   hold what it reaches.
 - `tag:satellite` is surface, a tablet in a shared room on the IoT VLAN; it reaches what `tag:kid` does and
-  bastion's 443, where the LAN proxy serves it only Home Assistant (`fleet.web.clients`).
+  bastion's 443, where the LAN proxy serves it only Home Assistant (`fleet.web.clients`). Bastion alone reaches its voice
+  assistant (`fleet.ports.voice`).
 - Auth keys recreate on apply once invalid; [operating: tailnet](../operating/tailnet.md) moves one
   into `secrets/hosts/HOST.yaml`.
 - A host enrolled by key carries the key's tag; retagging it is a re-enrollment.

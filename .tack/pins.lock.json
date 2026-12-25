@@ -20,6 +20,7 @@
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
+    "linux-voice-assistant": "github:OHF-Voice/linux-voice-assistant",
     "llm-agents": "github:numtide/llm-agents.nix",
     "luciole": "github:noctalia-dev/luciole",
     "microvm": "github:microvm-nix/microvm.nix",
@@ -36,6 +37,8 @@
     "paseo-kit": "github:a31521424/paseo-kit",
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
+    "pymicro-features": "github:rhasspy/pymicro-features",
+    "pymicro-wakeword": "github:OHF-Voice/pymicro-wakeword",
     "r4chl-wallpapers": "github:r4chl/Wallpapers",
     "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
     "rexia": "github:hackrdotsh/rexia",
@@ -258,6 +261,21 @@
     "tag": "v5.1.1",
     "version": "5.1.1"
   },
+  "linux-voice-assistant": {
+    "type": "github",
+    "owner": "OHF-Voice",
+    "repo": "linux-voice-assistant",
+    "rev": "a9363adc83906b06fe9829e9a89f37b4922293fb",
+    "narHash": "sha256-bj3Wzh9IM/XZHsvk80YXMjmf0FGFK0j99KJ/oniWrVw=",
+    "lastModified": 1796863798,
+    "archive": {
+      "hash": "sha256-XrAFXCKQpYcS7YKEOqVYImjEAr+8xnmgAixIgxuCQog=",
+      "outHash": "sha256-QvuKc5kp5ZBu8/XOYpyLj2rMr4y9tHvAUombxVDZCGg="
+    },
+    "public": true,
+    "tag": "v2.2.1",
+    "version": "2.2.1"
+  },
   "llm-agents": {
     "type": "github",
     "owner": "numtide",
@@ -451,6 +469,36 @@
     "narHash": "sha256-s/A2rSO2Ndf8Y5yiouesnI/3Zkn9pmVGF2NxFxOUvx8=",
     "lastModified": 1792953443,
     "public": true
+  },
+  "pymicro-features": {
+    "type": "github",
+    "owner": "rhasspy",
+    "repo": "pymicro-features",
+    "rev": "96bd69cfad79aa67697e176570d3dd87052c3def",
+    "narHash": "sha256-bCvrsvifUxM7jfqBePmcYviZ5pIy1ZApq48Pu/5b7AM=",
+    "lastModified": 1760044327,
+    "archive": {
+      "hash": "sha256-kuowqTUUGKlPCE4q9JEUBgfdhEPfyRtUDHug9I2UNA0=",
+      "outHash": "sha256-bugrvAzoWtsQ1K4oiROvp1HjQpyVVPw+zkajnwrTcwk="
+    },
+    "public": true,
+    "tag": "v2.0.2",
+    "version": "2.0.2"
+  },
+  "pymicro-wakeword": {
+    "type": "github",
+    "owner": "OHF-Voice",
+    "repo": "pymicro-wakeword",
+    "rev": "333da550c54b95192af472cfe37d98dab2f2086e",
+    "narHash": "sha256-hyCH0yMUyQbAER+kvIgdlMDSbH4RVq7tFaxSprqCdRw=",
+    "lastModified": 1789680237,
+    "archive": {
+      "hash": "sha256-Rz/1QWGkyMO967wl3AJ7h1EzKcfsFvQ45XpI8o1BLxg=",
+      "outHash": "sha256-MgayNzRubcn2hGYmO04rQutXHYSpNmf2qp5Gb5EpXHM="
+    },
+    "public": true,
+    "tag": "v2.5.0",
+    "version": "2.5.0"
   },
   "r4chl-wallpapers": {
     "type": "github",

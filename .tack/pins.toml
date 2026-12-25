@@ -223,6 +223,21 @@ unpack = "file"
 tag = "\"revision\":{version}"
 tags_from = "https://grafana.com/api/dashboards/22604"
 
+[inputs.linux-voice-assistant]
+url = "github:OHF-Voice/linux-voice-assistant"
+type = "fetch"
+tag = "v{version}"
+
+[inputs.pymicro-features]
+url = "github:rhasspy/pymicro-features"
+type = "fetch"
+tag = "v{version}"
+
+[inputs.pymicro-wakeword]
+url = "github:OHF-Voice/pymicro-wakeword"
+type = "fetch"
+tag = "v{version}"
+
 [inputs.crowdsec-hub]
 url = "github:crowdsecurity/hub"
 type = "fetch"

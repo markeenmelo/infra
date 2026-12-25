@@ -67,6 +67,7 @@ let
       rex =
         config.flake.nixosConfigurations.bastion.config.services.rex.loginServer.tailscaleServe.httpsPort;
       state = statePort;
+      voice = config.fleet.voicePort;
       forgejo_ssh =
         config.flake.nixosConfigurations.bastion.config.services.forgejo.settings.server.SSH_PORT;
       tailscale = tailscalePort;
