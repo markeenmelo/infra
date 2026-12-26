@@ -201,11 +201,7 @@ in
       preservation.preserveAt."/persist".directories =
         lib.mkIf (config.services.journald.settings.Journal.Storage == "persistent")
           [
-            {
-              directory = "/var/lib/private/alloy";
-              configureParent = true;
-              parent.mode = "0700";
-            }
+            (import ../hosts/_private-state.nix "alloy")
           ];
       environment.etc."alloy/config.alloy".text = lib.mkMerge [
         (

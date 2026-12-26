@@ -111,11 +111,7 @@ in
           group = user;
           mode = "0750";
         }
-        {
-          directory = "/var/lib/private/invidious";
-          configureParent = true;
-          parent.mode = "0700";
-        }
+        (import ../hosts/_private-state.nix "invidious")
       ];
       fleet = {
         web.apps.youtube = { inherit port; };

@@ -51,11 +51,7 @@ in
         restartUnits = [ "actual.service" ];
       };
       preservation.preserveAt."/persist".directories = [
-        {
-          directory = "/var/lib/private/actual";
-          configureParent = true;
-          parent.mode = "0700";
-        }
+        (import ../hosts/_private-state.nix "actual")
       ];
       fleet = {
         web.apps.budget = {

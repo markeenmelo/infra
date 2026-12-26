@@ -51,11 +51,7 @@ in
         };
       };
       preservation.preserveAt."/persist".directories = [
-        {
-          directory = "/var/lib/private/mealie";
-          configureParent = true;
-          parent.mode = "0700";
-        }
+        (import ../hosts/_private-state.nix "mealie")
       ];
       fleet = {
         web.apps.recipes = { inherit port; };

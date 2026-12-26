@@ -38,12 +38,23 @@ let
         inputs.preservation.nixosModules.preservation
         storage
         (
-          { pkgs, ... }:
+          { lib, pkgs, ... }:
           {
             nixpkgs.hostPlatform = system;
             system.stateVersion = "26.05";
             disko.devices.disk.os.device = "/dev/vda";
-            preservation.preserveAt."/persist".directories = [ "/var/lib/probe" ];
+            preservation.preserveAt."/persist".directories = [
+              "/var/lib/probe"
+              (import ./_private-state.nix "probe-dynamic")
+            ];
+            systemd.services.probe-dynamic = {
+              wantedBy = [ "multi-user.target" ];
+              serviceConfig = {
+                DynamicUser = true;
+                StateDirectory = "probe-dynamic";
+                ExecStart = "${lib.getExe' pkgs.coreutils "sleep"} infinity";
+              };
+            };
             boot.initrd.secrets.${keyFile} = pkgs.writeText "secret.key" "secretsecret";
           }
         )
@@ -83,6 +94,11 @@ let
     machine.fail("test -e /run/booted-system/prepare-root")
     machine.fail("test -e /stray")
     machine.succeed("test -e /var/lib/probe/kept")
+    machine.wait_for_unit("probe-dynamic.service")
+    owner = machine.succeed("stat -c %u:%g:%a /var/lib/private/probe-dynamic")
+    assert not owner.startswith("0:"), "the running unit does not own its state directory"
+    machine.succeed("systemctl restart systemd-tmpfiles-resetup.service")
+    assert machine.succeed("stat -c %u:%g:%a /var/lib/private/probe-dynamic") == owner, "a deploy's tmpfiles run took the state directory from its running unit"
     assert machine.succeed("cat /etc/machine-id") == machine_id, "machine-id changed across a reboot"
     assert machine.succeed("btrfs inspect-internal rootid /") != root_id, "root subvolume was not recreated"
   '';
@@ -184,6 +200,14 @@ in
           '';
         };
 
+        assertions = [
+          {
+            assertion = lib.all (
+              kept: !lib.hasPrefix "/var/lib/private/" kept.directory || lib.hasPrefix ":" kept.user
+            ) config.preservation.preserveAt."/persist".directories;
+            message = "a directory kept under /var/lib/private names a fixed owner, which a deploy reapplies under the running DynamicUser unit: declare it with modules/hosts/_private-state.nix";
+          }
+        ];
         preservation = {
           enable = true;
           preserveAt."/persist" = {

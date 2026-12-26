@@ -101,11 +101,7 @@ in
       sops.secrets."niks3/api-token".restartUnits = [ "niks3-auto-upload.service" ];
       nix.settings.allowed-users = [ "niks3-auto-upload" ];
       preservation.preserveAt."/persist".directories = [
-        {
-          directory = "/var/lib/private/niks3-hook";
-          configureParent = true;
-          parent.mode = "0700";
-        }
+        (import ../hosts/_private-state.nix "niks3-hook")
       ];
       services.niks3-auto-upload = {
         enable = true;

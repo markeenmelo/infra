@@ -38,11 +38,7 @@ in
         environmentFile = config.sops.templates."ntfy.env".path;
       };
       preservation.preserveAt."/persist".directories = [
-        {
-          directory = "/var/lib/private/ntfy-sh";
-          configureParent = true;
-          parent.mode = "0700";
-        }
+        (import ../hosts/_private-state.nix "ntfy-sh")
       ];
       fleet.web.apps.ntfy = {
         inherit port;

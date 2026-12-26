@@ -97,11 +97,7 @@ in
         }
       ];
       preservation.preserveAt."/persist".directories = [
-        {
-          directory = "/var/lib/private/xuxulo";
-          configureParent = true;
-          parent.mode = "0700";
-        }
+        (import ../hosts/_private-state.nix "xuxulo")
       ];
     };
 

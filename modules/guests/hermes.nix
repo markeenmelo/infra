@@ -508,11 +508,7 @@ in
         };
       };
       preservation.preserveAt."/persist".directories = [
-        {
-          directory = "/var/lib/private/hermes-college-calendar";
-          configureParent = true;
-          parent.mode = "0700";
-        }
+        (import ../hosts/_private-state.nix "hermes-college-calendar")
       ];
 
       fleet.web.apps.hermes = {

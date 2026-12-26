@@ -51,7 +51,8 @@ Rules:
 Answer each before the module is done; a reviewer will ask otherwise.
 
 - State and logs: which paths it writes, which of them go under `/persist` and with what
-  owner and mode, which are deliberately lost on reboot. A user that owns data on a pool gets a
+  owner and mode, which are deliberately lost on reboot. A `DynamicUser` unit's directory is kept with
+  [_private-state.nix](../../../modules/hosts/_private-state.nix), whose owner applies only when it is created: a deploy that changes any tmpfiles rule reapplies them all under the running units. A user that owns data on a pool gets a
   pinned uid and gid, since a reinstall reallocates dynamic ids.
 - Dependencies: what it needs at boot and at runtime (network, DNS, tailnet, another host, a
   secret), ordered with `after`/`wants`, and what happens when each is down. No single upstream
