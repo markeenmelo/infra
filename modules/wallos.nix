@@ -14,9 +14,9 @@ in
     let
       image = pkgs.dockerTools.pullImage {
         imageName = "docker.io/bellamy/wallos";
-        imageDigest = "sha256:4932a01d9ddcdfd1008304d497abfeabdd3379eb6a4f43da82e39c90adcd5201";
-        hash = "sha256-2QY/u3jxd1rPetmJDapZC+EfagQy3mue19C04+1Ho2M=";
-        finalImageTag = "6.2.0";
+        imageDigest = "sha256:2c85a159fb26e8ceb5941663a7135a9493faafce84d2e85a92b2161bb62698a5";
+        hash = "sha256-IEIIZYezPR4qtlRYGmBJY/PLZ5FGwnUtVTnNN8JQOJ8=";
+        finalImageTag = "6.2.1";
         arch = "amd64";
       };
       dir = mode: {
