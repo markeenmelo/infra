@@ -1,15 +1,15 @@
 # Deploy
 
-[deploy.nix](../../../modules/deploy.nix) turns every `fleet.hosts` entry into a deploy-rs node
+[deploy.nix](../../../modules/operating/deploy.nix) turns every `fleet.hosts` entry into a deploy-rs node
 reached by its MagicDNS name as the `deploy` account. That account is root-equivalent: it is a
 Nix trusted user so unsigned closures can be copied in, and sudo (sudo-rs, on every host) lets it run any store path's
 `activate-rs`, run `rm` on any path (sudo-rs takes no pattern in an argument, so the rollback canary's rule cannot be narrower), reboot and power off; the `deploy-sudo` VM test in deploy.nix runs the canary removal and an `activate-rs` as the account and checks that other commands are refused. Its key is therefore a root key on every host and is not the
-operator's login key ([_operator-key.nix](../../../modules/_operator-key.nix)): its private half lives only in the operator's
+operator's login key ([_operator-key.nix](../../../modules/operating/_operator-key.nix)): its private half lives only in the operator's
 Bitwarden SSH agent, which asks before each use. The other path to root is `marcos`, who logs in
-on bastion and the workstations with the login key (`operator-login` in [access.nix](../../../modules/access.nix)) and runs sudo with
+on bastion and the workstations with the login key (`operator-login` in [access.nix](../../../modules/operating/access.nix)) and runs sudo with
 the password, so root there needs either the deploy key with its Bitwarden prompt or the login key plus the
 password. Inspiron and surface each take a password of their own ([secrets](secrets.md)), and edge has no `marcos` at all ([hosts: edge](../hosts/edge.md)), so the public host holds no password hash and its only way to root is the deploy key.
-[server.nix](../../../modules/server.nix) sets `security.sudo-rs.execWheelOnly`, so no service account can run
+[server.nix](../../../modules/operating/server.nix) sets `security.sudo-rs.execWheelOnly`, so no service account can run
 sudo on a server; `deploy` is in `wheel` there only to run the wrapper, and since `wheel`'s own rule asks for a
 password `deploy` does not have, it still runs only the commands listed below. IPv6 stays on host-wide, also for the
 sake of deploys: MagicDNS answers with each node's tailnet IPv6 address, and a peer that tries it first
@@ -23,11 +23,11 @@ way on the new mount, so deploy it with `--boot` and reboot. `nix flake check` c
 deploy-rs schema and activation checks per host (`deploy-schema-HOST`, `deploy-activate-HOST`), so CI rebuilds only the hosts a change touches. Every host prints dix's
 package diff between the running and the new system at each activation, `--dry-activate`
 included. The `deploy` binary and `activate-rs` are
-nixpkgs' package, taken from the binary cache ([deploy.nix](../../../modules/deploy.nix)), and the input supplies only its library.
+nixpkgs' package, taken from the binary cache ([deploy.nix](../../../modules/operating/deploy.nix)), and the input supplies only its library.
 
-`deploy` builds on the target (`remoteBuild` in [deploy.nix](../../../modules/deploy.nix)) unless the target
+`deploy` builds on the target (`remoteBuild` in [deploy.nix](../../../modules/operating/deploy.nix)) unless the target
 neither builds locally nor sends builds out. Bastion and the edge build themselves. ThinkPad and beast import
-`remote-builds` from [builder.nix](../../../modules/builder.nix), whose only build machine is bastion, so a deploy of
+`remote-builds` from [builder.nix](../../../modules/operating/builder.nix), whose only build machine is bastion, so a deploy of
 either has its own daemon send the build to bastion and fetch the result; `max-jobs = 0` prevents a local
 build when bastion is unreachable. Inspiron and surface have `max-jobs = 0` and no builder key: `deploy` builds them on the
 deploying admin machine, which sends the build to bastion, receives the closure and pushes it with
@@ -46,14 +46,14 @@ memory cap and one pool of build users, so only `max-jobs` builds run at once ac
 build that, with the other running beside it, outgrows the cap fails on the client as an OOM kill, though
 bastion has free memory.
 Every host keeps its two newest system generations and collects the rest weekly
-([base.nix](../../../modules/base.nix)) through `nix-gc`, which first deletes the older system generations.
+([base.nix](../../../modules/nix/base.nix)) through `nix-gc`, which first deletes the older system generations.
 Bastion collects daily in the early hours in Toronto, away from the evening merges whose pull
-request checks it would cut into ([builder.nix](../../../modules/builder.nix)), and the CI crons,
+request checks it would cut into ([builder.nix](../../../modules/operating/builder.nix)), and the CI crons,
 which Forgejo also reads in UTC, are scheduled after it, so their builds begin on a collected store
 and the collection Nix starts on its own below `min-free` stays rare. Any collection, the scheduled
 one included, can delete paths a running CI evaluation reads, since `nix flake check --no-build`
 evaluates read-only and holds no GC root; the `check` job roots the pins and the flake's source for
-its length (`pinSources` in [pins.nix](../../../modules/pins.nix)), registering each source as a
+its length (`pinSources` in [pins.nix](../../../modules/nix/pins.nix)), registering each source as a
 root rather than building anything, so the cache uploads nothing for it. The inputs tack resolves
 for a pinned flake and the sources an evaluation filters into the store stay exposed (the
 `shortcut:` in [check.yml](../../../.forgejo/workflows/check.yml)), and a check that fails on such a
@@ -92,7 +92,7 @@ reinstall from the installer image as below.
 
 ## Install
 
-[install.nix](../../../modules/install.nix) wraps nixos-anywhere for a host booted into an
+[install.nix](../../../modules/operating/install.nix) wraps nixos-anywhere for a host booted into an
 installer image with its old disk mounted read-only: it copies the host's `fleet.carry` paths
 (each module that holds an identity or key adds its own; `grep -rn fleet.carry modules`) out of the old persist tree into an `--extra-files` tree, both under
 `/persist` and at their live paths, since the installer reads some of them (Limine signs with
@@ -101,10 +101,10 @@ unmounts the old disk, partitions with the host's disko layout and installs its 
 so the host keeps its SSH identity and its tailnet node, and sops-nix can decrypt on first boot.
 A path that holds the only copy of a key goes in `fleet.carry` beside its owner, so no install
 can forget it. Fleet hosts
-admit no root login and no SSH off the tailnet ([ssh.nix](../../../modules/ssh.nix)), except the
-edge's initrd unlock listener ([unlock.nix](../../../modules/unlock.nix)), so a
-reinstall always goes through the installer image, where root is the login. ssh.nix and the guests' [_microvm-guest.nix](../../../modules/_microvm-guest.nix) turn
-forwarding off, and [rex.nix](../../../modules/rex.nix) turns local TCP and socket forwarding back on
+admit no root login and no SSH off the tailnet ([ssh.nix](../../../modules/operating/ssh.nix)), except the
+edge's initrd unlock listener ([unlock.nix](../../../modules/hosts/unlock.nix)), so a
+reinstall always goes through the installer image, where root is the login. ssh.nix and the guests' [_microvm-guest.nix](../../../modules/guests/_microvm-guest.nix) turn
+forwarding off, and [rex.nix](../../../modules/desktop/rex.nix) turns local TCP and socket forwarding back on
 for `marcos` alone, since Rex Rune attaches through such a forward; a holder of the operator's key
 can therefore forward to anything the host reaches, as that user. The disk is wiped;
 it is an access change.

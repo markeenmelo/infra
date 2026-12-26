@@ -1,6 +1,6 @@
 ---
 name: hosts
-description: "Each host's hardware, disks, boot and recovery: bastion (UGREEN NAS, LUKS with TPM2, Limine Secure Boot, the hand-made ZFS pools and declared mounts, snapshots, subnet routes, UPS, firmware), edge (Oracle Cloud Ampere instance, LUKS without TPM unlocked over SSH in the initrd, the unlock, wake and install apps), thinkpad (LUKS with TPM2 and PIN, Secure Boot, remote builds, reinstall), beast (gaming desktop, LUKS with TPM2, Secure Boot, the games drive outside disko), inspiron (Ian's Umbriel and Noctalia laptop, LUKS with TPM2, Secure Boot) and surface (Surface 3 tablet, LUKS with TPM2, Secure Boot). Use before touching modules/hosts/, modules/{storage,kernel,unlock,wake,fwupd,fan2go,secure-boot,kid-desktop}.nix, any ZFS pool or dataset, Secure Boot or TPM enrollment, firmware, or rebooting, unlocking or reinstalling a host."
+description: "Each host's hardware, disks, boot and recovery: bastion (UGREEN NAS, LUKS with TPM2, Limine Secure Boot, the hand-made ZFS pools and declared mounts, snapshots, subnet routes, UPS, firmware), edge (Oracle Cloud Ampere instance, LUKS without TPM unlocked over SSH in the initrd, the unlock, wake and install apps), thinkpad (LUKS with TPM2 and PIN, Secure Boot, remote builds, reinstall), beast (gaming desktop, LUKS with TPM2, Secure Boot, the games drive outside disko), inspiron (Ian's Umbriel and Noctalia laptop, LUKS with TPM2, Secure Boot) and surface (Surface 3 tablet, LUKS with TPM2, Secure Boot). Use before touching modules/hosts/, any ZFS pool or dataset, Secure Boot or TPM enrollment, firmware, or rebooting, unlocking or reinstalling a host."
 ---
 
 # Hosts
@@ -17,21 +17,21 @@ The host table and where each builds are in [README.md](../../../README.md#hosts
 | [inspiron.md](inspiron.md) | Ian's Minecraft laptop: disk, floating Umbriel session, Kids network | `modules/hosts/inspiron/`, `kid-desktop.nix` |
 | [surface.md](surface.md) | Surface 3 tablet: power and display, unlock, IoT network | `modules/hosts/surface/` |
 
-Every host runs `storage` ([storage.nix](../../../modules/storage.nix)), which `base` imports: a btrfs
+Every host runs `storage` ([storage.nix](../../../modules/hosts/storage.nix)), which `base` imports: a btrfs
 root on LUKS, rolled back at every boot, with state preserved under `/persist`. Activation runs no
 Perl: `/etc` is an overlay and userborn makes the accounts, their files under the preserved
 `/var/lib/nixos`. Boot goes through nixos-init, so the initrd runs no activation script; the
 activation scripts left run only on a live switch.
 
-[fan2go.nix](../../../modules/fan2go.nix) runs fan2go on a host that imports it, from the sensors, curves and fans
+[fan2go.nix](../../../modules/hosts/fan2go.nix) runs fan2go on a host that imports it, from the sensors, curves and fans
 the host gives `fleet.fan2go` in fan2go's YAML schema; the module owns the unit, its database and its
 persistence. fan2go hands each channel back to the firmware on a clean exit, but not the PWM it
 last wrote, which on the IT8613 is also the firmware curve's start value; so whenever fan2go stops
 the unit writes back the PWM and the automatic mode it recorded before start, which differ by chip. Each
 host's file says which fans it drives and why their floors sit where they do.
 
-[fwupd.nix](../../../modules/fwupd.nix) runs fwupd on bastion, thinkpad, beast and inspiron, not edge, whose firmware is
-Oracle's, nor surface, whose firmware only Windows Update carries. Bastion, thinkpad, beast, inspiron and surface boot Limine with their own Secure Boot keys (the `secure-boot` module, [secure-boot.nix](../../../modules/secure-boot.nix): signing on, sbctl, `/var/lib/sbctl` carried and preserved), so nixpkgs' Limine module signs fwupd's EFI
+[fwupd.nix](../../../modules/hosts/fwupd.nix) runs fwupd on bastion, thinkpad, beast and inspiron, not edge, whose firmware is
+Oracle's, nor surface, whose firmware only Windows Update carries. Bastion, thinkpad, beast, inspiron and surface boot Limine with their own Secure Boot keys (the `secure-boot` module, [secure-boot.nix](../../../modules/hosts/secure-boot.nix): signing on, sbctl, `/var/lib/sbctl` carried and preserved), so nixpkgs' Limine module signs fwupd's EFI
 app with the sbctl keys (`fwupd-efi.service`) and has capsule updates boot it without shim, which
 none of them has. A capsule update reflashes the firmware, after which the TPM may not unseal and LUKS asks for the passphrase; re-seal as below.
 Of the boot path, only Limine's EFI binary is signed (fwupd's app, above, is signed too): the hash of its config is enrolled into it, and the config pins

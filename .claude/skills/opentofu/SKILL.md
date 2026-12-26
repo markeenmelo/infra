@@ -57,7 +57,7 @@ all of these; `acls_externally_managed_on` says so.
 
 - `grafite` is the operator's phone, an admin client outside the fleet.
 - The operator's untagged devices (`markeenmelo@github`), such as the node PocketRex runs on the phone, reach
-  each Rex host's login server (bastion and the tagged Rex hosts, not edge, which has no login) on `fleet.ports.rex` beside what `group:members` grants, and no SSH ([rex.nix](../../../modules/rex.nix)); Serve needs the tailnet's HTTPS certificates, the one setting turned on in the admin console (the `shortcut:` in main.tf).
+  each Rex host's login server (bastion and the tagged Rex hosts, not edge, which has no login) on `fleet.ports.rex` beside what `group:members` grants, and no SSH ([rex.nix](../../../modules/desktop/rex.nix)); Serve needs the tailnet's HTTPS certificates, the one setting turned on in the admin console (the `shortcut:` in main.tf).
 - `tag:kid` is inspiron, Ian's laptop on the Kids VLAN; its grants and their tests in `main.tf`
   hold what it reaches.
 - `tag:satellite` is surface, a tablet in a shared room on the IoT VLAN; it reaches what `tag:kid` does and

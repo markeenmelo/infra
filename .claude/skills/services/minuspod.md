@@ -1,6 +1,6 @@
 # MinusPod
 
-[minuspod.nix](../../../modules/minuspod.nix) runs [MinusPod](https://github.com/ttlequals0/MinusPod)
+[minuspod.nix](../../../modules/services/minuspod.nix) runs [MinusPod](https://github.com/ttlequals0/MinusPod)
 at `podcasts.DOMAIN` through the LAN proxy, on the LAN and the tailnet only
 ([proxy skill](../proxy/SKILL.md)). It re-serves podcast feeds with the ads cut out: it transcribes
 each episode, finds ads by audio cues, learned sponsor patterns and a model, cuts them with ffmpeg
@@ -45,7 +45,7 @@ the wrapper's `/v1/messages` route, which MinusPod does not use, always grants B
 checks bypassed, so MinusPod reaches the wrapper only through a Caddy site on loopback that passes
 `/v1/chat/completions` and `/v1/models` and aborts every other path, and the loopback guards admit only Caddy (and
 root) to the wrapper's port and only `minuspod` (and root) to Caddy's, so no MinusPod setting, its Anthropic provider
-included, can reach `/v1/messages`; the wrapper sets no `API_KEY` of its own; and the same managed policy that seals JobOps ([_claude-sealed.nix](../../../modules/_claude-sealed.nix),
+included, can reach `/v1/messages`; the wrapper sets no `API_KEY` of its own; and the same managed policy that seals JobOps ([_claude-sealed.nix](../../../modules/services/_claude-sealed.nix),
 [jobops](jobops.md)) is mounted into it, denying every tool by name whatever a request asks and downgrading a session that asks for
 bypass mode, which neither MinusPod's route nor JobOps' plan mode uses. Its Claude Code is the one that file pins
 beside the policy, shared with JobOps, not the one upstream's `claude-agent-sdk` pin bundles.

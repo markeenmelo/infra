@@ -1,6 +1,6 @@
 # Garage
 
-[garage.nix](../../../modules/garage.nix) runs Garage, an S3-compatible object store, on bastion
+[garage.nix](../../../modules/services/garage.nix) runs Garage, an S3-compatible object store, on bastion
 as the single home of the fleet's binary cache: build outputs go to its `nix-cache` bucket, so a
 host's own store holds only what it runs. Its data lives on `tank/garage` and its metadata on
 `apps/garage-meta` (declared in [data.nix](../../../modules/hosts/bastion/data.nix)), both

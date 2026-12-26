@@ -1,6 +1,6 @@
 # Wallos
 
-[wallos.nix](../../../modules/wallos.nix) runs [Wallos](https://github.com/ellite/Wallos), a
+[wallos.nix](../../../modules/services/wallos.nix) runs [Wallos](https://github.com/ellite/Wallos), a
 subscription and recurring-payment tracker, at `wallos.DOMAIN` through the LAN proxy, on the LAN
 and the tailnet only ([proxy skill](../proxy/SKILL.md)).
 
@@ -24,7 +24,7 @@ uploaded as a logo), and `migrations` too; keep it in step with that file. Caddy
 ## Sign-in
 
 Wallos keeps its own accounts, not Authelia's. Its web sign-in sends no PKCE, and every client in
-[authelia.nix](../../../modules/authelia.nix) must require S256, so its OIDC is not enabled. Until
+[authelia.nix](../../../modules/services/authelia.nix) must require S256, so its OIDC is not enabled. Until
 the first account exists, the registration page makes an owner of whoever opens it, from the LAN or
 the tailnet; after that it stays closed unless the admin reopens it. After a deploy onto an empty
 `/srv/wallos`, register as soon as the unit is active.

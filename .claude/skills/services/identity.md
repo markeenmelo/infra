@@ -1,6 +1,6 @@
 # Identity
 
-[authelia.nix](../../../modules/authelia.nix) runs the portal every app's single sign-on
+[authelia.nix](../../../modules/services/authelia.nix) runs the portal every app's single sign-on
 redirects to. Both of bastion's proxies forward `auth.` to its port on loopback
 ([proxy skill](../proxy/SKILL.md)), and the firewall opens that port on no interface. The
 session cookie is set on the whole domain, so an app behind Caddy `forward_auth` (Xuxulo) sees the
@@ -38,7 +38,7 @@ read -rs pw && printf %s "$pw" |
 That is Authelia's default argon2id.
 
 Two-factor registrations, sessions and bans are in the `authelia-main` database of the shared
-[PostgreSQL](../../../modules/postgresql.nix), encrypted with `authelia/storage`; losing that
+[PostgreSQL](../../../modules/services/postgresql.nix), encrypted with `authelia/storage`; losing that
 key loses every registration. PostgreSQL 17 keeps its data on `apps/postgresql` and refuses
 to start without `PG_VERSION` there, so a missing pool never initializes an empty cluster. A
 major version bump is a dump and restore, never a package change alone. The module sets the

@@ -1,6 +1,6 @@
 # Monitoring
 
-[monitoring.nix](../../../modules/monitoring.nix) runs the stack on bastion, every port on loopback except the ones Alloy takes other hosts' telemetry and the gateway's syslog on.
+[monitoring.nix](../../../modules/services/monitoring.nix) runs the stack on bastion, every port on loopback except the ones Alloy takes other hosts' telemetry and the gateway's syslog on.
 Each exporter sits beside what it measures (SMART here, the UPS in the bastion host's `ups.nix`)
 and adds its port to `fleet.scrapeTargets`, which becomes a Prometheus job. Prometheus, Loki and
 every scrape target answer without authentication, so an nftables guard admits only root and the
@@ -38,9 +38,9 @@ rule and CrowdSec; they test the passthrough, the tunnel, bastion's public liste
 ships the journal, with the value of any URL parameter whose name ends in a credential word, after
 `?`, `&`, `#` or `;`, replaced by `<redacted>` (the Bitwarden desktop app logs its vault token in its
 notification-hub URL); bastion's gateway syslog takes the same stage. The words and the cases they
-must catch are `redact` and `checks.log-redaction` in [monitoring.nix](../../../modules/monitoring.nix). Caddy serves its metrics on a loopback port of their own; its admin API on 2019,
+must catch are `redact` and `checks.log-redaction` in [monitoring.nix](../../../modules/services/monitoring.nix). Caddy serves its metrics on a loopback port of their own; its admin API on 2019,
 which can rewrite its config and expose the Porkbun keys it holds, admits only root and Caddy on
-every host ([caddy.nix](../../../modules/caddy.nix)). It pushes to the port pair in its
+every host ([caddy.nix](../../../modules/proxy/caddy.nix)). It pushes to the port pair in its
 `fleet.hosts.HOST.telemetry`; bastion's Alloy listens on that pair, stamps `host=HOST` and forwards
 into the local Prometheus and Loki, and its firewall admits the pair only from that host's tailnet
 address, with a tailnet grant for the same ports ([opentofu skill](../opentofu/SKILL.md)). Nothing
@@ -100,7 +100,7 @@ file fails, so the nightly backup leaves it out and fails (`Unit failed`), and i
 every snapshot while the backup keeps failing; the last good copy ages out only once backups succeed again without the file, so restore it first, from a snapshot older than the first failure ([backups: Restoring](../backups/SKILL.md#restoring)). The alert clears ten minutes after the last
 event while the damage stays, so its one notification is the signal.
 
-[ntfy.nix](../../../modules/ntfy.nix) serves `ntfy.` through the LAN proxy to the LAN and the tailnet;
+[ntfy.nix](../../../modules/services/ntfy.nix) serves `ntfy.` through the LAN proxy to the LAN and the tailnet;
 the `alerts` topic needs no login and describes the fleet, an accepted exposure to every client the LAN proxy admits (Home, Kids, the IoT players) and to bastion's own processes through the proxy. Everything is denied by default; `alerts` is readable by anyone who reaches
 it, and only the `publisher` user (its token in `ntfy/publisher-token`) may publish. Subscribe on
 a phone or desktop to `https://ntfy.DOMAIN/alerts` with no login. Each workstation subscribes

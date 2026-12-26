@@ -3,19 +3,19 @@
 [modules/hosts/beast/](../../../modules/hosts/beast/) is the operator's gaming desktop: an ASRock
 Z690 board, an Intel 12th-gen CPU with its iGPU off in the firmware, and an NVIDIA card. It runs
 the `desktop` role ([desktop skill](../desktop/SKILL.md)) and `remote-builds`, which sends every build to bastion with its own
-`nix-build-ssh-key` and reads bastion's niks3 cache ([builder.nix](../../../modules/builder.nix)). It is an
+`nix-build-ssh-key` and reads bastion's niks3 cache ([builder.nix](../../../modules/operating/builder.nix)). It is an
 operator machine like the thinkpad (`fleet.operators` in
 [opentofu.nix](../../../modules/opentofu.nix)), so it reaches the cache and the OpenTofu state.
-The card runs NVIDIA's open kernel module, which can lag the newest kernel as ZFS does on bastion, so [kernel.nix](../../../modules/kernel.nix) boots the newest series only while the driver is not marked broken there, and the LTS series (`linuxPackages`) otherwise. nixpkgs marks the driver broken by hand, after a failed build is reported, unlike ZFS's range check, so a bump can still leave beast on a kernel its driver does not build for; CI does not build beast, so its build before a deploy is what catches that; VRAM is preserved across suspend, since the idle timer
-suspends the desktop; Steam comes from the `gaming` module ([gaming.nix](../../../modules/gaming.nix)),
+The card runs NVIDIA's open kernel module, which can lag the newest kernel as ZFS does on bastion, so [kernel.nix](../../../modules/hosts/kernel.nix) boots the newest series only while the driver is not marked broken there, and the LTS series (`linuxPackages`) otherwise. nixpkgs marks the driver broken by hand, after a failed build is reported, unlike ZFS's range check, so a bump can still leave beast on a kernel its driver does not build for; CI does not build beast, so its build before a deploy is what catches that; VRAM is preserved across suspend, since the idle timer
+suspends the desktop; Steam comes from the `gaming` module ([gaming.nix](../../../modules/desktop/gaming.nix)),
 its state under the preserved home, and the library on `/games` is added once in Steam's storage
 settings.
 
 ## Disk, unlock and boot
 
-The smaller NVMe is the `os` disk of [storage.nix](../../../modules/storage.nix), with the root
+The smaller NVMe is the `os` disk of [storage.nix](../../../modules/hosts/storage.nix), with the root
 wiped at every boot. Limine is signed with beast's own keys (the `secure-boot` module,
-[secure-boot.nix](../../../modules/secure-boot.nix)); the TPM2 token takes no PIN, accepted since
+[secure-boot.nix](../../../modules/hosts/secure-boot.nix)); the TPM2 token takes no PIN, accepted since
 the desktop stays home, and Microsoft's CA is what the RTX 3070's option ROM needs
 ([enrollment](SKILL.md#secure-boot-and-tpm-enrollment)). Its firmware's setup mode is under
 Security > Secure Boot. The keys are carried across reinstalls but not backed up, since beast runs
@@ -29,7 +29,7 @@ Polychrome USB controller, the DRAM, the card and the AIO cooler; its SDK port a
 authentication, so a loopback guard lets only root and `marcos` reach it, and its profiles stay in
 `/var/lib/OpenRGB`.
 
-fan2go ([fan2go.nix](../../../modules/fan2go.nix), which runs it from boot on the curves a host
+fan2go ([fan2go.nix](../../../modules/hosts/fan2go.nix), which runs it from boot on the curves a host
 gives `fleet.fan2go`) follows the CPU package temperature with one curve and drives the three
 connected channels. The AIO pump is on `CPU_FAN2/WP`, whose channel the board does not name; fan2
 and fan3 hold their own minimum speed below PWM 48, as a pump does, so both keep that floor, and
@@ -68,7 +68,7 @@ and its ErP / deep sleep disabled.
 
 [display.nix](../../../modules/hosts/beast/display.nix) drives the Odyssey G93SC at 5120x1440 and
 240 Hz over DisplayPort, which the thinkpad's HDMI cannot reach, so it overrides the 120 Hz default
-of [odyssey.nix](../../../modules/odyssey.nix). HDR is always on, as on the thinkpad; VRR engages for
+of [odyssey.nix](../../../modules/desktop/odyssey.nix). HDR is always on, as on the thinkpad; VRR engages for
 fullscreen windows and always for Steam games. The 10-bit render depth and the EDID color profile
 mapping untagged SDR to sRGB apply whenever the panel runs SDR.
 

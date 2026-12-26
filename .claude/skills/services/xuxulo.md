@@ -1,6 +1,6 @@
 # Xuxulo
 
-[xuxulo.nix](../../../modules/xuxulo.nix) runs [Xuxulo](https://git.marcosmelo.dev/marcos/xuxulo),
+[xuxulo.nix](../../../modules/services/xuxulo.nix) runs [Xuxulo](https://git.marcosmelo.dev/marcos/xuxulo),
 the operator's Call of Cthulhu 7e table, on bastion through the NixOS module its own flake exports,
 from the `xuxulo` tack pin on the forge's `master`. `nix run .#update` moves it to that head. The
 package's build runs the app's unit tests, so a broken commit fails the build, not the deploy.
@@ -28,7 +28,7 @@ Everything is one SQLite file under `/var/lib/private/xuxulo` (a `DynamicUser` u
 
 ## Video
 
-The `livekit` module in [xuxulo.nix](../../../modules/xuxulo.nix) runs LiveKit on edge. Signalling
+The `livekit` module in [xuxulo.nix](../../../modules/services/xuxulo.nix) runs LiveKit on edge. Signalling
 (`wss://video.DOMAIN`) goes through bastion's public proxy, with Xuxulo's countries, and on to
 edge's LiveKit port over the tailnet, which edge's firewall admits from bastion alone. Media goes
 straight to edge's public address, on LiveKit's TCP port and UDP range, which the Oracle border and edge's

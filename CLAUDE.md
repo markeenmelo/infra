@@ -66,7 +66,7 @@ service restarts, `tailscale serve`, file changes).
   and read their `git log -p` for
   anything credential-like; a branch that ever held a secret is
   rewritten before its first push. Ask when in doubt, or when the branch changes
-  `modules/secrets.nix`. Never force-push a branch someone has reviewed.
+  `modules/operating/secrets.nix`. Never force-push a branch someone has reviewed.
 - Pull requests live on the forge (`git.DOMAIN`) and go through `tea`. Open one into `main` with
   the sections in [the template](.forgejo/pull_request_template.md)
   (`tea pr create --base main --description-file FILE`), After deploying only when the operator
@@ -77,7 +77,7 @@ service restarts, `tailscale serve`, file changes).
   coverage short is not a clean round: report it. Check every finding against the code, an
   evaluation or an experiment; fix what holds and reply on each with the fixing commit or the
   evidence that nothing needs to change.
-- Only the operator merges ([forgejo.nix](modules/forgejo.nix)). When a round brings no new
+- Only the operator merges ([forgejo.nix](modules/services/forgejo.nix)). When a round brings no new
   finding and every required check passes, report the pull request as ready, naming the reviewed
   commit and any finding declined rather than fixed, and whether it changes `.forgejo/`, whose
   own statuses then prove nothing.

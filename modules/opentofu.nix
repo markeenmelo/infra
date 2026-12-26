@@ -49,10 +49,10 @@ let
         ]) (lib.filterAttrs (_: host: host.tailnetAddress6 != null) config.fleet.hosts))
       ];
     telemetry = lib.mapAttrs (_: host: host.telemetry) config.fleet.hosts;
-    resolvers = import ./_tailnet-resolvers.nix;
+    resolvers = import ./guests/_tailnet-resolvers.nix;
     game_cache = {
       address = config.fleet.hosts.bastion.lan.gameCache;
-      names = import ./_game-cache-names.nix;
+      names = import ./services/_game-cache-names.nix;
     };
     edge_address = config.fleet.hosts.edge.publicAddress;
     unlock_ports = unlockPorts;

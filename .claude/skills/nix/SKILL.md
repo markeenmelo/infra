@@ -9,9 +9,9 @@ description: "How this flake is organized (dendritic flake-parts + import-tree):
 [tack](https://docs.manic.systems/tack) pins in [pins.toml](../../../.tack/pins.toml) and locks in
 `.tack/pins.lock.json`. Every file under `modules/` is a flake-parts module for one concern, and
 nothing Nix lives elsewhere but the package expressions under `pkgs/` and tack's generated resolver, `.tack/default.nix`, which the
-`tack-resolver` check in [pins.nix](../../../modules/pins.nix) holds to the one in nixpkgs' `tack` source.
-[flake-parts.nix](../../../modules/flake-parts.nix) lists the systems and loads the flake module
-that makes `flake.modules.*` exist. [base.nix](../../../modules/base.nix) is what a host gets
+`tack-resolver` check in [pins.nix](../../../modules/nix/pins.nix) holds to the one in nixpkgs' `tack` source.
+[flake-parts.nix](../../../modules/nix/flake-parts.nix) lists the systems and loads the flake module
+that makes `flake.modules.*` exist. [base.nix](../../../modules/nix/base.nix) is what a host gets
 before any role.
 Background: [dendritic pattern](https://github.com/mightyiam/dendritic),
 [module semantics](https://nixos.org/manual/nixos/stable/#sec-writing-modules).
@@ -25,9 +25,10 @@ Background: [dendritic pattern](https://github.com/mightyiam/dendritic),
 | Host facts (system, addresses, keys, role flags) and imports | `modules/hosts/HOST/host.nix`; the files of `modules/hosts/HOST/` are the only writers of `fleet.hosts.HOST` |
 | Hardware, disko, networking, host-only data | `modules/hosts/HOST/` |
 | Cross-concern facts | Typed `fleet.*` options beside their owner; never `specialArgs` or `_module.args` |
-| Package expression or pin set | `pkgs/NAME.nix`, outside `modules/`; other imported Nix is `modules/_NAME.nix`, and data a module reads sits in `assets/` |
+| Module file | `modules/SKILL/`, the folder named for the skill that owns it; `backups.nix` and `opentofu.nix`, each a skill's only module, sit in `modules/` itself |
+| Package expression or pin set | `pkgs/NAME.nix`, outside `modules/`; other imported Nix is `_NAME.nix` in the folder of its owner, and data a module reads sits in `assets/` |
 | Apps, tests | Beside the feature they serve |
-| Dev shell | `modules/dev-shell.nix`, plain `mkShellNoCC`; `nix fmt` through treefmt, which the `format` check runs on the whole tree |
+| Dev shell | `modules/nix/dev-shell.nix`, plain `mkShellNoCC`; `nix fmt` through treefmt, which the `format` check runs on the whole tree |
 
 Rules:
 
@@ -61,15 +62,15 @@ Answer each before the module is done; a reviewer will ask otherwise.
   nothing in the config disables it.
 - Exposure: ports opened, on which interface, and what admits or denies traffic. A
   `fleet.web.apps` entry on `127.0.0.1` is guarded to Caddy and its `localClients`
-  ([caddy.nix](../../../modules/caddy.nix)); name every other local account that calls it there,
+  ([caddy.nix](../../../modules/proxy/caddy.nix)); name every other local account that calls it there,
   the app's own included when its unit probes itself, giving a dynamic one a fixed uid. Any other local port that answers without authentication gets a `fleet.loopbackGuards` entry
-  ([loopback-guards.nix](../../../modules/loopback-guards.nix)).
+  ([loopback-guards.nix](../../../modules/proxy/loopback-guards.nix)).
 
 ## Nix rules
 
 **Arguments** — request only what you use; inner modules take their own `lib`/`pkgs`. Every host,
 its MicroVMs and Home Manager follow the one `nixpkgs` pin, on unstable
-([fleet.nix](../../../modules/fleet.nix)), and `[all_follow]` in [pins.toml](../../../.tack/pins.toml)
+([fleet.nix](../../../modules/nix/fleet.nix)), and `[all_follow]` in [pins.toml](../../../.tack/pins.toml)
 points every input named `nixpkgs` at it, but in a pin with `exclude_follow = ["nixpkgs"]` (Inputs). No overlays
 unless nixpkgs forces one, no `inputs.self` pass-through, no mixed package sets. `with` only for
 capability imports.
@@ -92,11 +93,11 @@ release of llm-agents' Paseo, and the `hermes-agent` pin Hermes's module, plugin
 or upstream says its flake is not for consumers (Tailscale), or upstream's build breaks against ours (Hermes Desktop, a `shortcut:` in [pins.toml](../../../.tack/pins.toml)).
 Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailnet is often
 asleep, so every host gives up on an unreachable one sooner than Nix's defaults
-(`connect-timeout`, `download-attempts` in [base.nix](../../../modules/base.nix)), and `fallback` then
+(`connect-timeout`, `download-attempts` in [base.nix](../../../modules/nix/base.nix)), and `fallback` then
 builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Bastion, the builder
-([builder.nix](../../../modules/builder.nix)), trusts after niks3 and cache.nixos.org the caches the
+([builder.nix](../../../modules/operating/builder.nix)), trusts after niks3 and cache.nixos.org the caches the
 pins' upstreams publish: nix-community's, microvm's, Numtide's and Rexia's. Every other host gets
-those paths only through niks3 (`niks3-cache` in [niks3.nix](../../../modules/niks3.nix)), and edge,
+those paths only through niks3 (`niks3-cache` in [niks3.nix](../../../modules/services/niks3.nix)), and edge,
 which builds only nixpkgs, reads none of them. A trusted key signs any path, not only its project's,
 so a cache earns trust only by saving a build bastion would repeat; trusting one on the workstations
 alone buys nothing, since CI builds their closures on bastion, which serves them from niks3 first.
@@ -107,9 +108,9 @@ stay outside Nix.
 
 **Checks** — a check that needs a host's `pkgs` sits under `flake.checks.${fleet.hosts.HOST.system}`;
 one that needs only tools stays in `perSystem`. A check made for every NixOS host that runs a
-service goes through [_host-checks.nix](../../../modules/_host-checks.nix) (name, enabled predicate, derivation). Prefer `runCommand` assertions on generated config
-over `nixosTest`; the VM tests, `storage` and `storage-perlless` (the edge's) in [storage.nix](../../../modules/storage.nix) and `deploy-sudo` in [deploy.nix](../../../modules/deploy.nix), need KVM, which bastion's Nix daemon detects from `/dev/kvm` and [builder.nix](../../../modules/builder.nix) advertises to the hosts that build there. The `apps` check builds
-every flake app, which is what runs shellcheck on them. `format` runs treefmt over a copy of the tree ([dev-shell.nix](../../../modules/dev-shell.nix)) and fails on unformatted Nix, OpenTofu, Luau, shell, TOML, JSON or YAML, leaving out `secrets/`, and on a workflow that actionlint (its shell through shellcheck) or zizmor, offline, rejects; their exceptions are in [actionlint.yaml](../../../.forgejo/actionlint.yaml) and [zizmor.yml](../../../.forgejo/zizmor.yml), which also turns off `excessive-permissions` (Forgejo ignores `permissions` and warns on it) and exempts `review.yml` from `dangerous-triggers`, since it reads the pull request only as data. `links` fails on a relative Markdown link whose target is missing, or whose `#anchor` names no heading in a Markdown target; its slugs are ASCII and carry no `-1` suffix for a repeated heading, so link to the first of a repeated or non-ASCII heading.
+service goes through [_host-checks.nix](../../../modules/nix/_host-checks.nix) (name, enabled predicate, derivation). Prefer `runCommand` assertions on generated config
+over `nixosTest`; the VM tests, `storage` and `storage-perlless` (the edge's) in [storage.nix](../../../modules/hosts/storage.nix) and `deploy-sudo` in [deploy.nix](../../../modules/operating/deploy.nix), need KVM, which bastion's Nix daemon detects from `/dev/kvm` and [builder.nix](../../../modules/operating/builder.nix) advertises to the hosts that build there. The `apps` check builds
+every flake app, which is what runs shellcheck on them. `format` runs treefmt over a copy of the tree ([dev-shell.nix](../../../modules/nix/dev-shell.nix)) and fails on unformatted Nix, OpenTofu, Luau, shell, TOML, JSON or YAML, leaving out `secrets/`, and on a workflow that actionlint (its shell through shellcheck) or zizmor, offline, rejects; their exceptions are in [actionlint.yaml](../../../.forgejo/actionlint.yaml) and [zizmor.yml](../../../.forgejo/zizmor.yml), which also turns off `excessive-permissions` (Forgejo ignores `permissions` and warns on it) and exempts `review.yml` from `dangerous-triggers`, since it reads the pull request only as data. `links` fails on a relative Markdown link whose target is missing, or whose `#anchor` names no heading in a Markdown target; its slugs are ASCII and carry no `-1` suffix for a repeated heading, so link to the first of a repeated or non-ASCII heading.
 What CI builds when: [README](../../../README.md#ci). A package that filters a source into the store while it is evaluated (a Python workspace read from a filtered copy of its source) cannot be evaluated read-only, so [check.yml](../../../.forgejo/workflows/check.yml) and the README's check commands evaluate every host's system once before `nix flake check --no-build`. Assertions guard
 independently contributed policy, never a value against the expression that produced it.
 
@@ -171,10 +172,10 @@ update also moves its frozen pins, so name single pins where only some are froze
 
 ## Package updates
 
-The daily vulnix report and its whitelist are [vulnerabilities.nix](../../../modules/vulnerabilities.nix); the
+The daily vulnix report and its whitelist are [vulnerabilities.nix](../../../modules/nix/vulnerabilities.nix); the
 [README's CI section](../../../README.md#ci) says how a run fails and how an entry is judged.
 
-`nix run .#update` ([pins.nix](../../../modules/pins.nix)) is the only updater: it runs `tack update`, which moves every pin that is not held ([Pins](#pins)) (on a host with the
+`nix run .#update` ([pins.nix](../../../modules/nix/pins.nix)) is the only updater: it runs `tack update`, which moves every pin that is not held ([Pins](#pins)) (on a host with the
 GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. nix-update bumps `pkgs/caddy.nix` with its
 hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
 (Caddy plugin versions, tack's resolver after a tack bump, each OpenTofu
@@ -185,7 +186,7 @@ that runs that guest's agents and the workstations' Paseo app, and the Paseo plu
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md)), and `py-cord`, which
 follows its releases and runs in Dorian on bastion with the Discord token, and `invidious-companion`, which follows its branch with no credential but the key it shares with Invidious, and `claude-code-openai-wrapper` and `job-ops`, which follow their release tags with the agents' Claude token, each unit
-sandboxed by [_sandboxed-service.nix](../../../modules/_sandboxed-service.nix), and the `blackboard-sync` group, whose five pins follow their release tags and run unsandboxed as `marcos` on the workstations, beside the college session;
+sandboxed by [_sandboxed-service.nix](../../../modules/services/_sandboxed-service.nix), and the `blackboard-sync` group, whose five pins follow their release tags and run unsandboxed as `marcos` on the workstations, beside the college session;
 a provider move needs a `tofu plan` with no changes. Updates take the newest release
 at once, with no release-age cool-down: that read is the only gate.
 

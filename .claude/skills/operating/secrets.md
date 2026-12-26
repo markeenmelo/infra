@@ -16,7 +16,7 @@ rotating every value its files held.
   identity means decrypting, appending and encrypting again; text appended with `>>` makes it unreadable.
 - **Hosts**: a post-quantum age key at `/persist/var/lib/sops-nix/key.txt`, which only `enroll` makes,
   for a new host, printing its `age1pq1…` recipient for `.sops.yaml`
-  ([secrets.nix](../../../modules/secrets.nix)); a host missing it fails its sops units, so restore it, or
+  ([secrets.nix](../../../modules/operating/secrets.nix)); a host missing it fails its sops units, so restore it, or
   make one there with `age-keygen -pq` in a root-only 0700 directory, which is a new key (below), and
   deploy once its recipient is in `.sops.yaml` and the files are updated. Hosts decrypt with that key alone, never the
   SSH host key; `sops-install-secrets` reads it from `/persist` directly. A reinstall keeps it: the `install` app
@@ -40,7 +40,7 @@ their consumers (`grep -rn sopsFile modules` finds the shared files' readers).
   ([guests: agents](../guests/agents.md#credentials)); its Claude token goes to JobOps and MinusPod on bastion, the hermes guest and the reviewer's
   Actions secret, not to the agents guest ([jobops](../services/jobops.md), [minuspod](../services/minuspod.md), [hermes](../guests/hermes.md#credentials)); this is the one list of its holders.
 - `shared/github.yaml`: thinkpad's and beast's `nix-access-tokens` line
-  ([github-token.nix](../../../modules/github-token.nix)); the agent guest does not hold it.
+  ([github-token.nix](../../../modules/operating/github-token.nix)); the agent guest does not hold it.
 - `shared/crowdsec.yaml`: the edge bouncer's read-only key ([proxy skill](../proxy/SKILL.md)).
 - `shared/livekit.yaml`: the LiveKit API secret, which LiveKit on the edge and Xuxulo on bastion
   share ([services: xuxulo](../services/xuxulo.md)).
@@ -51,9 +51,9 @@ their consumers (`grep -rn sopsFile modules` finds the shared files' readers).
 ## Delivery
 
 Declare `sops.secrets.NAME` beside its consumer, with `sopsFile` only when it is not the host's own
-`hosts/HOST.yaml` (the default, set in [secrets.nix](../../../modules/secrets.nix)), `key` when the SOPS path differs,
+`hosts/HOST.yaml` (the default, set in [secrets.nix](../../../modules/operating/secrets.nix)), `key` when the SOPS path differs,
 `neededForUsers` for a password hash and `restartUnits` for every reader. Delivery is root-owned
-0400, or owned by `marcos` for a tool that account runs (asserted in [secrets.nix](../../../modules/secrets.nix)); a unit reads through
+0400, or owned by `marcos` for a tool that account runs (asserted in [secrets.nix](../../../modules/operating/secrets.nix)); a unit reads through
 `LoadCredential` or the upstream module's `*File` option. A unit that needs a file in its own
 format gets a `sops.templates` entry rendered from `sops.placeholder`, so the secrets it
 references stay declared; the template is delivered the same way. A program that takes a secret

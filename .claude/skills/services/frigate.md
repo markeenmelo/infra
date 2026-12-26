@@ -1,6 +1,6 @@
 # Frigate
 
-[frigate.nix](../../../modules/frigate.nix) serves the NVR at `frigate.` through the LAN proxy
+[frigate.nix](../../../modules/services/frigate.nix) serves the NVR at `frigate.` through the LAN proxy
 only ([proxy skill](../proxy/SKILL.md)); it is not public, and Frigate's own login guards it.
 The empty `appendConfig` drops the RTMP listener the upstream nginx config adds. The loopback ports behind
 that login (nginx's unauthenticated 5000, Frigate's API, go2rtc's API and RTSP) refuse every local
@@ -19,7 +19,7 @@ camera's password means updating both.
 Detection runs OpenVINO on the iGPU with the SSDLite model Frigate ships, from nixpkgs' store copy, so no model is
 built here. The `model` block is spelled out because Frigate's implicit OpenVINO defaults reach only the detector,
 while the camera reads the top-level block, and their input sizes must match. False positives are held back by the zone's
-`inertia` and the detect rate ([frigate.nix](../../../modules/frigate.nix)); the person filter keeps Frigate's
+`inertia` and the detect rate ([frigate.nix](../../../modules/services/frigate.nix)); the person filter keeps Frigate's
 default scores until real ones from the debug view justify raising `min_score` and `threshold`, and the next knobs
 after those are `min_area`, `min_ratio`/`max_ratio` and masks drawn in the UI.
 

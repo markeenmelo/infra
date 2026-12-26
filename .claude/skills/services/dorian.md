@@ -1,6 +1,6 @@
 # Dorian
 
-[dorian.nix](../../../modules/dorian.nix) runs the Discord slash-command bot
+[dorian.nix](../../../modules/services/dorian.nix) runs the Discord slash-command bot
 [Cthulu-Dice-Roller](https://github.com/markeenmelo/Cthulu-Dice-Roller) (`/croll`) as a
 `DynamicUser` unit on bastion. The package is [pkgs/dorian.nix](../../../pkgs/dorian.nix),
 built from the `dorian` tack pin, frozen because the bot is finished (`nix run .#tack -- update dorian` moves it), and the

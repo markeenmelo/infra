@@ -1,6 +1,6 @@
 # oPodSync
 
-[opodsync.nix](../../../modules/opodsync.nix) runs [oPodSync](https://github.com/kd2org/opodsync), a
+[opodsync.nix](../../../modules/services/opodsync.nix) runs [oPodSync](https://github.com/kd2org/opodsync), a
 gPodder-compatible sync server, at `podsync.DOMAIN` through the LAN proxy, on the LAN and the
 tailnet only ([proxy skill](../proxy/SKILL.md)). It keeps the followed shows and the listening
 history of the podcast apps signed in to it, and carries follows between AntennaPod and

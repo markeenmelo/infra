@@ -3,13 +3,13 @@
 [modules/hosts/thinkpad/](../../../modules/hosts/thinkpad/) is an Intel ThinkPad on Thunderbolt.
 It runs the `desktop` role ([desktop skill](../desktop/SKILL.md)) and `remote-builds`: every build goes over the tailnet to bastion with
 `nix-build-ssh-key`, whose public half is `builderKeys.thinkpad` in
-[builder.nix](../../../modules/builder.nix). `max-jobs = 0` makes an unreachable bastion fail the build rather than fall back to the laptop.
+[builder.nix](../../../modules/operating/builder.nix). `max-jobs = 0` makes an unreachable bastion fail the build rather than fall back to the laptop.
 
 ## Disk, unlock and boot
 
-The NVMe holds the boot partition and the LUKS state partition ([storage.nix](../../../modules/storage.nix));
+The NVMe holds the boot partition and the LUKS state partition ([storage.nix](../../../modules/hosts/storage.nix));
 the root is wiped at every boot like the servers', and `/home/marcos` survives under `/persist`
-([access.nix](../../../modules/access.nix)). There is no disk swap: zram only, and no hibernation.
+([access.nix](../../../modules/operating/access.nix)). There is no disk swap: zram only, and no hibernation.
 The TPM2 token also takes a PIN: add `--tpm2-with-pin=yes` to the `systemd-cryptenroll` line of the
 [enrollment](SKILL.md#secure-boot-and-tpm-enrollment). Unlike bastion, which stays home, the laptop
 travels with the builder key and signed-in sessions on its disk, so the PIN keeps a stolen laptop

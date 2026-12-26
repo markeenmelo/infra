@@ -1,6 +1,6 @@
 # Home Assistant
 
-[home-assistant.nix](../../../modules/home-assistant.nix) runs nixpkgs' Home Assistant at
+[home-assistant.nix](../../../modules/services/home-assistant.nix) runs nixpkgs' Home Assistant at
 `home.DOMAIN` through the LAN proxy, on the LAN and the tailnet only
 ([proxy skill](../proxy/SKILL.md)), and `extraComponents` carries the
 packages of the integrations set up in its UI: Ecovacs for the vacuum, by the Ecovacs account, and Remote Calendar for the family's

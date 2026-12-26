@@ -1,6 +1,6 @@
 # SparkyFitness
 
-[sparkyfitness.nix](../../../modules/sparkyfitness.nix) runs
+[sparkyfitness.nix](../../../modules/services/sparkyfitness.nix) runs
 [SparkyFitness](https://github.com/CodeWithCJ/SparkyFitness), the food, weight and exercise
 tracker, at `fitness.DOMAIN` through the LAN proxy, on the LAN and the tailnet only
 ([proxy skill](../proxy/SKILL.md)), so its phone app syncs through Tailscale. Its license is
@@ -24,7 +24,7 @@ account. `SPARKY_FITNESS_DISABLE_SIGNUP` stays unset: it blocks every new user, 
 ones too. Its startup log warns about open sign-up anyway; the account takeover it describes
 needs email or magic-link sign-up, which are both off. The loopback site also answers 404 to
 the sign-up and magic-link routes, so they stay closed whatever an upstream release does with
-those switches. The `sparkyfitness-admins` group in [authelia.nix](../../../modules/authelia.nix)
+those switches. The `sparkyfitness-admins` group in [authelia.nix](../../../modules/services/authelia.nix)
 makes its members admins. It is a confidential client posting `sparkyfitness/oidc-client-secret`
 to the token endpoint, and Authelia holds its digest `authelia/sparkyfitness-client-secret-hash`.
 
@@ -36,7 +36,7 @@ settings; a read-only key gets only the tools that read. Only Hermes reaches it,
 
 ## Data and secrets
 
-Its data is the `sparkyfitness_db` database on the shared [PostgreSQL](../../../modules/postgresql.nix),
+Its data is the `sparkyfitness_db` database on the shared [PostgreSQL](../../../modules/services/postgresql.nix),
 which the backups dump. Upstream's module creates the owner role `sparky` with a password and
 `CREATEROLE`, and the backend then creates the limited `sparky_app` role it runs queries as; both
 log in over TCP on loopback with `sparkyfitness/db-password` and `sparkyfitness/app-db-password`.

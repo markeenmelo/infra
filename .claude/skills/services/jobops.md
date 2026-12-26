@@ -1,6 +1,6 @@
 # JobOps
 
-[jobops.nix](../../../modules/jobops.nix) runs [JobOps](https://github.com/DaKheera47/Job-Ops), a
+[jobops.nix](../../../modules/services/jobops.nix) runs [JobOps](https://github.com/DaKheera47/Job-Ops), a
 job search tracker that scrapes the job boards, scores each listing and rewrites the resume for it
 with a model the user configures, at `jobops.DOMAIN` through the LAN proxy, on the LAN and the
 tailnet ([proxy skill](../proxy/SKILL.md)).
@@ -51,7 +51,7 @@ the unit reads as its environment file, `CLAUDE_CODE_OAUTH_TOKEN`, and a changed
 it. The token makes model requests only, but every process of the unit can read it. JobOps
 runs `claude -p` in plan mode with no tool limit of its own, and plan mode still allows read-only
 tools, so a job posting could steer the model to read the token from the environment and fetch a
-URL carrying it. A managed settings file ([_claude-sealed.nix](../../../modules/_claude-sealed.nix)) mounted read-only at `/etc/claude-code/managed-settings.json`,
+URL carrying it. A managed settings file ([_claude-sealed.nix](../../../modules/services/_claude-sealed.nix)) mounted read-only at `/etc/claude-code/managed-settings.json`,
 which no flag or lower settings file overrides, denies by name every tool that reads files, runs
 commands, starts agents or reaches the network; the unit configures no MCP server and the policy's empty `allowedMcpServers` admits none, and Claude Code's self-updates are off (`DISABLE_UPDATES`, in the unit and the policy's `env`) so the CLI stays the one the list was read against. It cannot deny
 everything with `"*"`: JobOps asks for JSON with `--json-schema`, which Claude Code answers through

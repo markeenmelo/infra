@@ -1,6 +1,6 @@
 # Forgejo
 
-[forgejo.nix](../../../modules/forgejo.nix) runs Forgejo, the fleet's Git forge, at `git.DOMAIN`.
+[forgejo.nix](../../../modules/services/forgejo.nix) runs Forgejo, the fleet's Git forge, at `git.DOMAIN`.
 The LAN proxy serves the web UI and HTTPS Git; it is not published. Git over SSH is Forgejo's
 own SSH server on port 2222, opened on the tailnet interface only, as user `git`
 (`ssh://git@git.DOMAIN:2222/OWNER/REPO.git`); the system sshd and its `AllowUsers` stay
@@ -79,7 +79,7 @@ unset t
 
 ## CI runner
 
-[forgejo-runner.nix](../../../modules/forgejo-runner.nix) runs nixpkgs' `services.forgejo-runner` instance `bastion` (unit `forgejo-runner-bastion`) as a
+[forgejo-runner.nix](../../../modules/services/forgejo-runner.nix) runs nixpkgs' `services.forgejo-runner` instance `bastion` (unit `forgejo-runner-bastion`) as a
 runner scoped to `marcos/infra`, with the `bastion` host label, so a repository anyone else creates
 cannot use it: jobs run as its fixed `forgejo-runner-bastion` account,
 without containers, against bastion's Nix daemon, so a check built once is in the store for the
@@ -104,14 +104,14 @@ the unit lists in `ExecPaths`, so
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
 hostname to loopback, so the runner and the jobs reach it through the LAN proxy. The runner is `PartOf`, `BindsTo` and `WantedBy` `forgejo.service`: it kept polling a restarted Forgejo without picking up jobs, so it stops whenever Forgejo leaves the active state, a crash included, and starts and restarts with it; a job running then is lost.
 
-The runner takes up to four jobs at once (`capacity` in [forgejo-runner.nix](../../../modules/forgejo-runner.nix)), which makes `review` wait behind `check` runs less often but not never. Each job evaluates in its own process, so four full checks share the runner's memory cap (`MemoryMax`), and a job that passes it is killed inside the unit, which keeps its other jobs (`OOMPolicy`); `OOMScoreAdjust` makes a job the kernel's first choice over Forgejo and the guests when bastion itself runs out.
+The runner takes up to four jobs at once (`capacity` in [forgejo-runner.nix](../../../modules/services/forgejo-runner.nix)), which makes `review` wait behind `check` runs less often but not never. Each job evaluates in its own process, so four full checks share the runner's memory cap (`MemoryMax`), and a job that passes it is killed inside the unit, which keeps its other jobs (`OOMPolicy`); `OOMScoreAdjust` makes a job the kernel's first choice over Forgejo and the guests when bastion itself runs out.
 
 Anyone who can push to `marcos/infra` runs code on bastion as `forgejo-runner-bastion`, the agents
 guest's `agents` account included, so an injected prompt in the guest reaches bastion's host past
-the guest's own firewall. [forgejo-runner.nix](../../../modules/forgejo-runner.nix) keeps its jobs to loopback and public IPv4
+the guest's own firewall. [forgejo-runner.nix](../../../modules/services/forgejo-runner.nix) keeps its jobs to loopback and public IPv4
 addresses, with no IPv6 but `::1`, on both paths a job has to the network: the unit's
 `IPAddressAllow` and `IPAddressDeny` cover every process the runner starts, and the `build-egress`
-nftables table in [builder.nix](../../../modules/builder.nix) rejects the same ranges for the `nixbld`
+nftables table in [builder.nix](../../../modules/operating/builder.nix) rejects the same ranges for the `nixbld`
 group and, on loopback, everything but DNS and Caddy's 443, since a fixed-output build a job asks
 the daemon for runs in the host's network namespace as a build user, outside the unit, and returns
 what it fetched in its log. That holds for every build on bastion, the workstations' remote builds
@@ -128,14 +128,14 @@ resolved's loopback stub, and through the LAN proxy on `127.0.0.1:443` every app
 login, as from the agents guest. Jobs share that user, so a job can
 read the environment of a later one and the runner's registration token under
 `/run/credentials`: an Actions secret and the runner itself are in the hands of whoever can push.
-The operator accepted both when choosing a runner on bastion's host over a guest. What the unit's sandbox ([forgejo-runner.nix](../../../modules/forgejo-runner.nix), over the settings [_sandboxed-service.nix](../../../modules/_sandboxed-service.nix) gives every sandboxed unit) narrows instead is a job's way from that account to root; it does not make the runner a boundary. It differs from the shared settings in three ways: netlink sockets stay, for name resolution; the privileged system calls stay allowed, harmless without capabilities, so `tar`, `cp` and `git` may still call `chown` on the account's own files, and the keyring's go instead; and a refused call returns an error rather than killing the process, so a tool that only probes for one carries on. Builds are untouched, since the daemon runs them outside the unit. A job that needs something refused fails with `Operation not permitted`: widen the unit, not the job. The runner's user
+The operator accepted both when choosing a runner on bastion's host over a guest. What the unit's sandbox ([forgejo-runner.nix](../../../modules/services/forgejo-runner.nix), over the settings [_sandboxed-service.nix](../../../modules/services/_sandboxed-service.nix) gives every sandboxed unit) narrows instead is a job's way from that account to root; it does not make the runner a boundary. It differs from the shared settings in three ways: netlink sockets stay, for name resolution; the privileged system calls stay allowed, harmless without capabilities, so `tar`, `cp` and `git` may still call `chown` on the account's own files, and the keyring's go instead; and a refused call returns an error rather than killing the process, so a tool that only probes for one carries on. Builds are untouched, since the daemon runs them outside the unit. A job that needs something refused fails with `Operation not permitted`: widen the unit, not the job. The runner's user
 is in `allowed-users`, never
 `trusted-users`, so it cannot import unsigned paths or change substituters; what its jobs build
 the daemon builds, and the post-build hook uploads to the binary cache like any build on bastion.
 
 The runner is registered declaratively: `forgejo/runner-bastion` in `secrets/hosts/bastion.yaml`
 is a 40-hex secret that Forgejo's `preStart` registers with `forgejo-cli actions register`, and the
-runner connects with the UUID Forgejo derives from its first 16 characters, written as `uuid` in [forgejo-runner.nix](../../../modules/forgejo-runner.nix) since the module takes no UUID file; it is public, and the remaining 24 characters stay secret. The secret must be
+runner connects with the UUID Forgejo derives from its first 16 characters, written as `uuid` in [forgejo-runner.nix](../../../modules/services/forgejo-runner.nix) since the module takes no UUID file; it is public, and the remaining 24 characters stay secret. The secret must be
 exactly 40 characters, without a newline, and must exist before the deploy that adds the runner.
 A rotation sets the secret, then writes the UUID the second command prints into `uuid` in the same
 commit: nothing checks the two against each other, and a stale `uuid` leaves the runner unable to
@@ -151,7 +151,7 @@ sops -d --extract '["forgejo"]["runner-bastion"]' secrets/hosts/bastion.yaml | h
 ## The agents account
 
 The agents guest works on the forge as `agents`, a restricted, non-admin local user that
-[agents.nix](../../../modules/agents.nix) creates in Forgejo's `preStart` when it is missing, with a
+[agents.nix](../../../modules/guests/agents.nix) creates in Forgejo's `preStart` when it is missing, with a
 random password nobody keeps: it is a restricted user, so with its token it sees and writes only the repositories it is a collaborator on, and reads other public ones only anonymously; it signs in
 with `agents/forgejo-token` alone ([guests: agents](../guests/agents.md)). The operator mints that
 token and adds `agents` as a Write collaborator on each repository it works on. From thinkpad, the
@@ -177,7 +177,7 @@ ssh bastion 'cat /dev/shm/agents-token' | tr -d '\n' | grep -E '^[0-9a-f]{40}$' 
 after a deploy that changes it or its secrets, and hourly, from its timer, so a failure raises the unit-failure alert without failing a
 deploy: it mints a token for the operator with the CLI, uses it on the API, revokes it on exit, and
 sweeps any `config-` token a killed run left, so no admin token is kept. It sets the branch protection in
-[forgejo.nix](../../../modules/forgejo.nix), the agents module's part (`agents` restricted,
+[forgejo.nix](../../../modules/services/forgejo.nix), the agents module's part (`agents` restricted,
 non-admin and unable to create repositories, and every `agents` token older than the one in
 `agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
 `CLAUDE_CODE_OAUTH_TOKEN`, `AGENTS_FORGEJO_TOKEN` and `UPDATE_GITHUB_TOKEN` Actions secrets from `agents/claude-token`, `agents/forgejo-token` and `agents/github-token`. It keeps the push mirror that

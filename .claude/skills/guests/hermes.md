@@ -1,7 +1,7 @@
 # Hermes
 
-[hermes.nix](../../../modules/hermes.nix) runs the guest `hermes` as `microvm@hermes` on bastion, built the
-way [agents.md](agents.md) describes for `agents` (cloud-hypervisor, userborn, the secrets share, from [_microvm-guest.nix](../../../modules/_microvm-guest.nix)), except that a
+[hermes.nix](../../../modules/guests/hermes.nix) runs the guest `hermes` as `microvm@hermes` on bastion, built the
+way [agents.md](agents.md) describes for `agents` (cloud-hypervisor, userborn, the secrets share, from [_microvm-guest.nix](../../../modules/guests/_microvm-guest.nix)), except that a
 deploy that changes it restarts it, with upstream's `services.hermes-agent` module from the `hermes-agent` pin and the package from `llm-agents`, whose heavy part its cache serves ([nix skill](../nix/SKILL.md)).
 Its tap's /24 is shared only with bastion, and the `hermes` nftables table lets it reach the internet alone and
 nothing reach it but bastion itself. It joins the tailnet as `tag:hermes`
@@ -26,7 +26,7 @@ are what to read on the guest and delete.
 The gateway's Webapp is `https://hermes.DOMAIN` through the LAN proxy ([proxy skill](../proxy/SKILL.md)), from
 the LAN and the tailnet; the Hermes mobile app connects to that address as a self-hosted server, so the phone needs
 Tailscale on away from home. Hermes Desktop, the pin's `desktop` package on the workstations
-([desktop.nix](../../../modules/desktop.nix)), connects to it as an existing Hermes, set by hand on first start; it
+([desktop.nix](../../../modules/desktop/desktop.nix)), connects to it as an existing Hermes, set by hand on first start; it
 signs in through the Webapp's own login page, and its tools run on the guest. Its local runtime is a stub that refuses
 to start, so it never runs Hermes on a workstation. Authelia's forward auth stays off: the
 apps cannot pass a login wall in front of the Webapp. Hermes's own sign-in is the gate instead, self-hosted OIDC
@@ -60,7 +60,7 @@ profile's `.env` never enters the process environment, and Hermes passes on only
 
 ## Tools
 
-The MCP servers are SearXNG from the agents' ([_mcp.nix](../../../modules/_mcp.nix), [agents.md](agents.md)), SparkyFitness and Mealie for the health bot alone, and JobOps for the jobs bot alone.
+The MCP servers are SearXNG from the agents' ([_mcp.nix](../../../modules/guests/_mcp.nix), [agents.md](agents.md)), SparkyFitness and Mealie for the health bot alone, and JobOps for the jobs bot alone.
 SparkyFitness is sent `agents/sparkyfitness-key`, a full-access API key of the operator's
 account, so the bot can log, edit and delete its entries and goals, and so can a prompt injected through anything
 it reads; that health data goes to the model's provider.

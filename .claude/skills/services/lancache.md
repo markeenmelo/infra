@@ -1,6 +1,6 @@
 # Game download cache
 
-[lancache.nix](../../../modules/lancache.nix) caches game and Windows Update downloads on bastion,
+[lancache.nix](../../../modules/services/lancache.nix) caches game and Windows Update downloads on bastion,
 in the manner of lancache but on the NixOS nginx module, not lancache's containers. It answers
 on a second address of its own, `fleet.hosts.bastion.lan.gameCache`, because Caddy holds ports
 80 and 443 on every address: nftables redirects that address's 80 and 443 to nginx's own ports.
@@ -15,7 +15,7 @@ decrypted. Only Steam's depot content (`/depot/<id>/...`), which is content-addr
 changes at its URL, is kept for ten years whatever its headers say; every other response follows
 its upstream's Cache-Control (a day when it sends none), so manifests republished at fixed URLs,
 such as Windows' certificate trust lists or Office's version files, stay current. Both refuse
-every host outside [the names list](../../../modules/_game-cache-names.nix): an HTTP request
+every host outside [the names list](../../../modules/services/_game-cache-names.nix): an HTTP request
 for another host gets 403 and a TLS connection for another name is closed, so the cache is no
 proxy to bastion's loopback services or the LAN. nginx binds only the cache address, which the
 firewall admits only after the redirect. `net.ipv4.ip_nonlocal_bind` lets it bind that address
@@ -41,5 +41,5 @@ hold the same grant as the admin clients, since macOS and Windows clients take b
 routes even at home.
 
 nginx's config check (gixy) skips `ssrf` and `resolver_external` for bastion's whole nginx
-(`checkConfig.skips` in [lancache.nix](../../../modules/lancache.nix)): the allowed-name maps are what
+(`checkConfig.skips` in [lancache.nix](../../../modules/services/lancache.nix)): the allowed-name maps are what
 limit the upstreams, and the public resolvers are deliberate.

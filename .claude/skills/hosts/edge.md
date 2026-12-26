@@ -32,7 +32,7 @@ reboot is lost and a failed boot is read from the provider's console history.
 
 ## Unlock
 
-[unlock.nix](../../../modules/unlock.nix) is for a host whose state partition no TPM opens. Its
+[unlock.nix](../../../modules/hosts/unlock.nix) is for a host whose state partition no TPM opens. Its
 initrd brings the uplink up with the host's own networkd units and runs sshd on
 `fleet.hosts.HOST.unlock.port`, the one SSH port the border admits
 ([opentofu skill](../opentofu/SKILL.md#oracle)); no host firewall exists at that point. It admits

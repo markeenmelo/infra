@@ -1,6 +1,6 @@
 # Arr apps
 
-[arr.nix](../../../modules/arr.nix) runs Sonarr, Radarr, Aurral ([Music](#music)), Prowlarr and SABnzbd from
+[arr.nix](../../../modules/services/arr.nix) runs Sonarr, Radarr, Aurral ([Music](#music)), Prowlarr and SABnzbd from
 nixflix on bastion, on the media datasets shared with Jellyfin ([jellyfin](jellyfin.md)), the arr
 databases in bastion's shared PostgreSQL ([identity](identity.md)). The file has two halves:
 `namespaced`, the apps in the namespace, and `host`, which imports it and adds the secrets, Seerr, the
@@ -17,10 +17,10 @@ All of them run in nixflix's WireGuard namespace on Private Internet Access, reg
 (Montreal), so indexer searches, metadata and downloads leave
 only through the tunnel. PIA has no static WireGuard config: each start of the namespace signs in
 with `pia/{username,password}`, registers a new key with one of the region's servers and writes the
-config under `/run` ([vpn-watch.nix](../../../modules/vpn-watch.nix)), so a restart is a new
+config under `/run` ([vpn-watch.nix](../../../modules/services/vpn-watch.nix)), so a restart is a new
 server and a new key. The account must not need a one-time code at that sign-in. Root on bastion
 therefore holds the whole PIA account, not one tunnel key. nixflix confines them together: an app inside cannot reach one outside.
-[vpn-watch.nix](../../../modules/vpn-watch.nix) restarts the tunnel when it fails or its handshake
+[vpn-watch.nix](../../../modules/services/vpn-watch.nix) restarts the tunnel when it fails or its handshake
 goes stale, and starts the confined apps again each time it comes up. Their web UIs are
 `sonarr.`, `radarr.`, `aurral.`, `prowlarr.` and `sabnzbd.DOMAIN` through the LAN proxy, on
 the LAN and the tailnet ([proxy skill](../proxy/SKILL.md)); Sonarr and Radarr sign in through

@@ -1,6 +1,6 @@
 # Invidious
 
-[invidious.nix](../../../modules/invidious.nix) runs [Invidious](https://invidious.io), a YouTube
+[invidious.nix](../../../modules/services/invidious.nix) runs [Invidious](https://invidious.io), a YouTube
 frontend with accounts, subscriptions and search, at `youtube.DOMAIN` through the LAN proxy, on the
 LAN and the tailnet only ([proxy skill](../proxy/SKILL.md)). YouTube sees bastion's home address. Registration is off: a
 new account means setting `registration_enabled` back for its sign-up. It logs at `Warn`, since
@@ -32,7 +32,7 @@ the companion's. The upstream module restarts Invidious about every hour, as ups
 ## Browser
 
 SponsorBlock is not built into Invidious; the SponsorBlock extension Zen force-installs
-([zen.nix](../../../modules/zen.nix)) handles it, and LibRedirect sends youtube.com there. Neither
+([zen.nix](../../../modules/desktop/zen.nix)) handles it, and LibRedirect sends youtube.com there. Neither
 extension reads Firefox policies, so each profile sets them once by hand:
 
 - SponsorBlock: Options → Behavior → enable Invidious support and add `youtube.DOMAIN`.

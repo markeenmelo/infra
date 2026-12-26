@@ -1,6 +1,6 @@
 # Miniflux
 
-[miniflux.nix](../../../modules/miniflux.nix) runs Miniflux on bastion at `news.DOMAIN`, behind the
+[miniflux.nix](../../../modules/services/miniflux.nix) runs Miniflux on bastion at `news.DOMAIN`, behind the
 LAN proxy only: it is not `public`, so a phone reads it through the Tailscale app.
 
 ## Sign-in

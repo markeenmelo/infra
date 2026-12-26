@@ -1,6 +1,6 @@
 # OpenCloud
 
-[opencloud.nix](../../../modules/opencloud.nix) runs the production line of OpenCloud (files
+[opencloud.nix](../../../modules/services/opencloud.nix) runs the production line of OpenCloud (files
 only) and serves `cloud.` through the LAN proxy; it is not `public` ([proxy skill](../proxy/SKILL.md)). Its
 proxy speaks plain HTTP behind Caddy and its built-in identity provider is off: everyone signs in
 through Authelia ([identity](identity.md)), whose clients use OpenCloud's default client ids. A

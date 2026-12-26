@@ -38,8 +38,8 @@ nix run .#tofu -- unifi plan       # plan an OpenTofu project
   flake-parts and import-tree. Each file is one concern and sets every class it touches: NixOS
   and Home Manager. Importing a module enables it; there are no `enable` options.
 - [`pkgs/`](pkgs/): package expressions the modules call; [`assets/`](assets/): data and scripts they read.
-- [`modules/hosts/`](modules/hosts/): each host's facts, hardware, disk layout and the roles it
-  imports.
+- `modules/` groups its files in a folder named for the skill that owns them, except `backups.nix` and `opentofu.nix`, each a skill's only module; [`modules/hosts/`](modules/hosts/) also has a folder per host,
+  with its facts, hardware, disk layout and the roles it imports.
 - [`opentofu/`](opentofu/): the Tailscale policy, the public DNS records, the UniFi network and the
   Oracle Cloud instances.
 - [`secrets/`](secrets/README.md): SOPS files, ciphertext only; [`.sops.yaml`](.sops.yaml) names who
@@ -116,8 +116,8 @@ resizes its instance for the install).
 5. Install as in [Bootstrap](#bootstrap), add the host to the table above, and delete the identity
    directory once it answers on the tailnet.
 
-A new host system is a value in the `system` type ([fleet.nix](modules/fleet.nix)); `systems`
-([flake-parts.nix](modules/flake-parts.nix)) lists where the apps, the dev shell and the tool
+A new host system is a value in the `system` type ([fleet.nix](modules/nix/fleet.nix)); `systems`
+([flake-parts.nix](modules/nix/flake-parts.nix)) lists where the apps, the dev shell and the tool
 checks build, so it grows only for a machine the operator works from. A host whose system bastion
 cannot build builds itself, and CI builds it only once [check.yml](.forgejo/workflows/check.yml)
 has a runner for it.

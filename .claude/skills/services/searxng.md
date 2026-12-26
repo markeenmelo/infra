@@ -1,6 +1,6 @@
 # SearXNG
 
-[searxng.nix](../../../modules/searxng.nix) runs SearXNG on bastion at `search.DOMAIN`, behind the
+[searxng.nix](../../../modules/services/searxng.nix) runs SearXNG on bastion at `search.DOMAIN`, behind the
 LAN proxy only: it is not `public`, so a workstation off the tailnet has no search. It is Zen's
 default engine (the module adds it to Zen's policies) and the agents guest's web search, through
 nixpkgs' `mcp-searxng` ([guests: agents](../guests/agents.md#claude)), which needs the `json`

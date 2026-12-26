@@ -24,7 +24,7 @@ which matches the loaded module, skips a pool that is neither ONLINE nor DEGRADE
 timeout; a call stuck in uninterruptible I/O on a pool that fails mid-call still stalls activation. It wakes
 `tank`'s disks on every deploy, and `deploy --boot` takes none, since it runs no activation.
 
-ZFS can lag the newest kernel, so [kernel.nix](../../../modules/kernel.nix) boots nixpkgs' newest series only
+ZFS can lag the newest kernel, so [kernel.nix](../../../modules/hosts/kernel.nix) boots nixpkgs' newest series only
 while its ZFS module there is not marked broken, and the default LTS series (`linuxPackages`) otherwise. The it87
 and UGREEN LED modules have no such mark: a kernel they do not build for fails bastion's build in CI.
 

@@ -1,6 +1,6 @@
 # niks3
 
-[niks3.nix](../../../modules/niks3.nix) runs niks3 on bastion, the write path and the reader of
+[niks3.nix](../../../modules/services/niks3.nix) runs niks3 on bastion, the write path and the reader of
 the fleet's binary cache in [Garage](garage.md)'s `nix-cache` bucket. A builder asks it for an
 upload, gets presigned URLs and puts the NARs straight into Garage; niks3 signs each narinfo with
 `niks3/sign-key`, records the closure in its PostgreSQL database (`niks3`, which the backups skip
@@ -20,7 +20,7 @@ comes from bastion; away from home that
 runs at the home uplink's speed. The tailnet policy grants the cache and Garage
 ports to the admin clients, inspiron and surface. A builder that uploads is trusted by every host that
 reads, bastion included, and the priority extends that trust to paths cache.nixos.org and the
-priority-50 caches beside it in [niks3.nix](../../../modules/niks3.nix) also hold: a leaked `niks3/api-token`
+priority-50 caches beside it in [niks3.nix](../../../modules/services/niks3.nix) also hold: a leaked `niks3/api-token`
 or a compromised builder can shadow them, not only fill gaps. That is the price of local speed; a
 priority above 50 narrows it to paths the others miss or cannot serve.
 

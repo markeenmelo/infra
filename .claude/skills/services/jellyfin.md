@@ -1,7 +1,7 @@
 # Jellyfin
 
-[jellyfin.nix](../../../modules/jellyfin.nix) runs Jellyfin from the nixflix module
-([nixflix.nix](../../../modules/nixflix.nix)), which every media app imports once: it sets nixflix's
+[jellyfin.nix](../../../modules/services/jellyfin.nix) runs Jellyfin from the nixflix module
+([nixflix.nix](../../../modules/services/nixflix.nix)), which every media app imports once: it sets nixflix's
 state on `apps/nixflix` at `/srv/nixflix-state` and its media and downloads on `tank/media`, and
 holds its directory setup until both are mounted. nixflix pins the users and groups the datasets
 already belong to, so a reinstall keeps them.
@@ -43,6 +43,6 @@ Libraries are Movies and Shows under `/srv/media/media/{movies,tv}`, and Music, 
 over Aurral's folder ([arr](arr.md#music)) and no parental limit covers; the cache sits on
 `tank/media` so transcodes survive the root rollback, and trickplay is saved beside the media.
 Jellyfin watches all three folders itself (`enableRealtimeMonitor`, which nixflix sets for Music), so what
-Sonarr, Radarr and Aurral import or delete shows up without a scan. They have no Jellyfin connection ([arr.nix](../../../modules/arr.nix)):
+Sonarr, Radarr and Aurral import or delete shows up without a scan. They have no Jellyfin connection ([arr.nix](../../../modules/services/arr.nix)):
 from their VPN namespace they reach only Caddy for `auth.`, and nixflix would otherwise
 turn the watcher off in favour of that unreachable connection.

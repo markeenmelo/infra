@@ -1,18 +1,18 @@
 ---
 name: proxy
-description: "The public edge: the passthrough on the edge host that forwards TLS unread to bastion's public listener, with its PROXY protocol trust; that listener on bastion, Caddy with a wildcard certificate by Porkbun DNS-01, the hostnames it serves, the headers it strips and the admin paths it denies; CrowdSec bans decided on bastion and enforced at the edge's firewall; where certificates, logs and ban state live; bastion's LAN proxy and the tailnet split DNS that keep home traffic off the WAN. Use before touching modules/edge.nix, modules/lan-proxy.nix, modules/caddy.nix, pkgs/caddy.nix, modules/crowdsec.nix or modules/loopback-guards.nix, publishing or removing a hostname, or debugging HTTPS, name resolution of the domain, or bans."
+description: "The public edge: the passthrough on the edge host that forwards TLS unread to bastion's public listener, with its PROXY protocol trust; that listener on bastion, Caddy with a wildcard certificate by Porkbun DNS-01, the hostnames it serves, the headers it strips and the admin paths it denies; CrowdSec bans decided on bastion and enforced at the edge's firewall; where certificates, logs and ban state live; bastion's LAN proxy and the tailnet split DNS that keep home traffic off the WAN. Use before touching modules/proxy/ or pkgs/caddy.nix, publishing or removing a hostname, or debugging HTTPS, name resolution of the domain, or bans."
 ---
 
 # Edge proxy
 
-[edge.nix](../../../modules/edge.nix) is the whole public surface, in two halves, so that the
+[edge.nix](../../../modules/proxy/edge.nix) is the whole public surface, in two halves, so that the
 cloud host never reads what it carries ([hosts: edge](../hosts/edge.md)).
 
 The `passthrough` role on the edge host is nginx: the stream module forwards TCP 443 to bastion
 over the tailnet with PROXY protocol. Port 80 is closed, at the border too, so the host parses no cleartext request: browsers try https first and
 every response sets HSTS, and a client that insists on `http://` gets no answer; `virtualHosts` is forced empty, since nixpkgs' default `localhost` host would otherwise listen there. There is no HTTP/3, so
 nginx needs no UDP; the edge's only other open ports are LiveKit's for Xuxulo (TCP 7881 and UDP
-50000-50099, [xuxulo.nix](../../../modules/xuxulo.nix)), which skip `countries` and the hosting
+50000-50099, [xuxulo.nix](../../../modules/services/xuxulo.nix)), which skip `countries` and the hosting
 networks and meet only the bouncer, and Tailscale's. TLS ends on bastion, so the host holds no certificate and no
 Porkbun key and keeps no access log; nginx comes from the binary cache, so the one-core host
 compiles nothing. Since bastion sheds an abusive client only after the edge already holds its
@@ -45,7 +45,7 @@ request. Every app authenticates natively, since mobile clients cannot pass a fo
 password, Prowlarr and SABnzbd with `arr/password`,
 Frigate, Forgejo through Authelia's OIDC). The one exception is Xuxulo, a browser-only app with no
 login of its own: its `forwardAuth` makes both proxies ask Authelia first (the `authelia` snippet in
-[caddy.nix](../../../modules/caddy.nix)) and hand it only the `Remote-*` headers Authelia
+[caddy.nix](../../../modules/proxy/caddy.nix)) and hand it only the `Remote-*` headers Authelia
 returns, after the `identity` snippet has stripped the client's. Authelia's session cookie is set on
 the whole domain for that, so the `session` snippet removes it from every request but `auth.`'s
 before the app sees it; Caddy runs `forward_auth` first, which still reads it. Publishing an app
@@ -63,7 +63,7 @@ without a login.
 
 Every forwarded request loses the `Remote-*` and `X-Forwarded-*` identity headers in every spelling with `_` for any `-`, which WSGI and CGI apps
 read as the same variable, so only
-Authelia on bastion can set them, and every response, from both listeners, gets the security headers in the `headers` snippet of [caddy.nix](../../../modules/caddy.nix): the ones marked `?` are defaults an app's own value replaces, and there is no Content-Security-Policy, since one policy cannot fit every app. Each app's
+Authelia on bastion can set them, and every response, from both listeners, gets the security headers in the `headers` snippet of [caddy.nix](../../../modules/proxy/caddy.nix): the ones marked `?` are defaults an app's own value replaces, and there is no Content-Security-Policy, since one policy cannot fit every app. Each app's
 admin paths (Jellyfin's, including password changes, Immich's admin areas, and OpenCloud's user,
 group and role management) are
 answered 404 by the public listener as defence in depth, each app's own authorization being the primary control:
@@ -76,7 +76,7 @@ country and ASN databases packaged in nixpkgs, so they update with the nixpkgs p
 Tailnet clients never need the edge, even behind a foreign exit node: the split DNS sends the
 domain to bastion directly.
 An app module declares itself with `fleet.web.apps.SUBDOMAIN` (port, `public`, denied and blocked paths, `countries`, `forwardAuth`,
-[caddy.nix](../../../modules/caddy.nix)): both proxies route an app to loopback, or to its
+[caddy.nix](../../../modules/proxy/caddy.nix)): both proxies route an app to loopback, or to its
 `address` when the app lives in another network namespace or in a guest, and only a `public` one is served by
 the public listener. No app in `fleet.web.apps` has a port open on any interface, so nothing reaches
 one past the denied and blocked paths and the country check. The wildcard record already
@@ -96,7 +96,7 @@ or directive order fails CI instead of the edge. A config reload gives running r
 does not drop every Xuxulo table and call at once. That holds for the `fleet.web.clients` guests
 too: a deploy that narrows a client's apps cuts its open websockets only after those five minutes.
 
-[crowdsec.nix](../../../modules/crowdsec.nix) bans at the edge's firewall, not in Caddy. The
+[crowdsec.nix](../../../modules/proxy/crowdsec.nix) bans at the edge's firewall, not in Caddy. The
 `crowdsec-engine` role on bastion tails the public listener's access log as a member of the
 `caddy` group, the hub `caddy` collection parses it and
 supplies the generic HTTP scenarios, and one local scenario bans an address after repeated
@@ -106,7 +106,7 @@ on first boot. The engine serves ban decisions on `fleet.bansPort` to the tailne
 address, so bastion's firewall rule admitting only the edge over `tailscale0` is what keeps the rest
 of that API (machine registration included) from anyone else;
 `crowdsec-bouncer` on the edge pulls them and drops banned addresses in nftables, the firewall
-backend of every host ([caddy.nix](../../../modules/caddy.nix)), before they cross the tailnet.
+backend of every host ([caddy.nix](../../../modules/proxy/caddy.nix)), before they cross the tailnet.
 The bouncer's `systemd.tmpfiles.settings` entry is forced empty: nixpkgs' module makes a registration directory owned by the engine's user, which the edge does not have. A reload of nftables recreates the bouncer's tables empty, so it also restarts the bouncer, which
 pulls every active decision again.
 Bastion runs no bouncer of its own, since every public connection reaches it from the edge's
@@ -120,14 +120,14 @@ itself after bastion was away, and a deploy of the edge does not hinge on bastio
 Bastion is still deployed first, so the key is known when the bouncer first asks. Ban length grows
 with each repeat. A home browser resolving over DNS-over-HTTPS reaches a published app through the edge
 instead of the LAN proxy, and an unpublished one not at all, and a few admin pages there would ban the household's own address, so
-Zen's enforced policies ([zen.nix](../../../modules/zen.nix)) turn DNS-over-HTTPS off. The hub is pinned to a commit so `cscli hub update` cannot change what the
+Zen's enforced policies ([zen.nix](../../../modules/desktop/zen.nix)) turn DNS-over-HTTPS off. The hub is pinned to a commit so `cscli hub update` cannot change what the
 engine runs: the `crowdsec-hub` tack pin holds it, `nix run .#update` moves it to the hub's head, and `nix run .#tack -- look -v crowdsec-hub` lists the commits a move brings ([nix: pins](../nix/SKILL.md#pins)). State under `/var/lib/crowdsec`
 (database, hub, API credentials) persists, and the engine runs as a static user so the
 persisted files keep their owner across reboots.
 
 ## LAN proxy
 
-[lan-proxy.nix](../../../modules/lan-proxy.nix) is bastion's Caddy for the same wildcard name,
+[lan-proxy.nix](../../../modules/proxy/lan-proxy.nix) is bastion's Caddy for the same wildcard name,
 so LAN and tailnet clients reach the apps without crossing the WAN or the edge. Tailnet clients
 get there through dnsmasq on bastion's tailnet interface, which the tailnet's split DNS queries
 for the domain and which answers every name under it with bastion's tailnet address, the game cache's
@@ -135,10 +135,10 @@ download names with the cache address ([services: lancache.md](../services/lanca
 everything else; another record type for those names gets an empty answer (`local`), since
 dnsmasq would otherwise refuse it and a client would retry; LAN clients through the gateway's wildcard record to bastion's LAN address.
 It serves 443 on the LAN and the tailnet, and the tailnet policy keeps the edge off it. It also
-listens on the arr namespace's bridge. A client in `fleet.web.clients` ([caddy.nix](../../../modules/caddy.nix)), the arr
+listens on the arr namespace's bridge. A client in `fleet.web.clients` ([caddy.nix](../../../modules/proxy/caddy.nix)), the arr
 namespace, the two guests and [surface](../hosts/surface.md#dashboard), reaches only the apps its entry lists: the LAN proxy aborts every other
 host from its addresses ([services: arr.md](../services/arr.md), [guests](../guests/SKILL.md)). This proxy and
-bastion's public listener share [caddy.nix](../../../modules/caddy.nix): the package, the Porkbun keys, the
+bastion's public listener share [caddy.nix](../../../modules/proxy/caddy.nix): the package, the Porkbun keys, the
 persisted certificates, and the DNS-01 snippet, whose checks ask public resolvers, since
 the LAN's resolver may answer the domain locally. It keeps no access log: app URLs carry
 credentials and nothing reads it.

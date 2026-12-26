@@ -1,6 +1,6 @@
 ---
 name: desktop
-description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: the rounded, floating design, the palette Noctalia holds at runtime, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,wifi,printing,odyssey,bitwarden,theme,gaming,zen,zed,ghostty,zellij,rex,rexia,neovim,shell,home,git,blackboard-sync}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
+description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: the rounded, floating design, the palette Noctalia holds at runtime, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/desktop/, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
 ---
 
 # Desktop
@@ -12,21 +12,21 @@ colors whatever palette Noctalia holds, on this stack instead of Hyprland.
 ## Theming
 
 No color is fixed at build time: every app with a runtime takes Noctalia's palette, and nothing
-else carries one. [theme.nix](../../../modules/theme.nix) holds what is not a color. A module reads the family from `fonts.fontconfig.defaultFonts`
+else carries one. [theme.nix](../../../modules/desktop/theme.nix) holds what is not a color. A module reads the family from `fonts.fontconfig.defaultFonts`
 (`osConfig` in Home Manager) and the application font from `gtk.font`, never a font literal, so a
 font change reaches it; the lock screen's clock and the greeter are the exception (see Type). No output scale is set: a screen that needs larger text gets larger fonts,
 set per app in its own module. The boot screens run before
 Noctalia and before the disk unlocks, and Limine's config is enrolled in its signed binary, so none
 follows the palette.
 
-Noctalia holds the palette at runtime ([noctalia.nix](../../../modules/noctalia.nix)): one picked
+Noctalia holds the palette at runtime ([noctalia.nix](../../../modules/desktop/noctalia.nix)): one picked
 in its wallpaper panel (`Mod + Shift + Space`) lasts until the next pick, kept in
 `~/.local/state/noctalia/settings.toml`. Its mode (`noctalia msg theme-mode-set dark|light|auto`)
 also sets the system color scheme. Its templates reach Umbriel
-([umbriel.nix](../../../modules/umbriel.nix)), GTK, Qt and Luciole (noctalia.nix), Ghostty ([ghostty.nix](../../../modules/ghostty.nix)), Zellij
-([zellij.nix](../../../modules/zellij.nix)), Zed ([zed.nix](../../../modules/zed.nix)), Neovim
-([neovim.nix](../../../modules/neovim.nix)), Zen ([zen.nix](../../../modules/zen.nix)), Vesktop and Feishin
-([desktop.nix](../../../modules/desktop.nix)) and MangoHud ([gaming.nix](../../../modules/gaming.nix)).
+([umbriel.nix](../../../modules/desktop/umbriel.nix)), GTK, Qt and Luciole (noctalia.nix), Ghostty ([ghostty.nix](../../../modules/desktop/ghostty.nix)), Zellij
+([zellij.nix](../../../modules/desktop/zellij.nix)), Zed ([zed.nix](../../../modules/desktop/zed.nix)), Neovim
+([neovim.nix](../../../modules/desktop/neovim.nix)), Zen ([zen.nix](../../../modules/desktop/zen.nix)), Vesktop and Feishin
+([desktop.nix](../../../modules/desktop/desktop.nix)) and MangoHud ([gaming.nix](../../../modules/desktop/gaming.nix)).
 Each template writes its own file, which the app's Nix-managed config includes, so no template
 script edits an app's config; MangoHud has no include, so its template writes the whole file. No
 community template's `apply.sh` runs.
@@ -41,14 +41,14 @@ community template's `apply.sh` runs.
   template's `custom.css` when it changes. Its own settings are not declared, since NixOS's
   `services.feishin` covers only the web version: on each workstation turn on Custom CSS and following
   the system theme once. Its analytics are on by
-  default and load from one host, which [desktop.nix](../../../modules/desktop.nix) resolves to nowhere,
+  default and load from one host, which [desktop.nix](../../../modules/desktop/desktop.nix) resolves to nowhere,
   so they never send, whatever its switch says.
 - Telegram reads its theme only when imported through its settings, so a palette switch reaches it
   on the next import.
 - Ghostty's colors are an optional `config-file`, so a missing file before the first pick fails
   neither `+validate-config` nor its start; the template is ours since Noctalia's built-in one
   appends to Ghostty's config.
-- The command-line tools in [shell.nix](../../../modules/shell.nix) take the terminal's ANSI
+- The command-line tools in [shell.nix](../../../modules/desktop/shell.nix) take the terminal's ANSI
   colors, and a tool added later does too, never a fixed palette.
 - Websites follow only Noctalia's mode: the browsers pass the system color scheme to sites with
   their own dark mode, and the rest stay light. Zen's policy blocks Dark Reader, since Firefox keeps
@@ -58,15 +58,15 @@ community template's `apply.sh` runs.
 Helium ([helium.nix](../../../pkgs/helium.nix)) takes no palette. Its extensions and settings are
 Zen's where Chromium has them, as policies (HTTPS-only is forced in Helium, since Chromium's
 policy has no setting that turns it on yet leaves the toggle, and only enabled in Zen) (`programs.chromium` in
-[desktop.nix](../../../modules/desktop.nix), the search engine in
-[searxng.nix](../../../modules/searxng.nix)); LibRedirect is not in the Chrome Web Store and stays
+[desktop.nix](../../../modules/desktop/desktop.nix), the search engine in
+[searxng.nix](../../../modules/services/searxng.nix)); LibRedirect is not in the Chrome Web Store and stays
 out. An activation step merges Helium's layout and `helium.services.ext_proxy` (without which it
 skips every force-installed Web Store extension) into `Preferences`, skipping while Helium runs,
 since it writes that file back on exit. Bookmarks sync through Floccus, force-installed in both
 browsers and set up by hand in each profile (its account holds a credential): "XBEL in WebDAV" on
 OpenCloud (`https://cloud.DOMAIN/remote.php/webdav/`, the OpenCloud user and an app token, one
 `bookmarks.xbel` shared by every profile). Vanadium has no sync or extensions; on the phone the
-Floccus app reads the same file and opens links in it. Rexia ([rexia.nix](../../../modules/rexia.nix)) follows
+Floccus app reads the same file and opens links in it. Rexia ([rexia.nix](../../../modules/desktop/rexia.nix)) follows
 Noctalia live; its `rexia-bind-port` polkit action is never read from the Home Manager profile, so binding a
 privileged port is unavailable.
 
@@ -74,48 +74,48 @@ Ghostty runs Zellij as its command; no shell starts it. Zellij's `compact-bar` i
 styled after the desktop bar in the terminal's ANSI colors: tab numbers, the current one in the
 accent, and the mode only outside normal. Its path stays the same across updates because Zellij
 remembers the plugin's permission by path; the first start asks once, with `y` on the bar's row. Zellij and Rex share one tmux-style keymap
-behind `Ctrl a` ([zellij.nix](../../../modules/zellij.nix), and for
-Rex the `init.lua` of every host's server in [rex.nix](../../../modules/rex.nix), since Rexia's own
+behind `Ctrl a` ([zellij.nix](../../../modules/desktop/zellij.nix), and for
+Rex the `init.lua` of every host's server in [rex.nix](../../../modules/desktop/rex.nix), since Rexia's own
 shortcuts take no arguments, so the keys follow whichever server Rexia attaches to). A running Rex
 server reads a changed `init.lua` on `rex config reload`.
 
 Every host the operator logs in to, and the agents guest, lingers `marcos` and runs its Rex server
-([rex.nix](../../../modules/rex.nix)) from boot. Its unit unsets `__NIXOS_SET_ENVIRONMENT_DONE` and
+([rex.nix](../../../modules/desktop/rex.nix)) from boot. Its unit unsets `__NIXOS_SET_ENVIRONMENT_DONE` and
 `__HM_SESS_VARS_SOURCED`, which would keep Rex shells from adding the Home Manager profile to `PATH`; the NixOS `sshGuard` covers
 SSH, so the Home Manager one is off. A server keeps only `~/.local/state/rex` of `marcos`'s home
 across the rollback, a desktop the whole home. The Rex login server hands that same server to the
-operator's untagged tailnet devices through Tailscale Serve on `rexPort` ([rex.nix](../../../modules/rex.nix)).
+operator's untagged tailnet devices through Tailscale Serve on `rexPort` ([rex.nix](../../../modules/desktop/rex.nix)).
 
-Neovim ([neovim.nix](../../../modules/neovim.nix)) formats on save only through conform
+Neovim ([neovim.nix](../../../modules/desktop/neovim.nix)) formats on save only through conform
 with the formatter treefmt uses, never a language server's, and `mkForce` resets nixfmt's and
 stylua's `args`, which nvf derives from the buffer's indent, so a save never fights `nix fmt`. Its
 app name stays `nvim`, so Noctalia's template still writes into `~/.config/nvim`, and its process is
 `.nvim-wrapped`, which the template's `SIGUSR1` targets.
 
-Blackboard Sync ([blackboard-sync.nix](../../../modules/blackboard-sync.nix)) downloads the operator's Seneca course
+Blackboard Sync ([blackboard-sync.nix](../../../modules/desktop/blackboard-sync.nix)) downloads the operator's Seneca course
 files while its tray icon is signed in. Its first start is by hand from the launcher and picks the school and the
 folder; from the next login its user service starts it, only on a workstation where that setup was done. It signs in through its own
 browser window, which returns when the session expires, and keeps the cookies in that workstation's home. The
 college forbids giving an AI tool the sign-in, so the app never runs on a guest, and the files stay out of Hermes's reach only in a folder outside OpenCloud, whose app token it holds ([guests: hermes](../guests/hermes.md#credentials)). Its setup asks api.ipify.org and an RDAP server for the network's
 owner to guess the school, at every start.
 
-Home Manager's `base` ([shell.nix](../../../modules/shell.nix), [home.nix](../../../modules/home.nix))
+Home Manager's `base` ([shell.nix](../../../modules/desktop/shell.nix), [home.nix](../../../modules/desktop/home.nix))
 reaches every host `marcos` logs in to through `operator-login`
-([access.nix](../../../modules/access.nix)), and the agents guest, which imports it itself; only the `desktop` role adds `dev`
-([git.nix](../../../modules/git.nix), [neovim.nix](../../../modules/neovim.nix)) and Zed
-([zed.nix](../../../modules/zed.nix)). The prompt always shows the hostname, so a Rex or SSH session
+([access.nix](../../../modules/operating/access.nix)), and the agents guest, which imports it itself; only the `desktop` role adds `dev`
+([git.nix](../../../modules/desktop/git.nix), [neovim.nix](../../../modules/desktop/neovim.nix)) and Zed
+([zed.nix](../../../modules/desktop/zed.nix)). The prompt always shows the hostname, so a Rex or SSH session
 names the machine it is on.
 
 ## Rules
 
 - Surfaces: app windows are solid; the border color marks focus. Terminals, the file manager,
   the bar, notifications and Noctalia's panels are translucent and blurred, more so unfocused
-  ([umbriel.nix](../../../modules/umbriel.nix), [noctalia.nix](../../../modules/noctalia.nix)). A
+  ([umbriel.nix](../../../modules/desktop/umbriel.nix), [noctalia.nix](../../../modules/desktop/noctalia.nix)). A
   window rule's opacity fades the text too, so a focused Ghostty makes only its background translucent
-  ([ghostty.nix](../../../modules/ghostty.nix)); unfocused, a light rule fades its text a little as well. Floating
+  ([ghostty.nix](../../../modules/desktop/ghostty.nix)); unfocused, a light rule fades its text a little as well. Floating
   windows and Noctalia's popups and panels cast the stock drop shadow.
 - Floating: only Bitwarden, its Zen extension's popped-out window and Zen's picture-in-picture
-  float; every other window tiles ([umbriel.nix](../../../modules/umbriel.nix)). Picture-in-picture
+  float; every other window tiles ([umbriel.nix](../../../modules/desktop/umbriel.nix)). Picture-in-picture
   opens without taking focus from Zen. Both Bitwarden
   windows stay out of screenshots and screen sharing. Sizes are pixels,
   not fractions, because the outputs run from 1920 to 5120 wide.
@@ -124,7 +124,7 @@ names the machine it is on.
 - Dimming: Noctalia's floating panels, such as the launcher and the session menu, dim what is behind
   them; a panel attached to the bar does not, since the dim would cover the bar too.
 - Launcher: Noctalia's, on `Mod + Space`
-  ([umbriel.nix](../../../modules/umbriel.nix)). The pinned [launcher
+  ([umbriel.nix](../../../modules/desktop/umbriel.nix)). The pinned [launcher
   plugins](../../../pkgs/noctalia-plugins.nix) add `/zed`, `/nix` and `/ts` (`/ts exit` picks or
   clears the tailnet exit node); `/nix` searches public catalogs, so check its results against the
   fleet pins.
@@ -153,9 +153,9 @@ names the machine it is on.
   graphs; a third-party item that colors its text for no state is patched to the text color. The
   weather is on the desktop widget, not the bar.
 - Brightness on the Odyssey: its desktop runs in HDR, where SDR windows take Umbriel's SDR white;
-  [odyssey.nix](../../../modules/odyssey.nix) sets it below Umbriel's default to slow panel wear.
+  [odyssey.nix](../../../modules/desktop/odyssey.nix) sets it below Umbriel's default to slow panel wear.
 - Input on the Odyssey: `Mod + I` on either machine flips the screen between the thinkpad and beast. The
-  codes in [odyssey.nix](../../../modules/odyssey.nix) follow the cables, so moving one changes them.
+  codes in [odyssey.nix](../../../modules/desktop/odyssey.nix) follow the cables, so moving one changes them.
   `Mod + Shift + I` takes the Odyssey off this machine's desktop and back, its windows moving to
   another screen meanwhile. Without a signal the monitor goes to standby, and input does not wake it
   as it would after `dpms-off`. The key works while locked, since on beast the idle lock can engage
@@ -169,7 +169,7 @@ names the machine it is on.
   apps decide.
 - Grouping: a small gap between groups of related items, no capsules. An item shows only while it carries news; a steady "all fine" state stays in its
   tooltip.
-- Bar items: [noctalia.nix](../../../modules/noctalia.nix) sets them and their order, with the
+- Bar items: [noctalia.nix](../../../modules/desktop/noctalia.nix) sets them and their order, with the
   [agenda](../../../assets/noctalia-plugins/agenda/widget.luau) and
   [awake](../../../assets/noctalia-plugins/awake/widget.luau) plugins. Awake shows a cup only while
   caffeine is on, read from logind's inhibitor list since Noctalia exposes no caffeine state, and a
@@ -187,7 +187,7 @@ names the machine it is on.
 - Desktop widgets: one, our [today](../../../assets/noctalia-plugins/today/widget.luau) plugin, in
   the top right of every declared output, on the same 10 px spacing as windows. Noctalia places
   widgets only from the top left, so each output's width comes from `fleet.outputWidths`
-  ([umbriel.nix](../../../modules/umbriel.nix)), read from its `mode` or set beside an output
+  ([umbriel.nix](../../../modules/desktop/umbriel.nix)), read from its `mode` or set beside an output
   without one, as the thinkpad's panel is. Notifications open over it. It shows the time, today's
   weather and the next three events within 36 hours, styled after the Modern Clock plugin: no
   card, centred letter-spaced capitals with a text shadow, an event under way brighter than the
@@ -196,7 +196,7 @@ names the machine it is on.
   the cache Noctalia's own weather service writes
   (`~/.cache/noctalia/weather.json`, an undocumented format), so it makes no request of its own, and
   shows no weather line while that file is missing or unreadable. It stays out of screenshots and
-  screen sharing ([umbriel.nix](../../../modules/umbriel.nix)), whose layer rule matches the
+  screen sharing ([umbriel.nix](../../../modules/desktop/umbriel.nix)), whose layer rule matches the
   widget's type. It shows on the Odyssey too, a deliberate exception to keeping static pixels off
   its OLED: windows usually cover it. Noctalia saves the whole layout to `settings.toml` on an
   output change or a drag, and that saved list replaces the declared widgets, so each Home Manager
@@ -231,8 +231,8 @@ The base16 names are slots, not colors: each takes the current Noctalia palette'
 
 ## Type
 
-Families in [theme.nix](../../../modules/theme.nix), which every app reads (see Theming), except the
-bar's weight ([noctalia.nix](../../../modules/noctalia.nix)). Monospace is JetBrainsMono Nerd Font
+Families in [theme.nix](../../../modules/desktop/theme.nix), which every app reads (see Theming), except the
+bar's weight ([noctalia.nix](../../../modules/desktop/noctalia.nix)). Monospace is JetBrainsMono Nerd Font
 Mono, the interface NotoSans Nerd Font Propo. No families beyond theme.nix's: nixpkgs' default font
 set is off. The one exception is the today widget, which loads Modern Clock's FN Octahedron and
 Poppins (OFL) from the `noctalia-plugins` pin into Noctalia alone. The lock screen's clock names the
@@ -242,13 +242,13 @@ Glyph icons come from the Nerd Font, never from a second icon font.
 
 ## Cursor, icons and wallpaper
 
-- Cursor: `home.pointerCursor` in [theme.nix](../../../modules/theme.nix), which the greeter reads
+- Cursor: `home.pointerCursor` in [theme.nix](../../../modules/desktop/theme.nix), which the greeter reads
   too.
 - Icons: Papirus with the folder color closest to the accent
-  ([folder themes](../../../assets/papirus-folders.py), [noctalia.nix](../../../modules/noctalia.nix));
+  ([folder themes](../../../assets/papirus-folders.py), [noctalia.nix](../../../modules/desktop/noctalia.nix));
   bar and status glyphs follow the Icons rule above.
 - Wallpaper: [wallpaper.jpg](../../../assets/wallpaper.jpg) is the desktop default
-  ([noctalia.nix](../../../modules/noctalia.nix)); one picked in the wallpaper panel stays until the
+  ([noctalia.nix](../../../modules/desktop/noctalia.nix)); one picked in the wallpaper panel stays until the
   next pick. The greeter follows the desktop: Noctalia syncs its wallpaper, palette and mode there on
   every change, and a wallpaper declared for the greeter would override the synced one.
   The favourites carry one palette each, so picking one switches the palette with it.
@@ -263,13 +263,13 @@ Glyph icons come from the Nerd Font, never from a second icon font.
 
 ## Toolkits and sound
 
-- GTK and Qt: both take Noctalia's colors and mode ([noctalia.nix](../../../modules/noctalia.nix)),
+- GTK and Qt: both take Noctalia's colors and mode ([noctalia.nix](../../../modules/desktop/noctalia.nix)),
   never a second theme engine such as Kvantum. Only Noctalia writes the system color scheme, so an
   activation never resets it. qt5ct and qt6ct stay installed for the platform plugin that applies the
   colors; the template rewrites the config their settings apps edit.
 - Hidden from the launcher: those settings apps, the terminal tools, CUPS' Manage Printing and
   Noctalia's own entry
-  ([noctalia.nix](../../../modules/noctalia.nix)), and GP Connect
+  ([noctalia.nix](../../../modules/desktop/noctalia.nix)), and GP Connect
   ([network.nix](../../../modules/hosts/thinkpad/network.nix)). They take `NoDisplay`, not `Hidden`,
   so each still opens its file types and GP Connect still receives the VPN's browser sign-in.
 - Sound: no event or notification sounds; alerts are visual.
@@ -278,12 +278,12 @@ Glyph icons come from the Nerd Font, never from a second icon font.
 ## The Linux desktop role
 
 One file per concern, each setting its NixOS and Home Manager halves:
-[desktop.nix](../../../modules/desktop.nix) (the base and the apps),
-[umbriel.nix](../../../modules/umbriel.nix), [noctalia.nix](../../../modules/noctalia.nix),
-[printing.nix](../../../modules/printing.nix), [odyssey.nix](../../../modules/odyssey.nix) (the desk
-monitor) and [bitwarden.nix](../../../modules/bitwarden.nix) (the SSH agent). A host imports
-[wifi.nix](../../../modules/wifi.nix) beside the role, so a host without it holds no Wi-Fi secrets,
-and [gaming.nix](../../../modules/gaming.nix); the `kid-desktop` module (inspiron) imports only its
+[desktop.nix](../../../modules/desktop/desktop.nix) (the base and the apps),
+[umbriel.nix](../../../modules/desktop/umbriel.nix), [noctalia.nix](../../../modules/desktop/noctalia.nix),
+[printing.nix](../../../modules/desktop/printing.nix), [odyssey.nix](../../../modules/desktop/odyssey.nix) (the desk
+monitor) and [bitwarden.nix](../../../modules/desktop/bitwarden.nix) (the SSH agent). A host imports
+[wifi.nix](../../../modules/desktop/wifi.nix) beside the role, so a host without it holds no Wi-Fi secrets,
+and [gaming.nix](../../../modules/desktop/gaming.nix); the `kid-desktop` module (inspiron) imports only its
 `steam` and `gamemode` modules, `umbriel` and `operator-login`, which brings Rex's login server and `marcos`'s
 shell onto Ian's laptop.
 

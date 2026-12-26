@@ -1,6 +1,6 @@
 # Actual
 
-[actual.nix](../../../modules/actual.nix) runs nixpkgs' Actual server, the envelope budget, at
+[actual.nix](../../../modules/services/actual.nix) runs nixpkgs' Actual server, the envelope budget, at
 `budget.DOMAIN` through the LAN proxy, on the LAN and the tailnet only
 ([proxy skill](../proxy/SKILL.md)).
 

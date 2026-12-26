@@ -1,6 +1,6 @@
 # Immich
 
-[immich.nix](../../../modules/immich.nix) serves the library at `photos.` through the LAN proxy;
+[immich.nix](../../../modules/services/immich.nix) serves the library at `photos.` through the LAN proxy;
 it is not `public`, and its `denied` list keeps the admin API off the public listener should it be
 published ([proxy skill](../proxy/SKILL.md)). Sign-in is only through Authelia ([identity](identity.md)):
 password login and first-admin setup are off, and `autoRegister` is off, so a person signs in

@@ -1,6 +1,6 @@
 # Agents
 
-[agents.nix](../../../modules/agents.nix) runs one guest, `agents`, as `microvm@agents` on
+[agents.nix](../../../modules/guests/agents.nix) runs one guest, `agents`, as `microvm@agents` on
 bastion ([microvm.nix](https://microvm-nix.github.io/microvm.nix/) host module, cloud-hypervisor).
 The guest is the boundary for unattended agents: its own kernel, no fleet secret, no route to the
 LANs or the tailnet's hosts. Its forge token can push branches, though, and a branch's workflow runs
@@ -12,7 +12,7 @@ next restart. `microvm@agents` requires `install-microvm-agents` because upstrea
 two, so a restart could boot the previous system.
 
 cloud-hypervisor, not QEMU: the QEMU runner opens its disks with io_uring, which
-[server.nix](../../../modules/server.nix) disables. It cannot pass systemd credentials, so secrets
+[server.nix](../../../modules/operating/server.nix) disables. It cannot pass systemd credentials, so secrets
 come over a read-only virtiofs share. `microvm.vsock.cid` stays unset, despite the evaluation
 warning, so the guest has no channel to the host's systemd. Userborn starts from an empty directory
 because it skips a pinned account whose id an old `uid-map` holds. The guest does not boot through
@@ -71,7 +71,7 @@ Two limits of filtering by destination address:
 
 `ssh marcos@agents` with the operator's login key; `marcos` has no sudo and there is no root login,
 so a change to the guest is a change to agents.nix. The guest runs `marcos`'s Rex server
-([rex.nix](../../../modules/rex.nix)), so its terminals, which see every credential the guest holds,
+([rex.nix](../../../modules/desktop/rex.nix)), so its terminals, which see every credential the guest holds,
 outlive the connection. Zed opens it as a remote project over SSH: `~/.zed_server` links nixpkgs'
 Zed server, the desktops' build, so Zed downloads nothing, and a desktop Zed of another version finds
 no matching server. Zed's agent panel in that project runs the Claude Code agent (over ACP) that the
@@ -84,17 +84,17 @@ guest does something nobody started.
 
 ## Claude
 
-`nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) sets Claude Code's plugins, MCP
-servers ([_mcp.nix](../../../modules/_mcp.nix)) and model as managed settings, so none depends on the
+`nixos.claude-agent` in [claude.nix](../../../modules/guests/claude.nix) sets Claude Code's plugins, MCP
+servers ([_mcp.nix](../../../modules/guests/_mcp.nix)) and model as managed settings, so none depends on the
 agent's home. The Grafana server is read-only, on a Viewer token;
 SearXNG is bastion's ([services: searxng](../services/searxng.md)). The forge token reaches `tea` through
 a login file on tmpfs and Git through a credential helper reading the share, never the store or
 `home.img`. Paseo offers the forge's pull requests
 only through a login in `tea login list`, not a token in the environment. There is no Bash sandbox:
 the guest is the boundary. The account's claude.ai connectors stay out: the managed settings set
-`disableClaudeAiConnectors` ([claude.nix](../../../modules/claude.nix)). Every Claude Code the fleet runs
+`disableClaudeAiConnectors` ([claude.nix](../../../modules/guests/claude.nix)). Every Claude Code the fleet runs
 (this guest, Zed's bridge, the hermes guest, JobOps, MinusPod, the reviewer and any on a desktop) takes
-[_claude-privacy.nix](../../../modules/_claude-privacy.nix), which turns off its telemetry, error reports,
+[_claude-privacy.nix](../../../modules/guests/_claude-privacy.nix), which turns off its telemetry, error reports,
 `/bug` and feedback survey; whether the account's conversations train models is the account's
 "Help improve Claude" setting on claude.ai, outside the repository. The Grafana server leaves out the
 raw `api` tool, so it reaches Grafana only through its read tools.
@@ -103,7 +103,7 @@ raw `api` tool, so it reaches Grafana only through its read tools.
 
 Claude Code is the only coding agent installed, under ponytail
 ([ponytail](https://github.com/DietrichGebert/ponytail), the `ponytail` pin). Its level is a
-read-only link from [ponytail.nix](../../../modules/ponytail.nix): `/ponytail LEVEL` changes it for
+read-only link from [ponytail.nix](../../../modules/guests/ponytail.nix): `/ponytail LEVEL` changes it for
 the session, `/ponytail default LEVEL` cannot save it, and a file put in its place is replaced at the
 next activation.
 
@@ -114,7 +114,7 @@ skill directory of the `typesafe-skills` pin is copied, never its plugin manifes
 commit cannot add hooks, commands or MCP servers; its moves are instructions Claude Code follows,
 part of the update read.
 
-The fleet ships jaq instead of jq ([home.nix](../../../modules/home.nix)); the guest carries both, so
+The fleet ships jaq instead of jq ([home.nix](../../../modules/desktop/home.nix)); the guest carries both, so
 an agent that reaches for `jq` gets jq itself.
 Python 3 (nixpkgs' `python3`, no extra modules) is on the PATH for the scripts agents write and run.
 
@@ -154,7 +154,7 @@ WireGuard.
 Whatever the guest holds, an injected prompt can use or leak. Bastion decrypts the Paseo password,
 the Grafana and forge tokens (`secrets/hosts/bastion.yaml`), the TypeSafe key and the GitHub token
 (`secrets/shared/agents.yaml`) into the read-only share beside the tailnet key, owned by uid 1000,
-which [agents.nix](../../../modules/agents.nix) pins for `marcos` in the guest and on bastion. Every
+which [agents.nix](../../../modules/guests/agents.nix) pins for `marcos` in the guest and on bastion. Every
 shell exports the Grafana token, the TypeSafe key and the GitHub token; the forge token stays in its
 file, read by `tea` and Git, and the Paseo password goes to the Paseo daemon, whose agents inherit it; a changed token restarts the guest through `agents-restart`.
 
@@ -172,7 +172,7 @@ file, read by `tea` and Git, and the Paseo password goes to the Paseo daemon, wh
   and, as the `UPDATE_GITHUB_TOKEN` Actions secret, for tack in the daily `update` workflow.
   Revoke it in GitHub's settings.
 
-Commits from the guest carry the operator's Git identity ([git.nix](../../../modules/git.nix)) and
+Commits from the guest carry the operator's Git identity ([git.nix](../../../modules/desktop/git.nix)) and
 no Claude attribution, which the managed settings blank.
 
 The share holds nothing else of bastion's: no sops identity, deploy key, build key or cache write
