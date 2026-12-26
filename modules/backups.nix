@@ -246,6 +246,18 @@
         };
       };
 
+      fleet.alerts = {
+        "Backup stale" = {
+          expr = "time() - restic_last_success_timestamp_seconds{backup!=\"drill-usb\"}";
+          threshold = 30 * 3600;
+          summary = "The {{ $labels.backup }} backup on {{ $labels.instance }} has not succeeded for over 30 hours";
+        };
+        "Restore drill stale" = {
+          expr = "time() - restic_last_success_timestamp_seconds{backup=\"drill-usb\"}";
+          threshold = 40 * 86400;
+          summary = "The monthly restore drill on {{ $labels.instance }} has not succeeded for over 40 days";
+        };
+      };
       preservation.preserveAt."/persist".directories =
         map
           (directory: {

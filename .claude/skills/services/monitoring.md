@@ -68,9 +68,10 @@ trailing comma in a multi-line list) but not unknown arguments or wrong componen
 
 ## Alerts
 
-Grafana evaluates the rules in the `Fleet` folder every minute; each is one `rule` entry in the
-module (PromQL, or a LogQL metric query with `datasource = "loki"`, whose value is compared with
-its `threshold`, default `for` 15 m, no data counts as fine). `Gateway security event` fires on any `UNIFIcategory=Security`
+Grafana evaluates the rules in the `Fleet` folder every minute; each is one `fleet.alerts.TITLE` entry
+(PromQL, or a LogQL metric query with `datasource = "loki"`, whose value is compared with
+its `threshold`; no data counts as fine) in the module of what it watches, or in monitoring.nix when it watches every
+host or the stack's own exporters, so dropping a service drops the declaration; the running Grafana keeps the rule until its uid is deleted (below). `Gateway security event` fires on any `UNIFIcategory=Security`
 line except a plain firewall block. Everything goes to ntfy's `alerts` topic; `severity=critical` also goes to ntfy at high
 priority and to the email of every `grafana-admins` person, through Authelia's SMTP account. The
 always-firing `Heartbeat` goes only to the healthchecks.io URL in `grafana/heartbeat-url` about
@@ -82,7 +83,7 @@ network stops. A job that records its own result writes a `*.prom` file to `flee
 starts (its USB disk missing) leaves the unit inactive rather than failed and the timer fresh. `restic-success-seed` writes
 the current time for a job with no file yet, so one that never succeeds still goes stale, and
 deletes the files of removed jobs.
-Provisioning never deletes a rule: a retitled or removed rule's uid goes in `deleteRules` for one deploy.
+Provisioning never deletes a rule: a retitled or removed rule's uid, its title in lower case with `-` for spaces, goes in `deleteRules` for one deploy, also when the rule went with its service.
 
 `Server login` watches for compromise, not failure: it fires on every SSH login to a server
 except the build account's and a `deploy` login from a workstation's tailnet address, so a deploy

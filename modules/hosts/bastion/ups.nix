@@ -32,6 +32,12 @@
         port = 19162;
         apcupsdAddress = "127.0.0.1:3551";
       };
+      fleet.alerts."UPS on battery" = {
+        expr = "apcupsd_battery_time_on_seconds";
+        for = "1m";
+        severity = "critical";
+        summary = "{{ $labels.instance }} has been on UPS battery for over a minute";
+      };
       fleet.scrapeTargets.apcupsd = config.services.prometheus.exporters.apcupsd.port;
       systemd.services = {
         apcupsd.serviceConfig.Restart = "on-failure";

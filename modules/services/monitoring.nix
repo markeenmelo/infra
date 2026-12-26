@@ -164,6 +164,51 @@ in
     { lib, ... }:
     {
       options.fleet = {
+        alerts = lib.mkOption {
+          type = lib.types.attrsOf (
+            lib.types.submodule {
+              options = {
+                expr = lib.mkOption {
+                  type = lib.types.str;
+                  description = "Query whose series fire above `threshold`.";
+                };
+                datasource = lib.mkOption {
+                  type = lib.types.enum [
+                    "prometheus"
+                    "loki"
+                  ];
+                  default = "prometheus";
+                  description = "Where `expr` runs.";
+                };
+                threshold = lib.mkOption {
+                  type = lib.types.number;
+                  default = 0;
+                  description = "Value above which the rule fires.";
+                };
+                for = lib.mkOption {
+                  type = lib.types.str;
+                  default = "15m";
+                  description = "How long it stays above before it fires.";
+                };
+                severity = lib.mkOption {
+                  type = lib.types.enum [
+                    "info"
+                    "warning"
+                    "critical"
+                  ];
+                  default = "warning";
+                  description = "`critical` also goes out by email and at high priority.";
+                };
+                summary = lib.mkOption {
+                  type = lib.types.str;
+                  description = "What the notification says.";
+                };
+              };
+            }
+          );
+          default = { };
+          description = "Grafana alert rules by title, declared by the module of what they watch; only those of the host importing `monitoring` are read.";
+        };
         scrapeTargets = lib.mkOption {
           type = lib.types.attrsOf lib.types.port;
           default = { };
@@ -305,14 +350,14 @@ in
       };
       ruleUid = title: lib.toLower (lib.replaceStrings [ " " ] [ "-" ] title);
       rule =
+        title:
         {
-          title,
           expr,
           summary,
-          threshold ? 0,
-          severity ? "warning",
-          for ? "15m",
-          datasource ? "prometheus",
+          threshold,
+          severity,
+          for,
+          datasource,
         }:
         {
           uid = ruleUid title;
@@ -648,193 +693,7 @@ in
                   name = "fleet";
                   folder = "Fleet";
                   interval = "1m";
-                  rules = map rule (
-                    lib.mapAttrsToList (sender: _: {
-                      title = "Host silent ${sender}";
-                      expr = "absent_over_time(up{host=\"${sender}\",job=\"node\"}[10m])";
-                      for = "2m";
-                      severity = "critical";
-                      summary = "${sender} has sent no metrics to bastion for 10 minutes";
-                    }) watched
-                    ++ map (sender: {
-                      title = "Logs silent ${sender}";
-                      datasource = "loki";
-                      expr = "absent_over_time({host=\"${sender}\"}[30m])";
-                      summary = "${sender} has delivered no logs to bastion for 45 minutes";
-                    }) (lib.attrNames watched ++ [ host ])
-                    ++ [
-                      {
-                        title = "Heartbeat";
-                        expr = "vector(1)";
-                        for = "0s";
-                        severity = "info";
-                        summary = "Always firing; healthchecks.io alerts when these stop arriving";
-                      }
-                      {
-                        title = "Scrape target down";
-                        expr = "1 - up";
-                        for = "10m";
-                        summary = "{{ $labels.job }} on {{ $labels.instance }} has not answered Prometheus for 10 minutes";
-                      }
-                      {
-                        title = "Public endpoint down";
-                        expr = "1 - probe_success";
-                        for = "5m";
-                        severity = "critical";
-                        summary = "{{ $labels.probe }} has failed its HTTPS probe from {{ $labels.instance }} for 5 minutes";
-                      }
-                      {
-                        title = "Certificate expiring";
-                        expr = "7 * 86400 - (probe_ssl_earliest_cert_expiry - time())";
-                        for = "1h";
-                        summary = "The certificate {{ $labels.probe }} serves expires in under 7 days";
-                      }
-                      {
-                        title = "SMART unhealthy";
-                        expr = "(1 - smartctl_device_smart_status) and on (device, instance) smartctl_device_power_on_seconds";
-                        for = "0s";
-                        severity = "critical";
-                        summary = "{{ $labels.device }} on {{ $labels.instance }} fails its SMART self-assessment";
-                      }
-                      {
-                        title = "Disk unmonitored";
-                        expr = "(count by (instance) (node_disk_info{device=~\"sd[a-z]+|nvme[0-9]+n1\"}) - (count by (instance) (smartctl_device) or count by (instance) (node_disk_info) * 0)) and on (instance) up{job=\"smartctl\"}";
-                        for = "1h";
-                        summary = "Disks on {{ $labels.instance }} report no SMART data to the smartctl exporter";
-                      }
-                      {
-                        title = "NVMe hot";
-                        expr = "smartctl_device_temperature{temperature_type=\"current\",device=~\"nvme.*\"}";
-                        threshold = 70;
-                        summary = "{{ $labels.device }} on {{ $labels.instance }} has been over 70°C for 15 minutes";
-                      }
-                      {
-                        title = "Disk hot";
-                        expr = "smartctl_device_temperature{temperature_type=\"current\",device!~\"nvme.*\"}";
-                        threshold = 55;
-                        summary = "{{ $labels.device }} on {{ $labels.instance }} has been over 55°C for 15 minutes";
-                      }
-                      {
-                        title = "CPU throttling";
-                        expr = "sum by (instance) (rate(node_cpu_package_throttles_total{${alwaysOn}}[5m]))";
-                        summary = "{{ $labels.instance }} has been throttling its CPU for heat for 15 minutes; check its cooler";
-                      }
-                      {
-                        title = "ZFS pool not online";
-                        expr = "sum by (zpool, instance) (node_zfs_zpool_state{state!=\"online\"})";
-                        for = "5m";
-                        severity = "critical";
-                        summary = "ZFS pool {{ $labels.zpool }} on {{ $labels.instance }} is not online";
-                      }
-                      {
-                        title = "ZFS data errors";
-                        datasource = "loki";
-                        expr = "sum by (pool, class) (count_over_time({host=\"${host}\", syslog_identifier=\"zed\"} |~ `class=(checksum|io|data) ` | regexp `class=(?P<class>\\S+) pool='(?P<pool>[^']*)'` [10m]))";
-                        for = "0s";
-                        severity = "critical";
-                        summary = "ZFS reported {{ $labels.class }} errors on pool {{ $labels.pool }}; `zpool status -v` shows the failing device and any damaged files, which the backups can no longer read: restore those from a snapshot older than the error";
-                      }
-                      {
-                        title = "UPS on battery";
-                        expr = "apcupsd_battery_time_on_seconds";
-                        for = "1m";
-                        severity = "critical";
-                        summary = "{{ $labels.instance }} has been on UPS battery for over a minute";
-                      }
-                      {
-                        title = "Backup stale";
-                        expr = "time() - restic_last_success_timestamp_seconds{backup!=\"drill-usb\"}";
-                        threshold = 30 * 3600;
-                        summary = "The {{ $labels.backup }} backup on {{ $labels.instance }} has not succeeded for over 30 hours";
-                      }
-                      {
-                        title = "Restore drill stale";
-                        expr = "time() - restic_last_success_timestamp_seconds{backup=\"drill-usb\"}";
-                        threshold = 40 * 86400;
-                        summary = "The monthly restore drill on {{ $labels.instance }} has not succeeded for over 40 days";
-                      }
-                      {
-                        title = "Proxy server errors";
-                        expr = "(sum by (instance) (increase(caddy_http_request_duration_seconds_count{code=~\"5..\"}[15m])) > 10) / sum by (instance) (increase(caddy_http_request_duration_seconds_count[15m]))";
-                        threshold = 0.1;
-                        summary = "Caddy on {{ $labels.instance }} answered more than 10% of requests, and more than 10 in all, with a server error for 15 minutes";
-                      }
-                      {
-                        title = "Server login";
-                        datasource = "loki";
-                        expr = "sum by (host, user, source) (count_over_time({host=~\"${
-                          lib.concatStringsSep "|" (lib.attrNames watched ++ [ host ])
-                        }\", syslog_identifier=~\"sshd.*\"} |= \"Accepted \" != \" for nix-ssh \" | regexp `Accepted \\S+ for (?P<user>\\S+) from (?P<source>\\S+)` | user != \"deploy\" or source !~ `${
-                          lib.concatMapStringsSep "|" (
-                            workstation: lib.replaceStrings [ "." ] [ "\\." ] workstation.tailnetAddress
-                          ) (map (name: hosts.${name}) operators)
-                        }` [10m]))";
-                        for = "0s";
-                        summary = "{{ $labels.user }} logged in to {{ $labels.host }} over SSH from {{ $labels.source }}; only a deploy from a workstation is expected";
-                      }
-                      {
-                        title = "Authelia mail failing";
-                        datasource = "loki";
-                        expr = "sum(count_over_time({host=\"${host}\", unit=\"authelia-main.service\"} |= `\"level\":\"error\"` |~ `(?i)smtp|notif|mail` [10m]))";
-                        for = "0s";
-                        summary = "Authelia logged an error about sending mail; identity checks for new devices do not arrive until its SMTP account works";
-                      }
-                      {
-                        title = "Cache uploads failing";
-                        datasource = "loki";
-                        expr = "sum(count_over_time({host=\"${host}\", unit=\"niks3-auto-upload.service\"} |~ `Upload failed|Failed to queue|Failed to requeue|no longer exists` [20m]))";
-                        for = "50m";
-                        summary = "niks3 has kept failing to upload build outputs to the binary cache for over half an hour; `journalctl -u niks3-auto-upload` gives the reason, such as the Garage bucket at its quota";
-                      }
-                      {
-                        title = "VPN tunnel flapping";
-                        datasource = "loki";
-                        expr = "sum by (unit) (count_over_time({host=\"${host}\", unit=~`.+-watch\\.service`} |= `restarting` [1h]))";
-                        threshold = 2;
-                        for = "0s";
-                        summary = "{{ $labels.unit }} has restarted its PIA tunnel three or more times in the last hour, so its handshake keeps going stale and the apps behind it are offline; `journalctl -u {{ $labels.unit }}` shows each stale handshake";
-                      }
-                      {
-                        title = "Gateway security event";
-                        datasource = "loki";
-                        expr = "sum by (name) (count_over_time({host=\"gateway\"} |= \"UNIFIcategory=Security\" != \"|Blocked by Firewall|\" | regexp `CEF:0\\|[^|]*\\|[^|]*\\|[^|]*\\|[^|]*\\|(?P<name>[^|]*)\\|` [10m]))";
-                        for = "0s";
-                        summary = "The UniFi gateway reported {{ $labels.name }} (IPS or honeypot); details in Loki under host=gateway";
-                      }
-                      {
-                        title = "Unit failed";
-                        expr = "node_systemd_unit_state{state=\"failed\", ${awake}}";
-                        for = "5m";
-                        summary = "{{ $labels.name }} failed on {{ $labels.instance }}";
-                      }
-                      {
-                        title = "Unit restarting";
-                        expr = "round(increase(node_systemd_service_restart_total{${awake}}[30m]))";
-                        threshold = 3;
-                        for = "0s";
-                        summary = "{{ $labels.name }} on {{ $labels.instance }} restarted more than 3 times in 30 minutes";
-                      }
-                      {
-                        title = "Filesystem almost full";
-                        expr = "1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|ramfs|squashfs|erofs|overlay|nsfs\", ${awake}} / node_filesystem_size_bytes";
-                        threshold = 0.85;
-                        summary = "{{ $labels.mountpoint }} on {{ $labels.instance }} is over 85% full";
-                      }
-                      {
-                        title = "Memory low";
-                        expr = "1 - node_memory_MemAvailable_bytes{${awake}} / node_memory_MemTotal_bytes";
-                        threshold = 0.9;
-                        summary = "{{ $labels.instance }} has had under 10% memory available for 15 minutes";
-                      }
-                      {
-                        title = "Out of memory kill";
-                        expr = "increase(node_vmstat_oom_kill{${awake}}[15m])";
-                        for = "0s";
-                        severity = "critical";
-                        summary = "The kernel killed a process for memory on {{ $labels.instance }}";
-                      }
-                    ]
-                  );
+                  rules = lib.mapAttrsToList rule config.fleet.alerts;
                 }
               ];
             };
@@ -988,6 +847,121 @@ in
         '';
 
       fleet = {
+        alerts = lib.mkMerge [
+          (lib.mapAttrs' (
+            sender: _:
+            lib.nameValuePair "Host silent ${sender}" {
+              expr = "absent_over_time(up{host=\"${sender}\",job=\"node\"}[10m])";
+              for = "2m";
+              severity = "critical";
+              summary = "${sender} has sent no metrics to bastion for 10 minutes";
+            }
+          ) watched)
+          (lib.listToAttrs (
+            map (
+              sender:
+              lib.nameValuePair "Logs silent ${sender}" {
+                datasource = "loki";
+                expr = "absent_over_time({host=\"${sender}\"}[30m])";
+                summary = "${sender} has delivered no logs to bastion for 45 minutes";
+              }
+            ) (lib.attrNames watched ++ [ host ])
+          ))
+          {
+            Heartbeat = {
+              expr = "vector(1)";
+              for = "0s";
+              severity = "info";
+              summary = "Always firing; healthchecks.io alerts when these stop arriving";
+            };
+            "Scrape target down" = {
+              expr = "1 - up";
+              for = "10m";
+              summary = "{{ $labels.job }} on {{ $labels.instance }} has not answered Prometheus for 10 minutes";
+            };
+            "Public endpoint down" = {
+              expr = "1 - probe_success";
+              for = "5m";
+              severity = "critical";
+              summary = "{{ $labels.probe }} has failed its HTTPS probe from {{ $labels.instance }} for 5 minutes";
+            };
+            "Certificate expiring" = {
+              expr = "7 * 86400 - (probe_ssl_earliest_cert_expiry - time())";
+              for = "1h";
+              summary = "The certificate {{ $labels.probe }} serves expires in under 7 days";
+            };
+            "SMART unhealthy" = {
+              expr = "(1 - smartctl_device_smart_status) and on (device, instance) smartctl_device_power_on_seconds";
+              for = "0s";
+              severity = "critical";
+              summary = "{{ $labels.device }} on {{ $labels.instance }} fails its SMART self-assessment";
+            };
+            "Disk unmonitored" = {
+              expr = "(count by (instance) (node_disk_info{device=~\"sd[a-z]+|nvme[0-9]+n1\"}) - (count by (instance) (smartctl_device) or count by (instance) (node_disk_info) * 0)) and on (instance) up{job=\"smartctl\"}";
+              for = "1h";
+              summary = "Disks on {{ $labels.instance }} report no SMART data to the smartctl exporter";
+            };
+            "NVMe hot" = {
+              expr = "smartctl_device_temperature{temperature_type=\"current\",device=~\"nvme.*\"}";
+              threshold = 70;
+              summary = "{{ $labels.device }} on {{ $labels.instance }} has been over 70°C for 15 minutes";
+            };
+            "Disk hot" = {
+              expr = "smartctl_device_temperature{temperature_type=\"current\",device!~\"nvme.*\"}";
+              threshold = 55;
+              summary = "{{ $labels.device }} on {{ $labels.instance }} has been over 55°C for 15 minutes";
+            };
+            "CPU throttling" = {
+              expr = "sum by (instance) (rate(node_cpu_package_throttles_total{${alwaysOn}}[5m]))";
+              summary = "{{ $labels.instance }} has been throttling its CPU for heat for 15 minutes; check its cooler";
+            };
+            "Server login" = {
+              datasource = "loki";
+              expr = "sum by (host, user, source) (count_over_time({host=~\"${
+                lib.concatStringsSep "|" (lib.attrNames watched ++ [ host ])
+              }\", syslog_identifier=~\"sshd.*\"} |= \"Accepted \" != \" for nix-ssh \" | regexp `Accepted \\S+ for (?P<user>\\S+) from (?P<source>\\S+)` | user != \"deploy\" or source !~ `${
+                lib.concatMapStringsSep "|" (
+                  workstation: lib.replaceStrings [ "." ] [ "\\." ] workstation.tailnetAddress
+                ) (map (name: hosts.${name}) operators)
+              }` [10m]))";
+              for = "0s";
+              summary = "{{ $labels.user }} logged in to {{ $labels.host }} over SSH from {{ $labels.source }}; only a deploy from a workstation is expected";
+            };
+            "Gateway security event" = {
+              datasource = "loki";
+              expr = "sum by (name) (count_over_time({host=\"gateway\"} |= \"UNIFIcategory=Security\" != \"|Blocked by Firewall|\" | regexp `CEF:0\\|[^|]*\\|[^|]*\\|[^|]*\\|[^|]*\\|(?P<name>[^|]*)\\|` [10m]))";
+              for = "0s";
+              summary = "The UniFi gateway reported {{ $labels.name }} (IPS or honeypot); details in Loki under host=gateway";
+            };
+            "Unit failed" = {
+              expr = "node_systemd_unit_state{state=\"failed\", ${awake}}";
+              for = "5m";
+              summary = "{{ $labels.name }} failed on {{ $labels.instance }}";
+            };
+            "Unit restarting" = {
+              expr = "round(increase(node_systemd_service_restart_total{${awake}}[30m]))";
+              threshold = 3;
+              for = "0s";
+              summary = "{{ $labels.name }} on {{ $labels.instance }} restarted more than 3 times in 30 minutes";
+            };
+            "Filesystem almost full" = {
+              expr = "1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|ramfs|squashfs|erofs|overlay|nsfs\", ${awake}} / node_filesystem_size_bytes";
+              threshold = 0.85;
+              summary = "{{ $labels.mountpoint }} on {{ $labels.instance }} is over 85% full";
+            };
+            "Memory low" = {
+              expr = "1 - node_memory_MemAvailable_bytes{${awake}} / node_memory_MemTotal_bytes";
+              threshold = 0.9;
+              summary = "{{ $labels.instance }} has had under 10% memory available for 15 minutes";
+            };
+            "Out of memory kill" = {
+              expr = "increase(node_vmstat_oom_kill{${awake}}[15m])";
+              for = "0s";
+              severity = "critical";
+              summary = "The kernel killed a process for memory on {{ $labels.instance }}";
+            };
+          }
+        ];
         scrapeTargets = {
           inherit (ports) node prometheus smartctl;
         };

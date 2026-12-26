@@ -64,6 +64,21 @@
         fi
       '';
       fleet.carry = [ "zfs" ];
+      fleet.alerts = {
+        "ZFS pool not online" = {
+          expr = "sum by (zpool, instance) (node_zfs_zpool_state{state!=\"online\"})";
+          for = "5m";
+          severity = "critical";
+          summary = "ZFS pool {{ $labels.zpool }} on {{ $labels.instance }} is not online";
+        };
+        "ZFS data errors" = {
+          datasource = "loki";
+          expr = "sum by (pool, class) (count_over_time({host=\"${config.networking.hostName}\", syslog_identifier=\"zed\"} |~ `class=(checksum|io|data) ` | regexp `class=(?P<class>\\S+) pool='(?P<pool>[^']*)'` [10m]))";
+          for = "0s";
+          severity = "critical";
+          summary = "ZFS reported {{ $labels.class }} errors on pool {{ $labels.pool }}; `zpool status -v` shows the failing device and any damaged files, which the backups can no longer read: restore those from a snapshot older than the error";
+        };
+      };
       networking.hostId = "ebbb349e";
       boot = {
         zfs.forceImportRoot = false;

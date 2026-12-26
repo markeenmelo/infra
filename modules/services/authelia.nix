@@ -322,6 +322,12 @@ in
           ];
         };
       };
+      fleet.alerts."Authelia mail failing" = {
+        datasource = "loki";
+        expr = "sum(count_over_time({host=\"${config.networking.hostName}\", unit=\"authelia-main.service\"} |= `\"level\":\"error\"` |~ `(?i)smtp|notif|mail` [10m]))";
+        for = "0s";
+        summary = "Authelia logged an error about sending mail; identity checks for new devices do not arrive until its SMTP account works";
+      };
       fleet.web.apps.auth.port = port;
       systemd.services.${name} = {
         requires = [ "postgresql.target" ];

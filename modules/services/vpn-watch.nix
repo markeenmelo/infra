@@ -101,6 +101,13 @@
           };
 
           config = {
+            fleet.alerts."VPN tunnel flapping" = {
+              datasource = "loki";
+              expr = "sum by (unit) (count_over_time({host=\"${config.networking.hostName}\", unit=~`.+-watch\\.service`} |= `restarting` [1h]))";
+              threshold = 2;
+              for = "0s";
+              summary = "{{ $labels.unit }} has restarted its PIA tunnel three or more times in the last hour, so its handshake keeps going stale and the apps behind it are offline; `journalctl -u {{ $labels.unit }}` shows each stale handshake";
+            };
             sops.secrets = lib.mkIf (piaNamespaces != [ ]) (
               lib.genAttrs [ "pia-username" "pia-password" ] (name: {
                 key = "pia/${lib.removePrefix "pia-" name}";
