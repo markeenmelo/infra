@@ -36,8 +36,8 @@ guard on the tap keeps bastion's processes other than Caddy off the port. The We
 
 ## Tools
 
-The MCP servers are Grafana and SearXNG from the agents' ([_mcp.nix](../../../modules/_mcp.nix), [agents.md](agents.md)) plus SparkyFitness,
-which only Hermes gets: `mcp-proxy` sends `agents/sparkyfitness-key`, a full-access API key of the operator's
+The MCP servers are SearXNG from the agents' ([_mcp.nix](../../../modules/_mcp.nix), [agents.md](agents.md)) plus SparkyFitness,
+which only Hermes gets: it sends `agents/sparkyfitness-key`, a full-access API key of the operator's
 account, so Hermes can log, edit and delete its entries and goals, and so can a prompt injected through anything
 it reads; that health data goes to the model's provider.
 JobOps's OJCP endpoint (`https://jobops.DOMAIN/ojcp/mcp`, [services: jobops](../services/jobops.md)) adds a
@@ -54,9 +54,17 @@ LAN proxy does not narrow it: a prompt injected through anything Hermes reads ca
 and start runs that spend the Claude subscription. The skill lists the API at JobOps's pinned release, so a JobOps
 update is checked against it.
 
+`approvals.tools` in hermes.nix makes Hermes ask before a tool that changes the calendar or SparkyFitness runs. SparkyFitness's
+`sparky_manage_*` tools read and write through one `action` argument, so their reads ask too. Where nobody can
+answer, as in a cron job, the call is blocked. It covers tool calls alone: the agent's shell runs as the gateway's
+user, so a command that takes a token from the gateway's environment and calls the API itself is not asked about.
+The strictest matching rule wins, so asking on every tool but the reads is not possible and a write tool the list does not
+name runs unasked: a `hermes-baikal` or SparkyFitness update is checked against the list.
+
 Each boot deep-merges the declared servers into `/var/lib/hermes/.hermes/config.yaml` and deletes none, and `hermes mcp remove`
 saves nothing while NixOS manages Hermes, so a server dropped from hermes.nix keeps starting until its entry under
-`mcp_servers` is deleted from that file on the guest; the gateway drops it at its next restart.
+`mcp_servers` is deleted from that file on the guest; the gateway drops it at its next restart. The same goes for any
+other key dropped from hermes.nix, an `approvals.tools` pattern included.
 
 The calendar is the `hermes-baikal` plugin (the pin of that name, from Hermes's catalog): its tools read, create,
 change and delete events and todos in the operator's Radicale home through OpenCloud's proxy at `cloud.DOMAIN`
@@ -64,9 +72,9 @@ change and delete events and todos in the operator's Radicale home through OpenC
 no contact tools. It runs inside the gateway, whose environment holds every token here, so its code is read before each pin move: at the pinned release it reads only the `BAIKAL_*` variables, sends only through one HTTP client bound to the configured origin, and runs no subprocess, `exec` or socket of its own.
 
 The `extras` override in hermes.nix replaces the package's optional dependencies with a chosen list, which rebuilds only
-its wrapper: the Anthropic SDK, MCP and the web search backends stay, so a key added later needs no rebuild; the chat platforms (Telegram,
+its wrapper: the Anthropic SDK and MCP stay; the hosted web search backends (Exa, Firecrawl, Parallel), which SearXNG replaces, the chat platforms (Telegram,
 Discord, Slack, Matrix, Feishu), speech (local speech-to-text and the Edge and ElevenLabs voices), the cloud terminal
-backends and the AWS, Azure and FAL clients, which this guest does not run, are left out, so adding one means adding its extra in hermes.nix. With speech gone, hermes.nix also disables the `tts` toolset, so bringing a speech extra back means re-enabling it. The gateway's own HTTP stack (aiohttp,
+backends and the AWS, Azure and FAL clients, which this guest does not run, are left out, so adding one means adding its extra in hermes.nix. With speech gone, hermes.nix also disables the `tts` toolset and `stt`, so bringing a speech extra back means re-enabling them. The gateway's own HTTP stack (aiohttp,
 FastAPI, uvicorn) is a core dependency on its Python 3.14, not part of any extra.
 
 `College` in the same home is a copy of the Blackboard calendar feed. A timer on bastion fetches the feed
@@ -104,7 +112,7 @@ account.
 
 ## Credentials
 
-Bastion renders `hermes-env` from the agents' Grafana token, the Claude token (as
+Bastion renders `hermes-env` from the Claude token (as
 `CLAUDE_CODE_OAUTH_TOKEN`, below), the SparkyFitness key (`agents/sparkyfitness-key`, which only
 Hermes reads despite its path), `hermes/jobops-password-base64`, the password of `marcos`'s JobOps account in base64, since the guest reads
 `hermes-env` as a systemd `EnvironmentFile=`, which drops a backslash and strips quotes and edge whitespace from a
@@ -113,7 +121,7 @@ under `["hermes"]["jobops-password-base64"]`), and
 `hermes/caldav-token`, an OpenCloud app token of `marcos`, which OpenCloud accepts on every route: whatever
 holds it can read, change and delete that account's files, contacts and shares as well as its calendars. From the guest, the LAN proxy admits it only on `cloud.`'s CalDAV paths (`paths.cloud` in hermes.nix's `fleet.web.clients` entry), so only a copy taken out of the guest reaches the rest. Bastion copies the file into the secrets share as root's; the
 gateway reads it as its environment, which MCP servers and plugins take their `${VAR}` values from, and a changed
-secret restarts the guest. Revoking one of the shared tokens other than the Claude token cuts the agents guest off too. To create or replace
+secret restarts the guest. To create or replace
 the app token, create one in OpenCloud's settings and store it:
 
 ```sh
@@ -121,10 +129,11 @@ read -rs t && printf %s "$t" | jaq -R . |
   sops set --value-stdin secrets/hosts/bastion.yaml '["hermes"]["caldav-token"]'; unset t
 ```
 
-hermes.nix sets the default model and provider (`settings.model`), merged into `config.yaml` at each boot, so a
-model picked in the app or with `hermes model` lasts until the guest restarts. The default is Claude's `opus` alias,
-which the plugin resolves to what the pinned `claude` last answered for it (recorded per binary under `.hermes/plugin-data`, read once at start), or from its own table until
-`claude` has answered, so a new Opus arrives with a move of the `llm-agents` pin or the plugin's and a gateway restart. Claude runs on the agents' subscription through the `claude-subscription-directsdk` plugin from the
+hermes.nix sets the default model, provider and effort (`settings.model`, `settings.agent`) and the cheaper model that writes
+chat titles and compresses long chats (`settings.auxiliary`), all on the subscription, merged into `config.yaml` at each boot, so a
+model picked in the app or with `hermes model` lasts until the guest restarts. The models are Claude's aliases,
+which the plugin resolves to what the pinned `claude` last answered for them (recorded per binary under `.hermes/plugin-data`, read once at start), or from its own table until
+`claude` has answered, so a new model arrives with a move of the `llm-agents` pin or the plugin's and a gateway restart. Claude runs on the agents' subscription through the `claude-subscription-directsdk` plugin from the
 `hermes-official-plugins` pin, picked as "Claude Code (subscription)" (provider
 `claude-subscription-directsdk-experimental`). Each turn starts llm-agents' `claude` (named by
 `CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND`) with `CLAUDE_CODE_OAUTH_TOKEN`, with no tools

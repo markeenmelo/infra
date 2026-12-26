@@ -13,7 +13,6 @@ let
   ];
   reaches = [
     "auth"
-    "grafana"
     "search"
     "fitness"
     "cloud"
@@ -52,10 +51,7 @@ let
       hermes = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.hermes-agent.override {
         extras = [
           "anthropic"
-          "exa"
-          "firecrawl"
           "mcp"
-          "parallel-web"
         ];
       };
       connector = "hermes-mobile-app-connector";
@@ -128,17 +124,12 @@ let
         } hermes;
         mcpServers = lib.mkMerge [
           (lib.mapAttrs (_: server: removeAttrs server [ "type" ]) (
-            lib.getAttrs [ "grafana" "searxng" ] (mcp pkgs).mcpServers
+            lib.getAttrs [ "searxng" ] (mcp pkgs).mcpServers
           ))
           {
             sparkyfitness = {
-              command = lib.getExe pkgs.mcp-proxy;
-              args = [
-                "--transport"
-                "streamablehttp"
-                "https://fitness.${domain}/mcp"
-              ];
-              env.API_ACCESS_TOKEN = "\${SPARKYFITNESS_API_KEY}";
+              url = "https://fitness.${domain}/mcp";
+              headers.Authorization = "Bearer \${SPARKYFITNESS_API_KEY}";
             };
             jobops.url = "https://jobops.${domain}/ojcp/mcp";
           }
@@ -166,8 +157,13 @@ let
         settings = {
           model = {
             provider = "claude-subscription-directsdk-experimental";
-            default = "opus";
+            default = "sonnet";
           };
+          auxiliary = lib.genAttrs [ "compression" "title_generation" ] (_: {
+            provider = "claude-subscription-directsdk-experimental";
+            model = "haiku";
+            reasoning_effort = "low";
+          });
           webapp = {
             enabled = true;
             host = guestAddress;
@@ -183,10 +179,24 @@ let
               "--disk-cache-size=268435456"
             ];
           };
-          agent.disabled_toolsets = [
-            "mobile_device"
-            "tts"
-          ];
+          agent = {
+            reasoning_effort = "medium";
+            disabled_toolsets = [
+              "mobile_device"
+              "tts"
+            ];
+          };
+          stt.enabled = false;
+          approvals.tools = lib.genAttrs [
+            "baikal_create_*"
+            "baikal_update_*"
+            "baikal_complete_*"
+            "baikal_delete_*"
+            "mcp__sparkyfitness__sparky_manage_*"
+            "mcp__sparkyfitness__sparky_log_food_photo"
+            "mcp__sparkyfitness__sparky_food_assistant_state"
+            "mcp__sparkyfitness__sparky_sync_providers"
+          ] (_: "ask");
           plugins = {
             enabled = [
               "hermes-baikal"
@@ -298,13 +308,11 @@ in
           hermes-tailscale-auth-key.key = "hermes/tailscale-auth-key";
           hermes-caldav-token.key = "hermes/caldav-token";
           hermes-blackboard-ical-url.key = "hermes/blackboard-ical-url";
-          hermes-grafana-token.key = "agents/grafana-token";
           hermes-sparkyfitness-key.key = "agents/sparkyfitness-key";
           hermes-jobops-password.key = "hermes/jobops-password-base64";
         };
         templates.hermes-env = {
           content = ''
-            GRAFANA_SERVICE_ACCOUNT_TOKEN=${config.sops.placeholder.hermes-grafana-token}
             SPARKYFITNESS_API_KEY=${config.sops.placeholder.hermes-sparkyfitness-key}
             JOBOPS_PASSWORD_BASE64=${config.sops.placeholder.hermes-jobops-password}
             BAIKAL_PASSWORD=${config.sops.placeholder.hermes-caldav-token}

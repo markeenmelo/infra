@@ -86,7 +86,7 @@ guest does something nobody started.
 
 `nixos.claude-agent` in [claude.nix](../../../modules/claude.nix) sets Claude Code's plugins, MCP
 servers ([_mcp.nix](../../../modules/_mcp.nix)) and model as managed settings, so none depends on the
-agent's home. The Grafana server is read-only, on a Viewer token that [hermes.md](hermes.md) shares;
+agent's home. The Grafana server is read-only, on a Viewer token;
 SearXNG is bastion's ([services: searxng](../services/searxng.md)). The forge token reaches `tea` through
 a login file on tmpfs and Git through a credential helper reading the share, never the store or
 `home.img`. Paseo offers the forge's pull requests
