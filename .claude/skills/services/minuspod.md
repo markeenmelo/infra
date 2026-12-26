@@ -8,30 +8,36 @@ and serves the cleaned feed, which a podcast app (AntennaPod on the phone) subsc
 the original. Skipping silence is the app's job, not MinusPod's. Podcast hosts see bastion's home
 address. A show that only Spotify carries has no feed and cannot go through it.
 
-It is a container, like [JobOps](jobops.md), because nixpkgs neither packages nor configures it.
-The image is the newest `X.Y.Z-cpu` release's linux/amd64 manifest fetched by digest into the
-store (`dockerTools.pullImage`), about 3 GB, so a boot needs neither Docker Hub nor the tag.
-`nix run .#update` moves the pin and its hash. The container runs as the pinned
-`minuspod` user with no capabilities, on the host network, and gunicorn listens on loopback only.
-The host network would let it reach every local port, so the `minuspod-claude` nftables table lets its
-uid reach, on any local address, only DNS, the wrapper's Caddy site and [oPodSync](opodsync.md); the internet stays open
-for feeds and audio.
+It runs through nixpkgs' `services.minuspod` module with a package of our own,
+[pkgs/minuspod.nix](../../../pkgs/minuspod.nix), built from a tack pin that follows upstream's releases:
+nixpkgs' package lags behind the release that brought the gPodder sync [oPodSync](opodsync.md) needs, and has no Parakeet or
+yt-dlp. Go back to it once it has all three. The web UI's npm dependencies are a fixed-output fetch whose hash
+`nix run .#update` rewrites after the pin moves. The Python libraries are nixpkgs', not the versions upstream pins,
+so read its `requirements.in` when a new version fails at run time. MinusPod updates its own copy of yt-dlp daily while YouTube feeds are on; nixpkgs' refuses to
+update itself, so turn automatic updates off in Settings > YouTube there and let `update` move it.
+
+The module keeps its data in `/var/lib/minuspod`, where the unit sees `/srv/minuspod` bind-mounted. It runs as the pinned
+`minuspod` user, and gunicorn listens on loopback only. The `minuspod-claude` nftables table lets that
+uid reach, on any local address, only DNS, the wrapper's Caddy site and oPodSync; the internet stays open
+for feeds and audio. A system call the sandbox refuses returns an error instead of killing the process, since
+yt-dlp's Deno probes for some it can do without.
 
 Transcription runs Parakeet, upstream's recommended local backend, on bastion's CPU. Its weights
 download on first use into `.cache` under the data directory. On the Pentium's single performance
 core a long episode takes a while, and the queue works through new episodes in the background.
 MinusPod cannot use the iGPU itself: upstream's
-[OpenVINO route](https://minuspod.app/docs/transcription-openvino/) is a second container, OpenVINO
+[OpenVINO route](https://minuspod.app/docs/transcription-openvino/) is a container, OpenVINO
 Model Server, running Whisper large-v3-turbo with a hand-written graph for word timestamps, reached
 as a remote API. It was declined: the iGPU is small and already carries Frigate's detection,
 Jellyfin and Immich, and a late episode costs nothing. Revisit it if the queue falls behind new
 episodes.
 
-The model is Claude on the agents' subscription, through a second container beside it,
+The model is Claude on the agents' subscription, through a second service beside it,
 [claude-code-openai-wrapper](https://github.com/ttlequals0/claude-code-openai-wrapper) (upstream's documented route
-for a Claude subscription), pinned and bumped the same way at its newest `X.Y.Z` tag. It serves an OpenAI-compatible
-API on loopback, which MinusPod reaches as its `openai-compatible` provider, and runs each request through the
-Claude Code bundled in its image, signed in with `agents/claude-token` (`CLAUDE_CODE_OAUTH_TOKEN`, the shared token
+for a Claude subscription), built by [pkgs/claude-code-openai-wrapper.nix](../../../pkgs/claude-code-openai-wrapper.nix) from its own release pin,
+with upstream's tests run against nixpkgs' libraries. It serves an OpenAI-compatible
+API on loopback, which MinusPod reaches as its `openai-compatible` provider, and runs each request through
+Claude Code, signed in with `agents/claude-token` (`CLAUDE_CODE_OAUTH_TOKEN`, the shared token
 [secrets.md](../operating/secrets.md) lists, so its calls draw on the same subscription limits). Its background probes, which would spend
 that quota, are off. Transcripts are untrusted text, so three layers keep the model from acting on them:
 MinusPod never asks for tools, and without that the wrapper passes Claude Code no tools and loads no user or project settings;
@@ -41,22 +47,21 @@ checks bypassed, so MinusPod reaches the wrapper only through a Caddy site on lo
 root) to the wrapper's port and only `minuspod` (and root) to Caddy's, so no MinusPod setting, its Anthropic provider
 included, can reach `/v1/messages`; the wrapper sets no `API_KEY` of its own; and the same managed policy that seals JobOps ([_claude-sealed-policy.nix](../../../modules/_claude-sealed-policy.nix),
 [jobops](jobops.md)) is mounted into it, denying every tool by name whatever a request asks and downgrading a session that asks for
-bypass mode, which neither MinusPod's route nor JobOps' plan mode uses. The wrapper bundles its own Claude Code, the one its
-`claude-agent-sdk` pin ships, the version the module passes to the policy; `update` reads it from the `BUILD_INFO` the image's build
-writes and holds a release that moves it until the list is read against the new CLI's tools.
-The wrapper runs as the image's root, mapped onto an unused range of bastion's uids, so on the host its processes
-and sockets belong to no account and the loopback guards that admit root do not admit it; it has no capabilities and
-no volume but the policy, so Claude Code's own state stays in the container and goes with it. Because its uids are its own, an nftables table matches its
-traffic by them and lets it open connections only to systemd-resolved's stub (the one `resolv.conf` mounted into it)
+bypass mode, which neither MinusPod's route nor JobOps' plan mode uses. Its Claude Code is Anthropic's binary at the version
+the module names, which is the one the policy is checked against, not the one upstream's `claude-agent-sdk` pin bundles. It moves by hand, as [JobOps'](jobops.md) does.
+The wrapper runs as its own user, `minuspod-claude`, in a root that holds nothing of bastion but the store paths it needs
+(systemd's `confinement`), its `resolv.conf`, the certificate bundle and the policy. Claude Code's own state is in the unit's
+private `/tmp` and goes when it stops. An nftables table matches its
+traffic by uid and lets it open connections only to systemd-resolved's stub (the one `resolv.conf` mounted into it)
 and to the ranges Anthropic publishes for its API ([IP addresses](https://platform.claude.com/docs/en/api/ip-addresses))
 on 443, rejecting everything else: no LAN, tailnet, bastion service or other internet host. Should Anthropic move
 the API off those ranges, detection fails until the table follows. DNS queries through the stub still leave, so a
-name the model chose to look up is the one channel that remains. The table filters IP only: on the host network the
-wrapper still shares bastion's abstract Unix sockets and netlink.
+name the model chose to look up is the one channel that remains. The table filters IP only: the wrapper still shares
+bastion's abstract Unix sockets.
 
 The model id and the provider are only seeds: once MinusPod stores a value under Settings > AI and transcription,
 that value wins over the environment, so an instance that ran on another provider is switched there (provider
-OpenAI Compatible, with the base URL and model of the container's `OPENAI_BASE_URL` and `OPENAI_MODEL`, any API key). The wrapper checks no key, so the one typed there is a
+OpenAI Compatible, with the base URL and model of the unit's `OPENAI_BASE_URL` and `OPENAI_MODEL`, any API key). The wrapper checks no key, so the one typed there is a
 placeholder. The one real credential MinusPod stores is its [oPodSync](opodsync.md) password, encrypted with
 `.encryption_key` in the data directory, which the unit generates when missing: MinusPod makes one itself only on a
 fresh install. Losing that file means typing the password again.

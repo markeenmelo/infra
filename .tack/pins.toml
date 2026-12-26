@@ -43,6 +43,22 @@ url = "github:CodeWithCJ/SparkyFitness"
 type = "fetch"
 tag = "v{version}"
 
+[inputs.minuspod]
+url = "github:ttlequals0/MinusPod"
+type = "fetch"
+fetch_mode = "build"
+tag = "v{version}"
+
+[inputs.claude-code-openai-wrapper]
+url = "github:ttlequals0/claude-code-openai-wrapper"
+type = "fetch"
+tag = "v{version}"
+
+[inputs.onnx-asr]
+url = "github:istupakov/onnx-asr"
+type = "fetch"
+tag = "v{version}"
+
 # shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
 [inputs.easynews-indexer]
 url = "github:Sanket9225/Easynews_as_indexer"

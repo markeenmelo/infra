@@ -28,7 +28,7 @@ let
     ];
     runner-loopback = [ ''[^#]+ oifname "lo" reject'' ];
     minuspod-claude = [
-      "meta skuid [0-9]+-[0-9]+ reject"
+      "meta skuid [0-9]+ reject"
       ''meta skuid [0-9]+ oifname "lo" reject''
     ];
     vpn-exit = blocks ''ip saddr \{ [^}]+ \}'' "drop";
@@ -44,7 +44,7 @@ let
       arr = config.fleet.web.clients or { } ? arr-namespace;
       build-egress = config.services.forgejo-runner.instances or { } != { };
       runner-loopback = config.services.forgejo-runner.instances or { } != { };
-      minuspod-claude = config.virtualisation.oci-containers.containers or { } ? minuspod-claude;
+      minuspod-claude = config.systemd.services ? minuspod-claude;
       vpn-exit = config.vpnNamespaces or { } ? pvca;
     };
 in

@@ -1,6 +1,7 @@
 {
   "$declared": {
     "better-paseo": "github:RoundRedDot/better-paseo",
+    "claude-code-openai-wrapper": "github:ttlequals0/claude-code-openai-wrapper",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
     "crowdsec-hub": "github:crowdsecurity/hub",
     "dashboard-apcupsd": "https://grafana.com/api/dashboards/21119/revisions/{version}/download",
@@ -25,6 +26,7 @@
     "linux-voice-assistant": "github:OHF-Voice/linux-voice-assistant",
     "llm-agents": "github:numtide/llm-agents.nix",
     "microvm": "github:microvm-nix/microvm.nix",
+    "minuspod": "github:ttlequals0/MinusPod",
     "mutant-monsters": "https://cdn.modrinth.com/data/derP0ten/versions/{build}/mutantmonsters-v{version}-mc26.3.x%2Bfabric.jar",
     "niks3": "github:Mic92/niks3",
     "nix-minecraft": "github:Infinidoge/nix-minecraft",
@@ -34,6 +36,7 @@
     "noctalia-plugins": "github:noctalia-dev/community-plugins",
     "noctalia-templates": "github:noctalia-dev/community-templates",
     "nvf": "github:NotAShelf/nvf",
+    "onnx-asr": "github:istupakov/onnx-asr",
     "opodsync": "github:kd2org/opodsync",
     "parakeet": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
     "paseo": "github:getpaseo/paseo",
@@ -75,6 +78,21 @@
     "public": true,
     "tag": "1.10.1",
     "version": "1.10.1"
+  },
+  "claude-code-openai-wrapper": {
+    "type": "github",
+    "owner": "ttlequals0",
+    "repo": "claude-code-openai-wrapper",
+    "rev": "021d56b802ae0db09f128015e6a5449d2f8a0ba1",
+    "narHash": "sha256-OhAeUcm26SkT+7oOp8dfbeXbnJG9ErVhLIrgdSGhQ8g=",
+    "lastModified": 1797894893,
+    "archive": {
+      "hash": "sha256-oAEFb+FESKo6VooHbKEgG42iHXuu+h9NtCgtWF85TgU=",
+      "outHash": "sha256-pRVz0ZVyuu3npnbM0NDrWt0wIoJgzi9bAiJXAQQRVaE="
+    },
+    "public": true,
+    "tag": "v2.15.0",
+    "version": "2.15.0"
   },
   "claude-plugins-official": {
     "type": "github",
@@ -324,6 +342,21 @@
     "lastModified": 1798140963,
     "public": true
   },
+  "minuspod": {
+    "type": "github",
+    "owner": "ttlequals0",
+    "repo": "MinusPod",
+    "rev": "6d14cb8cd5d4c6b4ed3695a7f7c827463d0b23c0",
+    "narHash": "sha256-qI2I2gPpYkhXY/9/907y+n4syA5ivc20k7mlro/BAns=",
+    "lastModified": 1798237527,
+    "archive": {
+      "hash": "sha256-Mn/M2yK9xufuLxPh+EqRkICCKPh6ygXjvJ+qjR97MWE=",
+      "outHash": "sha256-UTa2n7nW+U4Y0K05xlAO8E4JY4zbb7q9peoLy4VySf8="
+    },
+    "public": true,
+    "tag": "v2.106.3",
+    "version": "2.106.3"
+  },
   "mutant-monsters": {
     "type": "fixed",
     "url": "https://cdn.modrinth.com/data/derP0ten/versions/rSpVjOg8/mutantmonsters-v26.3.4-mc26.3.x%2Bfabric.jar",
@@ -429,6 +462,21 @@
     "public": true,
     "tag": "v26.07",
     "version": "26.07"
+  },
+  "onnx-asr": {
+    "type": "github",
+    "owner": "istupakov",
+    "repo": "onnx-asr",
+    "rev": "caa76298c5e42c970feabffb27dbfb39d103944a",
+    "narHash": "sha256-pu8u+MuuPaHZQDX/0mEe6rbNa7Tg6s+2RsYRi0UjmUs=",
+    "lastModified": 1796962161,
+    "archive": {
+      "hash": "sha256-t+7LkXhrt2RFk67VLXiG0i53irvhgnmZ2HXmG1FHOaQ=",
+      "outHash": "sha256-FpLHk7roxEv2bVYuDVJrQtl65QtUXafEZNIrzdOocao="
+    },
+    "public": true,
+    "tag": "v0.13.0",
+    "version": "0.13.0"
   },
   "opodsync": {
     "type": "github",

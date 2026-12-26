@@ -1,13 +1,12 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config.fleet) domain;
   port = 8000;
   claudePort = 8001;
   claudeApiPort = 8002;
-  # host uids the wrapper's container ids map onto, so its root owns nothing on bastion and its egress can be matched
-  claudeUidBase = 2000000000;
   root = "/srv/minuspod";
   uid = 364;
+  claudeUid = 371;
 in
 {
   flake.modules.nixos.minuspod =
@@ -18,36 +17,47 @@ in
       ...
     }:
     let
-      image = pkgs.dockerTools.pullImage {
-        imageName = "docker.io/ttlequals0/minuspod";
-        imageDigest = "sha256:797d8c76165268280b83e7d6d6988aa6cc7c9604a4c3e3dda02a5571aa20762a";
-        hash = "sha256-tRLgY6zWpiZHQrt9Ref4xMwz9L/bKZ4W3XQBG6kmSbQ=";
-        finalImageTag = "2.106.3-cpu";
-        arch = "amd64";
+      # shortcut: nothing moves this version; bump it by hand once _claude-sealed-policy.nix is read against a newer one
+      claude = pkgs.claude-code.override {
+        manifest = {
+          version = "2.1.354";
+          platforms.linux-x64 = {
+            binary = "claude.zst";
+            checksum = "0c55b4b22dc71e21a9083c3850a413c9659d820ef7fd56dd3faaacd463317b3b";
+          };
+        };
       };
-      claudeImage = pkgs.dockerTools.pullImage {
-        imageName = "docker.io/ttlequals0/claude-code-openai-wrapper";
-        imageDigest = "sha256:6a42d8b405e57a436305674103df8694c408deccb54dddfc26b85248d00448d2";
-        hash = "sha256-uzLepB8/zS+yCSjAZQMsLeyHsEyMyC1YFEcE3t7JEeY=";
-        finalImageTag = "2.15.0";
-        arch = "amd64";
+      wrapper = pkgs.callPackage ../pkgs/claude-code-openai-wrapper.nix {
+        src = inputs.claude-code-openai-wrapper;
+        claude-code = claude;
       };
     in
     {
-      users.users.minuspod = {
-        isSystemUser = true;
-        group = "minuspod";
-        inherit uid;
+      nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
+      users = {
+        users = {
+          minuspod = { inherit uid; };
+          minuspod-claude = {
+            isSystemUser = true;
+            group = "minuspod-claude";
+            uid = claudeUid;
+          };
+        };
+        groups = {
+          minuspod.gid = uid;
+          minuspod-claude.gid = claudeUid;
+        };
       };
-      users.groups.minuspod.gid = uid;
-      virtualisation.oci-containers.containers.minuspod = {
-        imageFile = image;
-        image = "${image.imageName}:${image.imageTag}";
-        user = "${toString uid}:${toString uid}";
+      services.minuspod = {
+        enable = true;
+        package = pkgs.callPackage ../pkgs/minuspod.nix {
+          src = inputs.minuspod;
+          onnx-asr-src = inputs.onnx-asr;
+        };
+        inherit port;
+        baseUrl = "https://podcasts.${domain}";
         environment = {
           TZ = config.time.timeZone;
-          BASE_URL = "https://podcasts.${domain}";
-          GUNICORN_BIND = "127.0.0.1:${toString port}";
           MINUSPOD_REQUIRE_AUTH = "true";
           MINUSPOD_TRUSTED_PROXY_COUNT = "1";
           LLM_PROVIDER = "openai-compatible";
@@ -56,45 +66,11 @@ in
           WHISPER_BACKEND = "parakeet";
           WHISPER_DEVICE = "cpu";
           WHISPER_LANGUAGE = "auto";
+          RETENTION_PERIOD = "1440";
+          ORT_LOG_LEVEL = "3";
+          MALLOC_ARENA_MAX = "2";
+          OPENBLAS_NUM_THREADS = "1";
         };
-        volumes = [ "${root}:/app/data" ];
-        extraOptions = [
-          "--network=host"
-          "--cap-drop=all"
-          "--security-opt=no-new-privileges"
-          "--no-healthcheck"
-        ];
-      };
-      virtualisation.oci-containers.containers.minuspod-claude = {
-        imageFile = claudeImage;
-        image = "${claudeImage.imageName}:${claudeImage.imageTag}";
-        cmd = [
-          "sh"
-          "-c"
-          "poetry run uvicorn src.main:app --host 127.0.0.1 --port ${toString claudePort} --workers 1 --no-access-log"
-        ];
-        environment = {
-          CLAUDE_AUTH_METHOD = "cli";
-          CLI_AUTH_PROBE_INTERVAL_SECONDS = "0";
-          WRAPPER_QUOTA_PROBE_EVERY_N_REQUESTS = "0";
-          DISABLE_UPDATES = "1";
-          DISABLE_AUTOUPDATER = "1";
-          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
-        };
-        environmentFiles = [ config.sops.templates."minuspod-claude.env".path ];
-        volumes = [
-          "${pkgs.writeText "resolv.conf" "nameserver 127.0.0.53\n"}:/etc/resolv.conf:ro"
-          "${import ./_claude-sealed-policy.nix pkgs "2.1.354"}:/etc/claude-code/managed-settings.json:ro"
-        ];
-        extraOptions = [
-          "--network=host"
-          "--uidmap=0:${toString claudeUidBase}:65536"
-          "--gidmap=0:${toString claudeUidBase}:65536"
-          "--cap-drop=all"
-          "--security-opt=no-new-privileges"
-          "--no-healthcheck"
-          "--init"
-        ];
       };
       services.caddy.virtualHosts.":${toString claudeApiPort}" = {
         logFormat = null;
@@ -119,7 +95,7 @@ in
         family = "inet";
         content =
           let
-            wrapper = "meta skuid ${toString claudeUidBase}-${toString (claudeUidBase + 65535)}";
+            wrapper = "meta skuid ${toString claudeUid}";
             app = "meta skuid ${toString uid}";
           in
           ''
@@ -137,20 +113,54 @@ in
             }
           '';
       };
-      systemd.services.podman-minuspod = {
-        wants = [ "podman-minuspod-claude.service" ];
-        after = [ "podman-minuspod-claude.service" ];
+      systemd.services.minuspod = {
+        wants = [ "minuspod-claude.service" ];
+        after = [ "minuspod-claude.service" ];
         unitConfig.RequiresMountsFor = root;
-        serviceConfig.ExecStartPre = [
-          "+${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}"
-          "+${lib.getExe' pkgs.util-linux "setpriv"} --reuid=minuspod --regid=minuspod --clear-groups ${pkgs.writeShellScript "minuspod-encryption-key" ''
-            set -eu
-            key=${root}/.encryption_key
-            [ ! -s "$key" ] || exit 0
-            umask 077
-            ${lib.getExe' pkgs.coreutils "head"} -c 32 /dev/urandom | ${lib.getExe' pkgs.coreutils "base64"} > "$key.new"
-            ${lib.getExe' pkgs.coreutils "mv"} "$key.new" "$key"
-          ''}"
+        serviceConfig = {
+          BindPaths = [ "${root}:${config.systemd.services.minuspod.environment.DATA_DIR}" ];
+          SystemCallErrorNumber = "EPERM";
+          ExecStartPre = [
+            "+${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}"
+            (pkgs.writeShellScript "minuspod-encryption-key" ''
+              set -eu
+              key=$DATA_DIR/.encryption_key
+              [ ! -s "$key" ] || exit 0
+              umask 077
+              ${lib.getExe' pkgs.coreutils "head"} -c 32 /dev/urandom | ${lib.getExe' pkgs.coreutils "base64"} > "$key.new"
+              ${lib.getExe' pkgs.coreutils "mv"} "$key.new" "$key"
+            '')
+          ];
+        };
+      };
+      systemd.services.minuspod-claude = {
+        description = "OpenAI-compatible API over Claude Code for MinusPod";
+        wantedBy = [ "multi-user.target" ];
+        environment = {
+          HOME = "/tmp";
+          CLAUDE_AUTH_METHOD = "cli";
+          CLI_AUTH_PROBE_INTERVAL_SECONDS = "0";
+          WRAPPER_QUOTA_PROBE_EVERY_N_REQUESTS = "0";
+          DISABLE_UPDATES = "1";
+          DISABLE_AUTOUPDATER = "1";
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
+        };
+        confinement.enable = true;
+        serviceConfig = lib.mkMerge [
+          (import ./_sandboxed-service.nix)
+          {
+            User = "minuspod-claude";
+            ExecStart = "${lib.getExe wrapper} --host 127.0.0.1 --port ${toString claudePort} --workers 1 --no-access-log";
+            EnvironmentFile = config.sops.templates."minuspod-claude.env".path;
+            BindReadOnlyPaths = [
+              "${pkgs.writeText "resolv.conf" "nameserver 127.0.0.53\n"}:/etc/resolv.conf"
+              "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-certificates.crt"
+              "${import ./_claude-sealed-policy.nix pkgs claude.version}:/etc/claude-code/managed-settings.json"
+            ];
+            NoNewPrivileges = true;
+            SystemCallErrorNumber = "EPERM";
+            Restart = "on-failure";
+          }
         ];
       };
       systemd.tmpfiles.settings.minuspod.${root}.d = {
@@ -165,7 +175,7 @@ in
         };
         templates."minuspod-claude.env" = {
           content = "CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.minuspod-claude-token}";
-          restartUnits = [ "podman-minuspod-claude.service" ];
+          restartUnits = [ "minuspod-claude.service" ];
         };
       };
       fleet = {

@@ -2,9 +2,9 @@ github_token=${GITHUB_TOKEN:-$(gh auth token 2> /dev/null || true)}
 
 rehash() { GITHUB_TOKEN="$github_token" nix-update --flake --override-filename "$1" --version=skip "$2"; }
 
-update_companion() {
-  rehash pkgs/invidious-companion.nix "$1" || {
-    echo "update-pins: invidious-companion's hash failed for its dependencies, so its pin may not build" >&2
+update_dependencies() {
+  rehash "$1" "$2" || {
+    echo "update-pins: the dependency hash in $1 failed, so its pin may not build" >&2
     return 1
   }
 }
@@ -62,10 +62,6 @@ amd64_digest() {
     [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
 }
 
-read_against() {
-  grep -oP '_claude-sealed-policy\.nix pkgs "\K[0-9][0-9A-Za-z.-]*' "$1"
-}
-
 update_jobops() {
   local jobops=modules/jobops.nix image=ghcr.io/dakheera47/job-ops tag digest claude
   newest_tag "$image" '^v[0-9]+\.[0-9]+\.[0-9]+$' || return 1
@@ -82,43 +78,6 @@ update_jobops() {
 images_failed=0
 update_jobops || {
   echo "update-pins: the JobOps image was not bumped" >&2
-  images_failed=1
-}
-
-update_minuspod() {
-  local minuspod=modules/minuspod.nix image=docker.io/ttlequals0/minuspod tag digest
-  newest_tag "$image" '^[0-9]+\.[0-9]+\.[0-9]+-cpu$' || return 1
-  amd64_digest "$image:$tag" || return 1
-  pin_image "$minuspod" "$image" "$digest" "$tag"
-}
-update_minuspod || {
-  echo "update-pins: the MinusPod image was not bumped" >&2
-  images_failed=1
-}
-
-update_minuspod_claude() {
-  local minuspod=modules/minuspod.nix image=docker.io/ttlequals0/claude-code-openai-wrapper tag digest token manifest layer claude current
-  newest_tag "$image" '^[0-9]+\.[0-9]+\.[0-9]+$' || return 1
-  amd64_digest "$image:$tag" || return 1
-  token=$(curl -fsSL "https://auth.docker.io/token?service=registry.docker.io&scope=repository:${image#docker.io/}:pull" | jaq -er .token) || return 1
-  registry() { curl -fsSL -L -H "Authorization: Bearer $token" -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' "https://registry-1.docker.io/v2/${image#docker.io/}/$1"; }
-  manifest=$(registry "manifests/$digest") || return 1
-  layer=$(registry "blobs/$(jaq -er .config.digest <<< "$manifest")" |
-    jaq -er '[.history[] | select(.empty_layer != true)] | [to_entries[] | select(.value.created_by | test("BUILD_INFO"))] | if length == 1 then .[0].key else error("one layer must write BUILD_INFO") end') || return 1
-  claude=$(registry "blobs/$(jaq -er ".layers[$layer].digest" <<< "$manifest")" | tar -xzOf - app/BUILD_INFO |
-    grep -oP '^bundled_cli_version=\K[0-9][0-9A-Za-z.-]*(?= \(Claude Code\)$)') || {
-      echo "update-pins: no Claude Code version in app/BUILD_INFO of $image $tag's layer $layer, a gzip tar as expected" >&2
-      return 1
-    }
-  current=$(read_against "$minuspod") || return 1
-  if [ "$claude" != "$current" ]; then
-    echo "update-pins: MinusPod's Claude wrapper $tag bundles Claude Code $claude, not $current; left at its pin until modules/_claude-sealed-policy.nix is read against the new CLI's tools and lists it (services/minuspod.md)" >&2
-    return 1
-  fi
-  pin_image "$minuspod" "$image" "$digest" "$tag"
-}
-update_minuspod_claude || {
-  echo "update-pins: MinusPod's Claude wrapper image was not bumped" >&2
   images_failed=1
 }
 

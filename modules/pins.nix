@@ -12,6 +12,11 @@
       legacyPackages.invidious-companion = pkgs.callPackage ../pkgs/invidious-companion.nix {
         src = inputs.invidious-companion;
       };
+      legacyPackages.minuspod-ui =
+        (pkgs.callPackage ../pkgs/minuspod.nix {
+          src = inputs.minuspod;
+          onnx-asr-src = inputs.onnx-asr;
+        }).ui;
       packages.tack = pkgs.tack;
       legacyPackages.pinSources =
         lib.mapAttrsToList (_: input: "${input}") (
@@ -40,7 +45,7 @@
         };
       };
       apps.update-pins = {
-        meta.description = "update-pins: bump Caddy and every plugin, invidious-companion's dependency hash, the JobOps, MinusPod and MinusPod's Claude wrapper image digests, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
+        meta.description = "update-pins: bump Caddy and every plugin, the dependency hashes of invidious-companion and MinusPod's web UI, the JobOps image digest, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
         program = pkgs.writeShellApplication {
           name = "update-pins";
           excludeShellChecks = [ "SC2016" ];
@@ -50,8 +55,6 @@
             pkgs.gh
             pkgs.gnugrep
             pkgs.gnused
-            pkgs.gnutar
-            pkgs.gzip
             pkgs.coreutils
             pkgs.jaq
             pkgs.opentofu
@@ -64,9 +67,10 @@
             ${builtins.readFile ../assets/update-pins.sh}
             caddy_failed=0
             update_caddy ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.caddy"} || caddy_failed=1
-            companion_failed=0
-            update_companion ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.invidious-companion"} || companion_failed=1
-            update_providers && [ "$images_failed" = 0 ] && [ "$caddy_failed" = 0 ] && [ "$companion_failed" = 0 ]
+            dependencies_failed=0
+            update_dependencies pkgs/invidious-companion.nix ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.invidious-companion"} || dependencies_failed=1
+            update_dependencies pkgs/minuspod.nix ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.minuspod-ui"} || dependencies_failed=1
+            update_providers && [ "$images_failed" = 0 ] && [ "$caddy_failed" = 0 ] && [ "$dependencies_failed" = 0 ]
           '';
         };
       };

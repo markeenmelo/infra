@@ -107,7 +107,7 @@ in
         };
         services.podcast-follows = {
           description = "Add shows followed in a podcast app to MinusPod and delete unfollowed ones";
-          after = [ "podman-minuspod.service" ];
+          after = [ "minuspod.service" ];
           unitConfig = {
             RequiresMountsFor = [
               root
