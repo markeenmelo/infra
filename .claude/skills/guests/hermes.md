@@ -39,7 +39,8 @@ guard on the tap keeps bastion's processes other than Caddy off the port. The We
 `health` is a second Hermes agent, a profile under `HERMES_HOME/profiles/health`, served by the same gateway
 (`gateway.multiplex_profiles`) and picked in the Webapp and the apps. It plans meals and keeps the shopping list in Mealie and the
 diary in SparkyFitness, on a cheaper model (`healthConfig` in hermes.nix), with its instructions in
-[hermes-health-soul.md](../../../assets/hermes-health-soul.md). The gateway's `preStart` writes its `config.yaml` and `SOUL.md` whole at
+[hermes-health-soul.md](../../../assets/hermes-health-soul.md). The gateway's `preStart` creates the folders a Nix-managed Hermes
+requires but does not create itself, since without them the gateway parks the bot, and writes its `config.yaml` and `SOUL.md` whole at
 each start, so a setting changed in the app lasts until then; its chats and memory stay. It shares the
 gateway's Claude login, and its own keys, `hermes-health-env`, reach it as a systemd credential its `.env` links to, so
 `state.img` holds neither and the gateway's environment lacks the Mealie one. Its built-in tools are the allowlist

@@ -305,6 +305,7 @@ let
         preStart = ''
           home=${config.services.hermes-agent.stateDir}/.hermes
           health=$home/profiles/health
+          mkdir -p "$health"/{cron,sessions,logs,memories}
           for providers in "$home" "$health"; do
             providers=$providers/plugins/model-providers
             rm -rf "$providers"
