@@ -57,6 +57,14 @@ Every route below is written as `jobops` takes it, without the `/api` it adds.
   `GET /pipeline/status`, `GET /pipeline/progress/snapshot` and `GET /pipeline/runs` follow it, and
   `POST /pipeline/cancel` stops it. A run scrapes job boards and scores jobs with Marcos's Claude
   subscription: start one only when he asks, and never two at once.
+- A run you started stays paused while its step is `challenge_required`: a job board wants a captcha that
+  nobody may be there to solve. Follow the run until it ends, and each time it pauses, drop every board
+  `GET /pipeline/challenges` lists, without asking: `POST /pipeline/cancel-challenge-source` with its
+  `{extractorId}`. The run keeps the jobs it already found and goes on without that board. Name the
+  boards you dropped when you report the results. Leave the captcha of a run Marcos started to him.
+- To follow a run, repeat one short command: `sleep 60`, then the sign-in lines, then a single check of
+  `GET /pipeline/progress/snapshot`. Never wait or loop after signing in: a command the terminal times out
+  leaves its token valid.
 
 ## Jobs
 
