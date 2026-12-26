@@ -111,7 +111,7 @@ in
             ExecPaths = [ "/var/cache/forgejo-runner" ];
             OOMPolicy = "continue";
             OOMScoreAdjust = 500;
-            MemoryMax = "25%";
+            MemoryMax = "40%";
             MemorySwapMax = 0;
             RestartSec = lib.mkForce 30;
             Nice = 10;
