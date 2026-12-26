@@ -22,14 +22,14 @@ server and a new key. The account must not need a one-time code at that sign-in.
 therefore holds the whole PIA account, not one tunnel key. nixflix confines them together: an app inside cannot reach one outside.
 [vpn-watch.nix](../../../modules/services/vpn-watch.nix) restarts the tunnel when it fails or its handshake
 goes stale, and starts the confined apps again each time it comes up. Their web UIs are
-`sonarr.`, `radarr.`, `aurral.`, `prowlarr.` and `sabnzbd.DOMAIN` through the LAN proxy, on
+`sonarr.`, `radarr.`, `aurral.`, `slskd.`, `prowlarr.` and `sabnzbd.DOMAIN` through the LAN proxy, on
 the LAN and the tailnet ([proxy skill](../proxy/SKILL.md)); Sonarr and Radarr sign in through
 Authelia (OIDC, client secrets `arr/{sonarr,radarr}-oidc-client-secret`), letting in only the
 account whose `sub` is `oidcSubject` in the module, since each takes a single user; they reach
 `auth.DOMAIN` at Caddy on the bridge address, which their own `/etc/hosts` names, and trust
 forwarded headers only from the bridge, where Caddy comes from. The public path would leave through
-PIA and reach the edge from a hosting ASN it aborts and CrowdSec bans. Prowlarr and
-SABnzbd log in as `marcos` with `arr/password`, which Sonarr and Radarr keep for recovery: with
+PIA and reach the edge from a hosting ASN it aborts and CrowdSec bans. Prowlarr,
+SABnzbd and slskd log in as `marcos` with `arr/password`, which Sonarr and Radarr keep for recovery: with
 Authelia down, stop the app, set `AuthenticationMethod` to `Forms` in its `config.xml` and start it.
 SABnzbd pauses its queue once `tank` has less free space than `download_free` and `complete_free`,
 since the downloads share the pool with Immich, OpenCloud and the repositories and have no quota.
@@ -78,8 +78,8 @@ any change made under Settings > Downloads > Quality. FLAC is refused even when 
 is most of what yt-dlp fetches, YouTube's AAC at about 128 kbps; adding `m4a-128` would let it through.
 
 slskd is the Soulseek client. It shares the whole music folder, read-only, with anyone on the network, since
-many users ban accounts that share nothing; peers see PIA's address. It has no hostname: Aurral drives it
-through its API. `slskd-port` reads the PIA server's name from its certificate, since a deploy only reloads the tunnel
+many users ban accounts that share nothing; peers see PIA's address. Aurral drives it
+through its API; its own page shows uploads, queues and the connection. `slskd-port` reads the PIA server's name from its certificate, since a deploy only reloads the tunnel
 and would not rerun a script that saved it, then asks PIA for a forwarded port, opens it in the namespace's firewall and gives
 it to slskd, all again every five minutes, because PIA drops a port that is not renewed, a new tunnel means
 a new port, and slskd forgets it on restart. Until it has one, slskd still works but cannot reach peers who

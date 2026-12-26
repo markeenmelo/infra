@@ -557,6 +557,10 @@ let
             inherit (config.nixflix.aurral) port;
             address = namespaceAddress;
           };
+          slskd = {
+            inherit (config.nixflix.slskd.settings.web) port;
+            address = namespaceAddress;
+          };
           sabnzbd = {
             inherit (config.nixflix.usenetClients.sabnzbd.settings.misc) port;
             address = namespaceAddress;
