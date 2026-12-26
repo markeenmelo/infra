@@ -17,6 +17,7 @@ let
     "fitness"
     "cloud"
     "jobops"
+    "recipes"
   ];
   mcp = import ./_mcp.nix { inherit lib domain; };
   # the Radicale home of marcos's OpenCloud account
@@ -38,6 +39,7 @@ let
   uiPort = 9120;
   hermesId = 1100;
   operatorKey = import ./_operator-key.nix;
+  mealieMcp = pkgs: pkgs.callPackage ../pkgs/mealie-mcp.nix { src = inputs.mealie-mcp; };
 
   guest =
     {
@@ -56,6 +58,81 @@ let
       };
       connector = "hermes-mobile-app-connector";
       claudeProvider = "claude-subscription-directsdk";
+      provider = "${claudeProvider}-experimental";
+      auxiliary = lib.genAttrs [ "compression" "title_generation" ] (_: {
+        inherit provider;
+        model = "haiku";
+        reasoning_effort = "low";
+      });
+      searxng = removeAttrs (mcp pkgs).mcpServers.searxng [ "type" ];
+      sparkyfitness = {
+        url = "https://fitness.${domain}/mcp";
+        headers.Authorization = "Bearer \${SPARKYFITNESS_API_KEY}";
+      };
+      disabledToolsets = [
+        "mobile_device"
+        "tts"
+      ];
+      sparkyWrites = [
+        "mcp__sparkyfitness__sparky_manage_*"
+        "mcp__sparkyfitness__sparky_log_food_photo"
+        "mcp__sparkyfitness__sparky_food_assistant_state"
+        "mcp__sparkyfitness__sparky_sync_providers"
+      ];
+      healthConfig = (pkgs.formats.json { }).generate "hermes-health-config.yaml" {
+        model = {
+          inherit provider;
+          default = "haiku";
+        };
+        inherit auxiliary;
+        agent = {
+          reasoning_effort = "high";
+          disabled_toolsets = disabledToolsets ++ [
+            "browser"
+            "code_execution"
+            "computer_use"
+            "connections"
+            "cronjob"
+            "file"
+            "terminal"
+          ];
+        };
+        platform_toolsets = lib.genAttrs [ "cli" "cron" ] (_: [
+          "clarify"
+          "memory"
+          "session_search"
+          "todo"
+        ]);
+        compression.threshold_tokens = 80000;
+        stt.enabled = false;
+        approvals.tools = lib.genAttrs (
+          sparkyWrites
+          ++ [
+            "mcp__mealie__delete_recipe"
+            "mcp__mealie__delete_shopping_list"
+            "mcp__mealie__import_recipe_from_url"
+            "mcp__mealie__update_recipe"
+          ]
+        ) (_: "ask");
+        mcp_servers = {
+          inherit sparkyfitness;
+          searxng = lib.mergeAttrsList [
+            searxng
+            { tools.include = [ "searxng_web_search" ]; }
+          ];
+          mealie = {
+            command = lib.getExe (mealieMcp pkgs);
+            args = [
+              "--preset"
+              "default"
+            ];
+            env = {
+              MEALIE_URL = "https://recipes.${domain}";
+              MEALIE_API_TOKEN = "\${MEALIE_API_TOKEN}";
+            };
+          };
+        };
+      };
       catalogSha = lib.removePrefix "sha: " (
         lib.findFirst (lib.hasPrefix "sha: ") "" (
           lib.splitString "\n" (
@@ -122,18 +199,10 @@ let
             exec ${hermes.pythonEnv}/bin/python3 "$@"
           '';
         } hermes;
-        mcpServers = lib.mkMerge [
-          (lib.mapAttrs (_: server: removeAttrs server [ "type" ]) (
-            lib.getAttrs [ "searxng" ] (mcp pkgs).mcpServers
-          ))
-          {
-            sparkyfitness = {
-              url = "https://fitness.${domain}/mcp";
-              headers.Authorization = "Bearer \${SPARKYFITNESS_API_KEY}";
-            };
-            jobops.url = "https://jobops.${domain}/ojcp/mcp";
-          }
-        ];
+        mcpServers = {
+          inherit searxng sparkyfitness;
+          jobops.url = "https://jobops.${domain}/ojcp/mcp";
+        };
         extraPackages = [
           pkgs.curl
           pkgs.jq
@@ -156,14 +225,11 @@ let
         ];
         settings = {
           model = {
-            provider = "claude-subscription-directsdk-experimental";
+            inherit provider;
             default = "sonnet";
           };
-          auxiliary = lib.genAttrs [ "compression" "title_generation" ] (_: {
-            provider = "claude-subscription-directsdk-experimental";
-            model = "haiku";
-            reasoning_effort = "low";
-          });
+          inherit auxiliary;
+          gateway.multiplex_profiles = true;
           webapp = {
             enabled = true;
             host = guestAddress;
@@ -181,22 +247,18 @@ let
           };
           agent = {
             reasoning_effort = "medium";
-            disabled_toolsets = [
-              "mobile_device"
-              "tts"
-            ];
+            disabled_toolsets = disabledToolsets;
           };
           stt.enabled = false;
-          approvals.tools = lib.genAttrs [
-            "baikal_create_*"
-            "baikal_update_*"
-            "baikal_complete_*"
-            "baikal_delete_*"
-            "mcp__sparkyfitness__sparky_manage_*"
-            "mcp__sparkyfitness__sparky_log_food_photo"
-            "mcp__sparkyfitness__sparky_food_assistant_state"
-            "mcp__sparkyfitness__sparky_sync_providers"
-          ] (_: "ask");
+          approvals.tools = lib.genAttrs (
+            sparkyWrites
+            ++ [
+              "baikal_create_*"
+              "baikal_update_*"
+              "baikal_complete_*"
+              "baikal_delete_*"
+            ]
+          ) (_: "ask");
           plugins = {
             enabled = [
               "hermes-baikal"
@@ -235,13 +297,23 @@ let
                 inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
           }
         ];
-        serviceConfig.EnvironmentFile = "${guestSecrets}/env";
+        serviceConfig = {
+          EnvironmentFile = "${guestSecrets}/env";
+          LoadCredential = [ "health-env:${guestSecrets}/health-env" ];
+        };
         # shortcut: Hermes imports a provider plugin from a copy it moves into place, and moving a copy of a read-only store tree fails with EACCES, so the plugin is copied writable here; list it in extraPlugins once upstream's providers/plugin_reload.py makes its snapshot writable
         preStart = ''
-          plugin=${config.services.hermes-agent.stateDir}/.hermes/plugins/model-providers/${claudeProvider}
-          rm -rf "$(dirname "$plugin")"
-          mkdir -p "$(dirname "$plugin")"
-          cp -r --no-preserve=mode ${inputs.hermes-official-plugins}/${claudeProvider} "$plugin"
+          home=${config.services.hermes-agent.stateDir}/.hermes
+          health=$home/profiles/health
+          for providers in "$home" "$health"; do
+            providers=$providers/plugins/model-providers
+            rm -rf "$providers"
+            mkdir -p "$providers"
+            cp -r --no-preserve=mode ${inputs.hermes-official-plugins}/${claudeProvider} "$providers"
+          done
+          install -m 0600 ${healthConfig} "$health/config.yaml"
+          install -m 0600 ${../assets/hermes-health-soul.md} "$health/SOUL.md"
+          ln -sfn "$CREDENTIALS_DIRECTORY/health-env" "$health/.env"
         '';
       };
       # shortcut: upstream activation chowns before userborn creates the user, drop when it chowns in a unit after userborn
@@ -267,6 +339,9 @@ let
     };
 in
 {
+  config.flake.checks.${config.fleet.hosts.bastion.system}.mealie-mcp =
+    mealieMcp config.flake.nixosConfigurations.bastion.pkgs;
+
   config.flake.modules.nixos.hermes =
     {
       config,
@@ -277,6 +352,10 @@ in
     let
       install = lib.getExe' pkgs.coreutils "install";
       secret = name: config.sops.secrets."hermes-${name}".path;
+      restartUnits = [
+        "microvm-virtiofsd@hermes.service"
+        "microvm@hermes.service"
+      ];
     in
     {
       imports = [
@@ -309,7 +388,15 @@ in
           hermes-caldav-token.key = "hermes/caldav-token";
           hermes-blackboard-ical-url.key = "hermes/blackboard-ical-url";
           hermes-sparkyfitness-key.key = "agents/sparkyfitness-key";
+          hermes-mealie-token.key = "hermes/mealie-token";
           hermes-jobops-password.key = "hermes/jobops-password-base64";
+        };
+        templates.hermes-health-env = {
+          content = ''
+            SPARKYFITNESS_API_KEY=${config.sops.placeholder.hermes-sparkyfitness-key}
+            MEALIE_API_TOKEN=${config.sops.placeholder.hermes-mealie-token}
+          '';
+          inherit restartUnits;
         };
         templates.hermes-env = {
           content = ''
@@ -318,10 +405,7 @@ in
             BAIKAL_PASSWORD=${config.sops.placeholder.hermes-caldav-token}
             CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.hermes-claude-token}
           '';
-          restartUnits = [
-            "microvm-virtiofsd@hermes.service"
-            "microvm@hermes.service"
-          ];
+          inherit restartUnits;
         };
       };
       systemd.services = {
@@ -330,6 +414,7 @@ in
           ExecStartPre = [
             "${install} -m 0400 ${secret "tailscale-auth-key"} ${hostSecrets}/tailscale-auth-key"
             "${install} -m 0400 ${config.sops.templates.hermes-env.path} ${hostSecrets}/env"
+            "${install} -m 0400 ${config.sops.templates.hermes-health-env.path} ${hostSecrets}/health-env"
           ];
         };
         hermes-college-calendar = {

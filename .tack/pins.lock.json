@@ -25,6 +25,7 @@
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
     "linux-voice-assistant": "github:OHF-Voice/linux-voice-assistant",
     "llm-agents": "github:numtide/llm-agents.nix",
+    "mealie-mcp": "github:daften/mealie-mcp",
     "microvm": "github:microvm-nix/microvm.nix",
     "minuspod": "github:ttlequals0/MinusPod",
     "mutant-monsters": "https://cdn.modrinth.com/data/derP0ten/versions/{build}/mutantmonsters-v{version}-mc26.3.x%2Bfabric.jar",
@@ -331,6 +332,21 @@
     "narHash": "sha256-Kkm+fvNEN2YD9tlV47km9i1/Z8gh3kL16UU4VViWo8A=",
     "lastModified": 1798278433,
     "public": true
+  },
+  "mealie-mcp": {
+    "type": "github",
+    "owner": "daften",
+    "repo": "mealie-mcp",
+    "rev": "d6c1400c875ff605af7a63e1014a087826fe61d8",
+    "narHash": "sha256-p++aOJVgVFs1yd8y3mggGI7fpY9p+Z3ZGrygIuqjIuA=",
+    "lastModified": 1796944403,
+    "archive": {
+      "hash": "sha256-UXePJkBKFOeK1pJ927oVX81Zp1Em9MtpZcPjIHJOAP4=",
+      "outHash": "sha256-v7I6vH9FjU7VWef1WYnRRscOCu3X2r+Dq2UNMgNXVY0="
+    },
+    "public": true,
+    "tag": "v1.1.0",
+    "version": "1.1.0"
   },
   "microvm": {
     "type": "github",

@@ -16,6 +16,11 @@ a sign-in whose `email_verified` claim is false. It is a confidential client: Me
 `mealie/oidc-client-secret` from a `sops.templates` env file, and Authelia its digest
 `authelia/mealie-client-secret-hash`.
 
+## MCP
+
+Hermes's health bot reads and writes recipes, plans and shopping lists with an API token of its operator's account
+([guests: hermes](../guests/hermes.md#the-health-bot)).
+
 ## Data
 
 Recipes, plans and users are the `mealie` database in the shared
