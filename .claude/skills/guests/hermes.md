@@ -114,7 +114,8 @@ like any page the browser reads.
 ## Phone notifications and the browser
 
 The `hermes-mobile-app-connector` plugin, from the `hermes-official-plugins` pin, pairs the mobile app for push
-notifications (Settings → Notifications → Set up notifications in the app). Hermes posts them to the push relay the
+notifications (Settings → Notifications → Set up notifications in the app). Each bot loads its own copy and is paired on its own,
+so after adding a bot, tap Repair there. Hermes posts them to the push relay the
 pairing names, with previews encrypted end to end, so the relay and Google see only that a notification went out.
 The same plugin would let Hermes ask the paired phone for its calendar, reminders, health, contacts, location and alarms;
 hermes.nix disables that `mobile_device` toolset, because a page the browser reads could steer it and send the results out. Like `hermes-baikal`, it runs inside the gateway with every token, so its code is read

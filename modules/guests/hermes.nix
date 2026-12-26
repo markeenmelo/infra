@@ -61,6 +61,9 @@ let
         ];
       };
       connector = "hermes-mobile-app-connector";
+      connectorPlugin =
+        pkgs.runCommand connector { }
+          "cp -r ${inputs.hermes-official-plugins}/${connector} $out";
       claudeProvider = "claude-subscription-directsdk";
       provider = "${claudeProvider}-experimental";
       auxiliary = lib.genAttrs [ "compression" "title_generation" ] (_: {
@@ -114,6 +117,7 @@ let
                 ++ toolsets
               );
               stt.enabled = false;
+              plugins.enabled = [ connector ];
             }
             settings
           ]
@@ -260,7 +264,7 @@ let
         ];
         extraPlugins = [
           (pkgs.runCommand "hermes-baikal" { } "cp -r ${inputs.hermes-baikal} $out")
-          (pkgs.runCommand connector { } "cp -r ${inputs.hermes-official-plugins}/${connector} $out")
+          connectorPlugin
         ];
         settings = {
           model = {
@@ -348,6 +352,7 @@ let
             profile=$home/profiles/${bot}
             mkdir -p "$profile"/{cron,sessions,logs,memories}
             installProvider "$profile"
+            ln -sfn ${connectorPlugin} "$profile/plugins/${connector}"
             install -m 0600 ${botConfigs.${bot}} "$profile/config.yaml"
             install -m 0600 ${../../assets + "/hermes-${bot}-soul.md"} "$profile/SOUL.md"
             ln -sfn "$CREDENTIALS_DIRECTORY/${bot}-env" "$profile/.env"
