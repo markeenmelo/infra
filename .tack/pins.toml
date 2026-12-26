@@ -59,6 +59,18 @@ url = "github:istupakov/onnx-asr"
 type = "fetch"
 tag = "v{version}"
 
+[inputs.job-ops]
+url = "github:DaKheera47/job-ops"
+type = "fetch"
+fetch_mode = "build"
+tag = "v{version}"
+
+[inputs.camoufox]
+url = "https://github.com/daijro/camoufox/releases/download/v159.0-beta.43/camoufox-159.0-beta.43-lin.x86_64.zip"
+type = "fixed"
+unpack = "file"
+frozen = true
+
 # shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
 [inputs.easynews-indexer]
 url = "github:Sanket9225/Easynews_as_indexer"

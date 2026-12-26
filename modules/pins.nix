@@ -12,6 +12,10 @@
       legacyPackages.invidious-companion = pkgs.callPackage ../pkgs/invidious-companion.nix {
         src = inputs.invidious-companion;
       };
+      legacyPackages.jobops = pkgs.callPackage ../pkgs/jobops.nix {
+        src = inputs.job-ops;
+        camoufox = pkgs.callPackage ../pkgs/camoufox.nix { src = inputs.camoufox; };
+      };
       legacyPackages.minuspod-ui =
         (pkgs.callPackage ../pkgs/minuspod.nix {
           src = inputs.minuspod;
@@ -45,7 +49,7 @@
         };
       };
       apps.update-pins = {
-        meta.description = "update-pins: bump Caddy and every plugin, the dependency hashes of invidious-companion and MinusPod's web UI, the JobOps image digest, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
+        meta.description = "update-pins: bump Caddy and every plugin, the dependency hashes of invidious-companion, JobOps and MinusPod's web UI, tack's resolver and the OpenTofu providers to the latest upstream, with their hashes";
         program = pkgs.writeShellApplication {
           name = "update-pins";
           excludeShellChecks = [ "SC2016" ];
@@ -59,8 +63,6 @@
             pkgs.jaq
             pkgs.opentofu
             pkgs.nix-update
-            pkgs.nix-prefetch-docker
-            pkgs.skopeo
             config.packages.tack
           ];
           text = ''
@@ -69,8 +71,9 @@
             update_caddy ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.caddy"} || caddy_failed=1
             dependencies_failed=0
             update_dependencies pkgs/invidious-companion.nix ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.invidious-companion"} || dependencies_failed=1
+            update_dependencies pkgs/jobops.nix ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.jobops"} || dependencies_failed=1
             update_dependencies pkgs/minuspod.nix ${lib.escapeShellArg "legacyPackages.${pkgs.stdenv.hostPlatform.system}.minuspod-ui"} || dependencies_failed=1
-            update_providers && [ "$images_failed" = 0 ] && [ "$caddy_failed" = 0 ] && [ "$dependencies_failed" = 0 ]
+            update_providers && [ "$caddy_failed" = 0 ] && [ "$dependencies_failed" = 0 ]
           '';
         };
       };

@@ -1,0 +1,69 @@
+{
+  src,
+  buildNpmPackage,
+  camoufox,
+  fetchNpmDeps,
+  nodejs_22,
+  npm-lockfile-fix,
+  python3,
+}:
+let
+  # shortcut: upstream's lockfile lacks the URL and hash of about a hundred packages, so the fetch fills them in; drop this and postPatch once it is complete
+  npmDeps = fetchNpmDeps {
+    name = "jobops-npm-deps";
+    inherit src;
+    hash = "sha256-9+dSkOcZ/L2L7OT8l4E/oPeCp3ExfncPKX6wPoHoldA=";
+    fetcherVersion = 2;
+    nativeBuildInputs = [
+      (npm-lockfile-fix.overridePythonAttrs { dontCheckPythonMetadata = true; })
+    ];
+    postPatch = "npm-lockfile-fix package-lock.json";
+  };
+in
+buildNpmPackage {
+  name = "jobops";
+  inherit src npmDeps;
+  nodejs = nodejs_22;
+  npmDepsFetcherVersion = 2;
+  postPatch = "cp ${npmDeps}/package-lock.json package-lock.json";
+  nativeBuildInputs = [ python3 ];
+  npmFlags = [
+    "--ignore-scripts"
+    "--legacy-peer-deps"
+  ];
+  buildPhase = ''
+    runHook preBuild
+    npm rebuild better-sqlite3 --build-from-source
+    npm --workspace orchestrator run build:client
+    npm --workspace docs-site run build
+    runHook postBuild
+  '';
+  installPhase = ''
+    runHook preInstall
+    mv docs-site/build orchestrator/dist/docs
+    npm prune --omit=dev --no-audit --no-fund --offline
+    root=$out/share/jobops
+    mkdir -p $root/docs-site
+    cp -r node_modules package.json orchestrator extractors career-boards shared visa-sponsor-providers $root
+    cp docs-site/package.json $root/docs-site
+    for extractor in adzuna gradcracker jobspy; do
+      mkdir $root/extractors/$extractor/storage
+    done
+    runHook postInstall
+  '';
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    pushd $out/share/jobops/extractors/browser-utils
+    HOME=$TMPDIR node --input-type=module -e '
+      import { firefox } from "playwright";
+      const browser = await firefox.launch({ executablePath: "${camoufox}/lib/camoufox/camoufox-bin" });
+      const page = await browser.newPage();
+      await page.goto("data:text/html,<title>jobops</title>");
+      if ((await page.title()) !== "jobops") throw new Error("Camoufox did not load the page");
+      await browser.close();
+    '
+    popd
+    runHook postInstallCheck
+  '';
+}

@@ -1,8 +1,11 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config.fleet) domain;
-  port = 3001;
+  port = 3003;
   root = "/srv/jobops";
+  dataDir = "/app/data";
+  cacheDir = "/var/cache/jobops";
+  uid = 372;
   hostname = "jobops.${domain}";
 in
 {
@@ -15,22 +18,30 @@ in
     }:
     let
       vpn = config.nixflix.vpn.namespace;
-      image = pkgs.dockerTools.pullImage {
-        imageName = "ghcr.io/dakheera47/job-ops";
-        imageDigest = "sha256:a879db757b8db445eeb9e3d2eb2dcd1e8b4c83539342c27f5265d43e416f49ab";
-        hash = "sha256-zpvRrhggWxO5OlxoQZyHqriIuMg2X2SK713UxlpAgrY=";
-        finalImageTag = "v0.15.0";
-        arch = "amd64";
-      };
       inherit (config.vpnNamespaces.${vpn}) namespaceAddress bridgeAddress;
-      # shortcut: the image bundles 2.1.211, which predates every 5.5 and 5.6 model, and nothing moves this version; drop it once `update` holds a release for bundling a newer one
-      claudeVersion = "2.1.354";
-      claude = pkgs.fetchurl {
-        url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/${claudeVersion}/linux-x64/claude";
-        hash = "sha256-6YhIaDDY+5EaeOMXzi7Ojjaeep32deu3L8SJwZ0RWKM=";
-        executable = true;
+      claude = import ./_claude-sealed.nix pkgs;
+      camoufox = pkgs.callPackage ../pkgs/camoufox.nix { src = inputs.camoufox; };
+      package = pkgs.callPackage ../pkgs/jobops.nix {
+        src = inputs.job-ops;
+        inherit camoufox;
       };
-      claudePolicy = import ./_claude-sealed-policy.nix pkgs claudeVersion;
+      app = "${package}/share/jobops";
+      tsx = "${lib.getExe pkgs.nodejs_22} ${app}/node_modules/tsx/dist/cli.mjs";
+      python = pkgs.python3.withPackages (ps: [ ps.python-jobspy ]);
+      tools = [
+        claude.package
+        pkgs.bash
+        pkgs.coreutils
+        pkgs.findutils
+        pkgs.nodejs_22
+        pkgs.procps
+        pkgs.python3Packages.websockify
+        pkgs.tectonic
+        pkgs.typst
+        pkgs.x11vnc
+        pkgs.xorg-server
+      ];
+      caBundle = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
     in
     {
       assertions = [
@@ -39,11 +50,47 @@ in
           message = "jobops runs in the arr apps' PIA namespace and relies on the arr nftables table to confine it: import arr on the same host.";
         }
       ];
-      virtualisation.oci-containers.containers.jobops = {
-        imageFile = image;
-        image = "${image.imageName}:${image.imageTag}";
+      nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
+      users = {
+        users.jobops = {
+          isSystemUser = true;
+          group = "jobops";
+          inherit uid;
+        };
+        groups.jobops.gid = uid;
+      };
+      systemd.services.jobops-data = {
+        description = "Give the JobOps data directory to its account";
+        unitConfig.RequiresMountsFor = root;
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}";
+        };
+      };
+      systemd.services.jobops = {
+        description = "JobOps job search tracker";
+        wantedBy = [ "multi-user.target" ];
+        requires = [ "jobops-data.service" ];
+        after = [ "jobops-data.service" ];
+        vpnConfinement = {
+          enable = true;
+          vpnNamespace = vpn;
+        };
+        unitConfig.RequiresMountsFor = root;
+        path = tools;
         environment = {
           TZ = config.time.timeZone;
+          TZDIR = "${pkgs.tzdata}/share/zoneinfo";
+          NODE_ENV = "production";
+          PORT = toString port;
+          DATA_DIR = dataDir;
+          HOME = cacheDir;
+          XDG_CACHE_HOME = cacheDir;
+          SSL_CERT_FILE = caBundle;
+          npm_config_update_notifier = "false";
+          PYTHON_PATH = lib.getExe python;
+          CAMOUFOX_EXECUTABLE_PATH = "${camoufox}/lib/camoufox/camoufox-bin";
+          DISPLAY = ":99";
           JOBOPS_PUBLIC_BASE_URL = "https://${hostname}";
           JOBOPS_DISABLE_ANALYTICS = "true";
           SSO_OIDC_ISSUER_URL = "https://auth.${domain}";
@@ -53,37 +100,61 @@ in
           DISABLE_UPDATES = "1";
           DISABLE_AUTOUPDATER = "1";
         };
-        environmentFiles = [ config.sops.templates."jobops.env".path ];
-        volumes = [
-          "${root}:/app/data"
-          "${claude}:/root/.local/bin/claude:ro"
-          "${claudePolicy}:/etc/claude-code/managed-settings.json:ro"
-        ];
-        extraOptions = [
-          "--network=ns:/run/netns/${vpn}"
-          "--security-opt=no-new-privileges"
-          "--add-host=auth.${domain}:${bridgeAddress}"
-          "--init"
-        ];
-      };
-      systemd.services.podman-jobops = {
-        vpnConfinement = {
+        confinement = {
           enable = true;
-          vpnNamespace = vpn;
-        };
-        unitConfig.RequiresMountsFor = root;
-        serviceConfig = {
-          SuccessExitStatus = [ 143 ];
-          ExecStartPre = [
-            "+${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}"
+          packages = tools ++ [
+            camoufox
+            pkgs.cacert
+            pkgs.tzdata
+            python
           ];
         };
+        serviceConfig = lib.mkMerge [
+          (import ./_sandboxed-service.nix)
+          {
+            User = "jobops";
+            WorkingDirectory = "${app}/orchestrator";
+            ExecStartPre = "${tsx} src/server/db/migrate.ts";
+            ExecStart = "${tsx} src/server/index.ts";
+            EnvironmentFile = config.sops.templates."jobops.env".path;
+            CacheDirectory = "jobops";
+            CacheDirectoryMode = "0700";
+            BindPaths = [ "${root}:${dataDir}" ];
+            BindReadOnlyPaths = [
+              "${pkgs.writeText "jobops-hosts" ''
+                127.0.0.1 localhost
+                ::1 localhost
+                ${bridgeAddress} auth.${domain}
+              ''}:/etc/hosts"
+              "${pkgs.writeText "nsswitch.conf" "hosts: files dns\n"}:/etc/nsswitch.conf"
+              "${caBundle}:/etc/ssl/certs/ca-certificates.crt"
+              "${pkgs.coreutils}/bin/env:/usr/bin/env"
+              "${pkgs.novnc}/share/webapps/novnc:/usr/share/novnc"
+              "${claude.policy}:/etc/claude-code/managed-settings.json"
+            ];
+            TemporaryFileSystem = map (extractor: "${app}/extractors/${extractor}/storage:mode=1777") [
+              "adzuna"
+              "gradcracker"
+              "jobspy"
+            ];
+            InaccessiblePaths = lib.mkForce [
+              "-+/run/confinement/%n"
+              "-/run/nscd"
+              "-/run/resolvconf"
+            ];
+            NoNewPrivileges = true;
+            SystemCallFilter = lib.mkAfter [ "@setuid" ];
+            SystemCallErrorNumber = "EPERM";
+            SuccessExitStatus = [ 143 ];
+            Restart = "on-failure";
+          }
+        ];
       };
-      systemd.tmpfiles.settings.jobops.${root}.d = {
-        user = "root";
-        group = "root";
-        mode = "0700";
-      };
+      systemd.tmpfiles.settings.jobops.${root} = lib.genAttrs [ "d" "Z" ] (type: {
+        user = "jobops";
+        group = "jobops";
+        mode = if type == "d" then "0700" else "-";
+      });
       sops = {
         secrets.jobops-claude-token = {
           key = "agents/claude-token";
@@ -91,7 +162,7 @@ in
         };
         templates."jobops.env" = {
           content = "CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.jobops-claude-token}";
-          restartUnits = [ "podman-jobops.service" ];
+          restartUnits = [ "jobops.service" ];
         };
       };
       vpnNamespaces.${vpn}.portMappings = [

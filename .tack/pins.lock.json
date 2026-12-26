@@ -1,6 +1,7 @@
 {
   "$declared": {
     "better-paseo": "github:RoundRedDot/better-paseo",
+    "camoufox": "https://github.com/daijro/camoufox/releases/download/v159.0-beta.43/camoufox-159.0-beta.43-lin.x86_64.zip",
     "claude-code-openai-wrapper": "github:ttlequals0/claude-code-openai-wrapper",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
     "crowdsec-hub": "github:crowdsecurity/hub",
@@ -23,6 +24,7 @@
     "import-tree": "github:denful/import-tree",
     "invidious-companion": "github:iv-org/invidious-companion",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
+    "job-ops": "github:DaKheera47/job-ops",
     "linux-voice-assistant": "github:OHF-Voice/linux-voice-assistant",
     "llm-agents": "github:numtide/llm-agents.nix",
     "mealie-mcp": "github:daften/mealie-mcp",
@@ -78,6 +80,12 @@
     "public": true,
     "tag": "1.10.1",
     "version": "1.10.1"
+  },
+  "camoufox": {
+    "type": "fixed",
+    "url": "https://github.com/daijro/camoufox/releases/download/v159.0-beta.43/camoufox-159.0-beta.43-lin.x86_64.zip",
+    "sha256": "sha256-kxX/M3tzC2l6FymLN1dZRQNqJge4iHWekAvDH3+RDLI=",
+    "unpack": "file"
   },
   "claude-code-openai-wrapper": {
     "type": "github",
@@ -308,6 +316,21 @@
     "unpack": "file",
     "tag": "v5.1.1",
     "version": "5.1.1"
+  },
+  "job-ops": {
+    "type": "github",
+    "owner": "DaKheera47",
+    "repo": "job-ops",
+    "rev": "c28135328ddcac31cafffbc614f8b8725610abd5",
+    "narHash": "sha256-ax20OBsapMXWC+a4TDwdnAmiEq1MwJzNQd1bKsbyCNs=",
+    "lastModified": 1798124087,
+    "archive": {
+      "hash": "sha256-Bt9icvTIXOmNNjNmKkHQ9KqBFc5X9g6tj/2lXrrHZrc=",
+      "outHash": "sha256-TCEzJ5vSv6Jm7FWYzRqmZ3l2B81gcjX979uiyzZpzZo="
+    },
+    "public": true,
+    "tag": "v0.15.0",
+    "version": "0.15.0"
   },
   "linux-voice-assistant": {
     "type": "github",

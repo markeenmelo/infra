@@ -63,9 +63,7 @@ Answer each before the module is done; a reviewer will ask otherwise.
   `fleet.web.apps` entry on `127.0.0.1` is guarded to Caddy and its `localClients`
   ([caddy.nix](../../../modules/caddy.nix)); name every other local account that calls it there,
   the app's own included when its unit probes itself, giving a dynamic one a fixed uid. Any other local port that answers without authentication gets a `fleet.loopbackGuards` entry
-  ([loopback-guards.nix](../../../modules/loopback-guards.nix)). A container on podman's bridge
-  gets a second one on its bridge (`podman0` for podman's default network) for its in-container
-  port, which local processes reach directly.
+  ([loopback-guards.nix](../../../modules/loopback-guards.nix)).
 
 ## Nix rules
 
@@ -139,17 +137,17 @@ inputs it never uses in `omit_inputs`.
   built from it is a `pkgs/NAME.nix` that takes `src` from `inputs`. A release file is a
   `type = "fixed"` pin with a `tag` template, read as `inputs.NAME`, its version from
   `pins.lock.json`. Only what a pin cannot lock is left to nix-update: a build with its own
-  dependency hash (Caddy with its plugins, invidious-companion, MinusPod's web UI). Nothing moves
+  dependency hash (Caddy with its plugins, invidious-companion, JobOps, MinusPod's web UI). Nothing moves
   the Minecraft pack, game and loader versions in kid-desktop.nix, which says so with a `shortcut:`. A pin the fleet reads only from `pins.lock.json` (a
   commit or version), never as a tree, or a large tree read only at build time, takes `fetch_mode = "build"`, so
-  neither evaluation nor CI's `pinSources` step downloads it (`crowdsec-hub`, `minuspod`, the `wallpapers`
+  neither evaluation nor CI's `pinSources` step downloads it (`crowdsec-hub`, `minuspod`, `job-ops`, the `wallpapers`
   group).
 - Movement: a pin with a `tag` template follows upstream's newest matching release tag, any other
   its branch head; a pin whose upstream has no usable tags carries a `shortcut:` above its table.
   `frozen` or a `?rev=` in the URL holds a pin. The `wallpapers` group is frozen so a favourite's file never
   vanishes; `nix run .#tack -- update wallpapers` moves it once the list is checked. The `grafana` group (the dashboards) and the
   `minecraft` group (the mods added to the pack, held to its Minecraft version by their `tag` and `tags_from`) are frozen too, and move the same way,
-  as is the `voice` group (Home Assistant's speech model and voice, which upstream does not tag by version, so a better one is a new URL; the two `piper-voice` pins move together),
+  as are `camoufox` ([jobops](../services/jobops.md)), the `voice` group (Home Assistant's speech model and voice, which upstream does not tag by version, so a better one is a new URL; the two `piper-voice` pins move together)
   and the `home-assistant` group (the tablet's voice satellite: `linux-voice-assistant`, `pymicro-features` and `pymicro-wakeword`), which runs on surface as `kiosk` with the
   microphone and the dashboard's Home Assistant session: read its diff before moving it, and `pymicro-wakeword`'s release carries a prebuilt library no diff shows. The
   `home` group is Home Manager and the pins that supply its modules, and follows upstream; the `desktop` group is Noctalia's assets with Umbriel,
@@ -176,7 +174,7 @@ The daily vulnix report and its whitelist are [vulnerabilities.nix](../../../mod
 `nix run .#update` ([pins.nix](../../../modules/pins.nix)) is the only updater: it runs `tack update`, which moves every pin that is not held ([Pins](#pins)) (on a host with the
 GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), then, in a fresh evaluation that reads the moved pins, the `update-pins` app. nix-update bumps `pkgs/caddy.nix` with its
 hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
-(Caddy plugin versions, the JobOps image digest, tack's resolver after a tack bump, each OpenTofu
+(Caddy plugin versions, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The `update` workflow runs its two steps daily as two steps of its own, so only tack's holds a GitHub token, and opens the result as a pull request ([services: forgejo](../services/forgejo.md)); a step added to the app goes into the workflow too. The operator reads the
 diff before merging, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
 Claude Code plugins as `marcos` in the agent guest, `llm-agents`, which follows its branch and
@@ -184,7 +182,7 @@ supplies the Claude Code that runs in that guest, in Hermes and in the review jo
 that runs that guest's agents and the workstations' Paseo app, and the Paseo plugins
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md)), and `dorian` and `easynews-indexer`, which
-follow a branch and run on bastion with the Discord token and the Usenet credentials, `py-cord` beside the first, and `invidious-companion`, which follows its branch with no credential but the key it shares with Invidious, and `claude-code-openai-wrapper`, which follows its release tags with the agents' Claude token, each unit
+follow a branch and run on bastion with the Discord token and the Usenet credentials, `py-cord` beside the first, and `invidious-companion`, which follows its branch with no credential but the key it shares with Invidious, and `claude-code-openai-wrapper` and `job-ops`, which follow their release tags with the agents' Claude token, each unit
 sandboxed by [_sandboxed-service.nix](../../../modules/_sandboxed-service.nix);
 a provider move needs a `tofu plan` with no changes. Updates take the newest release
 at once, with no release-age cool-down: that read is the only gate.

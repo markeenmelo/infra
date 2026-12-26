@@ -39,48 +39,6 @@ update_caddy() {
   fi
 }
 
-pin_image() {
-  local file=$1 image=$2 digest=$3 tag=$4 hash range
-  range="\|imageName = \"$image\";|,/};/"
-  pinned() { sed -n "${range}p" "$file" | grep -qF "$1"; }
-  pinned "imageDigest = \"$digest\"" && pinned "finalImageTag = \"$tag\"" && return 0
-  hash=$(nix-prefetch-docker --quiet --json --os linux --arch amd64 --image-name "$image" --image-digest "$digest" --final-image-tag "$tag" | jaq -er .hash) || return 1
-  [[ $hash =~ ^sha256-[A-Za-z0-9+/]{43}=$ ]] || return 1
-  sed -i -e "${range}{s|imageDigest = \"sha256:[0-9a-f]*\"|imageDigest = \"$digest\"|;s|hash = \"sha256-[A-Za-z0-9+/=]*\"|hash = \"$hash\"|;s|finalImageTag = \"[^\"]*\"|finalImageTag = \"$tag\"|}" "$file" &&
-    pinned "imageDigest = \"$digest\"" &&
-    pinned "hash = \"$hash\"" &&
-    pinned "finalImageTag = \"$tag\""
-}
-
-newest_tag() {
-  tag=$(skopeo list-tags "docker://$1" | jaq -er --arg pattern "$2" '.Tags[] | select(test($pattern))' | sort -V | tail -n1)
-}
-
-amd64_digest() {
-  digest=$(skopeo inspect --raw "docker://$1" |
-    jaq -er '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest') &&
-    [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
-}
-
-update_jobops() {
-  local jobops=modules/jobops.nix image=ghcr.io/dakheera47/job-ops tag digest claude
-  newest_tag "$image" '^v[0-9]+\.[0-9]+\.[0-9]+$' || return 1
-  amd64_digest "$image:$tag" || return 1
-  claude=$(skopeo inspect --config "docker://$image@$digest" | jaq -r '.history[].created_by' |
-    grep -F 'npm install -g @anthropic-ai/claude-code@' | grep -oP 'CLAUDE_CLI_VERSION=\K[0-9][0-9A-Za-z.-]*' | sort -u) || return 1
-  [[ $claude =~ ^[0-9][0-9A-Za-z.-]*$ ]] || return 1
-  if ! grep -qxF "    \"$claude\"" modules/_claude-sealed-policy.nix; then
-    echo "update-pins: JobOps $tag bundles Claude Code $claude; left at its pin until modules/_claude-sealed-policy.nix is read against the new CLI's tools and lists it (services/jobops.md)" >&2
-    return 1
-  fi
-  pin_image "$jobops" "$image" "$digest" "$tag"
-}
-images_failed=0
-update_jobops || {
-  echo "update-pins: the JobOps image was not bumped" >&2
-  images_failed=1
-}
-
 tack init --resolver
 
 update_providers() {

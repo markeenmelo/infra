@@ -17,19 +17,10 @@ in
       ...
     }:
     let
-      # shortcut: nothing moves this version; bump it by hand once _claude-sealed-policy.nix is read against a newer one
-      claude = pkgs.claude-code.override {
-        manifest = {
-          version = "2.1.354";
-          platforms.linux-x64 = {
-            binary = "claude.zst";
-            checksum = "0c55b4b22dc71e21a9083c3850a413c9659d820ef7fd56dd3faaacd463317b3b";
-          };
-        };
-      };
+      claude = import ./_claude-sealed.nix pkgs;
       wrapper = pkgs.callPackage ../pkgs/claude-code-openai-wrapper.nix {
         src = inputs.claude-code-openai-wrapper;
-        claude-code = claude;
+        claude-code = claude.package;
       };
     in
     {
@@ -155,7 +146,7 @@ in
             BindReadOnlyPaths = [
               "${pkgs.writeText "resolv.conf" "nameserver 127.0.0.53\n"}:/etc/resolv.conf"
               "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt:/etc/ssl/certs/ca-certificates.crt"
-              "${import ./_claude-sealed-policy.nix pkgs claude.version}:/etc/claude-code/managed-settings.json"
+              "${claude.policy}:/etc/claude-code/managed-settings.json"
             ];
             NoNewPrivileges = true;
             SystemCallErrorNumber = "EPERM";
