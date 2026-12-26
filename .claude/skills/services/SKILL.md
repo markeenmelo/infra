@@ -16,7 +16,7 @@ and the decisions taken against.
 | [immich.md](immich.md) | Immich photos | `immich.nix` |
 | [jellyfin.md](jellyfin.md) | Jellyfin through nixflix | `jellyfin.nix`, `nixflix.nix` |
 | [arr.md](arr.md) | Sonarr, Radarr, Aurral music, Prowlarr, SABnzbd, Seerr, Recyclarr | `arr.nix`, `vpn-watch.nix`, `pkgs/easynews-indexer.nix` |
-| [jobops.md](jobops.md) | JobOps job search tracker | `jobops.nix`, `pkgs/jobops.nix`, `pkgs/camoufox.nix` |
+| [jobops.md](jobops.md) | JobOps job search tracker | `jobops.nix`, `pkgs/jobops.nix`, `pkgs/jobops-latex.nix`, `pkgs/camoufox.nix` |
 | [invidious.md](invidious.md) | Invidious YouTube frontend and its companion, with the browser extensions | `invidious.nix`, `pkgs/invidious-companion.nix` |
 | [minuspod.md](minuspod.md) | MinusPod podcast ad remover and the Claude wrapper it asks | `minuspod.nix`, `pkgs/minuspod.nix`, `pkgs/claude-code-openai-wrapper.nix` |
 | [opodsync.md](opodsync.md) | oPodSync podcast sync: follows and listening history between AntennaPod and MinusPod | `opodsync.nix` |

@@ -1,13 +1,16 @@
 {
   src,
   buildNpmPackage,
+  callPackage,
   camoufox,
   fetchNpmDeps,
+  lib,
   nodejs_22,
   npm-lockfile-fix,
   python3,
 }:
 let
+  latex = callPackage ./jobops-latex.nix { };
   # shortcut: upstream's lockfile lacks the URL and hash of about a hundred packages, so the fetch fills them in; drop this and postPatch once it is complete
   npmDeps = fetchNpmDeps {
     name = "jobops-npm-deps";
@@ -23,6 +26,7 @@ in
 buildNpmPackage {
   name = "jobops";
   inherit src npmDeps;
+  passthru = { inherit latex; };
   nodejs = nodejs_22;
   npmDepsFetcherVersion = 2;
   postPatch = "cp ${npmDeps}/package-lock.json package-lock.json";
@@ -64,6 +68,8 @@ buildNpmPackage {
       await browser.close();
     '
     popd
+    TECTONIC_BIN=${lib.getExe latex} node $out/share/jobops/node_modules/tsx/dist/cli.mjs \
+      --tsconfig $out/share/jobops/orchestrator/tsconfig.json ${../assets/jobops-latex-check.mts} $out/share/jobops $TMPDIR
     runHook postInstallCheck
   '';
 }

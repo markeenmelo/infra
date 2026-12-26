@@ -36,7 +36,6 @@ in
         pkgs.nodejs_22
         pkgs.procps
         pkgs.python3Packages.websockify
-        pkgs.tectonic
         pkgs.typst
         pkgs.x11vnc
         pkgs.xorg-server
@@ -90,6 +89,7 @@ in
           npm_config_update_notifier = "false";
           PYTHON_PATH = lib.getExe python;
           CAMOUFOX_EXECUTABLE_PATH = "${camoufox}/lib/camoufox/camoufox-bin";
+          TECTONIC_BIN = lib.getExe package.latex;
           DISPLAY = ":99";
           JOBOPS_PUBLIC_BASE_URL = "https://${hostname}";
           JOBOPS_DISABLE_ANALYTICS = "true";
@@ -104,6 +104,7 @@ in
           enable = true;
           packages = tools ++ [
             camoufox
+            package.latex
             pkgs.cacert
             pkgs.tzdata
             python

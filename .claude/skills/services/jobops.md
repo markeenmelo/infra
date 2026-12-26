@@ -6,7 +6,7 @@ with a model the user configures, at `jobops.DOMAIN` through the LAN proxy, on t
 tailnet ([proxy skill](../proxy/SKILL.md)).
 
 nixpkgs has neither a package nor a module for it, so [pkgs/jobops.nix](../../../pkgs/jobops.nix) builds the release its pin
-names: a Node monorepo, run from its TypeScript through tsx, whose lockfile is completed while its dependencies are fetched. The programs it starts come from nixpkgs (Typst, Tectonic, python-jobspy, and Xvfb,
+names: a Node monorepo, run from its TypeScript through tsx, whose lockfile is completed while its dependencies are fetched. The programs it starts come from nixpkgs (Typst, python-jobspy, and Xvfb,
 x11vnc and noVNC for the challenge viewer), besides Claude Code (below) and Camoufox, the patched Firefox it opens
 Hiring Cafe, Gradcracker, Naukri and UK Visa Jobs with. Upstream's image also carries the Codex CLI, which the unit does not, so that provider fails if picked in its UI.
 
@@ -66,4 +66,9 @@ its UI and kept in its SQLite database.
 
 Its data (`jobs.db` and the generated PDFs) is `/srv/jobops`, on the `/srv` backup root
 ([backups skill](../backups/SKILL.md)), which it sees at `/app/data`, the path upstream's image uses. Its cache, `/var/cache/jobops`, goes with a reboot, so the first
-LaTeX PDF and the first browser search after one download Tectonic's support bundle and the browser's two again.
+browser search after one downloads the browser's two files again.
+
+LaTeX PDFs come from nixpkgs' XeLaTeX, which `TECTONIC_BIN` puts in place of upstream's Tectonic ([jobops-latex.nix](../../../pkgs/jobops-latex.nix)): Tectonic downloads its
+support files at the first PDF, from a server that limits requests. The package's build renders a résumé with every section through it, so a
+template that needs another LaTeX package fails there. The sample leaves out an X or Twitter profile, which fails in this layout whatever renders it: upstream's
+template names an icon (`faXTwitter`) that `fontawesome5` lacks. The Typst layouts do not use it.
