@@ -293,10 +293,12 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "1cf21b4e63718fb52fcf8670243c067717eaf5fc",
-    "narHash": "sha256-kG0gjN6YG8tJ3UEJJKmslciiBMDHMA1c0Yqnn+RSbXU=",
-    "lastModified": 1798288066,
-    "public": true
+    "rev": "4f19896848cf7d09d934ec99c12f1c2e6c7de6ec",
+    "narHash": "sha256-bak/RxrGK/Kq12yJQ5s3ACrW9XU5UsEUtqtFP8Y/PLs=",
+    "lastModified": 1798140634,
+    "public": true,
+    "tag": "v1.1.1",
+    "version": "1.1.1"
   },
   "hermes-baikal": {
     "type": "github",

@@ -1,217 +1,40 @@
 [all_follow]
 nixpkgs = "nixpkgs"
 
+[inputs.nixos.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-unstable"
 
-[inputs.claude-plugins-official]
-url = "github:anthropics/claude-plugins-official"
-type = "fetch"
+[inputs.nixos.flake-parts]
+url = "github:hercules-ci/flake-parts"
+follows = { nixpkgs-lib = "nixpkgs" }
 
-[inputs.deploy-rs]
+[inputs.nixos.import-tree]
+url = "github:denful/import-tree"
+tag = "v{version}"
+
+[inputs.nixos.deploy-rs]
 url = "github:serokell/deploy-rs"
 tag = "v{version}"
 omit_inputs = ["flake-compat"]
 
-[inputs.disko]
 # shortcut: v1.13.0 hangs the disko VM tests against nixos-unstable, add tag = "v{version}" once a newer release passes the storage checks
+[inputs.nixos.disko]
 url = "github:nix-community/disko"
 
-# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
-[inputs.dorian]
-url = "github:markeenmelo/Cthulu-Dice-Roller"
-type = "fetch"
-
-[inputs.xuxulo]
-url = "git+https://git.marcosmelo.dev/marcos/xuxulo.git?ref=master"
-
-[inputs.opodsync]
-url = "github:kd2org/opodsync"
-type = "fetch"
-tag = "{version}"
-
-[inputs.wallos]
-url = "github:ellite/Wallos"
-type = "fetch"
-tag = "v{version}"
-
-# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
-[inputs.invidious-companion]
-url = "github:iv-org/invidious-companion"
-type = "fetch"
-
-[inputs.sparkyfitness]
-url = "github:CodeWithCJ/SparkyFitness"
-type = "fetch"
-tag = "v{version}"
-
-[inputs.minuspod]
-url = "github:ttlequals0/MinusPod"
-type = "fetch"
-fetch_mode = "build"
-tag = "v{version}"
-
-[inputs.claude-code-openai-wrapper]
-url = "github:ttlequals0/claude-code-openai-wrapper"
-type = "fetch"
-tag = "v{version}"
-
-[inputs.onnx-asr]
-url = "github:istupakov/onnx-asr"
-type = "fetch"
-tag = "v{version}"
-
-[inputs.job-ops]
-url = "github:DaKheera47/job-ops"
-type = "fetch"
-fetch_mode = "build"
-tag = "v{version}"
-
-[inputs.camoufox]
-url = "https://github.com/daijro/camoufox/releases/download/v159.0-beta.43/camoufox-159.0-beta.43-lin.x86_64.zip"
-type = "fixed"
-unpack = "file"
-frozen = true
-
-# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
-[inputs.easynews-indexer]
-url = "github:Sanket9225/Easynews_as_indexer"
-type = "fetch"
-
-[inputs.flake-parts]
-url = "github:hercules-ci/flake-parts"
-follows = { nixpkgs-lib = "nixpkgs" }
-
-[inputs.import-tree]
-url = "github:denful/import-tree"
-tag = "v{version}"
-
-[inputs.microvm]
+[inputs.nixos.microvm]
 url = "github:microvm-nix/microvm.nix"
 omit_inputs = ["spectrum"]
 
-[inputs.nix-minecraft]
-url = "github:Infinidoge/nix-minecraft"
-type = "fetch"
-
-[inputs.nixflix]
-url = "github:kiriwalawren/nixflix"
-tag = "v{version}"
-omit_inputs = ["mkdocs-catppuccin", "treefmt-nix"]
-
-[inputs.nixpkgs]
-url = "github:NixOS/nixpkgs/nixos-unstable"
-
-[inputs.paseo]
-url = "github:getpaseo/paseo"
-tag = "v{version}"
-type = "fetch"
-frozen = "065d94f59e1d684b2290a5cd95860081164ada4e"
-
-[inputs.ponytail]
-url = "github:DietrichGebert/ponytail"
-tag = "v{version}"
-type = "fetch"
-
-[inputs.preservation]
-url = "github:nix-community/preservation"
-
-[inputs.sops-nix]
-url = "github:Mic92/sops-nix"
-
-[inputs.helium]
-url = "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage"
-type = "fixed"
-unpack = "file"
-tag = "{version}"
-tags_from = "github:imputnet/helium-linux"
-
-[inputs.jellyfin-sso]
-url = "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip"
-type = "fixed"
-unpack = "file"
-tag = "v{version}"
-tags_from = "github:K0lin/jellyfin-plugin-sso"
-
-[inputs.niks3]
+[inputs.nixos.niks3]
 url = "github:Mic92/niks3"
 type = "fetch"
 tag = "v{version}"
 
-[inputs.paseo-kit]
-# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
-url = "github:a31521424/paseo-kit"
-type = "fetch"
+[inputs.nixos.preservation]
+url = "github:nix-community/preservation"
 
-[inputs.better-paseo]
-url = "github:RoundRedDot/better-paseo"
-type = "fetch"
-tag = "{version}"
-
-[inputs.typesafe-skills]
-url = "github:typesafe-ai/skills"
-type = "fetch"
-tag = "v{version}"
-
-[inputs.zen-theme-store]
-url = "github:zen-browser/theme-store"
-type = "fetch"
-
-[inputs.llm-agents]
-# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
-# shortcut: keeps upstream's nixpkgs so its packages match what cache.numtide.com holds; follow ours once the fleet builds them itself
-url = "github:numtide/llm-agents.nix"
-exclude_follow = ["nixpkgs"]
-
-[inputs.rexia]
-# shortcut: keeps upstream's nixpkgs so the build matches what its cache holds; follow ours once the fleet builds rexia itself
-url = "github:hackrdotsh/rexia"
-tag = "v{version}"
-exclude_follow = ["nixpkgs"]
-
-[inputs.hermes-agent]
-# shortcut: v1.0.7, the release llm-agents packages, has a module whose activation writes as root in the agent's own tree, so this follows the default branch; pin llm-agents' release once that is a later one
-# shortcut: upstream's patchelfFixed patches nixpkgs' patchelf 0.19.2, which our nixpkgs took back to 0.15.2, so this keeps upstream's nixpkgs; follow ours once upstream drops the override
-url = "github:NousResearch/hermes-agent"
-exclude_follow = ["nixpkgs"]
-omit_inputs = ["home-manager"]
-
-[inputs.hermes-baikal]
-url = "github:tedlefter/hermes-baikal"
-type = "fetch"
-tag = "v{version}"
-
-[inputs.mealie-mcp]
-url = "github:daften/mealie-mcp"
-type = "fetch"
-tag = "v{version}"
-
-[inputs.hermes-official-plugins]
-# shortcut: upstream has no tags, so this is a fixed rev that hermes.nix asserts equals the hermes-agent catalog's; follow a tag if upstream starts tagging
-url = "github:NousResearch/hermes-official-plugins?rev=4ee5f2e99f354acd93753763439c268fa40af808"
-type = "fetch"
-
-[inputs.py-cord]
-url = "https://files.pythonhosted.org/packages/source/p/py-cord/py_cord-{version}.tar.gz"
-type = "fixed"
-unpack = "file"
-tag = "py_cord-{version}.tar.gz"
-tags_from = "https://pypi.org/simple/py-cord/"
-
-[inputs.crowdsec-hub]
-url = "github:crowdsecurity/hub"
-type = "fetch"
-fetch_mode = "build"
-
-[groups.wallpapers]
-type = "fetch"
-fetch_mode = "build"
-
-[inputs.wallpapers.r4chl-wallpapers]
-url = "github:r4chl/Wallpapers"
-frozen = "ea8be87c6fb8b7e29376f08483cd8ab3f453dfc2"
-
-[inputs.wallpapers.vyrx-wallpapers]
-url = "github:vyrx-dev/Wallpapers"
-frozen = "53e29b35fc242370e13f7dc1413ac8f5054e391e"
+[inputs.nixos.sops-nix]
+url = "github:Mic92/sops-nix"
 
 [inputs.home.home-manager]
 url = "github:nix-community/home-manager"
@@ -228,12 +51,18 @@ url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
 url = "github:0xc000022070/zen-browser-flake"
 follows = { home-manager = "home-manager" }
 
+# shortcut: upstream has no tags, so this holds one commit until an update names it; add tag = "v{version}" once it tags a release
+[inputs.home.zen-theme-store]
+url = "github:zen-browser/theme-store"
+type = "fetch"
+frozen = true
+
 [inputs.desktop.umbriel]
 url = "github:noctalia-dev/umbriel"
 tag = "v{version}"
 frozen = "612abd99c7713c36c07567bd1126533b5c75dc48"
 
-# shortcut: noctalia's three asset repositories have no tags, so these follow their default branches; add tag = "v{version}" to each once it tags a release
+# shortcut: noctalia's three asset repositories have no tags, so the palettes follow their default branch and the plugins and templates hold one commit; add tag = "v{version}" to each once it tags a release
 [inputs.desktop.noctalia-palettes]
 url = "github:noctalia-dev/community-palettes"
 type = "fetch"
@@ -241,10 +70,239 @@ type = "fetch"
 [inputs.desktop.noctalia-plugins]
 url = "github:noctalia-dev/community-plugins"
 type = "fetch"
+frozen = true
 
 [inputs.desktop.noctalia-templates]
 url = "github:noctalia-dev/community-templates"
 type = "fetch"
+frozen = true
+
+[inputs.desktop.helium]
+url = "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage"
+type = "fixed"
+unpack = "file"
+tag = "{version}"
+tags_from = "github:imputnet/helium-linux"
+
+# shortcut: keeps upstream's nixpkgs so the build matches what its cache holds; follow ours once the fleet builds rexia itself
+[inputs.desktop.rexia]
+url = "github:hackrdotsh/rexia"
+tag = "v{version}"
+exclude_follow = ["nixpkgs"]
+
+# shortcut: upstream has no tags, so this holds one commit until an update names it; add tag = "v{version}" once it tags a release
+[inputs.desktop.nix-minecraft]
+url = "github:Infinidoge/nix-minecraft"
+type = "fetch"
+frozen = true
+
+[groups.wallpapers]
+type = "fetch"
+fetch_mode = "build"
+
+[inputs.wallpapers.r4chl-wallpapers]
+url = "github:r4chl/Wallpapers"
+frozen = "ea8be87c6fb8b7e29376f08483cd8ab3f453dfc2"
+
+[inputs.wallpapers.vyrx-wallpapers]
+url = "github:vyrx-dev/Wallpapers"
+frozen = "53e29b35fc242370e13f7dc1413ac8f5054e391e"
+
+[groups.blackboard-sync]
+type = "fetch"
+
+[inputs.blackboard-sync.blackboardsync]
+url = "github:sanjacob/BlackboardSync"
+tag = "{version}"
+
+[inputs.blackboard-sync.bblearn]
+url = "github:sanjacob/bblearn"
+tag = "v{version}"
+
+[inputs.blackboard-sync.bwfilters]
+url = "github:sanjacob/bwfilters"
+tag = "v{version}"
+
+[inputs.blackboard-sync.tiny-api-client]
+url = "github:sanjacob/tiny-api-client"
+tag = "v{version}"
+
+[inputs.blackboard-sync.whoisit]
+url = "github:meeb/whoisit"
+tag = "v{version}"
+
+[groups.minecraft]
+type = "fixed"
+unpack = "file"
+
+[inputs.minecraft.greborn]
+url = "https://cdn.modrinth.com/data/c0psytNm/versions/{build}/greborn-{version}-forge-1.20.1.jar"
+tag = "versions/{build}/greborn-{version}-forge-1.20.1.jar"
+tags_from = "https://api.modrinth.com/v2/project/c0psytNm/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22forge%22%5D"
+frozen = true
+
+[inputs.minecraft.mutant-monsters]
+url = "https://cdn.modrinth.com/data/derP0ten/versions/{build}/mutantmonsters-v{version}-mc26.3.x%2Bfabric.jar"
+tag = "versions/{build}/mutantmonsters-v{version}-mc26.3.x%2Bfabric.jar"
+tags_from = "https://api.modrinth.com/v2/project/derP0ten/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
+frozen = true
+
+[inputs.minecraft.puzzles-lib]
+url = "https://cdn.modrinth.com/data/QAGBst4M/versions/{build}/puzzleslib-v{version}-mc26.3.x%2Bfabric.jar"
+tag = "versions/{build}/puzzleslib-v{version}-mc26.3.x%2Bfabric.jar"
+tags_from = "https://api.modrinth.com/v2/project/QAGBst4M/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
+frozen = true
+
+[inputs.minecraft.worldedit]
+url = "https://cdn.modrinth.com/data/1u6JkXh5/versions/{build}/worldedit-mod-{version}.jar"
+tag = "versions/{build}/worldedit-mod-{version}.jar"
+tags_from = "https://api.modrinth.com/v2/project/1u6JkXh5/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
+frozen = true
+
+# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
+# shortcut: keeps upstream's nixpkgs so its packages match what cache.numtide.com holds; follow ours once the fleet builds them itself
+[inputs.agents.llm-agents]
+url = "github:numtide/llm-agents.nix"
+exclude_follow = ["nixpkgs"]
+
+[inputs.agents.paseo]
+url = "github:getpaseo/paseo"
+tag = "v{version}"
+type = "fetch"
+frozen = "065d94f59e1d684b2290a5cd95860081164ada4e"
+
+# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
+[inputs.agents.paseo-kit]
+url = "github:a31521424/paseo-kit"
+type = "fetch"
+
+[inputs.agents.better-paseo]
+url = "github:RoundRedDot/better-paseo"
+type = "fetch"
+tag = "{version}"
+
+[inputs.agents.claude-plugins-official]
+url = "github:anthropics/claude-plugins-official"
+type = "fetch"
+
+[inputs.agents.ponytail]
+url = "github:DietrichGebert/ponytail"
+tag = "v{version}"
+type = "fetch"
+
+[inputs.agents.typesafe-skills]
+url = "github:typesafe-ai/skills"
+type = "fetch"
+tag = "v{version}"
+
+# shortcut: upstream's patchelfFixed patches nixpkgs' patchelf 0.19.2, which our nixpkgs took back to 0.15.2, so this keeps upstream's nixpkgs; follow ours once upstream drops the override
+# shortcut: upstream's calendar tags (v2026.x) sort above its versions, so this names v1, and a release can land here days before llm-agents packages it; name v2 once llm-agents packages it, and freeze this at llm-agents' release if a newer module ever breaks the older agent
+[inputs.hermes.hermes-agent]
+url = "github:NousResearch/hermes-agent"
+tag = "v1.{version}"
+exclude_follow = ["nixpkgs"]
+omit_inputs = ["home-manager"]
+
+# shortcut: upstream has no tags, so this is a fixed rev that hermes.nix asserts equals the hermes-agent catalog's; follow a tag if upstream starts tagging
+[inputs.hermes.hermes-official-plugins]
+url = "github:NousResearch/hermes-official-plugins?rev=4ee5f2e99f354acd93753763439c268fa40af808"
+type = "fetch"
+
+[inputs.hermes.hermes-baikal]
+url = "github:tedlefter/hermes-baikal"
+type = "fetch"
+tag = "v{version}"
+
+[inputs.hermes.mealie-mcp]
+url = "github:daften/mealie-mcp"
+type = "fetch"
+tag = "v{version}"
+
+[inputs.media.nixflix]
+url = "github:kiriwalawren/nixflix"
+tag = "v{version}"
+omit_inputs = ["mkdocs-catppuccin", "treefmt-nix"]
+
+[inputs.media.jellyfin-sso]
+url = "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip"
+type = "fixed"
+unpack = "file"
+tag = "v{version}"
+tags_from = "github:K0lin/jellyfin-plugin-sso"
+
+# shortcut: upstream has no tags, so this holds one commit until an update names it; add tag = "v{version}" once it tags a release
+[inputs.media.easynews-indexer]
+url = "github:Sanket9225/Easynews_as_indexer"
+type = "fetch"
+frozen = true
+
+# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
+[inputs.media.invidious-companion]
+url = "github:iv-org/invidious-companion"
+type = "fetch"
+
+[groups.podcasts]
+type = "fetch"
+
+[inputs.podcasts.minuspod]
+url = "github:ttlequals0/MinusPod"
+fetch_mode = "build"
+tag = "v{version}"
+
+[inputs.podcasts.claude-code-openai-wrapper]
+url = "github:ttlequals0/claude-code-openai-wrapper"
+tag = "v{version}"
+
+[inputs.podcasts.onnx-asr]
+url = "github:istupakov/onnx-asr"
+tag = "v{version}"
+
+[inputs.podcasts.opodsync]
+url = "github:kd2org/opodsync"
+tag = "{version}"
+
+[inputs.jobs.job-ops]
+url = "github:DaKheera47/job-ops"
+type = "fetch"
+fetch_mode = "build"
+tag = "v{version}"
+
+[inputs.jobs.camoufox]
+url = "https://github.com/daijro/camoufox/releases/download/v159.0-beta.43/camoufox-159.0-beta.43-lin.x86_64.zip"
+type = "fixed"
+unpack = "file"
+frozen = true
+
+[inputs.services.crowdsec-hub]
+url = "github:crowdsecurity/hub"
+type = "fetch"
+fetch_mode = "build"
+
+# shortcut: upstream has no tags, so this holds one commit until an update names it; add tag = "v{version}" once it tags a release
+[inputs.services.dorian]
+url = "github:markeenmelo/Cthulu-Dice-Roller"
+type = "fetch"
+frozen = true
+
+[inputs.services.py-cord]
+url = "https://files.pythonhosted.org/packages/source/p/py-cord/py_cord-{version}.tar.gz"
+type = "fixed"
+unpack = "file"
+tag = "py_cord-{version}.tar.gz"
+tags_from = "https://pypi.org/simple/py-cord/"
+
+[inputs.services.sparkyfitness]
+url = "github:CodeWithCJ/SparkyFitness"
+type = "fetch"
+tag = "v{version}"
+
+[inputs.services.wallos]
+url = "github:ellite/Wallos"
+type = "fetch"
+tag = "v{version}"
+
+[inputs.services.xuxulo]
+url = "git+https://git.marcosmelo.dev/marcos/xuxulo.git?ref=master"
 
 [groups.grafana]
 type = "fixed"
@@ -276,50 +334,6 @@ url = "https://grafana.com/api/dashboards/22604/revisions/{version}/download"
 tags_from = "https://grafana.com/api/dashboards/22604"
 frozen = true
 
-[groups.home-assistant]
-type = "fetch"
-tag = "v{version}"
-
-[inputs.home-assistant.linux-voice-assistant]
-url = "github:OHF-Voice/linux-voice-assistant"
-frozen = "a9363adc83906b06fe9829e9a89f37b4922293fb"
-
-[inputs.home-assistant.pymicro-features]
-url = "github:rhasspy/pymicro-features"
-frozen = "96bd69cfad79aa67697e176570d3dd87052c3def"
-
-[inputs.home-assistant.pymicro-wakeword]
-url = "github:OHF-Voice/pymicro-wakeword"
-frozen = "333da550c54b95192af472cfe37d98dab2f2086e"
-
-[groups.minecraft]
-type = "fixed"
-unpack = "file"
-
-[inputs.minecraft.greborn]
-url = "https://cdn.modrinth.com/data/c0psytNm/versions/{build}/greborn-{version}-forge-1.20.1.jar"
-tag = "versions/{build}/greborn-{version}-forge-1.20.1.jar"
-tags_from = "https://api.modrinth.com/v2/project/c0psytNm/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22forge%22%5D"
-frozen = true
-
-[inputs.minecraft.mutant-monsters]
-url = "https://cdn.modrinth.com/data/derP0ten/versions/{build}/mutantmonsters-v{version}-mc26.3.x%2Bfabric.jar"
-tag = "versions/{build}/mutantmonsters-v{version}-mc26.3.x%2Bfabric.jar"
-tags_from = "https://api.modrinth.com/v2/project/derP0ten/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
-frozen = true
-
-[inputs.minecraft.puzzles-lib]
-url = "https://cdn.modrinth.com/data/QAGBst4M/versions/{build}/puzzleslib-v{version}-mc26.3.x%2Bfabric.jar"
-tag = "versions/{build}/puzzleslib-v{version}-mc26.3.x%2Bfabric.jar"
-tags_from = "https://api.modrinth.com/v2/project/QAGBst4M/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
-frozen = true
-
-[inputs.minecraft.worldedit]
-url = "https://cdn.modrinth.com/data/1u6JkXh5/versions/{build}/worldedit-mod-{version}.jar"
-tag = "versions/{build}/worldedit-mod-{version}.jar"
-tags_from = "https://api.modrinth.com/v2/project/1u6JkXh5/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
-frozen = true
-
 [groups.voice]
 type = "fixed"
 
@@ -338,27 +352,18 @@ url = "https://huggingface.co/rhasspy/piper-voices/raw/6f75de497640247e030d7607a
 unpack = "file"
 frozen = true
 
-[inputs.blackboard-sync.blackboardsync]
-url = "github:sanjacob/BlackboardSync"
-type = "fetch"
-tag = "{version}"
-
-[inputs.blackboard-sync.bblearn]
-url = "github:sanjacob/bblearn"
+[groups.home-assistant]
 type = "fetch"
 tag = "v{version}"
 
-[inputs.blackboard-sync.bwfilters]
-url = "github:sanjacob/bwfilters"
-type = "fetch"
-tag = "v{version}"
+[inputs.home-assistant.linux-voice-assistant]
+url = "github:OHF-Voice/linux-voice-assistant"
+frozen = "a9363adc83906b06fe9829e9a89f37b4922293fb"
 
-[inputs.blackboard-sync.tiny-api-client]
-url = "github:sanjacob/tiny-api-client"
-type = "fetch"
-tag = "v{version}"
+[inputs.home-assistant.pymicro-features]
+url = "github:rhasspy/pymicro-features"
+frozen = "96bd69cfad79aa67697e176570d3dd87052c3def"
 
-[inputs.blackboard-sync.whoisit]
-url = "github:meeb/whoisit"
-type = "fetch"
-tag = "v{version}"
+[inputs.home-assistant.pymicro-wakeword]
+url = "github:OHF-Voice/pymicro-wakeword"
+frozen = "333da550c54b95192af472cfe37d98dab2f2086e"

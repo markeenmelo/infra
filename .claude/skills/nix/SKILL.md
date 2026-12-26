@@ -130,7 +130,9 @@ Every input is a table in [pins.toml](../../../.tack/pins.toml), whose keys
 [tack's reference](https://docs.manic.systems/tack) documents. Add one with
 `nix run .#tack -- add NAME URL`, or write its table and run `nix run .#tack -- update NAME`;
 then `git add .tack`, since the flake reads only tracked files. A new pin lists the transitive
-inputs it never uses in `omit_inputs`.
+inputs it never uses in `omit_inputs`, and goes in the group of what uses it (`[inputs.GROUP.NAME]`). A group is
+only for tack: Nix still reads `inputs.NAME`, `[groups.GROUP]` holds the keys its pins share, and naming a group in an
+update also moves its frozen pins, so name single pins where only some are frozen.
 
 - Type: a source tree the fleet fetches from a Git forge is a `type = "fetch"` pin, left at the
   default `fetch_mode`, whose eval fetch gives the same store path as `fetchFromGitHub`; a package
@@ -150,8 +152,9 @@ inputs it never uses in `omit_inputs`.
   as are `camoufox` ([jobops](../services/jobops.md)), the `voice` group (Home Assistant's speech model and voice, which upstream does not tag by version, so a better one is a new URL; the two `piper-voice` pins move together)
   and the `home-assistant` group (the tablet's voice satellite: `linux-voice-assistant`, `pymicro-features` and `pymicro-wakeword`), which runs on surface as `kiosk` with the
   microphone and the dashboard's Home Assistant session: read its diff before moving it, and `pymicro-wakeword`'s release carries a prebuilt library no diff shows. The
-  `home` group is Home Manager and the pins that supply its modules, and follows upstream; the `desktop` group is Noctalia's assets with Umbriel,
-  so naming it in an update moves that frozen pin too. The Paseo and Umbriel pins are frozen, and
+  `noctalia-plugins`, `noctalia-templates`, `easynews-indexer` and `zen-theme-store` pins have no tags to follow and their code runs beside
+  credentials or in the browser, so each is frozen, as are `dorian`, which is finished, and `nix-minecraft`, whose fetcher the pack's `packHash` depends on: `nix run .#tack -- look -v NAME` lists what upstream added, to read before
+  `nix run .#tack -- update NAME`. The Paseo and Umbriel pins are frozen, and
   each module asserts its pin's minor release matches its package's (agents.nix against llm-agents',
   umbriel.nix against nixpkgs'): once that package moves to a new minor, `nix run .#tack -- update NAME` moves that pin to
   upstream's newest tag, which must be that minor. Until it does, the assertion fails the evaluation of
@@ -176,13 +179,12 @@ GitHub token, tack authenticates with it: [secrets](../operating/secrets.md)), t
 hashes, against bastion's nixpkgs, which builds Caddy for it and edge, and [update-pins.sh](../../../assets/update-pins.sh) bumps what nix-update cannot see
 (Caddy plugin versions, tack's resolver after a tack bump, each OpenTofu
 provider's constraint and lock). The `update` workflow runs its two steps daily as two steps of its own, so only tack's holds a GitHub token, and opens the result as a pull request ([services: forgejo](../services/forgejo.md)); a step added to the app goes into the workflow too. The operator reads the
-diff before merging, above all `pins.lock.json` and plugin moves: the inputs on every host, the Noctalia plugins as `marcos` with the Tailscale operator, and the
-Claude Code plugins as `marcos` in the agent guest, `llm-agents`, which follows its branch and
+diff before merging, above all `pins.lock.json` and plugin moves: the inputs on every host, the Claude Code plugins as `marcos` in the agent guest, `llm-agents`, which follows its branch and
 supplies the Claude Code that runs in that guest, in Hermes and in the review job with its tokens, Hermes itself, and the Paseo daemon
 that runs that guest's agents and the workstations' Paseo app, and the Paseo plugins
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
-every credential it holds ([guests: agents](../guests/agents.md)), and `dorian` and `easynews-indexer`, which
-follow a branch and run on bastion with the Discord token and the Usenet credentials, `py-cord` beside the first, and `invidious-companion`, which follows its branch with no credential but the key it shares with Invidious, and `claude-code-openai-wrapper` and `job-ops`, which follow their release tags with the agents' Claude token, each unit
+every credential it holds ([guests: agents](../guests/agents.md)), and `py-cord`, which
+follows its releases and runs in Dorian on bastion with the Discord token, and `invidious-companion`, which follows its branch with no credential but the key it shares with Invidious, and `claude-code-openai-wrapper` and `job-ops`, which follow their release tags with the agents' Claude token, each unit
 sandboxed by [_sandboxed-service.nix](../../../modules/_sandboxed-service.nix), and the `blackboard-sync` group, whose five pins follow their release tags and run unsandboxed as `marcos` on the workstations, beside the college session;
 a provider move needs a `tofu plan` with no changes. Updates take the newest release
 at once, with no release-age cool-down: that read is the only gate.
