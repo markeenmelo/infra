@@ -75,7 +75,8 @@ command and still revokes the token; a command the terminal kills at its own tim
 for the day it lasts. JobOps has no API keys
 or scopes, so that is the whole account, settings, connected Gmail, backups and database routes included, and the
 LAN proxy does not narrow it: a prompt injected through anything Hermes reads can change or wipe the job search
-and start runs that spend the Claude subscription. The skill lists the API at JobOps's pinned release, so a JobOps
+and start runs that spend the API credits. No route returns JobOps' Anthropic key, but one that points the
+provider at another address makes JobOps send it there, wherever the key is stored, so the spend limit of the key's workspace is what bounds a stolen one. The skill lists the API at JobOps's pinned release, so a JobOps
 update is checked against it.
 
 `approvals.tools` in hermes.nix makes Hermes ask before a tool that changes the calendar or SparkyFitness, or makes one of the Mealie changes above, runs. SparkyFitness's

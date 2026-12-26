@@ -11,7 +11,7 @@
 }:
 let
   latex = callPackage ./jobops-latex.nix { };
-  # shortcut: upstream's lockfile lacks the URL and hash of about a hundred packages, so the fetch fills them in; drop this and postPatch once it is complete
+  # shortcut: upstream's lockfile lacks the URL and hash of about a hundred packages, so the fetch fills them in; drop this and postPatch's cp once it is complete
   npmDeps = fetchNpmDeps {
     name = "jobops-npm-deps";
     inherit src;
@@ -29,7 +29,12 @@ buildNpmPackage {
   passthru = { inherit latex; };
   nodejs = nodejs_22;
   npmDepsFetcherVersion = 2;
-  postPatch = "cp ${npmDeps}/package-lock.json package-lock.json";
+  # shortcut: upstream caps a Claude answer at 4096 tokens, which its thinking counts against, so a long résumé would be cut off; drop the substitution once upstream raises it
+  postPatch = ''
+    cp ${npmDeps}/package-lock.json package-lock.json
+    substituteInPlace orchestrator/src/server/services/llm/providers/anthropic.ts \
+      --replace-fail 'DEFAULT_MAX_TOKENS = 4096' 'DEFAULT_MAX_TOKENS = 16000'
+  '';
   nativeBuildInputs = [ python3 ];
   npmFlags = [
     "--ignore-scripts"

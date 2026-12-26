@@ -55,8 +55,8 @@ Every route below is written as `jobops` takes it, without the `/api` it adds.
 - `POST /pipeline/search-plan` with `{prompt, currentConfig}` turns a request in words into a config.
 - `POST /pipeline/run` starts a run, with any of the config's fields to override the saved settings;
   `GET /pipeline/status`, `GET /pipeline/progress/snapshot` and `GET /pipeline/runs` follow it, and
-  `POST /pipeline/cancel` stops it. A run scrapes job boards and scores jobs with Marcos's Claude
-  subscription: start one only when he asks, and never two at once.
+  `POST /pipeline/cancel` stops it. A run scrapes job boards and scores jobs with Marcos's API
+  credits: start one only when he asks, and never two at once.
 - A run you started stays paused while its step is `challenge_required`: a job board wants a captcha that
   nobody may be there to solve. Follow the run until it ends, and each time it pauses, drop every board
   `GET /pipeline/challenges` lists, without asking: `POST /pipeline/cancel-challenge-source` with its

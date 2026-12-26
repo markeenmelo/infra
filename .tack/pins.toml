@@ -249,10 +249,6 @@ url = "github:ttlequals0/MinusPod"
 fetch_mode = "build"
 tag = "v{version}"
 
-[inputs.podcasts.claude-code-openai-wrapper]
-url = "github:ttlequals0/claude-code-openai-wrapper"
-tag = "v{version}"
-
 [inputs.podcasts.onnx-asr]
 url = "github:istupakov/onnx-asr"
 tag = "v{version}"

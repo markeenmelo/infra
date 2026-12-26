@@ -19,7 +19,6 @@ in
     let
       vpn = config.nixflix.vpn.namespace;
       inherit (config.vpnNamespaces.${vpn}) namespaceAddress bridgeAddress;
-      claude = import ./_claude-sealed.nix pkgs;
       camoufox = pkgs.callPackage ../../pkgs/camoufox.nix { src = inputs.camoufox; };
       package = pkgs.callPackage ../../pkgs/jobops.nix {
         src = inputs.job-ops;
@@ -29,7 +28,6 @@ in
       tsx = "${lib.getExe pkgs.nodejs_22} ${app}/node_modules/tsx/dist/cli.mjs";
       python = pkgs.python3.withPackages (ps: [ ps.python-jobspy ]);
       tools = [
-        claude.package
         pkgs.bash
         pkgs.coreutils
         pkgs.findutils
@@ -49,7 +47,6 @@ in
           message = "jobops runs in the arr apps' PIA namespace and relies on the arr nftables table to confine it: import arr on the same host.";
         }
       ];
-      nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
       users = {
         users.jobops = {
           isSystemUser = true;
@@ -96,9 +93,7 @@ in
           SSO_OIDC_ISSUER_URL = "https://auth.${domain}";
           SSO_OIDC_CLIENT_ID = "jobops";
           SSO_OIDC_DISPLAY_NAME = "Authelia";
-          LLM_PROVIDER = "claude_cli";
-          DISABLE_UPDATES = "1";
-          DISABLE_AUTOUPDATER = "1";
+          LLM_PROVIDER = "anthropic";
         };
         confinement = {
           enable = true;
@@ -117,7 +112,6 @@ in
             WorkingDirectory = "${app}/orchestrator";
             ExecStartPre = "${tsx} src/server/db/migrate.ts";
             ExecStart = "${tsx} src/server/index.ts";
-            EnvironmentFile = config.sops.templates."jobops.env".path;
             CacheDirectory = "jobops";
             CacheDirectoryMode = "0700";
             BindPaths = [ "${root}:${dataDir}" ];
@@ -131,7 +125,6 @@ in
               "${caBundle}:/etc/ssl/certs/ca-certificates.crt"
               "${pkgs.coreutils}/bin/env:/usr/bin/env"
               "${pkgs.novnc}/share/webapps/novnc:/usr/share/novnc"
-              "${claude.policy}:/etc/claude-code/managed-settings.json"
             ];
             TemporaryFileSystem = map (extractor: "${app}/extractors/${extractor}/storage:mode=1777") [
               "adzuna"
@@ -156,16 +149,6 @@ in
         group = "jobops";
         mode = if type == "d" then "0700" else "-";
       });
-      sops = {
-        secrets.jobops-claude-token = {
-          key = "agents/claude-token";
-          sopsFile = ../../secrets/shared/agents.yaml;
-        };
-        templates."jobops.env" = {
-          content = "CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.jobops-claude-token}";
-          restartUnits = [ "jobops.service" ];
-        };
-      };
       vpnNamespaces.${vpn}.portMappings = [
         {
           from = port;

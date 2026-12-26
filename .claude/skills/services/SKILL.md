@@ -18,7 +18,7 @@ and the decisions taken against.
 | [arr.md](arr.md) | Sonarr, Radarr, Aurral music, Prowlarr, SABnzbd, Seerr, Recyclarr | `arr.nix`, `vpn-watch.nix`, `pkgs/easynews-indexer.nix` |
 | [jobops.md](jobops.md) | JobOps job search tracker | `jobops.nix`, `pkgs/jobops.nix`, `pkgs/jobops-latex.nix`, `pkgs/camoufox.nix` |
 | [invidious.md](invidious.md) | Invidious YouTube frontend and its companion, with the browser extensions | `invidious.nix`, `pkgs/invidious-companion.nix` |
-| [minuspod.md](minuspod.md) | MinusPod podcast ad remover and the Claude wrapper it asks | `minuspod.nix`, `pkgs/minuspod.nix`, `pkgs/claude-code-openai-wrapper.nix` |
+| [minuspod.md](minuspod.md) | MinusPod podcast ad remover | `minuspod.nix`, `pkgs/minuspod.nix` |
 | [opodsync.md](opodsync.md) | oPodSync podcast sync: follows and listening history between AntennaPod and MinusPod | `opodsync.nix` |
 | [searxng.md](searxng.md) | SearXNG metasearch, Zen's default engine and the agents' web search | `searxng.nix` |
 | [miniflux.md](miniflux.md) | Miniflux feed reader, its declared feeds and the phone apps | `miniflux.nix` |

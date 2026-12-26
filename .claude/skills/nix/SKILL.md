@@ -185,8 +185,8 @@ supplies the Claude Code that runs in that guest, in Hermes and in the review jo
 that runs that guest's agents and the workstations' Paseo app, and the Paseo plugins
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md)), and `py-cord`, which
-follows its releases and runs in Dorian on bastion with the Discord token, and `invidious-companion`, which follows its branch with no credential but the key it shares with Invidious, and `claude-code-openai-wrapper` and `job-ops`, which follow their release tags with the agents' Claude token, each unit
-sandboxed by [_sandboxed-service.nix](../../../modules/services/_sandboxed-service.nix), and the `blackboard-sync` group, whose five pins follow their release tags and run unsandboxed as `marcos` on the workstations, beside the college session;
+follows its releases and runs in Dorian on bastion with the Discord token, and `invidious-companion`, which follows its branch with no credential but the key it shares with Invidious, and `job-ops`, which follows its release tags with its Anthropic API key, each unit
+sandboxed by [_sandboxed-service.nix](../../../modules/services/_sandboxed-service.nix), and `minuspod`, which follows its release tags with its own Anthropic API key in the sandbox of nixpkgs' module, and the `blackboard-sync` group, whose five pins follow their release tags and run unsandboxed as `marcos` on the workstations, beside the college session;
 a provider move needs a `tofu plan` with no changes. Updates take the newest release
 at once, with no release-age cool-down: that read is the only gate.
 

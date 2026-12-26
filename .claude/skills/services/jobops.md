@@ -7,8 +7,8 @@ tailnet ([proxy skill](../proxy/SKILL.md)).
 
 nixpkgs has neither a package nor a module for it, so [pkgs/jobops.nix](../../../pkgs/jobops.nix) builds the release its pin
 names: a Node monorepo, run from its TypeScript through tsx, whose lockfile is completed while its dependencies are fetched. The programs it starts come from nixpkgs (Typst, python-jobspy, and Xvfb,
-x11vnc and noVNC for the challenge viewer), besides Claude Code (below) and Camoufox, the patched Firefox it opens
-Hiring Cafe, Gradcracker, Naukri and UK Visa Jobs with. Upstream's image also carries the Codex CLI, which the unit does not, so that provider fails if picked in its UI.
+x11vnc and noVNC for the challenge viewer), besides Camoufox, the patched Firefox it opens
+Hiring Cafe, Gradcracker, Naukri and UK Visa Jobs with. Upstream's image also carries the Claude Code and Codex CLIs, which the unit does not, so those providers fail if picked in its UI.
 
 [pkgs/camoufox.nix](../../../pkgs/camoufox.nix) patches Camoufox's own release, over a gigabyte, for NixOS. Its pin is frozen, since JobOps' `@camoufox/camoufox` and Playwright drive only
 the builds they know: the package's check opens a page in it through JobOps' own Playwright, so a release whose Playwright no longer
@@ -43,25 +43,12 @@ the unit is active and check that its user list holds only that account. Seeding
 `BASIC_AUTH_USER` and `BASIC_AUTH_PASSWORD` would close that window at the cost of a secret, an
 operator's choice not taken.
 
-Its model provider defaults to the Claude Code CLI (`LLM_PROVIDER=claude_cli`, a default
-only: the provider its settings store in `jobs.db`, from onboarding or the UI, wins), on the
-shared subscription token ([its holders](../operating/secrets.md)): bastion
-decrypts `agents/claude-token` from `secrets/shared/agents.yaml` into a `sops.templates` file that
-the unit reads as its environment file, `CLAUDE_CODE_OAUTH_TOKEN`, and a changed token restarts
-it. The token makes model requests only, but every process of the unit can read it. JobOps
-runs `claude -p` in plan mode with no tool limit of its own, and plan mode still allows read-only
-tools, so a job posting could steer the model to read the token from the environment and fetch a
-URL carrying it. A managed settings file ([_claude-sealed.nix](../../../modules/services/_claude-sealed.nix)) mounted read-only at `/etc/claude-code/managed-settings.json`,
-which no flag or lower settings file overrides, denies by name every tool that reads files, runs
-commands, starts agents or reaches the network; the unit configures no MCP server and the policy's empty `allowedMcpServers` admits none, and Claude Code's self-updates are off (`DISABLE_UPDATES`, in the unit and the policy's `env`) so the CLI stays the one the list was read against. It cannot deny
-everything with `"*"`: JobOps asks for JSON with `--json-schema`, which Claude Code answers through
-its `StructuredOutput` tool. The list holds bare names only: by Claude Code's changelog, before
-2.1.282 one invalid entry switched a managed `permissions` block off whole, and since 2.1.166 an
-unknown tool name only warns, which holds for the pinned version. That file pins Claude Code beside the list, for MinusPod too, so the version moves by hand with its
-checksum, after the list is read against the new CLI's tools. A leak would reach every other holder of the same token, as the
-operator chose over a JobOps-only `claude setup-token`. Its use counts against the same
-subscription limits as its other holders. The models are picked in its UI, by full name for
-Haiku (`claude-haiku-5-5`): JobOps runs the CLI in plan mode, where the alias `haiku` runs Sonnet. Gmail tracking and search settings are set in
+Its model provider defaults to Anthropic's API (`LLM_PROVIDER`, a default only: the provider its settings store in
+`jobs.db`, from onboarding or the UI, wins), with an API key of its own typed in its settings, from the Console organization that
+receives the Max plan's monthly API credits. With the credits spent and none bought, its requests fail until the next cycle.
+The key is in `jobs.db` in plain text, and so in the backups: its workspace's spend limit bounds what a leaked one costs. A request is one API
+call with no agent behind it, so a job posting can mislead an answer but run nothing. The models are picked in its UI; Ghostwriter refuses
+screenshots with this provider. Gmail tracking and search settings are set in
 its UI and kept in its SQLite database.
 
 Its data (`jobs.db` and the generated PDFs) is `/srv/jobops`, on the `/srv` backup root

@@ -5,7 +5,6 @@
     "blackboardsync": "github:sanjacob/BlackboardSync",
     "bwfilters": "github:sanjacob/bwfilters",
     "camoufox": "https://github.com/daijro/camoufox/releases/download/v159.0-beta.43/camoufox-159.0-beta.43-lin.x86_64.zip",
-    "claude-code-openai-wrapper": "github:ttlequals0/claude-code-openai-wrapper",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
     "crowdsec-hub": "github:crowdsecurity/hub",
     "dashboard-apcupsd": "https://grafana.com/api/dashboards/21119/revisions/{version}/download",
@@ -136,21 +135,6 @@
     "url": "https://github.com/daijro/camoufox/releases/download/v159.0-beta.43/camoufox-159.0-beta.43-lin.x86_64.zip",
     "sha256": "sha256-kxX/M3tzC2l6FymLN1dZRQNqJge4iHWekAvDH3+RDLI=",
     "unpack": "file"
-  },
-  "claude-code-openai-wrapper": {
-    "type": "github",
-    "owner": "ttlequals0",
-    "repo": "claude-code-openai-wrapper",
-    "rev": "021d56b802ae0db09f128015e6a5449d2f8a0ba1",
-    "narHash": "sha256-OhAeUcm26SkT+7oOp8dfbeXbnJG9ErVhLIrgdSGhQ8g=",
-    "lastModified": 1797894893,
-    "archive": {
-      "hash": "sha256-oAEFb+FESKo6VooHbKEgG42iHXuu+h9NtCgtWF85TgU=",
-      "outHash": "sha256-pRVz0ZVyuu3npnbM0NDrWt0wIoJgzi9bAiJXAQQRVaE="
-    },
-    "public": true,
-    "tag": "v2.15.0",
-    "version": "2.15.0"
   },
   "claude-plugins-official": {
     "type": "github",
