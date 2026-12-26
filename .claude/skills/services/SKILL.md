@@ -1,6 +1,6 @@
 ---
 name: services
-description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps with their PIA VPN namespace, the JobOps container, Invidious and its companion, the MinusPod podcast ad remover, the oPodSync podcast sync server, SearXNG search, the Miniflux feed reader, the SparkyFitness tracker, the Mealie recipe book, Home Assistant, the Wallos subscription tracker, the Actual budget, Frigate cameras, the Dorian bot, the Xuxulo Call of Cthulhu table, the Forgejo Git forge and its CI runner, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the game download cache, niks3 and Garage, the binary cache and its object store. Use before touching modules/{authelia,postgresql,opencloud,radicale,immich,jellyfin,nixflix,arr,vpn-watch,jobops,invidious,minuspod,opodsync,searxng,miniflux,sparkyfitness,mealie,home-assistant,wallos,actual,frigate,dorian,xuxulo,forgejo,forgejo-runner,monitoring,ntfy,lancache,niks3,garage}.nix or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, feeds, recipes, budgets, transcoding, downloads, cameras, alerts or notifications."
+description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps and Aurral music with their PIA VPN namespace, the JobOps container, Invidious and its companion, the MinusPod podcast ad remover, the oPodSync podcast sync server, SearXNG search, the Miniflux feed reader, the SparkyFitness tracker, the Mealie recipe book, Home Assistant, the Wallos subscription tracker, the Actual budget, Frigate cameras, the Dorian bot, the Xuxulo Call of Cthulhu table, the Forgejo Git forge and its CI runner, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the game download cache, niks3 and Garage, the binary cache and its object store. Use before touching modules/{authelia,postgresql,opencloud,radicale,immich,jellyfin,nixflix,arr,vpn-watch,jobops,invidious,minuspod,opodsync,searxng,miniflux,sparkyfitness,mealie,home-assistant,wallos,actual,frigate,dorian,xuxulo,forgejo,forgejo-runner,monitoring,ntfy,lancache,niks3,garage}.nix or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, feeds, recipes, budgets, transcoding, downloads, cameras, alerts or notifications."
 ---
 
 # Services
@@ -15,7 +15,7 @@ and the decisions taken against.
 | [calendar.md](calendar.md) | Radicale CalDAV and CardDAV behind OpenCloud | `radicale.nix` |
 | [immich.md](immich.md) | Immich photos | `immich.nix` |
 | [jellyfin.md](jellyfin.md) | Jellyfin through nixflix | `jellyfin.nix`, `nixflix.nix` |
-| [arr.md](arr.md) | Sonarr, Radarr, Prowlarr, SABnzbd, Seerr, Recyclarr | `arr.nix`, `vpn-watch.nix`, `pkgs/easynews-indexer.nix` |
+| [arr.md](arr.md) | Sonarr, Radarr, Aurral music, Prowlarr, SABnzbd, Seerr, Recyclarr | `arr.nix`, `vpn-watch.nix`, `pkgs/easynews-indexer.nix` |
 | [jobops.md](jobops.md) | JobOps job search tracker, in a container | `jobops.nix` |
 | [invidious.md](invidious.md) | Invidious YouTube frontend and its companion, with the browser extensions | `invidious.nix`, `pkgs/invidious-companion.nix` |
 | [minuspod.md](minuspod.md) | MinusPod podcast ad remover and the Claude wrapper it asks | `minuspod.nix`, `pkgs/minuspod.nix`, `pkgs/claude-code-openai-wrapper.nix` |
@@ -42,6 +42,6 @@ datasets in [data.nix](../../../modules/hosts/bastion/data.nix), uids pinned by 
 [backups skill](../backups/SKILL.md), and how a unit reads a secret in the
 [operating: secrets](../operating/secrets.md). Not every app follows them: Frigate, Home Assistant, Wallos,
 Prowlarr, SABnzbd, MinusPod, oPodSync, Invidious and JobOps keep their own logins (JobOps as a fallback),
-Miniflux, Jellyfin (which Seerr signs in with) and Grafana keep a local password beside Authelia,
+Miniflux, Jellyfin (which Seerr signs in with), Aurral and Grafana keep a local password beside Authelia,
 SearXNG and the ntfy `alerts` topic have none, Radicale is reached with OpenCloud app tokens, Dorian serves
 nothing, OpenCloud keeps its own secrets in a generated config. Each file says where its app differs.

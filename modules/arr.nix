@@ -12,6 +12,7 @@ let
     "radarr"
     "prowlarr"
   ];
+  aurralCallback = "https://aurral.${domain}/sso/callback";
   easynewsPort = 8084;
   usenetIndexers = [
     {
@@ -207,6 +208,25 @@ let
             };
           };
         }))
+        {
+          aurral = {
+            enable = true;
+            vpn.enable = true;
+            apiKey = secret "aurral-api-key";
+            settings.users.marcos = {
+              role = "admin";
+              password = secret "aurral-password";
+            };
+            oidc = {
+              enable = true;
+              issuer = "https://auth.${domain}";
+              clientId = "aurral";
+              clientSecret = secret "aurral-oidc-client-secret";
+              redirectUri = aurralCallback;
+              adminUsers = [ "marcos" ];
+            };
+          };
+        }
         (lib.genAttrs seerrApps (name: {
           config.hostConfig = {
             authenticationMethod = "oidc";
@@ -220,6 +240,11 @@ let
           };
         }))
       ];
+      services.aurral.environment = {
+        AURRAL_PUBLIC_URL = "https://aurral.${domain}";
+        TRUST_PROXY = bridgeAddress;
+      };
+      users.users.aurral = lib.mkForce { uid = config.nixflix.globals.uids.aurral; };
       assertions =
         map
           (
@@ -267,6 +292,12 @@ let
                 ''[ "$RC" -eq 0 ] || echo "<4>Some indexers failed to apply; see the errors above."'';
             };
           };
+          aurral.serviceConfig.BindReadOnlyPaths = lib.mkForce [
+            builtins.storeDir
+            "${config.security.pki.caBundle}:/etc/ssl/certs/ca-certificates.crt"
+            "${authHosts}:/etc/hosts"
+            "/etc/netns/${vpn}/resolv.conf:/etc/resolv.conf:norbind"
+          ];
           seerr-jellyfin.after = [ "jellyfin.service" ];
           recyclarr.vpnConfinement = confined;
           sabnzbd-categories = {
@@ -307,6 +338,7 @@ let
       appPort = name: config.nixflix.${name}.config.hostConfig.port;
       secret = name: config.sops.secrets."arr-${name}".path;
       arrUnits = apps ++ [
+        "aurral"
         "sabnzbd"
         "easynews-indexer"
       ];
@@ -318,12 +350,17 @@ let
           "seerr"
         ];
         seerr-api-key = [ "seerr" ];
+        aurral-api-key = [ "aurral-env" ];
+        aurral-oidc-client-secret = [ "aurral-oidc-env" ];
       };
       appHeld = [
         "sonarr-api-key"
         "radarr-api-key"
         "prowlarr-api-key"
         "password"
+        "aurral-api-key"
+        "aurral-password"
+        "aurral-oidc-client-secret"
         "sabnzbd-api-key"
         "sabnzbd-nzb-key"
         "newshosting-username"
@@ -398,6 +435,10 @@ let
           address = namespaceAddress;
         }))
         {
+          aurral = {
+            inherit (config.nixflix.aurral) port;
+            address = namespaceAddress;
+          };
           sabnzbd = {
             inherit (config.nixflix.usenetClients.sabnzbd.settings.misc) port;
             address = namespaceAddress;
@@ -411,11 +452,20 @@ let
           };
         }
       ];
-      fleet.oidc.clients = lib.genAttrs seerrApps (name: {
-        client_name = lib.toSentenceCase name;
-        token_endpoint_auth_method = "client_secret_post";
-        redirect_uris = [ "https://${name}.${domain}/signin-oidc" ];
-      });
+      fleet.oidc.clients = lib.mkMerge [
+        (lib.genAttrs seerrApps (name: {
+          client_name = lib.toSentenceCase name;
+          token_endpoint_auth_method = "client_secret_post";
+          redirect_uris = [ "https://${name}.${domain}/signin-oidc" ];
+        }))
+        {
+          aurral = {
+            client_name = "Aurral";
+            token_endpoint_auth_method = "client_secret_basic";
+            redirect_uris = [ aurralCallback ];
+          };
+        }
+      ];
       vpnNamespaces.${vpn}.allowedEgress = [ bridgeAddress ];
       fleet.web.clients.arr-namespace = {
         addresses = [ namespaceAddress ];

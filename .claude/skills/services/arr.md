@@ -1,6 +1,6 @@
 # Arr apps
 
-[arr.nix](../../../modules/arr.nix) runs Sonarr, Radarr, Prowlarr and SABnzbd from
+[arr.nix](../../../modules/arr.nix) runs Sonarr, Radarr, Aurral ([Music](#music)), Prowlarr and SABnzbd from
 nixflix on bastion, on the media datasets shared with Jellyfin ([jellyfin](jellyfin.md)), the arr
 databases in bastion's shared PostgreSQL ([identity](identity.md)). The file has two halves:
 `namespaced`, the apps in the namespace, and `host`, which imports it and adds the secrets, Seerr, the
@@ -22,7 +22,7 @@ server and a new key. The account must not need a one-time code at that sign-in.
 therefore holds the whole PIA account, not one tunnel key. nixflix confines them together: an app inside cannot reach one outside.
 [vpn-watch.nix](../../../modules/vpn-watch.nix) restarts the tunnel when it fails or its handshake
 goes stale, and starts the confined apps again each time it comes up. Their web UIs are
-`sonarr.`, `radarr.`, `prowlarr.` and `sabnzbd.DOMAIN` through the LAN proxy, on
+`sonarr.`, `radarr.`, `aurral.`, `prowlarr.` and `sabnzbd.DOMAIN` through the LAN proxy, on
 the LAN and the tailnet ([proxy skill](../proxy/SKILL.md)); Sonarr and Radarr sign in through
 Authelia (OIDC, client secrets `arr/{sonarr,radarr}-oidc-client-secret`), letting in only the
 account whose `sub` is `oidcSubject` in the module, since each takes a single user; they reach
@@ -51,7 +51,7 @@ takes a Jellyfin password and Seerr has no OIDC, so only accounts with a native 
 `1080p Storage Efficient`, the profile Recyclarr syncs daily next to the TRaSH ones it already
 manages. Its size caps are Sonarr's and Radarr's quality definitions, which
 every profile shares, so they cap 1080p in all of them. Recyclarr talks only to the
-apps, so it runs in the namespace. Downloads are usenet only: there is no torrent client and no
+apps, so it runs in the namespace. Sonarr and Radarr download from usenet only ([Aurral](#music) also uses yt-dlp): there is no torrent client and no
 torrent indexer, so nothing needs a forwarded port.
 
 The usenet indexers take their keys from `arr/INDEXER-api-key` and rank at priority 10; DrunkenSlug
@@ -63,3 +63,41 @@ on the Newshosting password and with strict certificate checks. Prowlarr's index
 application setup units print no response bodies, which can echo the keys they sent. An indexer
 that fails to apply (its site down, a key rejected) is logged and the rest still apply; the unit
 succeeds, so one unreachable site never fails a deploy.
+
+## Music
+
+Aurral finds, downloads and plays music at `aurral.DOMAIN`, and serves Subsonic apps at `/rest`. It searches
+Prowlarr's indexers and downloads through SABnzbd, falling back to its built-in yt-dlp, which stays on
+until turned off in its settings and which SABnzbd's free-space pause does not hold back. It owns `/srv/media/media/music`, renaming and deleting files there, so
+nothing else may write to it. Its state is in `/srv/nixflix-state/aurral`. Lidarr is left out because Aurral
+does not need it and its metadata server is unreliable; Soulseek because it shares the library with
+strangers and needs a forwarded port; Navidrome because Aurral and Jellyfin already play the folder.
+
+Its sandbox replaces nixpkgs' read-only mounts (`mkForce` on `BindReadOnlyPaths`), since upstream's
+`/etc/resolv.conf` and the namespace's land on the same path and systemd keeps only one. The `mkForce` on
+its user adds the uid nixflix means to pin but drops.
+
+Everyone Authelia lets into the OIDC clients can sign in, and `marcos` is the admin. `marcos` is also the
+declared local account, whose password Feishin uses, since it has no single sign-on. Aurral never joins the
+two by name, so the first sign-in is the local one, and single sign-on is added under Settings > Profile >
+Sign-in methods; signing in through Authelia first makes a second account, `marcos-2`. The password is set
+only when the account is created, so changing the secret later changes nothing: change it in Aurral too.
+
+Aurral Pocket on Android supports only the Aurral version each release names in its `.aurral-version`, so
+hold its updates in Obtainium until the server's version matches.
+
+The secrets, once, before the first deploy:
+
+```sh
+f=secrets/hosts/bastion.yaml
+for key in aurral-api-key aurral-password; do
+  openssl rand -hex 32 | jaq -R . | sops set --value-stdin $f "[\"arr\"][\"$key\"]"
+done
+secret=$(openssl rand -hex 32)
+printf %s "$secret" | jaq -R . | sops set --value-stdin $f '["arr"]["aurral-oidc-client-secret"]'
+nix run nixpkgs#authelia -- crypto hash generate pbkdf2 --password "$secret" | awk '/Digest:/{print $2}' |
+  jaq -R . | sops set --value-stdin $f '["authelia"]["aurral-client-secret-hash"]'
+unset secret
+```
+
+Read the local password with `sops -d --extract '["arr"]["aurral-password"]' $f`.

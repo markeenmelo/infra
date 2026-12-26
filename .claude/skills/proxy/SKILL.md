@@ -41,7 +41,8 @@ Everything decided per request lives in `policy` in edge.nix: one `handle` per p
 hostname, forwarding to the app's address and port. Anything else on the wildcard is aborted
 without a response, so scanners learn nothing, and with no app `public` the listener aborts every
 request. Every app authenticates natively, since mobile clients cannot pass a forward-auth portal
-(Grafana, Sonarr and Radarr through Authelia's OIDC, Prowlarr and SABnzbd with `arr/password`,
+(Grafana, Sonarr and Radarr through Authelia's OIDC, Aurral through it or a local
+password, Prowlarr and SABnzbd with `arr/password`,
 Frigate, Forgejo through Authelia's OIDC). The one exception is Xuxulo, a browser-only app with no
 login of its own: its `forwardAuth` makes both proxies ask Authelia first (the `authelia` snippet in
 [caddy.nix](../../../modules/caddy.nix)) and hand it only the `Remote-*` headers Authelia

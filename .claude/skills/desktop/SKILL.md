@@ -25,7 +25,7 @@ in its wallpaper panel (`Mod + Shift + Space`) lasts until the next pick, kept i
 also sets the system color scheme. Its templates reach Umbriel
 ([umbriel.nix](../../../modules/umbriel.nix)), GTK, Qt and Luciole (noctalia.nix), Ghostty ([ghostty.nix](../../../modules/ghostty.nix)), Zellij
 ([zellij.nix](../../../modules/zellij.nix)), Zed ([zed.nix](../../../modules/zed.nix)), Neovim
-([neovim.nix](../../../modules/neovim.nix)), Zen ([zen.nix](../../../modules/zen.nix)), Vesktop
+([neovim.nix](../../../modules/neovim.nix)), Zen ([zen.nix](../../../modules/zen.nix)), Vesktop and Feishin
 ([desktop.nix](../../../modules/desktop.nix)) and MangoHud ([gaming.nix](../../../modules/gaming.nix)).
 Each template writes its own file, which the app's Nix-managed config includes, so no template
 script edits an app's config; MangoHud has no include, so its template writes the whole file. No
@@ -37,6 +37,12 @@ community template's `apply.sh` runs.
   Discord templates import unpinned CSS from the web into the signed-in page.
 - Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
   community template is read from the `noctalia-templates` pin as a user template.
+- Feishin, the music player for Aurral ([services: arr](../services/arr.md#music)), reloads the
+  template's `custom.css` when it changes. Its own settings are not declared, since NixOS's
+  `services.feishin` covers only the web version: on each workstation turn on Custom CSS and following
+  the system theme once. Its analytics are on by
+  default and load from one host, which [desktop.nix](../../../modules/desktop.nix) resolves to nowhere,
+  so they never send, whatever its switch says.
 - Telegram reads its theme only when imported through its settings, so a palette switch reaches it
   on the next import.
 - Ghostty's colors are an optional `config-file`, so a missing file before the first pick fails

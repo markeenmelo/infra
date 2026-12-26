@@ -39,9 +39,10 @@ accounts nor anyone's parental limits.
 
 ## Media and transcoding
 
-Libraries are Movies and Shows under `/srv/media/media/{movies,tv}`; the cache sits on
+Libraries are Movies and Shows under `/srv/media/media/{movies,tv}`, and Music, which nixflix adds
+over Aurral's folder ([arr](arr.md#music)) and no parental limit covers; the cache sits on
 `tank/media` so transcodes survive the root rollback, and trickplay is saved beside the media.
-Jellyfin watches both folders itself (`enableRealtimeMonitor`), so what Sonarr and Radarr import
-or delete shows up without a scan. They have no Jellyfin connection ([arr.nix](../../../modules/arr.nix)):
+Jellyfin watches all three folders itself (`enableRealtimeMonitor`, which nixflix sets for Music), so what
+Sonarr, Radarr and Aurral import or delete shows up without a scan. They have no Jellyfin connection ([arr.nix](../../../modules/arr.nix)):
 from their VPN namespace they reach only Caddy for `auth.`, and nixflix would otherwise
 turn the watcher off in favour of that unreachable connection.

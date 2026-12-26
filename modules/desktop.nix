@@ -109,6 +109,7 @@ in
       };
       services.btrfs.autoScrub.interval = "weekly";
       networking.modemmanager.enable = false;
+      networking.hosts."0.0.0.0" = [ "umami.jeffvli.org" ];
       security.rtkit.enable = true;
       services = {
         resolved.enable = true;
@@ -170,6 +171,7 @@ in
     in
     {
       home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [
+        pkgs.feishin
         pkgs.loupe
         pkgs.luciole
         pkgs.papers
@@ -224,6 +226,10 @@ in
         noctalia.settings.theme.templates.user.telegram = {
           input_path = "${inputs.noctalia-templates}/telegram/telegram.tdesktop-theme";
           output_path = "$XDG_CONFIG_HOME/telegram-desktop/themes/noctalia.tdesktop-theme";
+        };
+        noctalia.settings.theme.templates.user.feishin = {
+          input_path = "${inputs.noctalia-templates}/feishin/custom.css";
+          output_path = "$XDG_CONFIG_HOME/feishin/custom.css";
         };
         noctalia.settings.theme.templates.user.vesktop = {
           input_path = ../assets/vesktop-noctalia.css;
