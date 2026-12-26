@@ -207,9 +207,6 @@ omit_inputs = ["flake-compat"]
 [inputs.home.rex]
 url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
 
-[inputs.home.spicetify-nix]
-url = "github:Gerg-L/spicetify-nix"
-
 [inputs.home.zen-browser]
 url = "github:0xc000022070/zen-browser-flake"
 follows = { home-manager = "home-manager" }

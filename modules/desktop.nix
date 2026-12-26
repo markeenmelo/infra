@@ -21,7 +21,6 @@ in
         homeManager.dev
         homeManager.desktop
       ];
-      nixpkgs.config.allowUnfreePackages = [ "spotify" ];
       hardware = {
         firmware = [ pkgs.linux-firmware ];
         bluetooth.enable = true;
@@ -165,26 +164,17 @@ in
       ...
     }:
     let
-      spotifyColors = "${config.xdg.cacheHome}/noctalia/spicetify/noctalia.js";
       inherit (osConfig.fonts.fontconfig) defaultFonts;
       sans = lib.head defaultFonts.sansSerif;
       mono = lib.head defaultFonts.monospace;
     in
     {
-      imports = [ inputs.spicetify-nix.homeManagerModules.default ];
       home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [
         pkgs.loupe
         pkgs.luciole
         pkgs.papers
         pkgs.telegram-desktop
         pkgs.whatsapp-electron
-        (config.programs.spicetify.spicedSpotify.overrideAttrs (old: {
-          postInstall = old.postInstall + ''
-            extension=$out/share/spotify/Apps/xpui/extensions/noctalia.js
-            test -f "$extension"
-            ln -sf ${spotifyColors} "$extension"
-          '';
-        }))
         inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop
         (inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.desktop.override {
           hermesAgent = pkgs.writeShellScriptBin "hermes" ''
@@ -238,22 +228,6 @@ in
         noctalia.settings.theme.templates.user.vesktop = {
           input_path = ../assets/vesktop-noctalia.css;
           output_path = "$XDG_CONFIG_HOME/vesktop/themes/noctalia.css";
-        };
-        spicetify.enabledExtensions = [
-          {
-            src = pkgs.writeTextDir "noctalia.js" "";
-            name = "noctalia.js";
-          }
-        ]
-        ++ (with inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system}.extensions; [
-          keyboardShortcut
-          hidePodcasts
-          showQueueDuration
-          fullAlbumDate
-        ]);
-        noctalia.settings.theme.templates.user.spicetify = {
-          input_path = ../assets/spicetify-noctalia.js;
-          output_path = spotifyColors;
         };
       };
       xdg = {

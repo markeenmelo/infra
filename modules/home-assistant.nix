@@ -72,12 +72,10 @@ in
           "met"
           "mqtt"
           "remote_calendar"
-          "spotify"
           "wyoming"
         ];
         customComponents = [
           (pkgs.callPackage ../pkgs/ecovacs-login.nix { })
-          (pkgs.callPackage ../pkgs/spotify-search.nix { })
           pkgs.home-assistant-custom-components.frigate
         ];
         customLovelaceModules = lib.attrValues {

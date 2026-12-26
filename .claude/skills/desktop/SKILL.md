@@ -49,14 +49,6 @@ community template's `apply.sh` runs.
   an extension that merely leaves the policy. Nothing recolors pages from the palette: Pywalfox needs Zen's Firefox themes, which the
   Zen sheets override, and zen-wabi needs chrome JavaScript and a Zen Boost per domain.
 
-Spotify is Spicetify's build from the `spicetify-nix` pin ([desktop.nix](../../../modules/desktop.nix))
-with our Noctalia template as an extension ([spicetify-noctalia.js](../../../assets/spicetify-noctalia.js)).
-The other extensions come from the pin, so each bump's diff is read as code that runs in the
-signed-in page; one that colors or animates the interface itself stays out. The extension links to
-the file Noctalia renders under `~/.cache/noctalia/spicetify`, so Spotify runs whatever script that
-file holds: anything running as `marcos` can act as the Spotify session, as it already could by reading `~/.config/spotify`. The extension adds no isolation beyond
-the user account.
-
 Helium ([helium.nix](../../../pkgs/helium.nix)) takes no palette. Its extensions and settings are
 Zen's where Chromium has them, as policies (HTTPS-only is forced in Helium, since Chromium's
 policy has no setting that turns it on yet leaves the toggle, and only enabled in Zen) (`programs.chromium` in

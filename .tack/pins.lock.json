@@ -54,7 +54,6 @@
     "rexia": "github:hackrdotsh/rexia",
     "sops-nix": "github:Mic92/sops-nix",
     "sparkyfitness": "github:CodeWithCJ/SparkyFitness",
-    "spicetify-nix": "github:Gerg-L/spicetify-nix",
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel",
     "vyrx-wallpapers": "github:vyrx-dev/Wallpapers",
@@ -662,15 +661,6 @@
     "public": true,
     "tag": "v1.14.1",
     "version": "1.14.1"
-  },
-  "spicetify-nix": {
-    "type": "github",
-    "owner": "Gerg-L",
-    "repo": "spicetify-nix",
-    "rev": "67e42004ace9d2f0b7ced130b0ee7ffd40ea88a9",
-    "narHash": "sha256-SSC3MIplF+aBU1MxF87WZVmNolPAfC3zJ1uSGX0pKBE=",
-    "lastModified": 1797760855,
-    "public": true
   },
   "typesafe-skills": {
     "type": "github",
