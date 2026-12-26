@@ -17,7 +17,7 @@ leave the agents guest out. What the agent writes there outlives a restart and c
 it was steered into writing runs again with every token in the gateway's environment. Each start empties
 `plugins/model-providers` down to the declared provider (hermes.nix's `preStart`), since Hermes imports every
 provider it finds there; nothing resets the rest: the `mcp_servers` entries in `config.yaml` (below), the other
-directories under `/var/lib/hermes/.hermes/plugins`, all of `/var/lib/hermes/.hermes/profiles` (the health bot's plugins, cron jobs, skills and memory), Hermes's cron jobs, and user units under the `hermes` user's
+directories under `/var/lib/hermes/.hermes/plugins`, all of `/var/lib/hermes/.hermes/profiles` (the bots' plugins, cron jobs, skills and memory), Hermes's cron jobs, and user units under the `hermes` user's
 `~/.config/systemd/user`, which upstream's lingering starts. After a session that read something hostile, those
 are what to read on the guest and delete.
 
@@ -38,29 +38,37 @@ guard on the tap keeps bastion's processes other than Caddy off the port. The We
 
 `health` is a second Hermes agent, a profile under `HERMES_HOME/profiles/health`, served by the same gateway
 (`gateway.multiplex_profiles`) and picked in the Webapp and the apps. It plans meals and keeps the shopping list in Mealie and the
-diary in SparkyFitness, on a cheaper model (`healthConfig` in hermes.nix), with its instructions in
+diary in SparkyFitness, on a cheaper model (`botConfigs` in hermes.nix), with its instructions in
 [hermes-health-soul.md](../../../assets/hermes-health-soul.md). The gateway's `preStart` creates the folders a Nix-managed Hermes
 requires but does not create itself, since without them the gateway parks the bot, and writes its `config.yaml` and `SOUL.md` whole at
 each start, so a setting changed in the app lasts until then; its chats and memory stay. It shares the
 gateway's Claude login, and its own keys, `hermes-health-env`, reach it as a systemd credential its `.env` links to, so
 `state.img` holds neither and the gateway's environment lacks the Mealie one. Its built-in tools are the allowlist
 `platform_toolsets`, with no shell, file, code or browser among them, nor scheduling, since a job picks its own tools and only `disabled_toolsets` limits those, and its web search returns results without opening pages. What it reads can still steer
-it into sending health data out in a search query, or in the address of a recipe import, which asks first. A profile is not a sandbox: the main agent's shell runs as the same user and can read those keys. The main agent keeps SparkyFitness until the health bot is known to work.
+it into sending health data out in a search query, or in the address of a recipe import, which asks first. A profile is not a sandbox: the main agent's shell runs as the same user and can read those keys.
 
 Mealie's server is [mealie-mcp.nix](../../../pkgs/mealie-mcp.nix), run over stdio with the recipe, shopping and meal plan tools. It acts
 as the person whose token it holds, in their household. Hermes asks before it deletes a recipe or a list, rewrites a recipe or imports one from a web address; the rest it does unasked.
 
+## The jobs bot
+
+`jobs` is built the same way, on the main agent's model, with its instructions in
+[hermes-jobs-soul.md](../../../assets/hermes-jobs-soul.md) and JobOps, which the main agent lacks. Unlike the health bot it has the `terminal` toolset, since JobOps
+has no MCP server for its own data and the `jobops` skill calls its API with `curl`, so a posting that steers it can run commands as the gateway's user,
+which reaches everything the main agent does. `terminal.env_passthrough` hands its shell the three `JOBOPS_*` values of `hermes-jobs-env`: a
+profile's `.env` never enters the process environment, and Hermes passes on only the names listed there. It has no scheduling tool, though its shell can still leave cron jobs or user units behind.
+
 ## Tools
 
-The MCP servers are SearXNG from the agents' ([_mcp.nix](../../../modules/_mcp.nix), [agents.md](agents.md)) plus SparkyFitness, and Mealie for the health bot alone.
-SparkyFitness, which only Hermes gets, is sent `agents/sparkyfitness-key`, a full-access API key of the operator's
-account, so Hermes can log, edit and delete its entries and goals, and so can a prompt injected through anything
+The MCP servers are SearXNG from the agents' ([_mcp.nix](../../../modules/_mcp.nix), [agents.md](agents.md)), SparkyFitness and Mealie for the health bot alone, and JobOps for the jobs bot alone.
+SparkyFitness is sent `agents/sparkyfitness-key`, a full-access API key of the operator's
+account, so the bot can log, edit and delete its entries and goals, and so can a prompt injected through anything
 it reads; that health data goes to the model's provider.
 JobOps's OJCP endpoint (`https://jobops.DOMAIN/ojcp/mcp`, [services: jobops](../services/jobops.md)) adds a
 read-only live job search that holds no credential and reads nothing from the JobOps database; its queries go to
 FreeHire from the PIA namespace. Everything else in JobOps goes through its REST API, which the `jobops` skill
-([hermes-jobops-skill.md](../../../assets/hermes-jobops-skill.md), installed under `HERMES_HOME/skills`) teaches:
-Hermes signs in as `marcos` with `JOBOPS_PASSWORD_BASE64` and `curl` once per terminal command, whose token it
+([hermes-jobops-skill.md](../../../assets/hermes-jobops-skill.md), installed under the jobs bot's `skills`) teaches:
+it signs in as `marcos` with `JOBOPS_PASSWORD_BASE64` and `curl` once per terminal command, whose token it
 revokes when the command ends: Hermes's local terminal runs each command in a fresh `bash` and carries over only
 exported variables, which the token is not. Each request gives up after 30 seconds, so a slow JobOps fails the
 command and still revokes the token; a command the terminal kills at its own timeout first leaves its token live
@@ -129,13 +137,13 @@ account.
 ## Credentials
 
 Bastion renders `hermes-env` from the Claude token (as
-`CLAUDE_CODE_OAUTH_TOKEN`, below), the SparkyFitness key, `hermes/jobops-password-base64`, the password of `marcos`'s JobOps account in base64, since the guest reads
-`hermes-env` as a systemd `EnvironmentFile=`, which drops a backslash and strips quotes and edge whitespace from a
-plain value (changing it in JobOps means storing it again as the app token below, with `base64 -w0` before `jaq`,
-under `["hermes"]["jobops-password-base64"]`), and
+`CLAUDE_CODE_OAUTH_TOKEN`, below) and
 `hermes/caldav-token`, an OpenCloud app token of `marcos`, which OpenCloud accepts on every route: whatever
-holds it can read, change and delete that account's files, contacts and shares as well as its calendars. From the guest, the LAN proxy admits it only on `cloud.`'s CalDAV paths (`paths.cloud` in hermes.nix's `fleet.web.clients` entry), so only a copy taken out of the guest reaches the rest. `hermes-health-env` holds the health bot's two keys: the SparkyFitness key (`agents/sparkyfitness-key`, which only Hermes reads despite its path) and
-`hermes/mealie-token`, an API token made in Mealie under the user's profile and stored like the app token below. Bastion copies both files into the secrets share as root's; the
+holds it can read, change and delete that account's files, contacts and shares as well as its calendars. From the guest, the LAN proxy admits it only on `cloud.`'s CalDAV paths (`paths.cloud` in hermes.nix's `fleet.web.clients` entry), so only a copy taken out of the guest reaches the rest. `hermes-health-env` holds the health bot's two keys: the SparkyFitness key (`agents/sparkyfitness-key`, which only that bot is given despite its path) and
+`hermes/mealie-token`, an API token made in Mealie under the user's profile and stored like the app token below. `hermes-jobs-env` holds
+`hermes/jobops-password-base64`, the password of `marcos`'s JobOps account in base64, since an env file's parser can alter quotes, backslashes and edge whitespace in a
+plain value (changing it in JobOps means storing it again as the app token below, with `base64 -w0` before `jaq`,
+under `["hermes"]["jobops-password-base64"]`). Bastion copies the three files into the secrets share as root's; the
 gateway reads `hermes-env` as its environment, which MCP servers and plugins take their `${VAR}` values from, and a changed
 secret restarts the guest. To create or replace
 the app token, create one in OpenCloud's settings and store it:

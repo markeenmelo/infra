@@ -39,6 +39,10 @@ let
   uiPort = 9120;
   hermesId = 1100;
   operatorKey = import ./_operator-key.nix;
+  bots = [
+    "health"
+    "jobs"
+  ];
   mealieMcp = pkgs: pkgs.callPackage ../pkgs/mealie-mcp.nix { src = inputs.mealie-mcp; };
 
   guest =
@@ -65,70 +69,109 @@ let
         reasoning_effort = "low";
       });
       searxng = removeAttrs (mcp pkgs).mcpServers.searxng [ "type" ];
-      sparkyfitness = {
-        url = "https://fitness.${domain}/mcp";
-        headers.Authorization = "Bearer \${SPARKYFITNESS_API_KEY}";
-      };
       disabledToolsets = [
         "mobile_device"
         "tts"
       ];
-      sparkyWrites = [
-        "mcp__sparkyfitness__sparky_manage_*"
-        "mcp__sparkyfitness__sparky_log_food_photo"
-        "mcp__sparkyfitness__sparky_food_assistant_state"
-        "mcp__sparkyfitness__sparky_sync_providers"
-      ];
-      healthConfig = (pkgs.formats.json { }).generate "hermes-health-config.yaml" {
-        model = {
-          inherit provider;
-          default = "haiku";
-        };
-        inherit auxiliary;
-        agent = {
-          reasoning_effort = "high";
-          disabled_toolsets = disabledToolsets ++ [
-            "browser"
-            "code_execution"
-            "computer_use"
-            "connections"
-            "cronjob"
-            "file"
-            "terminal"
+      botConfig =
+        {
+          model,
+          effort,
+          toolsets ? [ ],
+          disabled ? [ ],
+          settings,
+        }:
+        (pkgs.formats.json { }).generate "hermes-bot-config.yaml" (
+          lib.mergeAttrsList [
+            {
+              model = {
+                inherit provider;
+                default = model;
+              };
+              inherit auxiliary;
+              agent = {
+                reasoning_effort = effort;
+                disabled_toolsets =
+                  disabledToolsets
+                  ++ [
+                    "browser"
+                    "code_execution"
+                    "computer_use"
+                    "connections"
+                    "cronjob"
+                    "file"
+                  ]
+                  ++ disabled;
+              };
+              platform_toolsets = lib.genAttrs [ "cli" "cron" ] (
+                _:
+                [
+                  "clarify"
+                  "memory"
+                  "session_search"
+                  "todo"
+                ]
+                ++ toolsets
+              );
+              stt.enabled = false;
+            }
+            settings
+          ]
+        );
+      botConfigs.jobs = botConfig {
+        model = "sonnet";
+        effort = "medium";
+        toolsets = [
+          "skills"
+          "terminal"
+        ];
+        settings = {
+          terminal.env_passthrough = [
+            "JOBOPS_URL"
+            "JOBOPS_USERNAME"
+            "JOBOPS_PASSWORD_BASE64"
           ];
+          mcp_servers = {
+            inherit searxng;
+            jobops.url = "https://jobops.${domain}/ojcp/mcp";
+          };
         };
-        platform_toolsets = lib.genAttrs [ "cli" "cron" ] (_: [
-          "clarify"
-          "memory"
-          "session_search"
-          "todo"
-        ]);
-        compression.threshold_tokens = 80000;
-        stt.enabled = false;
-        approvals.tools = lib.genAttrs (
-          sparkyWrites
-          ++ [
+      };
+      botConfigs.health = botConfig {
+        model = "haiku";
+        effort = "high";
+        disabled = [ "terminal" ];
+        settings = {
+          compression.threshold_tokens = 80000;
+          approvals.tools = lib.genAttrs [
+            "mcp__sparkyfitness__sparky_manage_*"
+            "mcp__sparkyfitness__sparky_log_food_photo"
+            "mcp__sparkyfitness__sparky_food_assistant_state"
+            "mcp__sparkyfitness__sparky_sync_providers"
             "mcp__mealie__delete_recipe"
             "mcp__mealie__delete_shopping_list"
             "mcp__mealie__import_recipe_from_url"
             "mcp__mealie__update_recipe"
-          ]
-        ) (_: "ask");
-        mcp_servers = {
-          inherit sparkyfitness;
-          searxng = lib.mergeAttrsList [
-            searxng
-            { tools.include = [ "searxng_web_search" ]; }
-          ];
-          mealie = {
-            command = lib.getExe (mealieMcp pkgs);
-            args = [
-              "--preset"
-              "default"
+          ] (_: "ask");
+          mcp_servers = {
+            sparkyfitness = {
+              url = "https://fitness.${domain}/mcp";
+              headers.Authorization = "Bearer \${SPARKYFITNESS_API_KEY}";
+            };
+            searxng = lib.mergeAttrsList [
+              searxng
+              { tools.include = [ "searxng_web_search" ]; }
             ];
-            env = {
-              MEALIE_URL = "https://recipes.${domain}";
-              MEALIE_API_TOKEN = "\${MEALIE_API_TOKEN}";
+            mealie = {
+              command = lib.getExe (mealieMcp pkgs);
+              args = [
+                "--preset"
+                "default"
+              ];
+              env = {
+                MEALIE_URL = "https://recipes.${domain}";
+                MEALIE_API_TOKEN = "\${MEALIE_API_TOKEN}";
+              };
             };
           };
         };
@@ -199,10 +242,7 @@ let
             exec ${hermes.pythonEnv}/bin/python3 "$@"
           '';
         } hermes;
-        mcpServers = {
-          inherit searxng sparkyfitness;
-          jobops.url = "https://jobops.${domain}/ojcp/mcp";
-        };
+        mcpServers = { inherit searxng; };
         extraPackages = [
           pkgs.curl
           pkgs.jq
@@ -218,7 +258,6 @@ let
           pkgs.xset
           pkgs.setxkbmap
         ];
-        hermesHomeFiles."skills/productivity/jobops/SKILL.md" = ../assets/hermes-jobops-skill.md;
         extraPlugins = [
           (pkgs.runCommand "hermes-baikal" { } "cp -r ${inputs.hermes-baikal} $out")
           (pkgs.runCommand connector { } "cp -r ${inputs.hermes-official-plugins}/${connector} $out")
@@ -250,15 +289,12 @@ let
             disabled_toolsets = disabledToolsets;
           };
           stt.enabled = false;
-          approvals.tools = lib.genAttrs (
-            sparkyWrites
-            ++ [
-              "baikal_create_*"
-              "baikal_update_*"
-              "baikal_complete_*"
-              "baikal_delete_*"
-            ]
-          ) (_: "ask");
+          approvals.tools = lib.genAttrs [
+            "baikal_create_*"
+            "baikal_update_*"
+            "baikal_complete_*"
+            "baikal_delete_*"
+          ] (_: "ask");
           plugins = {
             enabled = [
               "hermes-baikal"
@@ -288,8 +324,6 @@ let
           {
             BAIKAL_CALDAV_URL = calendarHome;
             BAIKAL_USERNAME = calendarUser;
-            JOBOPS_URL = "https://jobops.${domain}";
-            JOBOPS_USERNAME = "marcos";
             DISABLE_UPDATES = "1";
             DISABLE_AUTOUPDATER = "1";
             CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND =
@@ -299,22 +333,26 @@ let
         ];
         serviceConfig = {
           EnvironmentFile = "${guestSecrets}/env";
-          LoadCredential = [ "health-env:${guestSecrets}/health-env" ];
+          LoadCredential = map (bot: "${bot}-env:${guestSecrets}/${bot}-env") bots;
         };
         # shortcut: Hermes imports a provider plugin from a copy it moves into place, and moving a copy of a read-only store tree fails with EACCES, so the plugin is copied writable here; list it in extraPlugins once upstream's providers/plugin_reload.py makes its snapshot writable
         preStart = ''
           home=${config.services.hermes-agent.stateDir}/.hermes
-          health=$home/profiles/health
-          mkdir -p "$health"/{cron,sessions,logs,memories}
-          for providers in "$home" "$health"; do
-            providers=$providers/plugins/model-providers
-            rm -rf "$providers"
-            mkdir -p "$providers"
-            cp -r --no-preserve=mode ${inputs.hermes-official-plugins}/${claudeProvider} "$providers"
-          done
-          install -m 0600 ${healthConfig} "$health/config.yaml"
-          install -m 0600 ${../assets/hermes-health-soul.md} "$health/SOUL.md"
-          ln -sfn "$CREDENTIALS_DIRECTORY/health-env" "$health/.env"
+          installProvider() {
+            rm -rf "$1/plugins/model-providers"
+            mkdir -p "$1/plugins/model-providers"
+            cp -r --no-preserve=mode ${inputs.hermes-official-plugins}/${claudeProvider} "$1/plugins/model-providers"
+          }
+          installProvider "$home"
+          ${lib.concatMapStrings (bot: ''
+            profile=$home/profiles/${bot}
+            mkdir -p "$profile"/{cron,sessions,logs,memories}
+            installProvider "$profile"
+            install -m 0600 ${botConfigs.${bot}} "$profile/config.yaml"
+            install -m 0600 ${../assets + "/hermes-${bot}-soul.md"} "$profile/SOUL.md"
+            ln -sfn "$CREDENTIALS_DIRECTORY/${bot}-env" "$profile/.env"
+          '') bots}
+          install -D -m 0600 ${../assets/hermes-jobops-skill.md} "$home/profiles/jobs/skills/productivity/jobops/SKILL.md"
         '';
       };
       # shortcut: upstream activation chowns before userborn creates the user, drop when it chowns in a unit after userborn
@@ -399,10 +437,16 @@ in
           '';
           inherit restartUnits;
         };
+        templates.hermes-jobs-env = {
+          content = ''
+            JOBOPS_URL=https://jobops.${domain}
+            JOBOPS_USERNAME=marcos
+            JOBOPS_PASSWORD_BASE64=${config.sops.placeholder.hermes-jobops-password}
+          '';
+          inherit restartUnits;
+        };
         templates.hermes-env = {
           content = ''
-            SPARKYFITNESS_API_KEY=${config.sops.placeholder.hermes-sparkyfitness-key}
-            JOBOPS_PASSWORD_BASE64=${config.sops.placeholder.hermes-jobops-password}
             BAIKAL_PASSWORD=${config.sops.placeholder.hermes-caldav-token}
             CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.hermes-claude-token}
           '';
@@ -415,8 +459,11 @@ in
           ExecStartPre = [
             "${install} -m 0400 ${secret "tailscale-auth-key"} ${hostSecrets}/tailscale-auth-key"
             "${install} -m 0400 ${config.sops.templates.hermes-env.path} ${hostSecrets}/env"
-            "${install} -m 0400 ${config.sops.templates.hermes-health-env.path} ${hostSecrets}/health-env"
-          ];
+          ]
+          ++ map (
+            bot:
+            "${install} -m 0400 ${config.sops.templates."hermes-${bot}-env".path} ${hostSecrets}/${bot}-env"
+          ) bots;
         };
         hermes-college-calendar = {
           description = "Copy the Blackboard calendar feed over the College calendar";

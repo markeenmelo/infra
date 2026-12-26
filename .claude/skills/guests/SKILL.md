@@ -10,7 +10,7 @@ description: "The MicroVMs on bastion: the agents guest where Claude Code runs u
 | File | Guest | Modules |
 |---|---|---|
 | [agents.md](agents.md) | Claude Code, Paseo, the forge token | `agents.nix`, `_microvm-guest.nix`, `claude.nix`, `ponytail.nix`, `_mcp.nix`, `_agent-keys.nix`, `_tailnet-resolvers.nix`, `_claude-privacy.nix` |
-| [hermes.md](hermes.md) | Hermes agent, its health bot, Webapp and mobile app, MCP servers, calendar | `hermes.nix`, `_microvm-guest.nix` |
+| [hermes.md](hermes.md) | Hermes agent, its health and jobs bots, Webapp and mobile app, MCP servers, calendar | `hermes.nix`, `_microvm-guest.nix` |
 
 Memory: the guest's `mem` is a ceiling, not a reservation: the balloon's free page reporting hands pages the
 guest's allocator frees back to bastion, but not its page cache or its memory-backed root, so after a
