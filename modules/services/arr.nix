@@ -73,6 +73,14 @@ let
     "WEBRip-1080p"
     "Bluray-1080p"
   ];
+  musicTiers = [
+    "mp3-320"
+    "m4a-320"
+    "mp3-256"
+    "m4a-256"
+    "mp3-192"
+    "m4a-192"
+  ];
 
   namespaced =
     {
@@ -103,6 +111,10 @@ let
         in
         assert lib.all (part: lib.length (lib.splitString part script) == 2) (lib.attrNames rewrites);
         lib.mkForce (lib.replaceStrings (lib.attrNames rewrites) (lib.attrValues rewrites) script);
+      aurralApi = import "${inputs.nixflix}/modules/aurral/apiUtil.nix" {
+        inherit lib pkgs;
+        cfg = config.nixflix.aurral;
+      };
       storageEfficient = {
         quality_profiles = lib.mkDefault (
           lib.mkAfter [
@@ -226,6 +238,16 @@ let
               adminUsers = [ "marcos" ];
             };
           };
+          slskd = {
+            enable = true;
+            username = "marcos";
+            password = secret "password";
+            apiKey = secret "slskd-api-key";
+            settings.soulseek = {
+              username = secret "soulseek-username";
+              password = secret "soulseek-password";
+            };
+          };
         }
         (lib.genAttrs seerrApps (name: {
           config.hostConfig = {
@@ -244,7 +266,17 @@ let
         AURRAL_PUBLIC_URL = "https://aurral.${domain}";
         TRUST_PROXY = bridgeAddress;
       };
-      users.users.aurral = lib.mkForce { uid = config.nixflix.globals.uids.aurral; };
+      services.slskd.settings.remote_configuration = lib.mkOverride 40 true;
+      users.users = lib.genAttrs [ "aurral" "slskd" ] (
+        name: lib.mkForce { uid = config.nixflix.globals.uids.${name}; }
+      );
+      systemd.timers.slskd-port = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnActiveSec = "1min";
+          OnUnitActiveSec = "5min";
+        };
+      };
       assertions =
         map
           (
@@ -298,6 +330,84 @@ let
             "${authHosts}:/etc/hosts"
             "/etc/netns/${vpn}/resolv.conf:/etc/resolv.conf:norbind"
           ];
+          aurral-slskd.script = lib.mkAfter ''
+            check_response "save music quality" "$(${
+              aurralApi.apiCall "POST" "/settings" (
+                builtins.toJSON {
+                  qualityProfile = {
+                    order = musicTiers;
+                    enabled = musicTiers;
+                    cutoff = lib.head musicTiers;
+                    automaticUpgrades = false;
+                  };
+                }
+              )
+            })"
+          '';
+          slskd-port = {
+            description = "Forward a PIA port to slskd";
+            after = [ "slskd.service" ];
+            vpnConfinement = confined;
+            path = [
+              pkgs.curl
+              pkgs.iptables
+              pkgs.jaq
+              pkgs.wireguard-tools
+            ];
+            enableStrictShellChecks = true;
+            serviceConfig = lib.mergeAttrsList [
+              (import ./_sandboxed-service.nix)
+              {
+                Type = "oneshot";
+                CapabilityBoundingSet = "CAP_NET_ADMIN";
+                RestrictAddressFamilies = [
+                  "AF_INET"
+                  "AF_NETLINK"
+                ];
+                ProtectSystem = "strict";
+                ProtectHome = true;
+                RuntimeDirectory = "slskd-port";
+                RuntimeDirectoryMode = "0700";
+                RuntimeDirectoryPreserve = true;
+                LoadCredential = [
+                  "username:${config.sops.secrets.pia-username.path}"
+                  "password:${config.sops.secrets.pia-password.path}"
+                  "api-key:${secretDir}/slskd-api-key"
+                ];
+              }
+            ];
+            script = ''
+              umask 077
+              cd "$RUNTIME_DIRECTORY"
+              get() { curl -fsS --retry 2 --max-time 20 "$@"; }
+              server=$(wg show ${vpn}0 endpoints | cut -f2)
+              server=''${server%:*}
+              name=$(curl -sSk --max-time 20 -o /dev/null -w '%{certs}' "https://$server:19999/" |
+                sed -n 's/^X509v3 Subject Alternative Name:DNS://p')
+              [ -n "$name" ] || { echo "no name in the certificate of $server" >&2; exit 1; }
+              pia() {
+                get -G --connect-to "$name::$server:" --cacert ${../../assets/pia.crt} "https://$name:19999/$1" "''${@:2}" |
+                  jaq -e 'select(.status == "OK")'
+              }
+              lease() {
+                get --form "username=<$CREDENTIALS_DIRECTORY/username" --form "password=<$CREDENTIALS_DIRECTORY/password" \
+                  https://www.privateinternetaccess.com/api/client/v2/token | jaq -je .token > token
+                pia getSignature --data-urlencode token@token > lease
+              }
+              bind() {
+                jaq -je .payload lease > payload && jaq -je .signature lease > signature &&
+                  pia bindPort --data-urlencode payload@payload --data-urlencode signature@signature > /dev/null
+              }
+              { [ -e lease ] && bind; } || { lease; bind; }
+              port=$(jaq -e '.payload | @base64d | fromjson | .port | numbers' lease)
+              printf '%s\n' '*filter' ':slskd-port - [0:0]' "-A slskd-port -p tcp --dport $port -j ACCEPT" COMMIT |
+                iptables-restore --noflush
+              iptables -C INPUT -i ${vpn}0 -j slskd-port 2> /dev/null || iptables -A INPUT -i ${vpn}0 -j slskd-port
+              printf 'X-API-Key: %s' "$(< "$CREDENTIALS_DIRECTORY/api-key")" |
+                get -X PATCH -H @- --json "{\"soulseek\":{\"listenPort\":$port}}" -o /dev/null \
+                  http://${config.nixflix.slskd.connectionAddress}:${toString config.nixflix.slskd.settings.web.port}/api/v0/options
+            '';
+          };
           seerr-jellyfin.after = [ "jellyfin.service" ];
           recyclarr.vpnConfinement = confined;
           sabnzbd-categories = {
@@ -339,6 +449,7 @@ let
       secret = name: config.sops.secrets."arr-${name}".path;
       arrUnits = apps ++ [
         "aurral"
+        "slskd"
         "sabnzbd"
         "easynews-indexer"
       ];
@@ -352,6 +463,10 @@ let
         seerr-api-key = [ "seerr" ];
         aurral-api-key = [ "aurral-env" ];
         aurral-oidc-client-secret = [ "aurral-oidc-env" ];
+        password = [ "slskd-env" ];
+        slskd-api-key = [ "slskd-env" ];
+        soulseek-username = [ "slskd-env" ];
+        soulseek-password = [ "slskd-env" ];
       };
       appHeld = [
         "sonarr-api-key"
@@ -361,6 +476,9 @@ let
         "aurral-api-key"
         "aurral-password"
         "aurral-oidc-client-secret"
+        "slskd-api-key"
+        "soulseek-username"
+        "soulseek-password"
         "sabnzbd-api-key"
         "sabnzbd-nzb-key"
         "newshosting-username"

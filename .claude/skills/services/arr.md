@@ -1,6 +1,6 @@
 # Arr apps
 
-[arr.nix](../../../modules/services/arr.nix) runs Sonarr, Radarr, Aurral ([Music](#music)), Prowlarr and SABnzbd from
+[arr.nix](../../../modules/services/arr.nix) runs Sonarr, Radarr, Aurral and slskd ([Music](#music)), Prowlarr and SABnzbd from
 nixflix on bastion, on the media datasets shared with Jellyfin ([jellyfin](jellyfin.md)), the arr
 databases in bastion's shared PostgreSQL ([identity](identity.md)). The file has two halves:
 `namespaced`, the apps in the namespace, and `host`, which imports it and adds the secrets, Seerr, the
@@ -51,8 +51,8 @@ takes a Jellyfin password and Seerr has no OIDC, so only accounts with a native 
 `1080p Storage Efficient`, the profile Recyclarr syncs daily next to the TRaSH ones it already
 manages. Its size caps are Sonarr's and Radarr's quality definitions, which
 every profile shares, so they cap 1080p in all of them. Recyclarr talks only to the
-apps, so it runs in the namespace. Sonarr and Radarr download from usenet only ([Aurral](#music) also uses yt-dlp): there is no torrent client and no
-torrent indexer, so nothing needs a forwarded port.
+apps, so it runs in the namespace. Sonarr and Radarr download from usenet only ([Aurral](#music) also uses Soulseek and yt-dlp): there is no torrent client and no
+torrent indexer.
 
 The usenet indexers take their keys from `arr/INDEXER-api-key` and rank at priority 10; DrunkenSlug
 sits at 50, Prowlarr's lowest, so it answers only what the others miss, and Prowlarr stops
@@ -66,16 +66,29 @@ succeeds, so one unreachable site never fails a deploy.
 
 ## Music
 
-Aurral finds, downloads and plays music at `aurral.DOMAIN`, and serves Subsonic apps at `/rest`. It searches
-Prowlarr's indexers and downloads through SABnzbd, falling back to its built-in yt-dlp, which stays on
-until turned off in its settings and which SABnzbd's free-space pause does not hold back. It owns `/srv/media/media/music`, renaming and deleting files there, so
+Aurral finds, downloads and plays music at `aurral.DOMAIN`, and serves Subsonic apps at `/rest`. It downloads
+from Soulseek first, then from Prowlarr's indexers through SABnzbd, then with its built-in yt-dlp, which stays on
+until turned off in its settings. SABnzbd's free-space pause holds back neither Soulseek nor yt-dlp. It owns `/srv/media/media/music`, renaming and deleting files there, so
 nothing else may write to it. Its state is in `/srv/nixflix-state/aurral`. Lidarr is left out because Aurral
-does not need it and its metadata server is unreliable; Soulseek because it shares the library with
-strangers and needs a forwarded port; Navidrome because Aurral and Jellyfin already play the folder.
+does not need it and its metadata server is unreliable; Navidrome because Aurral and Jellyfin already play the folder.
 
-Its sandbox replaces nixpkgs' read-only mounts (`mkForce` on `BindReadOnlyPaths`), since upstream's
+It accepts only the MP3 and AAC tiers in `musicTiers`, the music counterpart of
+`1080p Storage Efficient`, and never upgrades a file. The `aurral-slskd` unit saves them at every start, over
+any change made under Settings > Downloads > Quality. FLAC is refused even when nothing else exists, and so
+is most of what yt-dlp fetches, YouTube's AAC at about 128 kbps; adding `m4a-128` would let it through.
+
+slskd is the Soulseek client. It shares the whole music folder, read-only, with anyone on the network, since
+many users ban accounts that share nothing; peers see PIA's address. It has no hostname: Aurral drives it
+through its API. `slskd-port` reads the PIA server's name from its certificate, since a deploy only reloads the tunnel
+and would not rerun a script that saved it, then asks PIA for a forwarded port, opens it in the namespace's firewall and gives
+it to slskd, all again every five minutes, because PIA drops a port that is not renewed, a new tunnel means
+a new port, and slskd forgets it on restart. Until it has one, slskd still works but cannot reach peers who
+accept no connections either. That API call needs `remote_configuration`, which nixpkgs forces off, hence the
+`mkOverride`. slskd's own state in `/var/lib/slskd` is lost on reboot, and it scans the folder again.
+
+Aurral's sandbox replaces nixpkgs' read-only mounts (`mkForce` on `BindReadOnlyPaths`), since upstream's
 `/etc/resolv.conf` and the namespace's land on the same path and systemd keeps only one. The `mkForce` on
-its user adds the uid nixflix means to pin but drops.
+the `aurral` and `slskd` users adds the uids nixflix means to pin but drops.
 
 Everyone Authelia lets into the OIDC clients can sign in, and `marcos` is the admin. `marcos` is also the
 declared local account, whose password Feishin uses, since it has no single sign-on. Aurral never joins the
@@ -93,6 +106,9 @@ f=secrets/hosts/bastion.yaml
 for key in aurral-api-key aurral-password; do
   openssl rand -hex 32 | jaq -R . | sops set --value-stdin $f "[\"arr\"][\"$key\"]"
 done
+for key in slskd-api-key soulseek-username soulseek-password; do
+  openssl rand -hex 12 | jaq -R . | sops set --value-stdin $f "[\"arr\"][\"$key\"]"
+done
 secret=$(openssl rand -hex 32)
 printf %s "$secret" | jaq -R . | sops set --value-stdin $f '["arr"]["aurral-oidc-client-secret"]'
 nix run nixpkgs#authelia -- crypto hash generate pbkdf2 --password "$secret" | awk '/Digest:/{print $2}' |
@@ -100,4 +116,5 @@ nix run nixpkgs#authelia -- crypto hash generate pbkdf2 --password "$secret" | a
 unset secret
 ```
 
-Read the local password with `sops -d --extract '["arr"]["aurral-password"]' $f`.
+Soulseek creates the account at the first sign-in with a name nobody has taken, so a random one needs no
+registration. Read the local password with `sops -d --extract '["arr"]["aurral-password"]' $f`.
