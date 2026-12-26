@@ -66,6 +66,7 @@ in
       services.home-assistant = {
         enable = true;
         extraComponents = [
+          "anthropic"
           "default_config"
           "ecovacs"
           "esphome"

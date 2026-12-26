@@ -33,13 +33,20 @@ sidebar and header where the address ends in `?kiosk`, as on [surface](../hosts/
 
 ## Voice
 
-Speech is handled on bastion, in English, and nothing said leaves it: Parakeet turns it into text and Piper answers
+Speech is handled on bastion, in English, and no audio leaves it: Parakeet turns it into text and Piper answers
 aloud, both behind Wyoming servers, their model and voice pinned in tack's `voice` group ([Pins](../nix/SKILL.md#pins)). Parakeet's server downloads nothing; Piper offers its whole catalogue in the UI: a voice other
 than the pinned one is downloaded when picked and lost at the next reboot, so change both `piper-voice` pins too.
 Voice reaches only what is ticked under Settings > Voice assistants > Expose.
 In the UI, add the Wyoming Protocol integration twice, at `127.0.0.1` ports 10300 (speech to text) and 10200
 (text to speech), then pick both in the assistant under Settings > Voice assistants. `internal_url` is the public name too: a speaker is told to
 fetch the spoken answer from it, and without it Home Assistant names port 8123 on the LAN, which is closed. The tablet that listens is [surface](../hosts/surface.md#voice).
+
+What Home Assistant's own commands do not match can go to Claude, through the `anthropic` integration. It is added in the UI with
+an API key of its own from the Console organization that receives the Max plan's monthly API credits, never the
+`agents/claude-token` subscription token. Then pick Claude as the assistant's conversation agent and leave "Prefer handling commands locally" on:
+only the rest is sent to Anthropic, as text, with the names and states of the exposed entities. Claude can control those
+entities and no others. The key is kept in plain text in Home Assistant's `.storage`, so it is in the backups too: its workspace's spend limit bounds what a leaked one costs.
+With the credits spent and none bought, Claude stops answering until the next cycle and the local commands go on working.
 
 ## Sign-in
 
