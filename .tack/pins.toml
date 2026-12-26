@@ -337,3 +337,28 @@ frozen = true
 url = "https://huggingface.co/rhasspy/piper-voices/raw/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json"
 unpack = "file"
 frozen = true
+
+[inputs.blackboard-sync.blackboardsync]
+url = "github:sanjacob/BlackboardSync"
+type = "fetch"
+tag = "{version}"
+
+[inputs.blackboard-sync.bblearn]
+url = "github:sanjacob/bblearn"
+type = "fetch"
+tag = "v{version}"
+
+[inputs.blackboard-sync.bwfilters]
+url = "github:sanjacob/bwfilters"
+type = "fetch"
+tag = "v{version}"
+
+[inputs.blackboard-sync.tiny-api-client]
+url = "github:sanjacob/tiny-api-client"
+type = "fetch"
+tag = "v{version}"
+
+[inputs.blackboard-sync.whoisit]
+url = "github:meeb/whoisit"
+type = "fetch"
+tag = "v{version}"

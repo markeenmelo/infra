@@ -1,6 +1,6 @@
 ---
 name: desktop
-description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: the rounded, floating design, the palette Noctalia holds at runtime, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,wifi,printing,odyssey,bitwarden,theme,gaming,zen,zed,ghostty,zellij,rex,rexia,neovim,shell,home,git}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
+description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: the rounded, floating design, the palette Noctalia holds at runtime, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/{desktop,umbriel,noctalia,wifi,printing,odyssey,bitwarden,theme,gaming,zen,zed,ghostty,zellij,rex,rexia,neovim,shell,home,git,blackboard-sync}.nix, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
 ---
 
 # Desktop
@@ -91,6 +91,13 @@ with the formatter treefmt uses, never a language server's, and `mkForce` resets
 stylua's `args`, which nvf derives from the buffer's indent, so a save never fights `nix fmt`. Its
 app name stays `nvim`, so Noctalia's template still writes into `~/.config/nvim`, and its process is
 `.nvim-wrapped`, which the template's `SIGUSR1` targets.
+
+Blackboard Sync ([blackboard-sync.nix](../../../modules/blackboard-sync.nix)) downloads the operator's Seneca course
+files while its tray icon is signed in. Its first start is by hand from the launcher and picks the school and the
+folder; from the next login its user service starts it, only on a workstation where that setup was done. It signs in through its own
+browser window, which returns when the session expires, and keeps the cookies in that workstation's home. The
+college forbids giving an AI tool the sign-in, so the app never runs on a guest, and the files stay out of Hermes's reach only in a folder outside OpenCloud, whose app token it holds ([guests: hermes](../guests/hermes.md#credentials)). Its setup asks api.ipify.org and an RDAP server for the network's
+owner to guess the school, at every start.
 
 Home Manager's `base` ([shell.nix](../../../modules/shell.nix), [home.nix](../../../modules/home.nix))
 reaches every host `marcos` logs in to through `operator-login`

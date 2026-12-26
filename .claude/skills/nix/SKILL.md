@@ -183,7 +183,7 @@ that runs that guest's agents and the workstations' Paseo app, and the Paseo plu
 `paseo-kit`, which follows its branch, and `better-paseo`, which follows its release tags, in that guest's daemon with
 every credential it holds ([guests: agents](../guests/agents.md)), and `dorian` and `easynews-indexer`, which
 follow a branch and run on bastion with the Discord token and the Usenet credentials, `py-cord` beside the first, and `invidious-companion`, which follows its branch with no credential but the key it shares with Invidious, and `claude-code-openai-wrapper` and `job-ops`, which follow their release tags with the agents' Claude token, each unit
-sandboxed by [_sandboxed-service.nix](../../../modules/_sandboxed-service.nix);
+sandboxed by [_sandboxed-service.nix](../../../modules/_sandboxed-service.nix), and the `blackboard-sync` group, whose five pins follow their release tags and run unsandboxed as `marcos` on the workstations, beside the college session;
 a provider move needs a `tofu plan` with no changes. Updates take the newest release
 at once, with no release-age cool-down: that read is the only gate.
 

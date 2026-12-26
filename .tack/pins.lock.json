@@ -1,6 +1,9 @@
 {
   "$declared": {
+    "bblearn": "github:sanjacob/bblearn",
     "better-paseo": "github:RoundRedDot/better-paseo",
+    "blackboardsync": "github:sanjacob/BlackboardSync",
+    "bwfilters": "github:sanjacob/bwfilters",
     "camoufox": "https://github.com/daijro/camoufox/releases/download/v159.0-beta.43/camoufox-159.0-beta.43-lin.x86_64.zip",
     "claude-code-openai-wrapper": "github:ttlequals0/claude-code-openai-wrapper",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
@@ -57,14 +60,31 @@
     "rexia": "github:hackrdotsh/rexia",
     "sops-nix": "github:Mic92/sops-nix",
     "sparkyfitness": "github:CodeWithCJ/SparkyFitness",
+    "tiny-api-client": "github:sanjacob/tiny-api-client",
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel",
     "vyrx-wallpapers": "github:vyrx-dev/Wallpapers",
     "wallos": "github:ellite/Wallos",
+    "whoisit": "github:meeb/whoisit",
     "worldedit": "https://cdn.modrinth.com/data/1u6JkXh5/versions/{build}/worldedit-mod-{version}.jar",
     "xuxulo": "git+https://git.marcosmelo.dev/marcos/xuxulo.git?ref=master",
     "zen-browser": "github:0xc000022070/zen-browser-flake",
     "zen-theme-store": "github:zen-browser/theme-store"
+  },
+  "bblearn": {
+    "type": "github",
+    "owner": "sanjacob",
+    "repo": "bblearn",
+    "rev": "9a89e200344d34f7da2d338bba3bba9e0b2f93e4",
+    "narHash": "sha256-ClslOyo6QqJx1NRWvY0P52u6Girz1hZ4scNV38nawF8=",
+    "lastModified": 1728559379,
+    "archive": {
+      "hash": "sha256-rTz7hgF0SinEk0vEQY2hk6Iu5OUmj5cobEM3Nhi+C1U=",
+      "outHash": "sha256-IGJgiOoIKdnPOF+X5Z658Sg3wXahkT0a/lD+5RDIuJY="
+    },
+    "public": true,
+    "tag": "v0.3.6",
+    "version": "0.3.6"
   },
   "better-paseo": {
     "type": "github",
@@ -80,6 +100,36 @@
     "public": true,
     "tag": "1.10.1",
     "version": "1.10.1"
+  },
+  "blackboardsync": {
+    "type": "github",
+    "owner": "sanjacob",
+    "repo": "BlackboardSync",
+    "rev": "2efb5e5a8bd5643ded8076a92757e57b7a724511",
+    "narHash": "sha256-oSuYuV9OJcYdoQqUwjtbwZ03WHSSjHQHDnyUsxTyg1I=",
+    "lastModified": 1794665144,
+    "archive": {
+      "hash": "sha256-UBBNBf8q5qQ3A5q+ohb3dKx013N5AzxwAeerTxJ0/JI=",
+      "outHash": "sha256-h1N/m0kb9v1gwAeDpLZ/KLwKU7/kNmhb2VH6Obul5nE="
+    },
+    "public": true,
+    "tag": "0.19.0",
+    "version": "0.19.0"
+  },
+  "bwfilters": {
+    "type": "github",
+    "owner": "sanjacob",
+    "repo": "bwfilters",
+    "rev": "c6b862210c7a08e5bf1c12151395bef7671557cd",
+    "narHash": "sha256-vNTjLQxbCsoIRaI983oI6hotZ5nWST8xNWV/EYtwO3w=",
+    "lastModified": 1728467107,
+    "archive": {
+      "hash": "sha256-jCxFV/KwPalYX8I4wIlF0K80fYyIn1CJS3AONMcbc0c=",
+      "outHash": "sha256-1fLPTNeuNYdV9gMpak+DtLxs3rjUDCxTq1bE5i3EMQ8="
+    },
+    "public": true,
+    "tag": "v0.1.0",
+    "version": "0.1.0"
   },
   "camoufox": {
     "type": "fixed",
@@ -701,6 +751,21 @@
     "tag": "v1.14.1",
     "version": "1.14.1"
   },
+  "tiny-api-client": {
+    "type": "github",
+    "owner": "sanjacob",
+    "repo": "tiny-api-client",
+    "rev": "97a610f3806798bafd17b49827cebf3279bbdf23",
+    "narHash": "sha256-/LkbpT09jVUD716WeRU6gePue+AileyjjIohv4sYqV0=",
+    "lastModified": 1740391012,
+    "archive": {
+      "hash": "sha256-fdVOzOPSPcGtWPT71aawkeBz9/xicmpnypEuRvlx2pY=",
+      "outHash": "sha256-0wi0V6+QAEyTmYxApwsXeZEdVr7rxiDLDNysv7SFWOA="
+    },
+    "public": true,
+    "tag": "v1.4.0",
+    "version": "1.4.0"
+  },
   "typesafe-skills": {
     "type": "github",
     "owner": "typesafe-ai",
@@ -754,6 +819,21 @@
     "public": true,
     "tag": "v6.2.1",
     "version": "6.2.1"
+  },
+  "whoisit": {
+    "type": "github",
+    "owner": "meeb",
+    "repo": "whoisit",
+    "rev": "306738a8b98c0a6de8c252a75c3019341bda4290",
+    "narHash": "sha256-kOry7xkh5mM8/+itvepzDWydmHTyH+1clPzNOFBwLdk=",
+    "lastModified": 1793022990,
+    "archive": {
+      "hash": "sha256-9b5k43eiJ5ImeLQB8EEptCPqbUtPRxatQd0W75RI0vI=",
+      "outHash": "sha256-YqtMyZby4fxqcKoWaNBBeFue1LJz0/CYuJstrfbZCzY="
+    },
+    "public": true,
+    "tag": "v4.1.0",
+    "version": "4.1.0"
   },
   "worldedit": {
     "type": "fixed",
