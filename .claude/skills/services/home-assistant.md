@@ -34,8 +34,8 @@ sidebar and header where the address ends in `?kiosk`, as on [surface](../hosts/
 ## Voice
 
 Speech is handled on bastion, in English, and nothing said leaves it: Parakeet turns it into text and Piper answers
-aloud, both behind Wyoming servers, their model and voice fixed in the module. Parakeet's server downloads nothing; Piper offers its whole catalogue in the UI: a voice other
-than the module's is downloaded when picked and lost at the next reboot, so change it in the module too.
+aloud, both behind Wyoming servers, their model and voice pinned in tack's `voice` group ([Pins](../nix/SKILL.md#pins)). Parakeet's server downloads nothing; Piper offers its whole catalogue in the UI: a voice other
+than the pinned one is downloaded when picked and lost at the next reboot, so change both `piper-voice` pins too.
 Voice reaches only what is ticked under Settings > Voice assistants > Expose.
 In the UI, add the Wyoming Protocol integration twice, at `127.0.0.1` ports 10300 (speech to text) and 10200
 (text to speech), then pick both in the assistant under Settings > Voice assistants. `internal_url` is the public name too: a speaker is told to

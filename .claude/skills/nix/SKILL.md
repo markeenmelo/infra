@@ -139,8 +139,8 @@ inputs it never uses in `omit_inputs`.
   built from it is a `pkgs/NAME.nix` that takes `src` from `inputs`. A release file is a
   `type = "fixed"` pin with a `tag` template, read as `inputs.NAME`, its version from
   `pins.lock.json`. Only what a pin cannot lock is left to nix-update: a build with its own
-  dependency hash (Caddy with its plugins). Nothing moves the speech model and voice in home-assistant.nix or
-  the Minecraft pack, game and loader versions in kid-desktop.nix; each says so with a `shortcut:`. A pin the fleet reads only from `pins.lock.json` (a
+  dependency hash (Caddy with its plugins). Nothing moves
+  the Minecraft pack, game and loader versions in kid-desktop.nix, which says so with a `shortcut:`. A pin the fleet reads only from `pins.lock.json` (a
   commit or version), never as a tree, or a large tree read only at build time, takes `fetch_mode = "build"`, so
   neither evaluation nor CI's `pinSources` step downloads it (`crowdsec-hub`, the `wallpapers`
   group).
@@ -149,7 +149,8 @@ inputs it never uses in `omit_inputs`.
   `frozen` or a `?rev=` in the URL holds a pin. The `wallpapers` group is frozen so a favourite's file never
   vanishes; `nix run .#tack -- update wallpapers` moves it once the list is checked. The `grafana` group (the dashboards) and the
   `minecraft` group (the mods added to the pack, held to its Minecraft version by their `tag` and `tags_from`) are frozen too, and move the same way,
-  as is the `home-assistant` group (the tablet's voice satellite: `linux-voice-assistant`, `pymicro-features` and `pymicro-wakeword`), which runs on surface as `kiosk` with the
+  as is the `voice` group (Home Assistant's speech model and voice, which upstream does not tag by version, so a better one is a new URL; the two `piper-voice` pins move together),
+  and the `home-assistant` group (the tablet's voice satellite: `linux-voice-assistant`, `pymicro-features` and `pymicro-wakeword`), which runs on surface as `kiosk` with the
   microphone and the dashboard's Home Assistant session: read its diff before moving it, and `pymicro-wakeword`'s release carries a prebuilt library no diff shows. The
   `home` group is Home Manager and the pins that supply its modules, and follows upstream; the `desktop` group is Noctalia's assets with Umbriel,
   so naming it in an update moves that frozen pin too. The Paseo and Umbriel pins are frozen, and

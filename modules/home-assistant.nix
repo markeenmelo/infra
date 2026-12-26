@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config.fleet) domain hosts;
   port = 8123;
@@ -47,28 +47,22 @@ in
           icon = "mdi:desk";
         };
       };
-      # shortcut: nothing moves the speech model or the voice, so a better one is swapped in by hand; follow them with tack once upstream tags them by version
-      parakeet = pkgs.fetchzip {
-        url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2";
-        hash = "sha256-uQ/Udq2GbyYId7Kkbh4bk2uPrFXQq7zoHMxxWs2+bZU=";
+      pins = lib.importJSON ../.tack/pins.lock.json;
+      voice = lib.removeSuffix ".onnx" (baseNameOf pins.piper-voice.url);
+      voiceFiles = pkgs.linkFarm "piper-voice" {
+        "${voice}.onnx" = inputs.piper-voice;
+        "${voice}.onnx.json" = inputs.piper-voice-config;
       };
-      voice = "en_US-lessac-medium";
-      voiceFiles = pkgs.linkFarm "piper-voice" (
-        lib.mapAttrs
-          (
-            file: hash:
-            pkgs.fetchurl {
-              url = "https://huggingface.co/rhasspy/piper-voices/resolve/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/${file}";
-              inherit hash;
-            }
-          )
-          {
-            "${voice}.onnx" = "sha256-Xv4J5pkCGHgnr2RuGm6dJp3udp+Yd9F7FrG0buqvAZ8=";
-            "${voice}.onnx.json" = "sha256-7+GcQXvtBV8taZCCSMa6ZQ+hNbyGiw5quz2hgdq2kKA=";
-          }
-      );
     in
     {
+      assertions = [
+        {
+          assertion =
+            lib.replaceStrings [ "/raw/" ] [ "/resolve/" ] pins.piper-voice-config.url
+            == "${pins.piper-voice.url}.json";
+          message = "the piper-voice and piper-voice-config pins hold different voices or revisions: move both URLs in .tack/pins.toml, then run tack update voice.";
+        }
+      ];
       services.home-assistant = {
         enable = true;
         extraComponents = [
@@ -256,7 +250,7 @@ in
         faster-whisper.servers.home = {
           enable = true;
           sttLibrary = "sherpa";
-          model = "${parakeet}";
+          model = "${inputs.parakeet}";
           language = "en";
           uri = "tcp://127.0.0.1:${toString transcribePort}";
           zeroconf.enable = false;

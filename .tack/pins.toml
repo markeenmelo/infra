@@ -279,3 +279,21 @@ url = "https://cdn.modrinth.com/data/1u6JkXh5/versions/{build}/worldedit-mod-{ve
 tag = "versions/{build}/worldedit-mod-{version}.jar"
 tags_from = "https://api.modrinth.com/v2/project/1u6JkXh5/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
 frozen = true
+
+[groups.voice]
+type = "fixed"
+
+[inputs.voice.parakeet]
+url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2"
+unpack = "tarball"
+frozen = true
+
+[inputs.voice.piper-voice]
+url = "https://huggingface.co/rhasspy/piper-voices/resolve/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx"
+unpack = "file"
+frozen = true
+
+[inputs.voice.piper-voice-config]
+url = "https://huggingface.co/rhasspy/piper-voices/raw/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json"
+unpack = "file"
+frozen = true

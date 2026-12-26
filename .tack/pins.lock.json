@@ -34,8 +34,11 @@
     "noctalia-templates": "github:noctalia-dev/community-templates",
     "nvf": "github:NotAShelf/nvf",
     "opodsync": "github:kd2org/opodsync",
+    "parakeet": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
     "paseo": "github:getpaseo/paseo",
     "paseo-kit": "github:a31521424/paseo-kit",
+    "piper-voice": "https://huggingface.co/rhasspy/piper-voices/resolve/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+    "piper-voice-config": "https://huggingface.co/rhasspy/piper-voices/raw/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
     "puzzles-lib": "https://cdn.modrinth.com/data/QAGBst4M/versions/{build}/puzzleslib-v{version}-mc26.3.x%2Bfabric.jar",
@@ -427,6 +430,12 @@
     "tag": "0.6.0",
     "version": "0.6.0"
   },
+  "parakeet": {
+    "type": "fixed",
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
+    "sha256": "sha256-RYlDJrA5SoC5KL5/gNrZN+lCdazQ672N41bJX01Tn50=",
+    "unpack": "tarball"
+  },
   "paseo": {
     "type": "github",
     "owner": "getpaseo",
@@ -454,6 +463,18 @@
       "outHash": "sha256-tJVUIpv7aQlJkpAsbOnNU+bNrR0DyCW7ygroesF8U5Q="
     },
     "public": true
+  },
+  "piper-voice": {
+    "type": "fixed",
+    "url": "https://huggingface.co/rhasspy/piper-voices/resolve/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+    "sha256": "sha256-Xv4J5pkCGHgnr2RuGm6dJp3udp+Yd9F7FrG0buqvAZ8=",
+    "unpack": "file"
+  },
+  "piper-voice-config": {
+    "type": "fixed",
+    "url": "https://huggingface.co/rhasspy/piper-voices/raw/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+    "sha256": "sha256-7+GcQXvtBV8taZCCSMa6ZQ+hNbyGiw5quz2hgdq2kKA=",
+    "unpack": "file"
   },
   "ponytail": {
     "type": "github",
