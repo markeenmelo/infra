@@ -86,7 +86,7 @@ are empty: read `inputs`. A package nixpkgs ships comes from nixpkgs, for cache.
 build, even when its upstream flake is ahead: rtk, Umbriel and its portal, Luciole, niks3, deploy-rs,
 `tack`, Noctalia. A pin then supplies only what nixpkgs lacks, the module (Umbriel's
 Home Manager module, beside nixpkgs' package; niks3's NixOS module); the
-Umbriel pin is frozen at the package's minor release ([Pins](#pins)). Claude Code, its ACP adapter,
+Umbriel pin is frozen at the package's minor release ([Pins](#pins)). The one exception is `vulnix`, whose frozen pin replaces the source of nixpkgs' package until its next release ([vulnerabilities.nix](../../../modules/nix/vulnerabilities.nix) asserts the version; the `shortcut:` in [pins.toml](../../../.tack/pins.toml) says why). Claude Code, its ACP adapter,
 Paseo, its desktop app and Hermes come from the `llm-agents` pin, which nixpkgs trails by days
 on a model release (Paseo lists the models it offers itself), and that pin, like `rexia`, keeps upstream's nixpkgs so its build is the one
 upstream's cache holds; the `paseo` pin supplies only Paseo's NixOS module, frozen at the minor

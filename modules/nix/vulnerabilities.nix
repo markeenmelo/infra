@@ -1,7 +1,14 @@
-{ lib, ... }:
+{ inputs, lib, ... }:
 {
   perSystem =
     { pkgs, ... }:
+    let
+      vulnix =
+        assert lib.assertMsg (
+          pkgs.vulnix.version == "1.12.5"
+        ) "nixpkgs ships vulnix ${pkgs.vulnix.version}: drop the vulnix pin and this override";
+        pkgs.vulnix.overrideAttrs { src = inputs.vulnix; };
+    in
     {
       apps.vulnerabilities = {
         meta.description = "vulnerabilities: scan each host's derivations against the NVD with vulnix, print a Markdown report of every CVE found by host, whitelisted ones too, and fail on one that assets/vulnix-whitelist.toml does not list";
@@ -35,7 +42,7 @@
           def vulnix(root, drv):
               with tempfile.TemporaryFile("w+") as out:
                   proc = subprocess.Popen(
-                      ["${lib.getExe pkgs.vulnix}", "--json", "--show-whitelisted", "--whitelist", "assets/vulnix-whitelist.toml", *sys.argv[1:], drv],
+                      ["${lib.getExe vulnix}", "--json", "--show-whitelisted", "--whitelist", "assets/vulnix-whitelist.toml", *sys.argv[1:], drv],
                       cwd=root, stdout=out, stderr=subprocess.PIPE, text=True,
                   )
                   err = []

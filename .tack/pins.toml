@@ -36,6 +36,12 @@ url = "github:nix-community/preservation"
 [inputs.nixos.sops-nix]
 url = "github:Mic92/sops-nix"
 
+# shortcut: nixpkgs' vulnix 1.12.5 misses the patches of a package with structured attributes and reports the CVEs they fix, so this holds one commit past it; drop this pin once nixpkgs ships a newer release
+[inputs.nixos.vulnix]
+url = "github:nix-community/vulnix"
+type = "fetch"
+frozen = true
+
 [inputs.home.home-manager]
 url = "github:nix-community/home-manager"
 

@@ -1,68 +1,17 @@
-["Diff"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2024-13278", "CVE-2026-73478"]
-
-["MessagePack"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = [
-  "CVE-2026-48109",
-  "CVE-2026-48502",
-  "CVE-2026-48506",
-  "CVE-2026-48509",
-  "CVE-2026-48510",
-  "CVE-2026-48511",
-  "CVE-2026-48512",
-  "CVE-2026-48513",
-  "CVE-2026-48514",
-  "CVE-2026-48515",
-  "CVE-2026-48516",
-  "CVE-2026-48517",
-]
-
-["Sentry"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2025-53099", "CVE-2026-26004"]
-
-["ShellCheck"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2021-28794"]
-
 ["ada"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "Node.js's URL parser, not the ada.cx site"
 cve = ["CVE-2024-9410"]
 
 ["async"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Haskell library, not the npm package"
 cve = ["CVE-2021-43138"]
 
 ["avahi"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = [
-  "CVE-2021-26720",
-  "CVE-2021-3468",
-  "CVE-2023-38469",
-  "CVE-2023-38470",
-  "CVE-2023-38471",
-  "CVE-2023-38472",
-  "CVE-2023-38473",
-  "CVE-2025-59529",
-  "CVE-2025-68276",
-  "CVE-2025-68468",
-  "CVE-2025-68471",
-  "CVE-2026-24401",
-  "CVE-2026-34933",
-]
+comment = "Debian's packaging script and the daemon's simple protocol server; no host runs the daemon"
+cve = ["CVE-2021-26720", "CVE-2025-59529"]
 
 ["binutils"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "build tool, reads only objects compiled from pinned sources"
 cve = [
   "CVE-2025-69649",
   "CVE-2025-69650",
@@ -84,28 +33,28 @@ cve = [
 ]
 
 ["bison"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "build tool, reads only grammars from pinned sources"
 cve = ["CVE-2026-56389", "CVE-2026-56390"]
 
 ["bolt"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Thunderbolt daemon, not Bolt CMS or Puppet Bolt"
 cve = ["CVE-2021-27367", "CVE-2022-31321", "CVE-2023-5214", "CVE-2025-34086"]
 
-["brotli"]
-comment = "seeded from the first scan, not yet triaged"
+["brotli-1.2.0"]
+comment = "unfixed in the Electron of the Hermes desktop app, until its nixpkgs moves"
 until = "2027-03-31"
 cve = ["CVE-2026-111497"]
 
+["brotli-1.2.1"]
+comment = "fixed in 1.2.1, the range is that of the Go port"
+cve = ["CVE-2026-111497"]
+
 ["bytes"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "part of prefetch-npm-deps, a build helper"
 cve = ["CVE-2026-25541"]
 
 ["cargo"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "Rust's package manager, not the MediaWiki extension"
 cve = [
   "CVE-2026-14363",
   "CVE-2026-39837",
@@ -117,33 +66,42 @@ cve = [
 ]
 
 ["cfitsio"]
-comment = "seeded from the first scan, not yet triaged"
+comment = "unfixed upstream; part of the libvips that Immich reads uploads with"
 until = "2027-03-31"
 cve = ["CVE-2026-111124", "CVE-2026-111125"]
 
 ["cjson"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "only librist uses it, and it calls none of the affected functions; one CVE is 32-bit only"
 cve = ["CVE-2026-16554", "CVE-2026-67215", "CVE-2026-67216", "CVE-2026-67217"]
 
 ["commonmark"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Haskell library, not the PHP one"
 cve = ["CVE-2026-30838", "CVE-2026-86430"]
 
+["comrak"]
+comment = "the version is the Python binding's; the Rust crate it builds is past every fix"
+cve = ["CVE-2021-27671", "CVE-2021-38186", "CVE-2023-28626", "CVE-2023-28631"]
+
 ["cups"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2022-26691", "CVE-2026-107885"]
+comment = "flaws in cupsd and its backends; the older versions are only the client library in the desktop apps' Electron, and the print servers run a fixed one"
+cve = [
+  "CVE-2022-26691",
+  "CVE-2026-55453",
+  "CVE-2026-55467",
+  "CVE-2026-55480",
+  "CVE-2026-61702",
+  "CVE-2026-107885",
+  "CVE-2026-107886",
+  "CVE-2026-107888",
+  "CVE-2026-107890",
+]
 
 ["cups-filters"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the rastertopclx filter, which the hosts' Epson printer does not use"
 cve = ["CVE-2025-64524"]
 
 ["curl"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust crate that binds libcurl; its version is not libcurl's"
 cve = [
   "CVE-2022-27776",
   "CVE-2022-27781",
@@ -159,36 +117,46 @@ cve = [
 ]
 
 ["dash"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the shell, not the Python dashboard framework"
 cve = ["CVE-2024-21485"]
 
 ["dbus"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust binding and a configuration package; the daemon is past the fix"
 cve = ["CVE-2022-42010", "CVE-2022-42011", "CVE-2022-42012"]
 
+["Diff"]
+comment = "the Haskell library, not the Drupal module"
+cve = ["CVE-2024-13278", "CVE-2026-73478"]
+
 ["dispatch"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust crate, not Netflix's incident tool"
 cve = ["CVE-2023-40171"]
 
 ["dlib"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust crate, not the C++ toolkit"
 cve = ["CVE-2025-4637", "CVE-2026-24799"]
 
 ["duckdb"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "test dependency of Python packages, never installed"
 cve = ["CVE-2026-111497"]
 
-["ffmpeg"]
-comment = "seeded from the first scan, not yet triaged"
+[["ffmpeg"]]
+comment = "fixed in January 2025, before the releases in use; the range is a date"
+cve = ["CVE-2025-25468", "CVE-2025-25469"]
+
+[["ffmpeg"]]
+comment = "unfixed in the releases that Telegram, Feishin, Frigate, Zed and the Electron apps decode media with, until those move"
 until = "2027-03-31"
 cve = [
-  "CVE-2025-25468",
-  "CVE-2025-25469",
+  "CVE-2026-52295",
+  "CVE-2026-52296",
+  "CVE-2026-52297",
+  "CVE-2026-70628",
+  "CVE-2026-70629",
+  "CVE-2026-70630",
+  "CVE-2026-70631",
+  "CVE-2026-70632",
+  "CVE-2026-96611",
   "CVE-2026-107675",
   "CVE-2026-107676",
   "CVE-2026-107677",
@@ -356,30 +324,100 @@ cve = [
   "CVE-2026-137909",
   "CVE-2026-137910",
   "CVE-2026-137911",
-  "CVE-2026-52295",
-  "CVE-2026-52296",
-  "CVE-2026-52297",
-  "CVE-2026-70628",
-  "CVE-2026-70629",
-  "CVE-2026-70630",
-  "CVE-2026-70631",
-  "CVE-2026-70632",
-  "CVE-2026-96611",
+  "CVE-2026-151018",
+  "CVE-2026-151019",
+  "CVE-2026-151020",
+  "CVE-2026-151021",
+  "CVE-2026-151022",
+  "CVE-2026-151023",
+  "CVE-2026-151024",
+  "CVE-2026-151025",
+  "CVE-2026-151026",
+  "CVE-2026-151027",
+  "CVE-2026-151028",
+  "CVE-2026-151029",
+  "CVE-2026-151030",
+  "CVE-2026-151031",
+  "CVE-2026-151032",
+  "CVE-2026-151033",
+  "CVE-2026-151034",
+  "CVE-2026-151035",
+  "CVE-2026-151036",
+  "CVE-2026-151037",
+  "CVE-2026-151038",
+  "CVE-2026-151039",
+  "CVE-2026-151040",
+  "CVE-2026-151041",
+  "CVE-2026-151042",
+  "CVE-2026-151043",
+  "CVE-2026-151044",
+  "CVE-2026-151045",
+]
+
+["ffmpeg-6.1.7"]
+comment = "only wl-screenrec uses it, which encodes the screen and opens no media file"
+cve = [
+  "CVE-2023-49502",
+  "CVE-2023-50007",
+  "CVE-2023-50008",
+  "CVE-2023-50009",
+  "CVE-2023-50010",
+  "CVE-2024-31578",
+  "CVE-2024-31582",
+  "CVE-2024-31585",
+  "CVE-2025-1373",
+  "CVE-2025-1594",
+  "CVE-2025-10256",
+  "CVE-2025-12343",
+  "CVE-2026-30754",
+  "CVE-2026-30997",
+  "CVE-2026-30998",
+  "CVE-2026-30999",
+  "CVE-2026-40962",
+  "CVE-2026-64830",
+  "CVE-2026-64832",
+  "CVE-2026-64833",
+  "CVE-2026-64834",
+  "CVE-2026-64835",
+  "CVE-2026-65703",
+  "CVE-2026-65704",
+  "CVE-2026-65705",
+  "CVE-2026-65706",
+  "CVE-2026-66036",
+  "CVE-2026-66037",
+  "CVE-2026-66038",
+  "CVE-2026-66039",
+  "CVE-2026-66040",
+  "CVE-2026-107660",
+  "CVE-2026-107695",
+  "CVE-2026-107697",
+  "CVE-2026-107698",
+  "CVE-2026-125174",
+  "CVE-2026-125209",
+  "CVE-2026-125228",
+  "CVE-2026-125244",
+  "CVE-2026-125267",
+  "CVE-2026-137905",
+  "CVE-2026-137906",
+  "CVE-2026-137907",
 ]
 
 ["fontforge"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "builds the DejaVu fonts from pinned sources, never installed"
 cve = ["CVE-2025-15276", "CVE-2025-15277", "CVE-2025-15278"]
 
 ["gcc"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2021-37322", "CVE-2023-4039"]
+comment = "the AArch64 stack protector, fixed in every GCC since 2023-09"
+cve = ["CVE-2023-4039"]
+
+["gcc-10.4.0"]
+comment = "bootstrap compiler, never installed"
+
+["gcc-4.6.4"]
+comment = "bootstrap compiler, never installed"
 
 ["git"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Jenkins plugin, not Git itself"
 cve = [
   "CVE-2021-21684",
   "CVE-2022-30947",
@@ -390,157 +428,127 @@ cve = [
 ]
 
 ["glib"]
-comment = "seeded from the first scan, not yet triaged"
+comment = "unfixed in the Electron of the Hermes desktop app, until its nixpkgs moves"
 until = "2027-03-31"
 cve = ["CVE-2026-58016"]
 
 ["glibc"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "deprecated debug functions, outside the resolver's code path according to the advisory"
 cve = ["CVE-2026-5435", "CVE-2026-6238"]
 
 ["go"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = [
-  "CVE-2023-49292",
-  "CVE-2026-25679",
-  "CVE-2026-27139",
-  "CVE-2026-27140",
-  "CVE-2026-27142",
-  "CVE-2026-27143",
-  "CVE-2026-27144",
-  "CVE-2026-32280",
-  "CVE-2026-32281",
-  "CVE-2026-32282",
-  "CVE-2026-32283",
-  "CVE-2026-32288",
-  "CVE-2026-32289",
-  "CVE-2026-33811",
-  "CVE-2026-33814",
-  "CVE-2026-39817",
-  "CVE-2026-39819",
-  "CVE-2026-39820",
-  "CVE-2026-39822",
-  "CVE-2026-39823",
-  "CVE-2026-39825",
-  "CVE-2026-39826",
-  "CVE-2026-39836",
-  "CVE-2026-42499",
-  "CVE-2026-42501",
-  "CVE-2026-42505",
-]
+comment = "the ecies library, not the Go toolchain"
+cve = ["CVE-2023-49292"]
+
+["go-1.24.13-linux-386-bootstrap"]
+comment = "bootstrap compiler, never installed"
+
+["go-1.24.13-linux-amd64-bootstrap"]
+comment = "bootstrap compiler, never installed"
+
+["go-1.24.13-linux-arm64-bootstrap"]
+comment = "bootstrap compiler, never installed"
 
 ["grafana"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "a workflow in TDengine's plugin repository, not Grafana itself"
 cve = ["CVE-2023-34111"]
 
-["gzip"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2022-1271", "CVE-2026-41991", "CVE-2026-41992"]
+["gutenberg"]
+comment = "the WordPress and Drupal editor plugins, which the fleet does not run"
+cve = ["CVE-2022-33994", "CVE-2023-38000", "CVE-2024-13284"]
+
+["gzip-1.2.4"]
+comment = "bootstrap tool, never installed"
 
 ["hedgehog"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Haskell library, not the DNS statistics viewer"
 cve = ["CVE-2021-4276"]
 
 ["http"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust crate, not the PHP library"
 cve = ["CVE-2022-36032", "CVE-2023-26044"]
 
 ["image"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust crate, not Go's image packages"
 cve = ["CVE-2026-33812", "CVE-2026-33813"]
 
 ["jam"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the build tool, not Wix's jam"
 cve = ["CVE-2025-3841"]
 
 ["jbig2dec"]
-comment = "seeded from the first scan, not yet triaged"
+comment = "crash unfixed upstream; Ghostscript can open a crafted PDF when printing"
 until = "2027-03-31"
 cve = ["CVE-2023-46361"]
 
-["jose"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2023-50967", "CVE-2024-28176"]
+["jmespath"]
+comment = "the Python library, not the PHP and Ruby ones"
+cve = ["CVE-2022-32511", "CVE-2026-54133"]
 
 ["jq"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "1.8.2 has the fix, the range is wrong"
 cve = ["CVE-2026-44777"]
 
-["kcoreaddons"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2026-41526"]
-
 ["lapack"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "nixpkgs' wrapper; the version is not that of the OpenBLAS inside, which is past the fix"
 cve = ["CVE-2021-4048"]
 
 ["libmpeg2"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the original decoder, not Ittiam's libmpeg2"
 cve = ["CVE-2022-37416"]
 
-["libsndfile"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = [
-  "CVE-2024-50612",
-  "CVE-2024-50613",
-  "CVE-2025-52194",
-  "CVE-2025-56226",
-  "CVE-2026-37555",
-]
+[["libsndfile"]]
+comment = "an assertion and a leak in the MP3 encoder, and an IRCAM overflow upstream could not reproduce"
+cve = ["CVE-2024-50613", "CVE-2025-52194", "CVE-2025-56226"]
 
-["libssh2"]
-comment = "seeded from the first scan, not yet triaged"
+[["libsndfile"]]
+comment = "unfixed in the Electron of the Hermes desktop app, until its nixpkgs moves"
 until = "2027-03-31"
-cve = [
-  "CVE-2025-15661",
-  "CVE-2026-55199",
-  "CVE-2026-55200",
-  "CVE-2026-58050",
-  "CVE-2026-58051",
-  "CVE-2026-66032",
-  "CVE-2026-66033",
-  "CVE-2026-66034",
-  "CVE-2026-66035",
-  "CVE-2026-7598",
-]
+cve = ["CVE-2024-50612", "CVE-2026-37555"]
 
 ["lua"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "runs only the scripts in mpv's package"
 cve = ["CVE-2021-43519"]
 
 ["malcontent"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the parental controls, not Chainguard's scanner"
 cve = ["CVE-2026-24845", "CVE-2026-28407"]
 
+["markdown"]
+comment = "the Python library, not the Go one"
+cve = ["CVE-2026-40890"]
+
 ["memcached"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the PHP extension, not the memcached server"
 cve = ["CVE-2022-26635"]
 
 ["mercurial"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Jenkins plugin, not Mercurial itself"
 cve = ["CVE-2022-43410"]
 
+["MessagePack"]
+comment = "part of marksman, which speaks only JSON with the editor that starts it"
+cve = [
+  "CVE-2026-48109",
+  "CVE-2026-48502",
+  "CVE-2026-48506",
+  "CVE-2026-48509",
+  "CVE-2026-48510",
+  "CVE-2026-48511",
+  "CVE-2026-48512",
+  "CVE-2026-48513",
+  "CVE-2026-48514",
+  "CVE-2026-48515",
+  "CVE-2026-48516",
+  "CVE-2026-48517",
+]
+
+["msgpack"]
+comment = "the Python library, not the Go one"
+cve = ["CVE-2026-32284"]
+
 ["network"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Haskell library, not the Fidelis appliance"
 cve = [
   "CVE-2021-35047",
   "CVE-2021-35048",
@@ -558,56 +566,57 @@ cve = [
 ]
 
 ["ninja"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the build tool, not ITRS's monitor-ninja"
 cve = ["CVE-2021-4336"]
 
 ["nix"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust crate of Unix bindings, not the package manager"
 cve = ["CVE-2024-27297"]
 
 ["openmp"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "LLVM's runtime, not Intel's oneAPI toolkit"
 cve = ["CVE-2022-26345"]
 
 ["openssl"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust crate that binds OpenSSL; its version is not OpenSSL's"
 cve = ["CVE-2021-4044"]
 
 ["orc"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "GStreamer's Orc, not Apache ORC"
 cve = ["CVE-2025-47436"]
 
 ["paste"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust crate, not openSUSE's paste site"
 cve = ["CVE-2022-21948"]
 
 ["patch"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "build tool, reads only patches from pinned sources"
 cve = ["CVE-2026-56288", "CVE-2026-56289"]
 
-["perl"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2026-13221", "CVE-2026-57432", "CVE-2026-8376"]
+["php-calendar"]
+comment = "PHP's calendar extension, not the PHP-Calendar web app"
+cve = ["CVE-2022-4455"]
 
-["pip"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2021-3572", "CVE-2023-5752", "CVE-2026-13346", "CVE-2026-8643"]
+["php-imap"]
+comment = "PHP's IMAP extension, not the Webklex library"
+cve = ["CVE-2023-35169"]
+
+["pip-20.3.4-source"]
+comment = "packs Python 2 for resholve, a build tool"
+
+["protobuf"]
+comment = "fixed in 6.33.5, the range counts versions without the leading 6"
+cve = ["CVE-2026-0994"]
 
 ["python"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Visual Studio Code extension, not Python itself"
+cve = ["CVE-2024-49050", "CVE-2025-49714"]
+
+["python-2.7.18.12"]
+comment = "runs only resholve, a build tool"
 cve = [
-  "CVE-2021-23336",
   "CVE-2021-3733",
+  "CVE-2021-23336",
   "CVE-2022-0391",
   "CVE-2022-26488",
   "CVE-2022-45061",
@@ -618,19 +627,16 @@ cve = [
   "CVE-2023-24329",
   "CVE-2023-36632",
   "CVE-2023-40217",
-  "CVE-2024-49050",
   "CVE-2024-6232",
   "CVE-2024-7592",
   "CVE-2024-9287",
+  "CVE-2025-6075",
   "CVE-2025-12084",
   "CVE-2025-12781",
   "CVE-2025-13462",
   "CVE-2025-13836",
   "CVE-2025-13837",
-  "CVE-2025-49714",
-  "CVE-2025-6075",
   "CVE-2026-0864",
-  "CVE-2026-15308",
   "CVE-2026-2297",
   "CVE-2026-3087",
   "CVE-2026-3644",
@@ -641,16 +647,23 @@ cve = [
   "CVE-2026-6019",
   "CVE-2026-6100",
   "CVE-2026-7210",
+  "CVE-2026-15308",
 ]
 
+["python-3.14.6"]
+comment = "builds glibc, never installed"
+cve = ["CVE-2026-0864", "CVE-2026-15308"]
+
+["ruby"]
+comment = "build tool for documentation, never installed"
+cve = ["CVE-2026-97229"]
+
 ["rubygems"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the RubyGems.org site, not the client library"
 cve = ["CVE-2022-36073"]
 
 ["safe"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Haskell library, not the F-Secure app"
 cve = [
   "CVE-2021-33594",
   "CVE-2021-33595",
@@ -669,32 +682,34 @@ cve = [
 ]
 
 ["sassc"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "build tool, reads only stylesheets from pinned sources"
 cve = ["CVE-2022-43357"]
 
 ["semver"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust crate, not the npm package"
 cve = ["CVE-2022-25883"]
 
-["setuptools"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2022-40897", "CVE-2025-47273", "CVE-2026-59890"]
+["Sentry"]
+comment = "the .NET SDK, not the Sentry server"
+cve = ["CVE-2025-53099", "CVE-2026-26004"]
+
+["setuptools-44.0.0-source"]
+comment = "packs Python 2 for resholve, a build tool"
+
+["ShellCheck"]
+comment = "the Visual Studio Code extension, not ShellCheck itself"
+cve = ["CVE-2021-28794"]
 
 ["shellcheck"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Visual Studio Code extension, not ShellCheck itself"
 cve = ["CVE-2021-28794"]
 
 ["snappy"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "Google's compression library, not KnpLabs' PDF library"
 cve = ["CVE-2023-28115", "CVE-2023-41330"]
 
 ["sqlite"]
-comment = "seeded from the first scan, not yet triaged"
+comment = "unfixed in the Electron of the Hermes desktop app, until its nixpkgs moves"
 until = "2027-03-31"
 cve = [
   "CVE-2026-119371",
@@ -711,39 +726,23 @@ cve = [
 ]
 
 ["stringbuilder"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Haskell library, not the npm package"
 cve = ["CVE-2024-21524"]
 
 ["subversion"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Jenkins plugin, not Subversion itself"
 cve = ["CVE-2021-21698", "CVE-2022-29046", "CVE-2022-29048"]
 
-["systemd"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = [
-  "CVE-2021-33910",
-  "CVE-2022-3821",
-  "CVE-2023-26604",
-  "CVE-2025-4598",
-  "CVE-2026-40225",
-]
-
-["taglib"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2023-47466"]
+["tabulate"]
+comment = "the Python library, not the WordPress plugin"
+cve = ["CVE-2024-13223"]
 
 ["tap"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust crate, not the Jenkins plugin"
 cve = ["CVE-2023-41940"]
 
 ["tar"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust crate, not GNU tar or the npm package"
 cve = [
   "CVE-2021-20193",
   "CVE-2021-32803",
@@ -768,45 +767,54 @@ cve = [
 ]
 
 ["thrift"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "Apache Thrift, not Facebook's fork"
 cve = ["CVE-2021-24028"]
 
 ["tiff"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Rust crate, not Go's image packages"
 cve = ["CVE-2026-33809", "CVE-2026-46604"]
 
 ["tokio"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "Windows only"
 cve = ["CVE-2024-27308"]
 
-["unzip"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2021-4217", "CVE-2022-0529", "CVE-2022-0530"]
+["unbound"]
+comment = "only the library GnuTLS loads for DANE; no host runs the server"
+cve = [
+  "CVE-2026-35501",
+  "CVE-2026-50106",
+  "CVE-2026-96405",
+  "CVE-2026-97206",
+  "CVE-2026-109125",
+  "CVE-2026-129515",
+  "CVE-2026-131913",
+  "CVE-2026-133557",
+  "CVE-2026-133569",
+  "CVE-2026-133572",
+  "CVE-2026-134909",
+  "CVE-2026-134912",
+  "CVE-2026-134918",
+  "CVE-2026-137154",
+]
 
 ["uuid"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "not the npm package"
 cve = ["CVE-2026-41907", "CVE-2026-41988"]
 
 ["vault"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Haskell library, not HashiCorp Vault"
 cve = [
-  "CVE-2021-27400",
   "CVE-2021-3024",
+  "CVE-2021-27400",
   "CVE-2021-38554",
   "CVE-2021-41802",
   "CVE-2022-41316",
   "CVE-2023-0620",
   "CVE-2023-0665",
   "CVE-2023-2121",
+  "CVE-2023-6337",
   "CVE-2023-24999",
   "CVE-2023-25000",
-  "CVE-2023-6337",
   "CVE-2024-2048",
   "CVE-2024-8365",
   "CVE-2025-4166",
@@ -817,8 +825,7 @@ cve = [
 ]
 
 ["warp"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Haskell web server, not the Cloudflare client"
 cve = [
   "CVE-2022-2145",
   "CVE-2022-2225",
@@ -835,14 +842,8 @@ cve = [
   "CVE-2025-0651",
 ]
 
-["websockets"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2021-33880"]
-
 ["whatsapp"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Electron wrapper around the website, not the official apps"
 cve = [
   "CVE-2021-24026",
   "CVE-2021-24027",
@@ -857,14 +858,11 @@ cve = [
   "CVE-2026-23863",
 ]
 
-["wheel"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2022-40898"]
+["wheel-0.37.1-source"]
+comment = "packs Python 2 for resholve, a build tool"
 
 ["wire"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "Google's Go code generator, not the Wire messenger or Square's library"
 cve = [
   "CVE-2021-21301",
   "CVE-2021-32665",
@@ -878,29 +876,24 @@ cve = [
   "CVE-2026-45799",
 ]
 
-["word-wrap"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
-cve = ["CVE-2023-26115"]
+["xcb"]
+comment = "fixed in 1.0.0, the range has no version"
+cve = ["CVE-2021-26955", "CVE-2021-26956", "CVE-2021-26957", "CVE-2021-26958"]
 
 ["xunit"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the .NET test framework, not the Jenkins plugin"
 cve = ["CVE-2022-34181"]
 
 ["yaml"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Haskell library, not the Go one"
 cve = ["CVE-2021-4235", "CVE-2022-3064"]
 
 ["yarn"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "build tool, installs only locked dependencies"
 cve = ["CVE-2025-8262", "CVE-2025-9308"]
 
 ["yasm"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "build tool, assembles only pinned sources"
 cve = [
   "CVE-2021-33454",
   "CVE-2021-33455",
@@ -926,17 +919,15 @@ cve = [
 ]
 
 ["yoke"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Haskell library, not the Kubernetes tool"
 cve = ["CVE-2026-26055", "CVE-2026-26056"]
 
 ["zlib"]
-comment = "seeded from the first scan, not yet triaged"
-until = "2027-03-31"
+comment = "the Haskell binding, Cloudflare's fork or the Ruby gem, not the zlib the fleet links"
 cve = [
   "CVE-2022-37434",
-  "CVE-2023-45853",
   "CVE-2023-6992",
+  "CVE-2023-45853",
   "CVE-2026-22184",
   "CVE-2026-27820",
 ]

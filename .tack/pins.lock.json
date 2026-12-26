@@ -62,6 +62,7 @@
     "tiny-api-client": "github:sanjacob/tiny-api-client",
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel",
+    "vulnix": "github:nix-community/vulnix",
     "vyrx-wallpapers": "github:vyrx-dev/Wallpapers",
     "wallos": "github:ellite/Wallos",
     "whoisit": "github:meeb/whoisit",
@@ -777,6 +778,19 @@
     "public": true,
     "tag": "v1.1.0",
     "version": "1.1.0"
+  },
+  "vulnix": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "vulnix",
+    "rev": "df6fe51915a87956663c18e5a5b0443b8b39d652",
+    "narHash": "sha256-LmM8+KKbpcJcFh6XGN87iu+Mtu54kI0t1agR7kuelE0=",
+    "lastModified": 1797341705,
+    "archive": {
+      "hash": "sha256-y9P78ARcdH3+9fACbLcmRLCawMa4FOwr689wRxbAj/w=",
+      "outHash": "sha256-EV0ejZO0+OCmS5jR+WYeRI7l/wBf6pDPZ4GbvFslbuA="
+    },
+    "public": true
   },
   "vyrx-wallpapers": {
     "type": "github",
