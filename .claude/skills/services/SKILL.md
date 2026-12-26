@@ -1,6 +1,6 @@
 ---
 name: services
-description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps with their PIA VPN namespace, the JobOps container, Invidious and its companion container, the MinusPod podcast ad remover, the oPodSync podcast sync server, SearXNG search, the Miniflux feed reader, the SparkyFitness tracker, the Mealie recipe book, Home Assistant, the Wallos subscription tracker, the Actual budget, Frigate cameras, the Dorian bot, the Xuxulo Call of Cthulhu table, the Forgejo Git forge and its CI runner, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the game download cache, niks3 and Garage, the binary cache and its object store. Use before touching modules/{authelia,postgresql,opencloud,radicale,immich,jellyfin,nixflix,arr,vpn-watch,jobops,invidious,minuspod,opodsync,searxng,miniflux,sparkyfitness,mealie,home-assistant,wallos,actual,frigate,dorian,xuxulo,forgejo,forgejo-runner,monitoring,ntfy,lancache,niks3,garage}.nix or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, feeds, recipes, budgets, transcoding, downloads, cameras, alerts or notifications."
+description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps with their PIA VPN namespace, the JobOps container, Invidious and its companion, the MinusPod podcast ad remover, the oPodSync podcast sync server, SearXNG search, the Miniflux feed reader, the SparkyFitness tracker, the Mealie recipe book, Home Assistant, the Wallos subscription tracker, the Actual budget, Frigate cameras, the Dorian bot, the Xuxulo Call of Cthulhu table, the Forgejo Git forge and its CI runner, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the game download cache, niks3 and Garage, the binary cache and its object store. Use before touching modules/{authelia,postgresql,opencloud,radicale,immich,jellyfin,nixflix,arr,vpn-watch,jobops,invidious,minuspod,opodsync,searxng,miniflux,sparkyfitness,mealie,home-assistant,wallos,actual,frigate,dorian,xuxulo,forgejo,forgejo-runner,monitoring,ntfy,lancache,niks3,garage}.nix or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, feeds, recipes, budgets, transcoding, downloads, cameras, alerts or notifications."
 ---
 
 # Services
@@ -17,14 +17,14 @@ and the decisions taken against.
 | [jellyfin.md](jellyfin.md) | Jellyfin through nixflix | `jellyfin.nix`, `nixflix.nix` |
 | [arr.md](arr.md) | Sonarr, Radarr, Prowlarr, SABnzbd, Seerr, Recyclarr | `arr.nix`, `vpn-watch.nix`, `pkgs/easynews-indexer.nix` |
 | [jobops.md](jobops.md) | JobOps job search tracker, in a container | `jobops.nix` |
-| [invidious.md](invidious.md) | Invidious YouTube frontend and its companion container, with the browser extensions | `invidious.nix` |
+| [invidious.md](invidious.md) | Invidious YouTube frontend and its companion, with the browser extensions | `invidious.nix`, `pkgs/invidious-companion.nix` |
 | [minuspod.md](minuspod.md) | MinusPod podcast ad remover, in a container | `minuspod.nix` |
 | [opodsync.md](opodsync.md) | oPodSync podcast sync: follows and listening history between AntennaPod and MinusPod | `opodsync.nix` |
 | [searxng.md](searxng.md) | SearXNG metasearch, Zen's default engine and the agents' web search | `searxng.nix` |
 | [miniflux.md](miniflux.md) | Miniflux feed reader, its declared feeds and the phone apps | `miniflux.nix` |
 | [sparkyfitness.md](sparkyfitness.md) | SparkyFitness food, weight and exercise tracker, its MCP | `sparkyfitness.nix` |
 | [mealie.md](mealie.md) | Mealie recipes and meal plans | `mealie.nix` |
-| [wallos.md](wallos.md) | Wallos subscription tracker, in a container | `wallos.nix` |
+| [wallos.md](wallos.md) | Wallos subscription tracker | `wallos.nix`, `pkgs/wallos.nix` |
 | [actual.md](actual.md) | Actual envelope budget and its sign-in | `actual.nix` |
 | [home-assistant.md](home-assistant.md) | Home Assistant | `home-assistant.nix`, `pkgs/ecovacs-login.nix`, `pkgs/spotify-search.nix` |
 | [frigate.md](frigate.md) | Frigate NVR | `frigate.nix` |

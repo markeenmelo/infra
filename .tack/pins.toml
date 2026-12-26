@@ -28,6 +28,16 @@ url = "github:kd2org/opodsync"
 type = "fetch"
 tag = "{version}"
 
+[inputs.wallos]
+url = "github:ellite/Wallos"
+type = "fetch"
+tag = "v{version}"
+
+# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
+[inputs.invidious-companion]
+url = "github:iv-org/invidious-companion"
+type = "fetch"
+
 [inputs.sparkyfitness]
 url = "github:CodeWithCJ/SparkyFitness"
 type = "fetch"

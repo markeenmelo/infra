@@ -20,6 +20,7 @@
     "hermes-official-plugins": "github:NousResearch/hermes-official-plugins?rev=4ee5f2e99f354acd93753763439c268fa40af808",
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
+    "invidious-companion": "github:iv-org/invidious-companion",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
     "linux-voice-assistant": "github:OHF-Voice/linux-voice-assistant",
     "llm-agents": "github:numtide/llm-agents.nix",
@@ -54,6 +55,7 @@
     "typesafe-skills": "github:typesafe-ai/skills",
     "umbriel": "github:noctalia-dev/umbriel",
     "vyrx-wallpapers": "github:vyrx-dev/Wallpapers",
+    "wallos": "github:ellite/Wallos",
     "worldedit": "https://cdn.modrinth.com/data/1u6JkXh5/versions/{build}/worldedit-mod-{version}.jar",
     "xuxulo": "git+https://git.marcosmelo.dev/marcos/xuxulo.git?ref=master",
     "zen-browser": "github:0xc000022070/zen-browser-flake",
@@ -267,6 +269,19 @@
     "public": true,
     "tag": "v0.3.0",
     "version": "0.3.0"
+  },
+  "invidious-companion": {
+    "type": "github",
+    "owner": "iv-org",
+    "repo": "invidious-companion",
+    "rev": "2476628b772d7a91322fe0a903ce577ba830e289",
+    "narHash": "sha256-ga0MrxYDGmdgZHTrFW3oYttZKPCi11E/FUJ4EGVL4XE=",
+    "lastModified": 1795790980,
+    "archive": {
+      "hash": "sha256-sc1+zPnY15jpANkBcb5NwuOOXEBosSaksQfKdWHL+iU=",
+      "outHash": "sha256-Bq9Z0Lhe6sxBIcG5hcEkl6PQkKLnWue7rxypz6kryoA="
+    },
+    "public": true
   },
   "jellyfin-sso": {
     "type": "fixed",
@@ -647,6 +662,21 @@
       "outHash": "sha256-1PFRRA1unCnxlP96smRqAqWTgVVupPwOG5RJSZvi6GM="
     },
     "public": true
+  },
+  "wallos": {
+    "type": "github",
+    "owner": "ellite",
+    "repo": "Wallos",
+    "rev": "47165bac10647a073f979b7570c6b7b91d8ef395",
+    "narHash": "sha256-Q/e6hHXgIgj0OnN8yxrQsdSeELwonAN/+rJK/kfxPXc=",
+    "lastModified": 1798240830,
+    "archive": {
+      "hash": "sha256-RwVuO8saL4S8r1pivPrhaWFsNpl0Cevrla2EdAhnrjE=",
+      "outHash": "sha256-G2FpRiibyA0p+2989cKTtxCYE78lnsk2FEjjWUBt/FQ="
+    },
+    "public": true,
+    "tag": "v6.2.1",
+    "version": "6.2.1"
   },
   "worldedit": {
     "type": "fixed",

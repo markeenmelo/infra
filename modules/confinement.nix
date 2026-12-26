@@ -22,7 +22,6 @@ let
       ''iifname "[^"]+-br" ct state new drop''
       ''ct state new oifname "[^"]+-br" meta skuid != \{ [^}]+ \} reject''
     ];
-    podman-forward = [ ''oifname "podman0" ct state new drop'' ];
     build-egress = blocks "[^#]+" "reject" ++ [
       "[^#]+ meta nfproto ipv6 ip6 daddr != ::1 reject"
       ''[^#]+ oifname "lo" reject''
@@ -43,7 +42,6 @@ let
       agents = config.microvm.vms or { } ? agents;
       hermes = config.microvm.vms or { } ? hermes;
       arr = config.fleet.web.clients or { } ? arr-namespace;
-      podman-forward = config.virtualisation.oci-containers.containers or { } ? wallos;
       build-egress = config.services.forgejo-runner.instances or { } != { };
       runner-loopback = config.services.forgejo-runner.instances or { } != { };
       minuspod-claude = config.virtualisation.oci-containers.containers or { } ? minuspod-claude;

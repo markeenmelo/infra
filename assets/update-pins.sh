@@ -1,5 +1,14 @@
 github_token=${GITHUB_TOKEN:-$(gh auth token 2> /dev/null || true)}
 
+rehash() { GITHUB_TOKEN="$github_token" nix-update --flake --override-filename "$1" --version=skip "$2"; }
+
+update_companion() {
+  rehash pkgs/invidious-companion.nix "$1" || {
+    echo "update-pins: invidious-companion's hash failed for its dependencies, so its pin may not build" >&2
+    return 1
+  }
+}
+
 caddy=pkgs/caddy.nix
 
 update_caddy() {
@@ -13,15 +22,14 @@ update_caddy() {
     break
   done < <(grep -o 'github\.com/[^@"]*' "$caddy")
   [ "$(< "$caddy")" = "$saved" ] || bumped=1
-  rehash() { GITHUB_TOKEN="$github_token" nix-update --flake --override-filename "$caddy" --version=skip "$1"; }
-  if [ -n "$module" ] || ! rehash "$1"; then
+  if [ -n "$module" ] || ! rehash "$caddy" "$1"; then
     if [ -n "$module" ]; then
       echo "update-pins: could not read or set the newest version of $module" >&2
     else
       echo "update-pins: caddy's hash failed for its plugins" >&2
     fi
     printf '%s\n' "$saved" > "$caddy"
-    if [ -n "$module$bumped" ] && rehash "$1"; then
+    if [ -n "$module$bumped" ] && rehash "$caddy" "$1"; then
       echo "update-pins: caddy's plugins stay as they were, rehashed for this nixpkgs" >&2
     else
       printf '%s\n' "$saved" > "$caddy"
@@ -77,19 +85,6 @@ update_jobops || {
   images_failed=1
 }
 
-update_companion() {
-  local invidious=modules/invidious.nix image=quay.io/invidious/invidious-companion digest revision tag
-  amd64_digest "$image:latest" || return 1
-  revision=$(skopeo inspect "docker://$image@$digest" | jaq -er '.Labels."org.opencontainers.image.revision"') || return 1
-  [[ $revision =~ ^[0-9a-f]{40}$ ]] || return 1
-  tag=${revision:0:7}
-  pin_image "$invidious" "$image" "$digest" "$tag"
-}
-update_companion || {
-  echo "update-pins: the invidious-companion image was not bumped" >&2
-  images_failed=1
-}
-
 update_minuspod() {
   local minuspod=modules/minuspod.nix image=docker.io/ttlequals0/minuspod tag digest
   newest_tag "$image" '^[0-9]+\.[0-9]+\.[0-9]+-cpu$' || return 1
@@ -124,17 +119,6 @@ update_minuspod_claude() {
 }
 update_minuspod_claude || {
   echo "update-pins: MinusPod's Claude wrapper image was not bumped" >&2
-  images_failed=1
-}
-
-update_wallos() {
-  local wallos=modules/wallos.nix image=docker.io/bellamy/wallos tag digest
-  newest_tag "$image" '^[0-9]+\.[0-9]+\.[0-9]+$' || return 1
-  amd64_digest "$image:$tag" || return 1
-  pin_image "$wallos" "$image" "$digest" "$tag"
-}
-update_wallos || {
-  echo "update-pins: the Wallos image was not bumped" >&2
   images_failed=1
 }
 

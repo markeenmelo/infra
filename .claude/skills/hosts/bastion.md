@@ -41,7 +41,7 @@ tailnet clients routed through it may open connections into the IoT and kids LAN
 anywhere on the LANs, the gateway's admin page included; its own processes and whatever else it
 forwards for may not ([networking.nix](../../../modules/hosts/bastion/networking.nix)). The
 gateway admits bastion's address to its admin page, on its homelab address only, for tailnet
-clients routed through bastion, so a local process or container (Wallos on podman's bridge) that
+clients routed through bastion, so a local process (Wallos) that
 fetches URLs a user or feed supplies would otherwise reach it; the WAN address, which the rules
 here cannot name, is closed in the UniFi policy. The camera LAN stays open to everything but HTTPS, since go2rtc, its one
 client, runs as a dynamic user no rule can name.

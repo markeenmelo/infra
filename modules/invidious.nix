@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config.fleet) domain;
   inherit (config.flake.modules.nixos) postgresql;
@@ -14,16 +14,14 @@ in
     ];
 
   flake.modules.nixos.invidious =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       user = "invidious";
-      companionImage = pkgs.dockerTools.pullImage {
-        imageName = "quay.io/invidious/invidious-companion";
-        imageDigest = "sha256:e433fc3981c230dfaadd242c9d0dd2b32633c3316e439a876ff3ef403ec37da4";
-        hash = "sha256-DYnaYUhVpx+0ciEN4eLkMwrdL/Aw6UReYkUwS84ucvE=";
-        finalImageTag = "2476628";
-        arch = "amd64";
-      };
     in
     {
       imports = [ postgresql ];
@@ -49,35 +47,45 @@ in
           ];
         };
       };
-      virtualisation.oci-containers.containers.invidious-companion = {
-        imageFile = companionImage;
-        image = "${companionImage.imageName}:${companionImage.imageTag}";
-        environment = {
-          HOST = "127.0.0.1";
-          PORT = toString companionPort;
-        };
-        environmentFiles = [ "${keys}/env" ];
-        extraOptions = [
-          "--network=host"
-          "--read-only"
-          "--tmpfs=/var/tmp"
-          "--cap-drop=all"
-          "--security-opt=no-new-privileges"
-          "--no-healthcheck"
-        ];
-      };
       systemd.services = {
-        podman-invidious-companion.serviceConfig.LogFilterPatterns = "~^(<--|-->)";
+        invidious-companion = {
+          description = "Retrieve YouTube's video streams for Invidious";
+          wants = [ "network-online.target" ];
+          after = [ "network-online.target" ];
+          wantedBy = [ "multi-user.target" ];
+          environment = {
+            HOST = "127.0.0.1";
+            PORT = toString companionPort;
+          };
+          serviceConfig = lib.mkMerge [
+            (import ./_sandboxed-service.nix)
+            {
+              DynamicUser = true;
+              EnvironmentFile = "${keys}/env";
+              ExecStart = lib.getExe (
+                pkgs.callPackage ../pkgs/invidious-companion.nix { src = inputs.invidious-companion; }
+              );
+              LogFilterPatterns = [
+                "~^(<--|-->)"
+                "~secret_key:"
+              ];
+              ProtectHome = true;
+              Restart = "always";
+              RestartSec = 5;
+              SystemCallErrorNumber = "EPERM";
+            }
+          ];
+        };
         invidious-companion-key = {
           description = "Generate the key Invidious and its companion share";
           unitConfig.RequiresMountsFor = keys;
           requiredBy = [
             "invidious.service"
-            "podman-invidious-companion.service"
+            "invidious-companion.service"
           ];
           before = [
             "invidious.service"
-            "podman-invidious-companion.service"
+            "invidious-companion.service"
           ];
           serviceConfig = {
             Type = "oneshot";
