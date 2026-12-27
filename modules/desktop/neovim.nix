@@ -3,12 +3,12 @@
   flake.modules.homeManager.dev =
     { lib, pkgs, ... }:
     {
-      imports = [ inputs.nvf.homeManagerModules.default ];
+      imports = [ inputs.nvf.homeModules.default ];
       programs.nvf = {
         enable = true;
         defaultEditor = true;
-        settings.mnw.appName = "nvim";
         settings.vim = {
+          appname = "nvim";
           viAlias = true;
           vimAlias = true;
           options = {
@@ -27,7 +27,11 @@
           formatter.conform-nvim.setupOpts = {
             format_on_save = lib.generators.mkLuaInline ''
               function()
-                if not vim.g.formatsave or vim.b.disableFormatSave then
+                local enabled = vim.b.nvf_format_save
+                if enabled == nil then
+                  enabled = vim.g.nvf_format_save
+                end
+                if not enabled then
                   return
                 end
                 return { lsp_format = 'never', timeout_ms = 500 }

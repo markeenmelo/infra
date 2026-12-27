@@ -157,12 +157,12 @@
     "type": "github",
     "owner": "crowdsecurity",
     "repo": "hub",
-    "rev": "77ee937e97baac5346a30e426a371cf8d3792e3a",
-    "narHash": "sha256-5/Dh4W0Pr/Z6KFvujcsELIOcy1ooMOx7v+joWMEqbsI=",
-    "lastModified": 1798351305,
+    "rev": "6ff3076cc821103ee3e0feb05375b57350887018",
+    "narHash": "sha256-cH7oBkClWinsXYzfEVMR8VFyNkWx5uD1p6ydNp/sImM=",
+    "lastModified": 1798394681,
     "archive": {
-      "hash": "sha256-g220zm6jNqiWnHVneJJKCbUf6j4rf+rPWlYWsGKpHYk=",
-      "outHash": "sha256-fDcY8ZFmKMLQjhCa5zyl3iwuXALDNTCxlAsKmw3Jbco="
+      "hash": "sha256-R3Ls4FPT5fqXORn1Y2aSn5Er4qNFEVdFPKoFbu4JHIo=",
+      "outHash": "sha256-3RdabG8ScOEecv4T9Jgt5abhVsxljBBYbcTL5FPS6tM="
     },
     "public": true
   },
@@ -391,9 +391,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "75f416d86b997f81c08f01bfe01e7e1779dbe3a3",
-    "narHash": "sha256-TNyKzkNd0JZeUOLl+Px3PTQFvI5KKiqtlVpTT4wb0Hs=",
-    "lastModified": 1798349279,
+    "rev": "cd84787edc07d98f2dac4ac0e922853d86765628",
+    "narHash": "sha256-BsEAN3wZfxZgj7udYf+6woH9yB7QxO+jRDTMPjx7TYw=",
+    "lastModified": 1798406645,
     "public": true
   },
   "luciole": {
@@ -439,16 +439,16 @@
     "type": "github",
     "owner": "ttlequals0",
     "repo": "MinusPod",
-    "rev": "6d14cb8cd5d4c6b4ed3695a7f7c827463d0b23c0",
-    "narHash": "sha256-qI2I2gPpYkhXY/9/907y+n4syA5ivc20k7mlro/BAns=",
-    "lastModified": 1798237527,
+    "rev": "88b01f78d0f9acaca55b49612a42c6aeec34c2bd",
+    "narHash": "sha256-BLStK1gT6MoI5+T7cWjQaMRHfHocQdP/SEeDi651Pfc=",
+    "lastModified": 1798400399,
     "archive": {
-      "hash": "sha256-Mn/M2yK9xufuLxPh+EqRkICCKPh6ygXjvJ+qjR97MWE=",
-      "outHash": "sha256-UTa2n7nW+U4Y0K05xlAO8E4JY4zbb7q9peoLy4VySf8="
+      "hash": "sha256-MljInswt7nZzItEkXq+fCm3T8YexrBBqB2pKrq8RP8A=",
+      "outHash": "sha256-mz8trHdJeCDwWE3DJtCWLx+dAOLTHoHsDKPxOG9vgf4="
     },
     "public": true,
-    "tag": "v2.106.3",
-    "version": "2.106.3"
+    "tag": "v2.107.1",
+    "version": "2.107.1"
   },
   "mutant-monsters": {
     "type": "fixed",
@@ -549,12 +549,12 @@
     "type": "github",
     "owner": "NotAShelf",
     "repo": "nvf",
-    "rev": "3d8c91925ea9b6bb70dcdaa4544cd12a95194fc5",
-    "narHash": "sha256-Y7YR0TMK+34pCV7PJZNVphIckdga4f9dO4+ORfYpNFk=",
-    "lastModified": 1785074026,
+    "rev": "52f19b0b93cd56bc0a65487c5c1396fccbe0e8a2",
+    "narHash": "sha256-WNEnJI4SERVcbGH8bmh4AoNf53K2csF6EzsE0mH0gKc=",
+    "lastModified": 1798389325,
     "public": true,
-    "tag": "v26.07",
-    "version": "26.07"
+    "tag": "v26.12",
+    "version": "26.12"
   },
   "onnx-asr": {
     "type": "github",
@@ -865,9 +865,9 @@
     "type": "git",
     "url": "https://git.marcosmelo.dev/marcos/xuxulo.git",
     "ref": "refs/heads/master",
-    "rev": "dc3261eff9cfcac650930e62b24c25667591fec0",
-    "narHash": "sha256-IXAvyUqIb3+LtpAwt/TgR3SknB2DPd1TGeHMPVhkIQA=",
-    "lastModified": 1797994711
+    "rev": "460ea76ab1acbdc525aa180926aeaf6e634334d5",
+    "narHash": "sha256-2iEEmwXFpFs4/sdhr/bmfYbpw2MjQo6hSrCdV+LTuSo=",
+    "lastModified": 1798409670
   },
   "yolov9": {
     "type": "github",
