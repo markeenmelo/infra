@@ -11,29 +11,82 @@ let
     Linux = {
       "LWN.net" = "https://lwn.net/headlines/rss";
       Phoronix = "https://www.phoronix.com/rss.php";
-      "NixOS Weekly" = "https://weekly.nixos.org/feeds/all.rss.xml";
       "NixOS Announcements" = "https://discourse.nixos.org/c/announcements/8.rss";
       GamingOnLinux = "https://www.gamingonlinux.com/article_rss.php";
-    };
-    Coding = {
-      "Julia Evans" = "https://jvns.ca/atom.xml";
-      "Simon Willison" = "https://simonwillison.net/atom/everything/";
-      "Dan Luu" = "https://danluu.com/atom.xml";
-      "fasterthanli.me" = "https://fasterthanli.me/index.xml";
-      "Xe Iaso" = "https://xeiaso.net/blog.rss";
-      "Mitchell Hashimoto" = "https://mitchellh.com/feed.xml";
-      "Drew DeVault" = "https://drewdevault.com/blog/index.xml";
+      Noctalia = "https://noctalia.dev/rss.xml";
     };
     Tech = {
-      Lobsters = "https://lobste.rs/rss";
       "Hacker News" = "https://hnrss.org/frontpage?points=200";
-      "Ars Technica" = "https://feeds.arstechnica.com/arstechnica/index";
     };
     Security = {
       "Krebs on Security" = "https://krebsonsecurity.com/feed/";
       "selfh.st" = "https://selfh.st/rss/";
       Tailscale = "https://tailscale.com/blog/index.xml";
       "GrapheneOS releases" = "https://grapheneos.org/releases.atom";
+    };
+    Core = {
+      "deploy-rs releases" = "https://github.com/serokell/deploy-rs/releases.atom";
+      "disko releases" = "https://github.com/nix-community/disko/releases.atom";
+      "flake-parts changelog" =
+        "https://github.com/hercules-ci/flake-parts/commits/main/ChangeLog.md.atom";
+      "Home Manager news" =
+        "https://github.com/nix-community/home-manager/commits/master/modules/misc/news.atom";
+      "import-tree releases" = "https://github.com/denful/import-tree/releases.atom";
+      "Limine releases" = "https://github.com/Limine-Bootloader/Limine/releases.atom";
+      "microvm.nix changelog" =
+        "https://github.com/microvm-nix/microvm.nix/commits/main/CHANGELOG.md.atom";
+      "Nix releases" = "https://github.com/NixOS/nix/releases.atom";
+      "nixos-anywhere releases" = "https://github.com/nix-community/nixos-anywhere/releases.atom";
+      "nvf releases" = "https://github.com/NotAShelf/nvf/releases.atom";
+      OpenTofu = "https://opentofu.org/blog/rss.xml";
+      "Preservation commits" = "https://github.com/nix-community/preservation/commits/main.atom";
+      "restic releases" = "https://github.com/restic/restic/releases.atom";
+      "SOPS releases" = "https://github.com/getsops/sops/releases.atom";
+      "sops-nix module commits" = "https://github.com/Mic92/sops-nix/commits/master/modules.atom";
+      "Tailscale security" = "https://tailscale.com/security-bulletins/index.xml";
+      "vulnix releases" = "https://github.com/nix-community/vulnix/releases.atom";
+    };
+    Self-hosted = {
+      Actual = "https://actualbudget.org/blog/rss.xml";
+      "Alloy releases" = "https://github.com/grafana/alloy/releases.atom";
+      "Aurral in nixpkgs" = "https://github.com/NixOS/nixpkgs/commits/master/pkgs/by-name/au/aurral.atom";
+      "Authelia releases" = "https://github.com/authelia/authelia/releases.atom";
+      "Caddy releases" = "https://github.com/caddyserver/caddy/releases.atom";
+      CrowdSec = "https://www.crowdsec.net/blog/rss.xml";
+      Forgejo = "https://forgejo.org/rss.xml";
+      "Frigate releases" = "https://github.com/blakeblackshear/frigate/releases.atom";
+      "Garage releases" = "https://git.deuxfleurs.fr/Deuxfleurs/garage/releases.rss";
+      "Grafana releases" = "https://github.com/grafana/grafana/releases.atom";
+      "Hermes releases" = "https://github.com/NousResearch/hermes-agent/releases.atom";
+      "Home Assistant alerts" = "https://alerts.home-assistant.io/feed.xml";
+      "Homepage releases" = "https://github.com/gethomepage/homepage/releases.atom";
+      "Immich releases" = "https://github.com/immich-app/immich/releases.atom";
+      "Invidious releases" = "https://github.com/iv-org/invidious/releases.atom";
+      Jellyfin = "https://jellyfin.org/posts/rss.xml";
+      "JobOps releases" = "https://github.com/DaKheera47/job-ops/releases.atom";
+      "Loki releases" = "https://github.com/grafana/loki/releases.atom";
+      "Mealie releases" = "https://github.com/mealie-recipes/mealie/releases.atom";
+      Miniflux = "https://miniflux.app/feed.xml";
+      "MinusPod releases" = "https://github.com/ttlequals0/MinusPod/releases.atom";
+      "niks3 releases" = "https://github.com/Mic92/niks3/releases.atom";
+      "nixflix releases" = "https://github.com/kiriwalawren/nixflix/releases.atom";
+      "ntfy releases" = "https://github.com/binwiederhier/ntfy/releases.atom";
+      "OpenCloud releases" = "https://github.com/opencloud-eu/opencloud/releases.atom";
+      "OpenZFS releases" = "https://github.com/openzfs/zfs/releases.atom";
+      "oPodSync releases" = "https://github.com/kd2org/opodsync/releases.atom";
+      "Paseo releases" = "https://github.com/getpaseo/paseo/releases.atom";
+      "PostgreSQL versions" = "https://www.postgresql.org/versions.rss";
+      "Prometheus releases" = "https://github.com/prometheus/prometheus/releases.atom";
+      "Prowlarr releases" = "https://github.com/Prowlarr/Prowlarr/releases.atom";
+      "Radarr releases" = "https://github.com/Radarr/Radarr/releases.atom";
+      "Radicale releases" = "https://github.com/Kozea/Radicale/releases.atom";
+      "Recyclarr releases" = "https://github.com/recyclarr/recyclarr/releases.atom";
+      "SABnzbd releases" = "https://github.com/sabnzbd/sabnzbd/releases.atom";
+      "Seerr releases" = "https://github.com/seerr-team/seerr/releases.atom";
+      "slskd releases" = "https://github.com/slskd/slskd/releases.atom";
+      "Sonarr releases" = "https://github.com/Sonarr/Sonarr/releases.atom";
+      "SparkyFitness releases" = "https://github.com/CodeWithCJ/SparkyFitness/releases.atom";
+      "Wallos releases" = "https://github.com/ellite/Wallos/releases.atom";
     };
   };
 in
