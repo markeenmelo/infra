@@ -69,7 +69,7 @@ in
           "resolver_external"
         ];
         appendHttpConfig = ''
-          proxy_cache_path ${cache}/data levels=2:2 keys_zone=lancache:500m inactive=3650d max_size=950g use_temp_path=off;
+          proxy_cache_path ${cache}/data levels=2:2 keys_zone=lancache:500m inactive=3650d max_size=750g use_temp_path=off;
           map $host $lancache_allowed {
             hostnames;
             default 0;

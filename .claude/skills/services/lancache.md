@@ -25,7 +25,7 @@ it does not hold. Clients reach it from the LANs and over the tailnet,
 whose workstations reach the Homelab subnet through bastion's route, so the rule matches the
 address, not an interface; UniFi's firewall and the tailnet's grants decide who gets there.
 
-The cache lives on the `tank/lancache` dataset (rebuildable, nginx capped by `max_size` in lancache.nix, no
+The cache lives on the `tank/lancache` dataset (rebuildable, nginx capped by `max_size` in lancache.nix, which stays below the `Filesystem almost full` threshold ([monitoring.nix](../../../modules/services/monitoring.nix)) and the start page's "Fullest disk" warning ([homepage.nix](../../../modules/services/homepage.nix)) of the dataset's ZFS quota, set by hand and not declared ([bastion](../hosts/bastion.md)), no
 snapshots, outside the backup roots), and nginx requires its mount, so the dataset must exist before bastion's
 deploy or nginx, and with it Frigate's UI, does not start. DNS sends the download names to
 `gameCache` for every client: the gateway answers LAN clients from UniFi records ([opentofu
