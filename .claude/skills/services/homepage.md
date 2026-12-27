@@ -39,7 +39,7 @@ itself, which the Manage tab links to, with the app's own login: a machine that 
 
 The look is [homepage.css](../../../assets/homepage.css) over the desktop's default wallpaper, bound over the package's own `images` folder, since Homepage serves local images from
 there alone. The colours on the health numbers are thresholds in the module, for the eye only; the alerts keep their own. The browser loads the icons from jsDelivr, since shipping them means
-rebuilding the package at every update.
+rebuilding the package at every update; an app missing there has its logo copied from its pin into that same folder.
 
 Zen opens the page at every start on the `fleet.operators` hosts: the policy locks it, so "Open previous windows and tabs" cannot win over it, and the last session comes
 back from the history menu. A new tab stays Zen's own, since no policy sets its address.

@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config.fleet)
     domain
@@ -47,22 +47,22 @@ let
     Media = {
       photos = app "Immich" "immich.svg";
       youtube = app "Invidious" "invidious.svg";
-      podcasts = app "MinusPod" "mdi-podcast";
-      podsync = app "oPodSync" "mdi-sync";
+      podcasts = app "MinusPod" "sh-minuspod.svg";
+      podsync = app "oPodSync" "/images/opodsync.svg";
     };
     Home = {
       home = app "Home Assistant" "home-assistant.svg";
-      cloud = app "OpenCloud" "mdi-cloud";
+      cloud = app "OpenCloud" "sh-opencloud.svg";
       recipes = app "Mealie" "mealie.svg";
-      fitness = app "SparkyFitness" "mdi-dumbbell";
+      fitness = app "SparkyFitness" "sparky-fitness.png";
     };
     Tools = {
       search = app "SearXNG" "searxng.svg";
       news = app "Miniflux" "miniflux-light.svg";
       budget = app "Actual" "actual-budget.svg";
-      wallos = app "Wallos" "mdi-credit-card-outline";
-      hermes = app "Hermes" "mdi-robot";
-      jobops = app "JobOps" "mdi-briefcase";
+      wallos = app "Wallos" "sh-wallos.svg";
+      hermes = app "Hermes" "sh-hermes-agent-light.svg";
+      jobops = app "JobOps" "/images/jobops.png";
       xuxulo = app "Xuxulo" "mdi-dice-d20";
     };
     System = {
@@ -87,18 +87,19 @@ let
     };
   };
   manage = {
-    "Pull requests" = app "https://git.${domain}/marcos/infra/pulls" "mdi-source-pull";
+    "Paseo agents" = app "http://agents:6767" "/images/paseo.svg";
+    "Pull requests" = app "https://git.${domain}/marcos/infra/pulls" "forgejo.svg";
     "CI runs" = app "https://git.${domain}/marcos/infra/actions" "mdi-play-circle-outline";
     "Alert rules" = app "https://grafana.${domain}/alerting/list" "mdi-bell-outline";
     "Silence an alert" = app "https://grafana.${domain}/alerting/silences" "mdi-bell-off-outline";
     "Logs" = app "https://grafana.${domain}/explore" "mdi-text-search";
-    "Media requests" = app "https://seerr.${domain}/requests" "mdi-movie-plus-outline";
-    "Series queue" = app "https://sonarr.${domain}/activity/queue" "mdi-television";
-    "Movie queue" = app "https://radarr.${domain}/activity/queue" "mdi-movie-outline";
-    "Jellyfin settings" = app "https://jellyfin.${domain}/web/#/dashboard" "mdi-cog-outline";
-    "Home Assistant settings" = app "https://home.${domain}/config" "mdi-home-automation";
-    "Tailscale machines" = app "https://login.tailscale.com/admin/machines" "mdi-lan";
-    "UniFi gateway" = app "https://${hosts.bastion.lan.gateway}" "mdi-router-wireless";
+    "Media requests" = app "https://seerr.${domain}/requests" "seerr.svg";
+    "Series queue" = app "https://sonarr.${domain}/activity/queue" "sonarr.svg";
+    "Movie queue" = app "https://radarr.${domain}/activity/queue" "radarr.svg";
+    "Jellyfin settings" = app "https://jellyfin.${domain}/web/#/dashboard" "jellyfin.svg";
+    "Home Assistant settings" = app "https://home.${domain}/config" "home-assistant.svg";
+    "Tailscale machines" = app "https://login.tailscale.com/admin/machines" "tailscale-light.svg";
+    "UniFi gateway" = app "https://${hosts.bastion.lan.gateway}" "unifi.svg";
   };
 in
 {
@@ -252,9 +253,12 @@ in
         inherit tab columns;
         style = "row";
       };
-      images = pkgs.linkFarm "homepage-images" {
-        "wallpaper.jpg" = ../../assets/wallpaper.jpg;
-      };
+      images = pkgs.runCommand "homepage-images" { } ''
+        install -D -m 0444 ${../../assets/wallpaper.jpg} $out/wallpaper.jpg
+        install -m 0444 ${inputs.opodsync}/server/icon.svg $out/opodsync.svg
+        install -m 0444 ${inputs.job-ops}/orchestrator/public/favicon.png $out/jobops.png
+        install -m 0444 ${inputs.paseo}/packages/app/assets/images/favicon-dark.svg $out/paseo.svg
+      '';
     in
     {
       sops.secrets = lib.mapAttrs' (name: key: lib.nameValuePair "homepage-${name}" { inherit key; }) {
@@ -444,7 +448,7 @@ in
                 };
               })
               (card "Hacker News" {
-                icon = "mdi-rss";
+                icon = "hacker-news.svg";
                 href = "https://news.${domain}";
                 widget = {
                   type = "feed";
