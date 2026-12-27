@@ -74,6 +74,10 @@ in
               preferredHwDevice = "auto";
             };
             machineLearning.clip.modelName = "ViT-B-16-SigLIP2__webli";
+            integrityChecks.checksumFiles = {
+              cronExpression = "0 3 15 * *";
+              timeLimit = 4 * 60 * 60 * 1000;
+            };
             backup.database.enabled = false;
             passwordLogin.enabled = false;
             oauth = {

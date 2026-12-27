@@ -3,7 +3,7 @@ let
   port = config.fleet.garagePort;
   bucket = "nix-cache";
   key = "niks3";
-  quota = "250GB";
+  quota = "180GB";
 in
 {
   options.fleet.garagePort = lib.mkOption {

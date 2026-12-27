@@ -12,6 +12,10 @@ server refuses to start without that mount; the `immich` uid and gid are pinned 
 own the dataset, since a reinstall would otherwise allocate new ones. The database is `immich` in the shared PostgreSQL, with the VectorChord extension
 the upstream module adds to the cluster; the nightly PostgreSQL dumps include it, though the integrity drill does not load them.
 
+Immich's checksum check reads every original. It runs monthly rather than at its nightly default, since ZFS scrubs already
+catch corruption on disk, and may take four hours, since a full pass fills the default one and a run cut short leaves the
+rest to the next month.
+
 Smart search runs on the iGPU through OpenVINO. Its model is declared because Immich keeps the old default on an
 existing library, and the declared settings win over the database. Changing it empties the search index, so run
 Smart Search for all assets from the admin job page afterwards; results are incomplete until it ends.

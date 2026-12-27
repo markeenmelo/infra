@@ -2,11 +2,12 @@
 
 [garage.nix](../../../modules/services/garage.nix) runs Garage, an S3-compatible object store, on bastion
 as the single home of the fleet's binary cache: build outputs go to its `nix-cache` bucket, so a
-host's own store holds only what it runs. Its data lives on `tank/garage` and its metadata on
-`apps/garage-meta` (declared in [data.nix](../../../modules/hosts/bastion/data.nix)), both
+host's own store holds only what it runs. Its data lives on `scratch/garage`, an SSD, so builds do not keep `tank`'s disks awake, and its metadata on
+`apps/garage` (declared in [data.nix](../../../modules/hosts/bastion/data.nix)), both
 outside the backups and the snapshots, since every object can be built again. The bucket's quota
-(`quota` in garage.nix) refuses uploads past 250 GB, and a slightly larger ZFS quota on `tank/garage`, set by hand and
-not declared ([bastion](../hosts/bastion.md)), keeps the pool's other datasets (Immich, OpenCloud) safe even then. It runs as the
+(`quota` in garage.nix) refuses uploads past 180 GB, and a slightly larger ZFS quota on `scratch/garage`, set by hand and
+not declared ([bastion](../hosts/bastion.md)), leaves Frigate its own quota on the pool even then. The metadata dataset holds
+16K records, also set by hand, since Garage's LMDB file is rewritten in 4K pages. It runs as the
 `garage` user with a pinned uid, the owner of both datasets.
 
 The S3 API listens on every interface and the firewall admits it only on `tailscale0`; RPC stays
