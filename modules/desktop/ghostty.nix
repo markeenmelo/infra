@@ -43,6 +43,8 @@
           confirm-close-surface = false;
         };
       };
+      programs.luciole.settings.browser.terminal_command =
+        "${lib.getExe config.programs.ghostty.package} --command=${lib.getExe config.programs.zsh.package}";
       programs.noctalia.settings.theme.templates.user.ghostty = {
         input_path = pkgs.writeText "ghostty-noctalia" (
           lib.concatStrings (

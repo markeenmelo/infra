@@ -170,10 +170,19 @@ in
       mono = lib.head defaultFonts.monospace;
     in
     {
+      imports = [ "${inputs.luciole}/nix/home-module.nix" ];
+      programs.luciole = {
+        enable = true;
+        package = pkgs.luciole;
+        settings.browser = {
+          background_opacity = 0.85;
+          date_format = "friendly";
+          thumbnail_policy = "all";
+        };
+      };
       home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [
         pkgs.feishin
         pkgs.loupe
-        pkgs.luciole
         pkgs.papers
         pkgs.telegram-desktop
         pkgs.whatsapp-electron

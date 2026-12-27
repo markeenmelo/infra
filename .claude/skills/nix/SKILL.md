@@ -85,7 +85,7 @@ Extend an upstream default list at its priority: `mkDefault (mkAfter …)`.
 are empty: read `inputs`. A package nixpkgs ships comes from nixpkgs, for cache.nixos.org's
 build, even when its upstream flake is ahead: rtk, Umbriel and its portal, Luciole, niks3, deploy-rs,
 `tack`, Noctalia. A pin then supplies only what nixpkgs lacks, the module (Umbriel's
-Home Manager module, beside nixpkgs' package; niks3's NixOS module); the
+and Luciole's Home Manager modules, beside nixpkgs' packages; niks3's NixOS module); the
 Umbriel pin is frozen at the package's minor release ([Pins](#pins)). The one exception is `vulnix`, whose frozen pin replaces the source of nixpkgs' package until its next release ([vulnerabilities.nix](../../../modules/nix/vulnerabilities.nix) asserts the version; the `shortcut:` in [pins.toml](../../../.tack/pins.toml) says why). Claude Code, its ACP adapter,
 Paseo, its desktop app and Hermes come from the `llm-agents` pin, which nixpkgs trails by days
 on a model release (Paseo lists the models it offers itself), and that pin, like `rexia`, keeps upstream's nixpkgs so its build is the one
@@ -97,10 +97,10 @@ asleep, so every host gives up on an unreachable one sooner than Nix's defaults
 (`connect-timeout`, `download-attempts` in [base.nix](../../../modules/nix/base.nix)), and `fallback` then
 builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Bastion, the builder
 ([builder.nix](../../../modules/operating/builder.nix)), trusts after niks3 and cache.nixos.org the caches
-upstreams publish: nix-community's, microvm's, Numtide's, Rexia's and devenv's. Every other host gets
+upstreams publish: nix-community's, microvm's, Numtide's, Rexia's, Noctalia's (which also holds Umbriel, its portal and Luciole) and the CUDA team's (NVIDIA's driver, whose license keeps it off cache.nixos.org). Every other host gets
 those paths only through niks3 (`niks3-cache` in [niks3.nix](../../../modules/services/niks3.nix)), and edge,
 which builds only nixpkgs, reads none of them. A trusted key signs any path, not only its project's,
-so a cache earns trust only by saving a build bastion would repeat, and is deployed there before the
+so a cache earns trust only by saving a build bastion would repeat (Noctalia's is the operator's exception, kept for a move of its packages to their flakes), and is deployed there before the
 pull request that needs it, which CI builds with the caches bastion already trusts; trusting one on the workstations
 alone buys nothing, since CI builds their closures on bastion, which serves them from niks3 first.
 

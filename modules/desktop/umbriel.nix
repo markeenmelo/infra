@@ -20,6 +20,11 @@
               ${lib.getExe home.programs.noctalia.package} config validate ${
                 home.xdg.configFile."noctalia/config.toml".source
               } 2>&1 | tee -a log
+              ${lib.optionalString (home.programs ? luciole) ''
+                ${lib.getExe home.programs.luciole.package} config validate ${
+                  home.xdg.configFile."luciole/config.toml".source
+                } 2>&1 | tee -a log
+              ''}
             '')
             (
               lib.filter (home: home.programs.umbriel.enable or false) (
@@ -51,12 +56,12 @@
       spawn = package: "spawn ${lib.getExe package}";
       noctalia = args: "${spawn config.programs.noctalia.package} msg ${args}";
       panel = action: "${lib.getExe osConfig.programs.umbriel.package} msg output-${action} eDP-1";
-      translucent = [
+      translucent = "^dev\\.hackr\\.rexia$";
+      translucentBackground = [
+        "^com\\.mitchellh\\.ghostty$"
         "^dev\\.noctalia\\.luciole$"
-        "^dev\\.hackr\\.rexia$"
       ];
       stock = lib.importTOML "${inputs.umbriel}/examples/config.toml";
-      terminal = "^com\\.mitchellh\\.ghostty$";
     in
     {
       imports = [
@@ -160,7 +165,7 @@
                 border_width = 0;
               }
               {
-                match.app_id = translucent ++ [ terminal ];
+                match.app_id = [ translucent ] ++ translucentBackground;
                 blur_client_requests = false;
               }
               {
@@ -176,7 +181,7 @@
               }
               {
                 match = {
-                  app_id = terminal;
+                  app_id = translucentBackground;
                   is_focused = false;
                 };
                 opacity = 0.92;
@@ -285,6 +290,18 @@
               "Mod+Shift+Space" = noctalia "panel-toggle wallpaper";
               "Mod+N" = noctalia "panel-toggle control-center";
               "Mod+Escape" = noctalia "panel-toggle session";
+              "Mod+L" = {
+                action = noctalia "session lock";
+                repeat = false;
+              };
+              "Mod+D" = {
+                action = noctalia "notification-dnd-toggle";
+                repeat = false;
+              };
+              "Mod+C" = {
+                action = noctalia "caffeine-toggle";
+                repeat = false;
+              };
               "Mod+Slash" = "cheatsheet-toggle";
               "Mod+Tab" = {
                 action = "overview-toggle";

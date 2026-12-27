@@ -33,14 +33,16 @@ in
           "https://microvm.cachix.org?priority=50"
           "https://cache.numtide.com?priority=50"
           "https://hackr.snowstead.com/rexia?priority=50"
-          "https://devenv.cachix.org?priority=50"
+          "https://noctalia.cachix.org?priority=50"
+          "https://cache.nixos-cuda.org?priority=50"
         ];
         trusted-public-keys = lib.mkAfter [
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
           "microvm.cachix.org-1:oXnBc6hRE3eX5rSYdRyMYXnfzcCxC7yKPTbZXALsqys="
           "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
           "snowstead-1-189-01a29cc9-9b94-7159-a6fb-5da51f637d88:jnFq/VmcVbV+rigVh/kJF512EIuFDtGVLwM9pPwzLUI="
-          "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
+          "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+          "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
         ];
       };
       networking.nftables.tables.build-egress = {

@@ -70,7 +70,8 @@ Floccus app reads the same file and opens links in it. Rexia ([rexia.nix](../../
 Noctalia live; its `rexia-bind-port` polkit action is never read from the Home Manager profile, so binding a
 privileged port is unavailable.
 
-Ghostty runs Zellij as its command; no shell starts it. Zellij's `compact-bar` is nixpkgs' zjstatus,
+Ghostty runs Zellij as its command; no shell starts it. Luciole opens Ghostty with zsh instead, since Zellij
+reattaches to its one session and would ignore the folder. Zellij's `compact-bar` is nixpkgs' zjstatus,
 styled after the desktop bar in the terminal's ANSI colors: tab numbers, the current one in the
 accent, and the mode only outside normal. Its path stays the same across updates because Zellij
 remembers the plugin's permission by path; the first start asks once, with `y` on the bar's row. Zellij and Rex share one tmux-style keymap
@@ -111,8 +112,8 @@ names the machine it is on.
 - Surfaces: app windows are solid; the border color marks focus. Terminals, the file manager,
   the bar, notifications and Noctalia's panels are translucent and blurred, more so unfocused
   ([umbriel.nix](../../../modules/desktop/umbriel.nix), [noctalia.nix](../../../modules/desktop/noctalia.nix)). A
-  window rule's opacity fades the text too, so a focused Ghostty makes only its background translucent
-  ([ghostty.nix](../../../modules/desktop/ghostty.nix)); unfocused, a light rule fades its text a little as well. Floating
+  window rule's opacity fades the text too, so a focused Ghostty or Luciole makes only its background translucent
+  ([ghostty.nix](../../../modules/desktop/ghostty.nix), [desktop.nix](../../../modules/desktop/desktop.nix)); unfocused, a light rule fades its text a little as well. Floating
   windows and Noctalia's popups and panels cast the stock drop shadow.
 - Floating: only Bitwarden, its Zen extension's popped-out window and Zen's picture-in-picture
   float; every other window tiles ([umbriel.nix](../../../modules/desktop/umbriel.nix)). Picture-in-picture
@@ -140,8 +141,9 @@ names the machine it is on.
 - Keybinds: one key per action, only the arrows for focusing and moving windows (no `H/J/K/L`),
   `Mod` to focus or open and `Mod + Shift` to move or for the variant,
   with nothing of ours on `Ctrl` or `Alt` but `Alt + Tab`. Up and down carry on to the display
-  above or below once the column ends. The session menu's `1` locks, so
-  locking has no key of its own, and the screen toolkit holds every capture beyond a region.
+  above or below once the column ends. `Mod + L` locks, as does the session menu's `1`, `Mod + D` toggles
+  do not disturb and `Mod + C` caffeine;
+  the screen toolkit holds every capture beyond a region.
 - Borders: 2 px, the palette's primary on the focused window and its surface variant on the others,
   which are also dimmed slightly. A window alone on its workspace has none.
 - Rounding: 10 px on windows, the same as the gap, and Noctalia's `corner_radius_scale` brings its
@@ -301,7 +303,7 @@ keychain, so none stays signed in there.
   the stock ones minus a list we drop, plus ours: Umbriel's compiled-in binds apply only without any
   config file, so a key missing there is gone. `Mod + /` lists them all.
 - Apps Noctalia launches run as their own systemd units, so a shell restart does not take them
-  down. The `desktop-config-HOST` check fails on any key Umbriel's or Noctalia's validator rejects or
+  down. The `desktop-config-HOST` check fails on any key Umbriel's, Noctalia's or Luciole's validator rejects or
   warns about.
 - Noctalia, Umbriel and its portal are nixpkgs' packages: they load the host's mesa drivers into
   their process, where the drivers bind to the process's glibc, wayland and libdrm, so a build from

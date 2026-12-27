@@ -68,6 +68,11 @@ url = "github:noctalia-dev/umbriel"
 tag = "v{version}"
 frozen = "612abd99c7713c36c07567bd1126533b5c75dc48"
 
+[inputs.desktop.luciole]
+url = "github:noctalia-dev/luciole"
+type = "fetch"
+tag = "v{version}"
+
 # shortcut: noctalia's three asset repositories have no tags, so the palettes follow their default branch and the plugins and templates hold one commit; add tag = "v{version}" to each once it tags a release
 [inputs.desktop.noctalia-palettes]
 url = "github:noctalia-dev/community-palettes"
