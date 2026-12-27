@@ -617,7 +617,16 @@ in
                 name = "fleet";
                 allowUiUpdates = false;
                 options.path = pkgs.linkFarm "dashboards" (
-                  lib.mapAttrs' (name: json: lib.nameValuePair "${name}.json" json) dashboards
+                  [
+                    {
+                      name = "igpu.json";
+                      path = ../../assets/igpu-dashboard.json;
+                    }
+                  ]
+                  ++ lib.mapAttrsToList (name: path: {
+                    name = "${name}.json";
+                    inherit path;
+                  }) dashboards
                 );
               }
             ];

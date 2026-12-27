@@ -16,12 +16,16 @@ records the main stream and detects on the sub stream. The stream URLs carry the
 credentials: `frigate-main` and `frigate-sub` in `secrets/hosts/bastion.yaml`, so rotating the
 camera's password means updating both.
 
-Detection runs OpenVINO on the iGPU with the SSDLite model Frigate ships, from nixpkgs' store copy, so no model is
-built here. The `model` block is spelled out because Frigate's implicit OpenVINO defaults reach only the detector,
-while the camera reads the top-level block, and their input sizes must match. False positives are held back by the zone's
+Detection runs OpenVINO on the iGPU with YOLOv9-s at 320×320, which the operator found more accurate on this camera than
+the SSDLite model Frigate ships. Upstream publishes only PyTorch weights, so [yolov9-onnx.nix](../../../pkgs/yolov9-onnx.nix)
+exports them at build time, and unpickling them runs their code, which Nix's sandbox contains. The `model` block sits at the top level because the camera reads
+its input size there, not from the detector. False positives are held back by the zone's
 `inertia` and the detect rate ([frigate.nix](../../../modules/services/frigate.nix)); the person filter keeps Frigate's
 default scores until real ones from the debug view justify raising `min_score` and `threshold`, and the next knobs
 after those are `min_area`, `min_ratio`/`max_ratio` and masks drawn in the UI.
+
+Phylax on the phone gets its alerts over Frigate's `/ws` WebSocket, so missing ones point at nginx's upgrade
+headers (`HTTP_UPGRADE is not defined` in Frigate's journal) before they point at the model.
 
 Frigate's Logs page reads a file s6 writes in upstream's container; the module has no s6, so `frigate-log` copies
 Frigate's journal there in that format. go2rtc's and nginx's tabs stay empty (their logs are in the journal and

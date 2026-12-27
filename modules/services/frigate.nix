@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, inputs, ... }:
 let
   inherit (config.fleet) domain;
   port = 8971;
@@ -25,6 +25,10 @@ in
     }:
     let
       gpu = "${utils.escapeSystemdPath config.fleet.renderDevice}.device";
+      model = pkgs.callPackage ../../pkgs/yolov9-onnx.nix {
+        src = inputs.yolov9;
+        weights = inputs.yolov9-s;
+      };
       credentials = lib.mapAttrsToList (
         name: secret: "${name}:${config.sops.secrets.${secret}.path}"
       ) secrets;
@@ -87,12 +91,13 @@ in
               device = "GPU";
             };
             model = {
-              width = 300;
-              height = 300;
-              input_tensor = "nhwc";
-              input_pixel_format = "bgr";
-              path = "${pkgs.frigate.models.openvino.ssdlite_mobilenet_v2_coco.model}";
-              labelmap_path = "${pkgs.frigate.models.openvino.ssdlite_mobilenet_v2_coco.labelmap}";
+              model_type = "yolo-generic";
+              width = 320;
+              height = 320;
+              input_tensor = "nchw";
+              input_dtype = "float";
+              path = "${model}/model.onnx";
+              labelmap_path = "${model}/labelmap.txt";
             };
             ffmpeg = {
               path = pkgs.jellyfin-ffmpeg;

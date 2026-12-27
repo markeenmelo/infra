@@ -25,7 +25,8 @@ Grafana and changes nothing. Datasources (`prometheus`, `loki`) and
 dashboards are provisioned read-only: change them in Nix, not in the UI. Dashboards are
 community ones from grafana.com, each a `dashboard-NAME` pin of tack's frozen `grafana` group
 ([nix: pins](../nix/SKILL.md#pins)), with their datasource input replaced by the provisioned uid; a
-new dashboard is an `[inputs.grafana.dashboard-NAME]` pin with `frozen = true` and a name in the list in monitoring.nix. The UPS dashboard's wattage panel has its
+new dashboard is an `[inputs.grafana.dashboard-NAME]` pin with `frozen = true` and a name in the list in monitoring.nix. The iGPU's is ours, [igpu-dashboard.json](../../../assets/igpu-dashboard.json),
+over the metrics [igpu.nix](../../../modules/hosts/bastion/igpu.nix) samples from `intel_gpu_top` every minute. The UPS dashboard's wattage panel has its
 query corrected on the way in; that figure is the draw of everything on the UPS, not of bastion
 alone.
 

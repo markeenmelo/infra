@@ -145,14 +145,14 @@ update also moves its frozen pins, so name single pins where only some are froze
   dependency hash (Caddy with its plugins, invidious-companion, JobOps, MinusPod's web UI). Nothing moves
   the Minecraft pack, game and loader versions in kid-desktop.nix, which says so with a `shortcut:`. A pin the fleet reads only from `pins.lock.json` (a
   commit or version), never as a tree, or a large tree read only at build time, takes `fetch_mode = "build"`, so
-  neither evaluation nor CI's `pinSources` step downloads it (`crowdsec-hub`, `minuspod`, `job-ops`, the `wallpapers`
+  neither evaluation nor CI's `pinSources` step downloads it (`crowdsec-hub`, `minuspod`, `job-ops`, `yolov9`, the `wallpapers`
   group).
 - Movement: a pin with a `tag` template follows upstream's newest matching release tag, any other
   its branch head; a pin whose upstream has no usable tags carries a `shortcut:` above its table.
   `frozen` or a `?rev=` in the URL holds a pin. The `wallpapers` group is frozen so a favourite's file never
   vanishes; `nix run .#tack -- update wallpapers` moves it once the list is checked. The `grafana` group (the dashboards) and the
   `minecraft` group (the mods added to the pack, held to its Minecraft version by their `tag` and `tags_from`) are frozen too, and move the same way,
-  as are `camoufox` ([jobops](../services/jobops.md)), the `voice` group (Home Assistant's speech model and voice, which upstream does not tag by version, so a better one is a new URL; the two `piper-voice` pins move together)
+  as are `camoufox` ([jobops](../services/jobops.md)), Frigate's `yolov9` and `yolov9-s` ([frigate](../services/frigate.md)), the `voice` group (Home Assistant's speech model and voice, which upstream does not tag by version, so a better one is a new URL; the two `piper-voice` pins move together)
   and the `home-assistant` group (the tablet's voice satellite: `linux-voice-assistant`, `pymicro-features` and `pymicro-wakeword`), which runs on surface as `kiosk` with the
   microphone and the dashboard's Home Assistant session: read its diff before moving it, and `pymicro-wakeword`'s release carries a prebuilt library no diff shows. The
   `noctalia-plugins`, `noctalia-templates`, `easynews-indexer` and `zen-theme-store` pins have no tags to follow and their code runs beside

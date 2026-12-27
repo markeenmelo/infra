@@ -11,3 +11,7 @@ Originals, thumbnails and encoded video live on `tank/immich` at `/srv/immich/li
 server refuses to start without that mount; the `immich` uid and gid are pinned to the ids that
 own the dataset, since a reinstall would otherwise allocate new ones. The database is `immich` in the shared PostgreSQL, with the VectorChord extension
 the upstream module adds to the cluster; the nightly PostgreSQL dumps include it, though the integrity drill does not load them.
+
+Smart search runs on the iGPU through OpenVINO. Its model is declared because Immich keeps the old default on an
+existing library, and the declared settings win over the database. Changing it empties the search index, so run
+Smart Search for all assets from the admin job page afterwards; results are incomplete until it ends.
