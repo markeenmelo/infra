@@ -440,12 +440,13 @@ in
             while read -r id; do
               api -X DELETE "$base/admin/users/agents/tokens/$id" > /dev/null
             done
-          jaq -n --rawfile value "$CREDENTIALS_DIRECTORY/claude-token" -f ${pkgs.writeText "actions-secret.jq" ''{data: ($value | rtrimstr("\n"))}''} |
-            api -X PUT "$base/user/actions/secrets/CLAUDE_CODE_OAUTH_TOKEN" --data @- > /dev/null
-          jaq -n --rawfile value "$CREDENTIALS_DIRECTORY/forgejo-token" -f ${pkgs.writeText "actions-secret.jq" ''{data: ($value | rtrimstr("\n"))}''} |
-            api -X PUT "$base/repos/marcos/infra/actions/secrets/AGENTS_FORGEJO_TOKEN" --data @- > /dev/null
-          jaq -n --rawfile value "$CREDENTIALS_DIRECTORY/github-token" -f ${pkgs.writeText "actions-secret.jq" ''{data: ($value | rtrimstr("\n"))}''} |
-            api -X PUT "$base/repos/marcos/infra/actions/secrets/UPDATE_GITHUB_TOKEN" --data @- > /dev/null
+          put_secret() {
+            jaq -n --rawfile value "$CREDENTIALS_DIRECTORY/$1" -f ${pkgs.writeText "actions-secret.jq" ''{data: ($value | rtrimstr("\n"))}''} |
+              api -X PUT "$base/$2" --data @- > /dev/null
+          }
+          put_secret claude-token user/actions/secrets/CLAUDE_CODE_OAUTH_TOKEN
+          put_secret forgejo-token repos/marcos/infra/actions/secrets/AGENTS_FORGEJO_TOKEN
+          put_secret github-token repos/marcos/infra/actions/secrets/UPDATE_GITHUB_TOKEN
         '';
       };
       systemd.services.forgejo.preStart = lib.mkIf config.services.forgejo.enable (

@@ -34,21 +34,6 @@ in
       ) secrets;
     in
     {
-      nixpkgs.overlays = [
-        (_: prev: {
-          # shortcut: pybind11 3.1.0 runs keep_alive before overload matching (pybind11#6183), breaking ov.Tensor(type, shape); drop once nixpkgs ships a fixed pybind11
-          frigate = prev.frigate.overrideAttrs (old: {
-            disabledTests = old.disabledTests ++ [ "test_catastrophic_pattern_is_time_bounded" ];
-            postPatch = old.postPatch + ''
-              substituteInPlace frigate/detectors/detection_runners.py \
-                --replace-fail "ov.Tensor(input_element_type, input_shape)" \
-                  "ov.Tensor(np.zeros(tuple(input_shape), dtype=input_element_type.to_dtype()))" \
-                --replace-fail "ov.Tensor(input_element_type, input_data.shape)" \
-                  "ov.Tensor(np.zeros(input_data.shape, dtype=input_element_type.to_dtype()))"
-            '';
-          });
-        })
-      ];
       # the ids that own scratch/frigate, allocated by the old generation
       users.users.frigate.uid = 968;
       users.groups.frigate.gid = 964;

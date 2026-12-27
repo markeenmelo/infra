@@ -1,33 +1,13 @@
+{ lib, ... }:
 {
-  flake.modules.nixos.wifi =
-    { config, ... }:
-    {
-      sops = {
-        secrets.wifi-psk.restartUnits = [ "NetworkManager-ensure-profiles.service" ];
-        templates."wifi.env".content = "WIFI_PSK='${config.sops.placeholder.wifi-psk}'";
-      };
-      networking.networkmanager = {
-        wifi.macAddress = "stable-ssid";
-        ensureProfiles = {
-          environmentFiles = [ config.sops.templates."wifi.env".path ];
-          profiles.MN-Home = {
-            connection = {
-              id = "MN-Home";
-              type = "wifi";
-            };
-            wifi = {
-              ssid = "MN-Home";
-              cloned-mac-address = "permanent";
-            };
-            ipv6.method = "disabled";
-            wifi-security = {
-              key-mgmt = "sae";
-              psk = "$WIFI_PSK";
-            };
-          };
-        };
-      };
-    };
+  flake.modules.nixos.wifi = lib.mkMerge [
+    (import ../hosts/_home-wifi.nix {
+      ssid = "MN-Home";
+      secret = "wifi-psk";
+      key-mgmt = "sae";
+    })
+    { networking.networkmanager.wifi.macAddress = "stable-ssid"; }
+  ];
 
   flake.modules.nixos.school-wifi =
     { config, ... }:
