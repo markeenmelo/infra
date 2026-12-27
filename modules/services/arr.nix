@@ -343,6 +343,13 @@ let
                 }
               )
             })"
+            check_response "read the default monitoring rules" "$(${
+              aurralApi.apiCall "GET" "/library/monitoring/defaults" null
+            })"
+            RULES=$(${lib.getExe pkgs.jaq} -c '{ rules: (.rules + { types: ["album"] }) }' <<<"$BODY")
+            check_response "save the default monitoring rules" "$(${
+              aurralApi.apiCall "PUT" "/library/monitoring/defaults" "$RULES"
+            })"
           '';
           slskd-port = {
             description = "Forward a PIA port to slskd";

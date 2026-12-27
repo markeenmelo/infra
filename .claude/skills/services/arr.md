@@ -77,6 +77,10 @@ It accepts only the MP3 and AAC tiers in `musicTiers`, the music counterpart of
 any change made under Settings > Downloads > Quality. FLAC is refused even when nothing else exists, and so
 is most of what yt-dlp fetches, YouTube's AAC at about 128 kbps; adding `m4a-128` would let it through.
 
+The same unit limits the default monitoring rules to albums, no EPs or singles, and leaves the other default rules
+as set in Aurral. An artist with custom rules, a non-zero **Top tracks** and songs added by hand still bypass it.
+Aurral has no setting that hides singles and EPs from its pages.
+
 slskd is the Soulseek client. It shares the whole music folder, read-only, with anyone on the network, since
 many users ban accounts that share nothing; peers see PIA's address. Aurral drives it
 through its API; its own page shows uploads, queues and the connection. `slskd-port` reads the PIA server's name from its certificate, since a deploy only reloads the tunnel
