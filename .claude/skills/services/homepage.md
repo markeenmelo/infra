@@ -22,6 +22,12 @@ already use ([arr.md](arr.md), [jellyfin.md](jellyfin.md)), in a sops template t
 reaches the browser. They are full keys, since these apps have no read-only one here: whoever takes over Homepage's unit holds the media apps. That is why the
 photos, home, budget and forge accounts are links alone, and why a widget for one of them needs a key limited to reading first.
 
+**Agenda** reads the Blackboard feed the `College` calendar copies ([guests: hermes](../guests/hermes.md)), by its private link. Homepage fetches it on bastion and
+sends the browser the events, never the link, but it logs the whole address of a call that fails, so the unit's `LogFilterPatterns` drops that line for every
+host outside the fleet; the line after it still says what went wrong.
+
+**Aurral** has no widget of its own: its card lists the download queue from Aurral's API with the admin key, which has no read-only form.
+
 The page changes one thing: the button on Jellyfin's card pauses and resumes a stream, for anyone the page admits. Everything else is managed in the app
 itself, which the Manage tab links to, with the app's own login: a machine that skips the sign-in must not restart services.
 

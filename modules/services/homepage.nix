@@ -24,11 +24,22 @@ let
       seerr = live "Seerr" "seerr.svg" { };
       sonarr = live "Sonarr" "sonarr.svg" { enableQueue = true; };
       radarr = live "Radarr" "radarr.svg" { enableQueue = true; };
+      aurral = live "Aurral" "aurral.svg" {
+        type = "customapi";
+        url = "https://aurral.${domain}/api/requests/page?view=queue&limit=5";
+        headers.X-Api-Key = "{{HOMEPAGE_VAR_AURRAL}}";
+        refreshInterval = 30000;
+        display = "dynamic-list";
+        mappings = {
+          items = "items";
+          name = "title";
+          label = "statusLabel";
+        };
+      };
     };
     Media = {
       photos = app "Immich" "immich.svg";
       youtube = app "Invidious" "invidious.svg";
-      aurral = app "Aurral" "aurral.svg";
       podcasts = app "MinusPod" "mdi-podcast";
       podsync = app "oPodSync" "mdi-sync";
     };
@@ -87,6 +98,8 @@ in
         "video"
       ];
       keys = lib.mapAttrs (_: name: config.sops.placeholder.${name}) {
+        aurral = "arr-aurral-api-key";
+        college = "hermes-blackboard-ical-url";
         jellyfin = "jellyfin-api-key";
         prowlarr = "arr-prowlarr-api-key";
         radarr = "arr-radarr-api-key";
@@ -111,8 +124,8 @@ in
           widget = lib.mkIf (widget != null) (
             lib.mkMerge [
               {
-                type = subdomain;
-                url = "https://${subdomain}.${domain}";
+                type = lib.mkDefault subdomain;
+                url = lib.mkDefault "https://${subdomain}.${domain}";
                 key = "{{${variable subdomain}}}";
               }
               widget
@@ -252,7 +265,7 @@ in
           layout = [
             (card "Health" (row "Today" 5))
             (card "Now" (row "Today" 3))
-            (card "Media" (row "Today" 5))
+            (card "Media" (row "Today" 4))
             (card "Home" (row "Today" 5))
             (card "Tools" (row "Today" 7))
             (card "System" (row "Manage" 3))
@@ -344,7 +357,15 @@ in
                 (metric "number" "Bad pools" "sum(node_zfs_zpool_state{state!=\"online\"})")
                 { highlight = over 1 1; }
               ])
-              (percent 70 90 "UPS load" "apcupsd_ups_load_percent")
+              {
+                label = "UPS load";
+                query = "apcupsd_ups_load_percent / 100 * apcupsd_nominal_power_watts";
+                format = {
+                  type = "number";
+                  suffix = " W";
+                };
+                highlight = over 630 810;
+              }
               (metric "duration" "UPS runtime" "apcupsd_battery_time_left_seconds")
             ])
           ])
@@ -373,6 +394,33 @@ in
                       ];
                 };
               })
+              (card "Agenda" {
+                icon = "mdi-school";
+                widget = {
+                  type = "calendar";
+                  view = "agenda";
+                  maxEvents = 6;
+                  showTime = true;
+                  timezone = config.time.timeZone;
+                  integrations = [
+                    {
+                      type = "ical";
+                      name = "Seneca";
+                      url = "{{${variable "college"}}}";
+                      color = "red";
+                    }
+                  ];
+                };
+              })
+              (card "Hacker News" {
+                icon = "mdi-rss";
+                href = "https://news.${domain}";
+                widget = {
+                  type = "feed";
+                  url = "https://hnrss.org/frontpage?points=200";
+                  images = false;
+                };
+              })
             ]
           ))
           (group "Media")
@@ -384,9 +432,14 @@ in
       };
       systemd.services.homepage-dashboard = {
         environment.HOSTNAME = "127.0.0.1";
-        serviceConfig.BindReadOnlyPaths = [
-          "${images}:${config.services.homepage-dashboard.package}/share/homepage/public/images"
-        ];
+        serviceConfig = {
+          BindReadOnlyPaths = [
+            "${images}:${config.services.homepage-dashboard.package}/share/homepage/public/images"
+          ];
+          LogFilterPatterns = "~Error calling https?://(?!127[.]|[a-z]+[.]${
+            lib.replaceStrings [ "." ] [ "[.]" ] domain
+          }[:/])";
+        };
       };
       users.users.${user} = {
         isSystemUser = true;
