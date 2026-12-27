@@ -55,12 +55,18 @@ let
       }
       overrides
     ];
-  protections = {
-    main = rule "main" {
+  operatorMerges =
+    branch: contexts:
+    rule branch {
       enable_merge_whitelist = true;
       merge_whitelist_usernames = [ operator ];
-      status_check_contexts = checks;
+      enable_status_check = contexts != [ ];
+      status_check_contexts = contexts;
     };
+  protections = {
+    ${repository} = operatorMerges "main" checks;
+    "${operator}/workflows" = operatorMerges "main" [ ];
+    "${operator}/xuxulo" = operatorMerges "master" [ "check / check (pull_request)" ];
   };
 in
 {
@@ -73,6 +79,9 @@ in
     }:
     let
       cfg = config.services.forgejo;
+      protect =
+        project: protection:
+        "protect ${project} ${protection.rule_name} ${lib.escapeShellArg (builtins.toJSON protection)}\n";
       oauth = lib.escapeShellArgs [
         "--name"
         "authelia"
@@ -195,7 +204,7 @@ in
             done
             curl -fsS "http://127.0.0.1:${toString port}/api/healthz" > /dev/null
             token_name=config-$(date +%s%N)
-            token=$(forgejo admin user generate-access-token --username ${operator} --token-name "$token_name" --scopes write:admin,write:repository --raw)
+            token=$(forgejo admin user generate-access-token --username ${operator} --token-name "$token_name" --scopes write:admin,write:repository,write:user --raw)
             printf 'Authorization: token %s\n' "$token" > "$RUNTIME_DIRECTORY/auth"
             unset token
             api() {
@@ -208,28 +217,25 @@ in
                 api -X DELETE "$base/admin/users/${operator}/tokens/$id" > /dev/null
               done
             protect() {
-              if api "$base/repos/${repository}/branch_protections/$1" > /dev/null 2>&1; then
-                api -X PATCH "$base/repos/${repository}/branch_protections/$1" --data "$2" > /dev/null
+              if api "$base/repos/$1/branch_protections/$2" > /dev/null 2>&1; then
+                api -X PATCH "$base/repos/$1/branch_protections/$2" --data "$3" > /dev/null
               else
-                api -X POST "$base/repos/${repository}/branch_protections" --data "$2" > /dev/null
+                api -X POST "$base/repos/$1/branch_protections" --data "$3" > /dev/null
               fi
+              api "$base/repos/$1/branch_protections" |
+                jaq -r --arg keep "$2" -f ${pkgs.writeText "undeclared-rules.jq" ".[] | .rule_name | select(. != $keep)"} |
+                while read -r rule; do
+                  api -X DELETE "$base/repos/$1/branch_protections/$rule" > /dev/null
+                done
             }
           '')
-          (lib.concatStrings (
-            lib.mapAttrsToList (
-              branch: protection: "protect ${branch} ${lib.escapeShellArg (builtins.toJSON protection)}\n"
-            ) protections
-          ))
+          (protect repository protections.${repository})
           ''
             api -X PATCH "$base/repos/${repository}" --data '{"private":true}' > /dev/null
           ''
-          ''
-            api "$base/repos/${repository}/branch_protections" |
-              jaq -r --argjson keep '${builtins.toJSON (lib.attrNames protections)}' -f ${pkgs.writeText "undeclared-rules.jq" ".[] | .rule_name | select(. as $name | $keep | index($name) | not)"} |
-              while read -r rule; do
-                api -X DELETE "$base/repos/${repository}/branch_protections/$rule" > /dev/null
-              done
-          ''
+          (lib.mkOrder 2200 (
+            lib.concatStrings (lib.mapAttrsToList protect (removeAttrs protections [ repository ]))
+          ))
           (lib.mkOrder 2000 ''
             settings=${pkgs.writeText "github-mirror.json" (builtins.toJSON mirror)}
             mirror=$(jaq -c --rawfile token "$CREDENTIALS_DIRECTORY/github-mirror-token" -f ${pkgs.writeText "github-mirror.jq" ''. + {remote_password: ($token | rtrimstr("\n"))}''} "$settings")

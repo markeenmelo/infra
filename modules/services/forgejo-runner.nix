@@ -10,16 +10,14 @@ let
       capacity = 4;
       memory = "40%";
       cache = "forgejo-runner";
-      claude = true;
     };
     projects = {
       uuid = "64343332-3036-6661-3034-306331386632";
       uid = 374;
       scope = "marcos";
-      capacity = 1;
+      capacity = 2;
       memory = "15%";
       cache = "forgejo-runner-projects";
-      claude = false;
     };
   };
   unit = name: "forgejo-runner-${name}";
@@ -98,11 +96,7 @@ in
         secrets.server.connections.forgejo.token_url = secret name;
         hostPackages = [
           config.nix.package
-        ]
-        ++
-          lib.optional runner.claude
-            inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
-        ++ [
+          inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
           pkgs.bash
           pkgs.coreutils
           pkgs.curl

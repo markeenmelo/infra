@@ -91,7 +91,7 @@ next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and 
 rather than `actions/checkout`, so no third-party action runs on bastion. `review` runs Claude Code headless (`claude -p`, the `llm-agents`
 package on the runner's path) over the base checkout and the pull request's diff as data,
 with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
-through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of `marcos/infra` that
+through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of the account `marcos`, so of every repository it owns, that
 `forgejo-config` sets from `agents/claude-token` (below). `update` ([update.yml](../../../.forgejo/workflows/update.yml), which holds when it opens, skips and closes pin pull requests) pushes with `AGENTS_FORGEJO_TOKEN`, the agents account's token: Forgejo starts no workflow for an event the job token causes, so `check` and `review` would never run on its pull request. Its `tack` step alone gets `UPDATE_GITHUB_TOKEN`, so tack can tell a pin ahead from one it cannot verify; `update-pins` runs in the next step, a process tree with no ancestor holding the token. The updater runs upstream code taken that day (OpenTofu's
 providers through `validate`) in the tree the token step then commits from. That step commits
 through a git directory of its own, fetched afresh, with an empty `HOME` and no global or system
@@ -168,9 +168,15 @@ The operator's own apps get their tooling here, each repository opting in:
   a direct dependency gets a pull request on any day, without the wait. Renovate runs npm without install scripts.
   Its clones and caches are lost on reboot, on purpose. It holds no GitHub token, so release notes may be missing.
   Never list `marcos/infra`: a push there runs code beside infra's secrets, and `update` moves its pins.
+- **Review**: `review.yml` in `marcos/workflows`, public on the forge because Forgejo calls a reusable workflow of
+  another repository only then. A project's own `review.yml` calls it on `pull_request_target`, passing
+  `CLAUDE_CODE_OAUTH_TOKEN`, and the reviewer follows the "Review guidelines" of the project's `CLAUDE.md`.
+  Whoever can push to any repository of `marcos`, `renovate` included, can read that token, which Hermes
+  uses too: the operator accepted one token for all. A repository secret of the same name overrides it.
+- **Protection**: only the operator merges, and nobody pushes the default branch, the operator included.
 
 To add a project, add it to `projects` (`forgejo-config` then makes `renovate` a Write collaborator,
-hourly; it stays one when the entry goes, so remove it by hand) and copy the workflow.
+hourly; it stays one when the entry goes, so remove it by hand), add it to `protections`, and copy xuxulo's two workflows.
 
 `renovate` is a restricted, non-admin local user, made once by hand because its token must be in sops before
 the deploy that reads it. `forgejo-config` keeps it restricted. From thinkpad; to replace the token, skip `user create`, pick
@@ -222,8 +228,8 @@ ssh bastion 'cat /dev/shm/agents-token' | tr -d '\n' | grep -E '^[0-9a-f]{40}$' 
 `forgejo-config` applies what the forge's own settings would otherwise hold, a minute after boot or
 after a deploy that changes it or its secrets, and hourly, from its timer, so a failure raises the unit-failure alert without failing a
 deploy: it mints a token for the operator with the CLI, uses it on the API, revokes it on exit, and
-sweeps any `config-` token a killed run left, so no admin token is kept. It sets the branch protection in
-[forgejo.nix](../../../modules/services/forgejo.nix), the agents module's part (`agents` restricted,
+sweeps any `config-` token a killed run left, so no admin token is kept. It sets the branch protection of every repository in `protections` in
+[forgejo.nix](../../../modules/services/forgejo.nix), deleting any other rule there, the agents module's part (`agents` restricted,
 non-admin and unable to create repositories, and every `agents` token older than the one in
 `agents/forgejo-token` revoked, so a token minted for a rotation survives until its deploy) and the
 `CLAUDE_CODE_OAUTH_TOKEN`, `AGENTS_FORGEJO_TOKEN` and `UPDATE_GITHUB_TOKEN` Actions secrets from `agents/claude-token`, `agents/forgejo-token` and `agents/github-token`. It keeps the push mirror that
