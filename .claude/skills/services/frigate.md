@@ -6,7 +6,8 @@ The empty `appendConfig` drops the RTMP listener the upstream nginx config adds.
 that login (nginx's unauthenticated 5000, Frigate's API, go2rtc's API and RTSP) refuse every local
 user except `frigate` and `nginx`, by an nftables output rule, so another service on bastion
 cannot reach the cameras or Frigate's admin API. Home Assistant is the exception: `hass` may reach 5000, which acts as
-Frigate's admin without a login, and RTSP, so whoever signs in to Home Assistant can see the cameras. Frigate's
+Frigate's admin without a login, and RTSP, so whoever signs in to Home Assistant can see the cameras. The start page also shows the last
+detections, to whoever it admits, through a viewer made by hand in Frigate's database ([homepage.md](homepage.md)): make it again if that database is rebuilt. Frigate's
 events reach it over Mosquitto, which listens on loopback without a password and admits only `frigate` and `hass`
 by the same rule; it keeps no state, since Frigate publishes again when it reconnects.
 

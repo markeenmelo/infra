@@ -13,18 +13,24 @@ needs `marcos` and two factors.
 threshold; beside each stand the labels its summary names. It ignores an alert's `for`, so it shows a problem before the notification does, and leaves out the Loki alerts, since Homepage's
 user may connect to Prometheus alone.
 
-**Apps** come from `fleet.web.apps`: one missing from `groups` in the module lands under Other, on both tabs, with a generic icon, so give a new app its name and icon there.
+**Apps** come from `fleet.web.apps`: one missing from `groups` in the module lands under Other, on every tab, with a generic icon, so give a new app its name and icon there.
 A dot is green when the hostname answers bastion through the LAN proxy with anything up to 403, a sign-in page included, so it proves the app
 is up, not that it works. An app with `forwardAuth` gets no dot, since Authelia would answer for it. Bastion itself serves the page: when it is down there is no page, and healthchecks.io is what tells.
 
-**Now** and Prowlarr, slskd and ntfy (its latest alert, which needs no key) on the Manage tab show live data through each app's API, over the LAN proxy like any client. The keys are the ones the apps
+**Now**, **Downloads** on the Media tab, and Prowlarr, slskd and ntfy (its latest alert, which needs no key) on the Manage tab show live data through each app's API, over the LAN proxy like any client. The keys are the ones the apps
 already use ([arr.md](arr.md), [jellyfin.md](jellyfin.md)), in a sops template the unit reads as its environment; Homepage calls the apps from bastion, so a key never
 reaches the browser. They are full keys, since these apps have no read-only one here: whoever takes over Homepage's unit holds the media apps. That is why the
 photos, home, budget and forge accounts are links alone, and why a widget for one of them needs a key limited to reading first.
 
-**Agenda** reads the Blackboard feed the `College` calendar copies ([guests: hermes](../guests/hermes.md)), by its private link. Homepage fetches it on bastion and
-sends the browser the events, never the link, but it logs the whole address of a call that fails, so the unit's `LogFilterPatterns` drops that line for every
+**Agenda** reads the Blackboard feed the `College` calendar copies ([guests: hermes](../guests/hermes.md)) and the family's and the operator's Google calendars, each by its private
+link (`homepage/family-ical-url`, `homepage/personal-ical-url`; Google's "Secret address in iCal format"). Homepage fetches them on bastion and
+sends the browser the events, never a link, but it logs the whole address of a call that fails, so the unit's `LogFilterPatterns` drops that line for every
 host outside the fleet; the line after it still says what went wrong.
+
+**Frigate** shows the last detections, with their pictures in the response, to whoever the page admits. It signs in as `homepage`, a Frigate user with the viewer role made
+in Frigate's own settings, whose password is `homepage/frigate-password`; its port without a login would make the unit Frigate's admin ([frigate.md](frigate.md)).
+
+The weather is for Toronto's centre, from Open-Meteo without a key; a closer place would publish where the house is, and the proxy denies pages the browser's location.
 
 **Aurral** has no widget of its own: its card lists the download queue from Aurral's API with the admin key, which has no read-only form.
 

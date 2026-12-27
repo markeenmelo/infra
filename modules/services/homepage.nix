@@ -20,6 +20,13 @@ let
         enableUser = true;
         showEpisodeNumber = true;
       };
+      frigate = live "Frigate" "frigate-light.svg" {
+        enableRecentEvents = true;
+        username = "homepage";
+        password = "{{HOMEPAGE_VAR_CAMERAS}}";
+      };
+    };
+    Downloads = {
       sabnzbd = live "SABnzbd" "sabnzbd.svg" { };
       seerr = live "Seerr" "seerr.svg" { };
       sonarr = live "Sonarr" "sonarr.svg" { enableQueue = true; };
@@ -45,7 +52,6 @@ let
     };
     Home = {
       home = app "Home Assistant" "home-assistant.svg";
-      frigate = app "Frigate" "frigate-light.svg";
       cloud = app "OpenCloud" "mdi-cloud";
       recipes = app "Mealie" "mealie.svg";
       fitness = app "SparkyFitness" "mdi-dumbbell";
@@ -111,7 +117,10 @@ in
       ];
       keys = lib.mapAttrs (_: name: config.sops.placeholder.${name}) {
         aurral = "arr-aurral-api-key";
+        cameras = "homepage-frigate-password";
         college = "hermes-blackboard-ical-url";
+        family = "homepage-family-ical-url";
+        personal = "homepage-personal-ical-url";
         jellyfin = "jellyfin-api-key";
         prowlarr = "arr-prowlarr-api-key";
         radarr = "arr-radarr-api-key";
@@ -248,6 +257,11 @@ in
       };
     in
     {
+      sops.secrets = lib.mapAttrs' (name: key: lib.nameValuePair "homepage-${name}" { inherit key; }) {
+        family-ical-url = "homepage/family-ical-url";
+        frigate-password = "homepage/frigate-password";
+        personal-ical-url = "homepage/personal-ical-url";
+      };
       sops.templates."homepage.env" = {
         content = lib.concatStrings (
           lib.mapAttrsToList (subdomain: key: "${variable subdomain}='${key}'\n") keys
@@ -277,10 +291,11 @@ in
           disableUpdateCheck = true;
           layout = [
             (card "Health" (row "Today" 5))
-            (card "Now" (row "Today" 3))
+            (card "Now" (row "Today" 2))
             (card "Media" (row "Today" 4))
-            (card "Home" (row "Today" 5))
+            (card "Home" (row "Today" 4))
             (card "Tools" (row "Today" 7))
+            (card "Downloads" (row "Media" 3))
             (card "System" (row "Manage" 3))
             (card "Shortcuts" (row "Manage" 4))
           ];
@@ -304,6 +319,17 @@ in
                 day = "numeric";
                 month = "long";
               };
+            };
+          }
+          {
+            openmeteo = {
+              label = "Toronto";
+              latitude = 43.65;
+              longitude = -79.38;
+              timezone = config.time.timeZone;
+              units = "metric";
+              cache = 15;
+              format.maximumFractionDigits = 0;
             };
           }
           {
@@ -385,44 +411,35 @@ in
           (card "Now" (
             links groups.Now
             ++ [
-              (card "Upcoming" {
-                icon = "mdi-calendar";
+              (card "Agenda" {
+                icon = "mdi-calendar-account";
                 widget = {
                   type = "calendar";
                   view = "agenda";
-                  maxEvents = 6;
+                  maxEvents = 8;
                   showTime = true;
                   timezone = config.time.timeZone;
                   integrations =
-                    map
-                      (name: {
-                        type = name;
-                        service_group = "Now";
-                        service_name = groups.Now.${name}.name;
-                        baseUrl = "https://${name}.${domain}";
+                    lib.mapAttrsToList
+                      (secret: calendar: {
+                        type = "ical";
+                        inherit (calendar) name color;
+                        url = "{{${variable secret}}}";
                       })
-                      [
-                        "sonarr"
-                        "radarr"
-                      ];
-                };
-              })
-              (card "Agenda" {
-                icon = "mdi-school";
-                widget = {
-                  type = "calendar";
-                  view = "agenda";
-                  maxEvents = 6;
-                  showTime = true;
-                  timezone = config.time.timeZone;
-                  integrations = [
-                    {
-                      type = "ical";
-                      name = "Seneca";
-                      url = "{{${variable "college"}}}";
-                      color = "red";
-                    }
-                  ];
+                      {
+                        college = {
+                          name = "Seneca";
+                          color = "red";
+                        };
+                        family = {
+                          name = "Family";
+                          color = "green";
+                        };
+                        personal = {
+                          name = "Personal";
+                          color = "blue";
+                        };
+                      };
                 };
               })
               (card "Hacker News" {
@@ -437,6 +454,33 @@ in
             ]
           ))
           (group "Media")
+          (card "Downloads" (
+            links groups.Downloads
+            ++ [
+              (card "Upcoming" {
+                icon = "mdi-calendar";
+                widget = {
+                  type = "calendar";
+                  view = "agenda";
+                  maxEvents = 6;
+                  showTime = true;
+                  timezone = config.time.timeZone;
+                  integrations =
+                    map
+                      (name: {
+                        type = name;
+                        service_group = "Downloads";
+                        service_name = groups.Downloads.${name}.name;
+                        baseUrl = "https://${name}.${domain}";
+                      })
+                      [
+                        "sonarr"
+                        "radarr"
+                      ];
+                };
+              })
+            ]
+          ))
           (group "Home")
           (group "Tools")
           (group "System")
