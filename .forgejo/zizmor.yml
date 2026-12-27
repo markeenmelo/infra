@@ -4,3 +4,8 @@ rules:
   dangerous-triggers:
     ignore:
       - review.yml
+  unpinned-uses:
+    config:
+      policies:
+        marcos/workflows/*: ref-pin
+        "*": hash-pin

@@ -124,7 +124,7 @@ service restarts, `tailscale serve`, file changes).
 
 ## Review guidelines
 
-The pull request reviewer (Claude Code headless in [review.yml](.forgejo/workflows/review.yml),
+The pull request reviewer (Claude Code headless, called by [review.yml](.forgejo/workflows/review.yml),
 which reads this file) reviews the whole diff, including cross-file
 interactions; every diff reaches that vendor, accepted for a public repository whose secrets are
 ciphertext. Prioritize correctness, security and trust boundaries, edge cases, concurrency, data

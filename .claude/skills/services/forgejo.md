@@ -88,7 +88,7 @@ runner scoped to `marcos/infra`, with the `bastion` host label, so a repository 
 cannot use it: jobs run as its fixed `forgejo-runner-bastion` account,
 without containers, against bastion's Nix daemon, so a check built once is in the store for the
 next run. The workflows are in `.forgejo/workflows/`; they fetch with `git` and the job token
-rather than `actions/checkout`, so no third-party action runs on bastion. `review` runs Claude Code headless (`claude -p`, the `llm-agents`
+rather than `actions/checkout`, so no third-party action runs on bastion. `review` calls the workflow infra shares with the projects ([Projects](#projects)), which runs Claude Code headless (`claude -p`, the `llm-agents`
 package on the runner's path) over the base checkout and the pull request's diff as data,
 with only `Read`, `Glob` and `Grep`, and posts its summary and line findings as one Forgejo review
 through the job token; it reads `CLAUDE_CODE_OAUTH_TOKEN`, an Actions secret of the account `marcos`, so of every repository it owns, that
@@ -102,7 +102,7 @@ runner's work directory and the token step's processes. Only a separate user for
 make it a boundary. `vulnerabilities` rewrites its report issue with the same token so the issue stays authored by `agents`, which is how the next run finds it. Forgejo reports a skipped job as `skipped`, which branch protection
 counts as passing, so `review` never skips itself on a pull request that could merge: it fails on
 a draft, whose review runs on the first push after it is marked ready, and on a fork's pull request, and runs on every push. It runs on `pull_request_target`, so the
-workflow is always `main`'s copy and a pull request cannot rewrite the check that gates it; it
+workflow is always `main`'s copy, here and in `marcos/workflows`, and a pull request cannot rewrite the check that gates it; it
 reads the pull request only as data. Jobs work under `/var/cache/forgejo-runner`, which
 the unit lists in `ExecPaths`, so
 a job runs what it downloads there, such as OpenTofu's providers. Forgejo resolves its own
@@ -168,11 +168,13 @@ The operator's own apps get their tooling here, each repository opting in:
   a direct dependency gets a pull request on any day, without the wait. Renovate runs npm without install scripts.
   Its clones and caches are lost on reboot, on purpose. It holds no GitHub token, so release notes may be missing.
   Never list `marcos/infra`: a push there runs code beside infra's secrets, and `update` moves its pins.
-- **Review**: `review.yml` in `marcos/workflows`, public on the forge because Forgejo calls a reusable workflow of
+- **Review**: `review.yml` in `marcos/workflows`, infra's too, public on the forge because Forgejo calls a reusable workflow of
   another repository only then. A project's own `review.yml` calls it on `pull_request_target`, passing
   `CLAUDE_CODE_OAUTH_TOKEN`, and the reviewer follows the "Review guidelines" of the project's `CLAUDE.md`.
   Whoever can push to any repository of `marcos`, `renovate` included, can read that token, which Hermes
   uses too: the operator accepted one token for all. A repository secret of the same name overrides it.
+  A mistake there blocks every infra merge, since infra requires the review: try a change on a project first, and mend it
+  there, where no status check is required.
 - **Protection**: only the operator merges, and nobody pushes the default branch, the operator included.
 
 To add a project, add it to `projects` (`forgejo-config` then makes `renovate` a Write collaborator,

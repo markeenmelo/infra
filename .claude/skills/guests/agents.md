@@ -93,9 +93,9 @@ a login file on tmpfs and Git through a credential helper reading the share, nev
 only through a login in `tea login list`, not a token in the environment. There is no Bash sandbox:
 the guest is the boundary. The account's claude.ai connectors stay out: the managed settings set
 `disableClaudeAiConnectors` ([claude.nix](../../../modules/guests/claude.nix)). Every Claude Code the fleet runs
-(this guest, Zed's bridge, the hermes guest, the reviewer and any on a desktop) takes
+(this guest, Zed's bridge, the hermes guest and any on a desktop) takes
 [_claude-privacy.nix](../../../modules/guests/_claude-privacy.nix), which turns off its telemetry, error reports,
-`/bug` and feedback survey, except the projects' reviewer, whose workflow in `marcos/workflows` sets the same
+`/bug` and feedback survey, except the reviewer, whose workflow in `marcos/workflows` sets the same
 variables itself, so change both; whether the account's conversations train models is the account's
 "Help improve Claude" setting on claude.ai, outside the repository. The Grafana server leaves out the
 raw `api` tool, so it reaches Grafana only through its read tools.
