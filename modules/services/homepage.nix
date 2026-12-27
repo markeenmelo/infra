@@ -389,7 +389,8 @@ in
             (metrics "Backups" "https://grafana.${domain}/alerting/list" [
               (age " h" 3600 30 "USB" "usb")
               (age " h" 3600 30 "pCloud" "pcloud")
-              (age " days" 86400 40 "Drill" "drill-usb")
+              (age " days" 86400 40 "USB drill" "drill-usb")
+              (age " days" 86400 40 "Dump drill" "drill-postgresql")
             ])
             (metrics "Pools and power" (board "FBsdas" "from=now-24h&to=now") [
               (lib.mergeAttrsList [

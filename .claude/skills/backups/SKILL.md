@@ -1,16 +1,19 @@
 ---
 name: backups
-description: "bastion's backups: the nightly restic runs to the USB disk and to pCloud, the ZFS and /persist snapshots it reads from, the PostgreSQL dumps and the monthly integrity drill. Use before touching modules/backups.nix or the /mnt/backup mount, adding a dataset that holds data worth keeping, restoring anything, or rotating the restic password."
+description: "bastion's backups: the nightly restic runs to the USB disk and to pCloud, the ZFS and /persist snapshots it reads from, the PostgreSQL dumps and the two monthly drills. Use before touching modules/backups.nix or the /mnt/backup mount, adding a dataset that holds data worth keeping, restoring anything, or rotating the restic password."
 ---
 
 # Backups
 
 [backups.nix](../../../modules/backups.nix) backs bastion up nightly with restic to the USB disk at
 `/mnt/backup` ([data.nix](../../../modules/hosts/bastion/data.nix)) and then to pCloud; the module
-holds the times, roots, exclusions, retention and the monthly integrity drill, which reads a
-twelfth of the USB repository's data and checks that each database's dump in the latest snapshot (the last good one, `.prev`, when that one is
-missing) ends complete; it restores
-nothing, so the steps below are the only test of a restore. `/srv/media` is outside the roots by
+holds the times, roots, exclusions, retention and two monthly drills. `restic-drill-usb` reads a
+twelfth of the USB repository's data. `restic-drill-postgresql` takes each database's dump from the
+latest snapshot (the last good one, `.prev`, when that one is missing) and loads it into an empty
+PostgreSQL of its own, in a private `/var/tmp` that systemd deletes when the unit stops; it cannot
+reach the live server. It fails on an SQL error, a dump cut short or a database without rows. It
+loads as a superuser and starts no app, so the owners and grants in the steps below, and restoring
+files, stay untested. `/srv/media` is outside the roots by
 design. Retention groups by host only
 (`--group-by host`), so snapshots from older backup paths age out too. Before each run it dumps
 PostgreSQL (all but the databases `backups.nix` lists as regenerable: logs and the cache index) and snapshots the ZFS roots and `/persist`, and restic reads those snapshots, so each
@@ -69,7 +72,7 @@ log in as (a `DynamicUser` service's, the `tofu` role), so switch role inside a 
       | sudo -u postgres psql -v ON_ERROR_STOP=1 DB && echo loaded
     systemctl start <the app's units>
 
-The first line is the drill's completeness test: when it fails, the last dump failed and
+The first line is `restic-drill-postgresql`'s completeness test: when it fails, the last dump failed and
 `DB.prev.sql.gz` holds the one before, so use that file throughout. The second prints DBOWNER and
 the third OWNER, the tables' owner; read both before the drop. When the database is already gone,
 take OWNER from the module's `ensureUsers` or its service's user; DBOWNER is that role where

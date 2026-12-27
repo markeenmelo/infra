@@ -11,7 +11,7 @@ Originals and encoded video live on `tank/immich` at `/srv/immich/library`. Thum
 reads at random, live on `apps/immich-thumbs` (NVMe), outside the snapshots and the backups since Immich can generate them again; its ZFS quota, set by hand, keeps them from
 filling the pool PostgreSQL shares. The server refuses to start without both mounts, or on a thumbnails folder with no `.immich` file, which a recreated dataset needs first, owned by `immich`; the `immich` uid and gid are pinned to the ids that
 own the dataset, since a reinstall would otherwise allocate new ones. The database is `immich` in the shared PostgreSQL, with the VectorChord extension
-the upstream module adds to the cluster; the nightly PostgreSQL dumps include it, though the integrity drill does not load them.
+the upstream module adds to the cluster; the nightly PostgreSQL dumps include it, and a monthly drill loads them ([backups skill](../backups/SKILL.md)).
 
 Immich's checksum check reads every original. It runs monthly rather than at its nightly default, since ZFS scrubs already
 catch corruption on disk, and may take four hours, since a full pass fills the default one and a run cut short leaves the
