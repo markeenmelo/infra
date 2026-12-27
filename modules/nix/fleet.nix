@@ -14,6 +14,11 @@ in
     description = "Hosts the operator works and deploys from, by name: the `tofu` app hands them to `opentofu/tailscale` as `fleet.operators`, bastion lets them reach the state database and open the start page without a sign-in, their Zen opens that page as its home, and the Server login alert accepts `deploy` logins from them.";
   };
 
+  options.fleet.phoneAddresses = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    description = "The tailnet IPv4 and IPv6 addresses, in that order, of `grafite`, the operator's phone: the `tofu` app hands them to `opentofu/tailscale`, whose plan fails when they drift from the device, and bastion opens the start page to the first without a sign-in.";
+  };
+
   options.fleet.hosts = lib.mkOption {
     description = "Fleet members; `modules/hosts/NAME/` is the only writer of `fleet.hosts.NAME`.";
     default = { };

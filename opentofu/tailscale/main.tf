@@ -63,7 +63,7 @@ locals {
   bastion   = var.fleet.hosts.bastion
   telemetry = { for host, ports in var.fleet.telemetry : host => values(ports) if ports != null }
   hosts = merge({
-    grafite = "100.91.224.11"
+    grafite = var.fleet.pinned.grafite[0]
   }, var.fleet.hosts)
   admin_clients = concat(var.fleet.operators, ["grafite"])
   nix_cache     = ["bastion:${var.fleet.ports.nix_cache}", "bastion:${var.fleet.ports.garage}"]
@@ -203,7 +203,7 @@ data "tailscale_devices" "pinned" {
     }
     postcondition {
       condition     = length([for device in self.devices : device if device.hostname == each.key]) == 0 || toset(flatten([for device in self.devices : device.addresses if device.hostname == each.key])) == toset(each.value)
-      error_message = "${each.key} holds ${join(" ", flatten([for device in self.devices : device.addresses if device.hostname == each.key]))} on the tailnet, but the fleet pins ${join(" ", each.value)} in bastion's LAN proxy rules: update its addresses (a guest's tailnetAddresses, a host's tailnetAddress and tailnetAddress6), or those rules miss it."
+      error_message = "${each.key} holds ${join(" ", flatten([for device in self.devices : device.addresses if device.hostname == each.key]))} on the tailnet, but the fleet pins ${join(" ", each.value)} in bastion's LAN proxy rules: update its addresses (a guest's tailnetAddresses, a host's tailnetAddress and tailnetAddress6, the phone's fleet.phoneAddresses), or those rules miss it."
     }
   }
 }

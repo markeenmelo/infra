@@ -1,15 +1,31 @@
 { config, ... }:
 let
-  inherit (config.fleet) domain hosts operators;
+  inherit (config.fleet)
+    domain
+    hosts
+    operators
+    phoneAddresses
+    ;
   uid = 373;
   user = "homepage-dashboard";
   port = 8085;
   hostname = "start.${domain}";
+  search = "https://search.${domain}/search?q=";
   app = name: icon: { inherit name icon; };
+  live = name: icon: widget: { inherit name icon widget; };
   groups = {
+    Now = {
+      jellyfin = live "Jellyfin" "jellyfin.svg" {
+        version = 2;
+        enableUser = true;
+        showEpisodeNumber = true;
+      };
+      sabnzbd = live "SABnzbd" "sabnzbd.svg" { };
+      seerr = live "Seerr" "seerr.svg" { };
+      sonarr = live "Sonarr" "sonarr.svg" { enableQueue = true; };
+      radarr = live "Radarr" "radarr.svg" { enableQueue = true; };
+    };
     Media = {
-      jellyfin = app "Jellyfin" "jellyfin.svg";
-      seerr = app "Seerr" "seerr.svg";
       photos = app "Immich" "immich.svg";
       youtube = app "Invidious" "invidious.svg";
       aurral = app "Aurral" "aurral.svg";
@@ -22,77 +38,154 @@ let
       cloud = app "OpenCloud" "mdi-cloud";
       recipes = app "Mealie" "mealie.svg";
       fitness = app "SparkyFitness" "mdi-dumbbell";
-      budget = app "Actual" "actual-budget.svg";
-      wallos = app "Wallos" "mdi-credit-card-outline";
     };
     Tools = {
       search = app "SearXNG" "searxng.svg";
       news = app "Miniflux" "miniflux-light.svg";
-      git = app "Forgejo" "forgejo.svg";
+      budget = app "Actual" "actual-budget.svg";
+      wallos = app "Wallos" "mdi-credit-card-outline";
       hermes = app "Hermes" "mdi-robot";
       jobops = app "JobOps" "mdi-briefcase";
       xuxulo = app "Xuxulo" "mdi-dice-d20";
     };
     System = {
+      prowlarr = live "Prowlarr" "prowlarr.svg" { };
+      slskd = live "slskd" "slskd.svg" { };
       grafana = app "Grafana" "grafana.svg";
+      git = app "Forgejo" "forgejo.svg";
       ntfy = app "ntfy" "ntfy.svg";
       auth = app "Authelia" "authelia.svg";
-      sonarr = app "Sonarr" "sonarr.svg";
-      radarr = app "Radarr" "radarr.svg";
-      prowlarr = app "Prowlarr" "prowlarr.svg";
-      sabnzbd = app "SABnzbd" "sabnzbd.svg";
-      slskd = app "slskd" "slskd.svg";
     };
+  };
+  manage = {
+    "Pull requests" = app "https://git.${domain}/marcos/infra/pulls" "mdi-source-pull";
+    "CI runs" = app "https://git.${domain}/marcos/infra/actions" "mdi-play-circle-outline";
+    "Alert rules" = app "https://grafana.${domain}/alerting/list" "mdi-bell-outline";
+    "Silence an alert" = app "https://grafana.${domain}/alerting/silences" "mdi-bell-off-outline";
+    "Logs" = app "https://grafana.${domain}/explore" "mdi-text-search";
+    "Media requests" = app "https://seerr.${domain}/requests" "mdi-movie-plus-outline";
+    "Series queue" = app "https://sonarr.${domain}/activity/queue" "mdi-television";
+    "Movie queue" = app "https://radarr.${domain}/activity/queue" "mdi-movie-outline";
+    "Jellyfin settings" = app "https://jellyfin.${domain}/web/#/dashboard" "mdi-cog-outline";
+    "Home Assistant settings" = app "https://home.${domain}/config" "mdi-home-automation";
+    "Tailscale machines" = app "https://login.tailscale.com/admin/machines" "mdi-lan";
+    "UniFi gateway" = app "https://${hosts.bastion.lan.gateway}" "mdi-router-wireless";
   };
 in
 {
   flake.modules.nixos.homepage =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       prometheus = "http://127.0.0.1:${toString config.fleet.scrapeTargets.prometheus}";
       served = removeAttrs config.fleet.web.apps [
         "start"
         "video"
       ];
+      keys = lib.mapAttrs (_: name: config.sops.placeholder.${name}) {
+        jellyfin = "jellyfin-api-key";
+        prowlarr = "arr-prowlarr-api-key";
+        radarr = "arr-radarr-api-key";
+        sabnzbd = "arr-sabnzbd-api-key";
+        seerr = "arr-seerr-api-key";
+        slskd = "arr-slskd-api-key";
+        sonarr = "arr-sonarr-api-key";
+      };
+      variable = subdomain: "HOMEPAGE_VAR_${lib.toUpper subdomain}";
       card = name: value: { ${name} = value; };
       link =
         subdomain:
-        { name, icon }:
+        {
+          name,
+          icon,
+          widget ? null,
+        }:
         card name {
           inherit icon;
           href = "https://${subdomain}.${domain}";
           siteMonitor = lib.mkIf (!served.${subdomain}.forwardAuth) "https://${subdomain}.${domain}";
+          widget = lib.mkIf (widget != null) (
+            lib.mkMerge [
+              {
+                type = subdomain;
+                url = "https://${subdomain}.${domain}";
+                key = "{{${variable subdomain}}}";
+              }
+              widget
+            ]
+          );
         };
       links = apps: lib.mapAttrsToList link (lib.intersectAttrs served apps);
+      group = name: card name (links groups.${name});
       unlisted = lib.mapAttrs (name: _: app (lib.toSentenceCase name) "mdi-application") (
         removeAttrs served (lib.concatMap lib.attrNames (lib.attrValues groups))
       );
+      board = uid: query: "https://grafana.${domain}/d/${uid}?${query}";
+      node =
+        host: board "rYdddlPWk" "var-job=node&var-nodename=${host}&var-node=${host}&from=now-24h&to=now";
       metrics =
-        name: metrics:
+        name: href: metrics:
         card name {
+          inherit href;
           widget = {
             type = "prometheusmetric";
             url = prometheus;
             refreshInterval = 60000;
-            inherit metrics;
+            metrics = map (metric: removeAttrs metric [ "highlight" ]) metrics;
+            highlight = lib.listToAttrs (
+              map (metric: lib.nameValuePair metric.label metric.highlight) (
+                lib.filter (metric: metric ? highlight) metrics
+              )
+            );
           };
         };
       metric = type: label: query: {
         inherit label query;
         format = { inherit type; };
       };
-      percent = metric "percent";
-      ago = label: query: {
-        inherit label query;
+      over = warn: danger: {
+        numeric = [
+          {
+            level = "danger";
+            when = "gte";
+            value = danger;
+          }
+          {
+            level = "warn";
+            when = "gte";
+            value = warn;
+          }
+        ];
+      };
+      percent =
+        warn: danger: label: query:
+        lib.mergeAttrsList [
+          (metric "percent" label query)
+          { highlight = over warn danger; }
+        ];
+      age = suffix: seconds: late: label: backup: {
+        inherit label;
+        query = "floor((time() - restic_last_success_timestamp_seconds{backup=\"${backup}\"}) / ${toString seconds})";
         format = {
-          type = "relativeDate";
-          scale = 1000;
+          type = "number";
+          inherit suffix;
         };
+        highlight = over late late;
       };
       usage = instance: [
-        (percent "CPU" "100 * (1 - avg(rate(node_cpu_seconds_total{instance=\"${instance}\",mode=\"idle\"}[5m])))")
-        (percent "Memory" "100 * (1 - node_memory_MemAvailable_bytes{instance=\"${instance}\"} / node_memory_MemTotal_bytes)")
-        (percent "Fullest disk" "100 * max(1 - node_filesystem_avail_bytes{instance=\"${instance}\",fstype!~\"tmpfs|ramfs|squashfs|erofs|overlay|nsfs\"} / node_filesystem_size_bytes)")
+        (percent 75 90 "CPU"
+          "100 * (1 - avg(rate(node_cpu_seconds_total{instance=\"${instance}\",mode=\"idle\"}[5m])))"
+        )
+        (percent 80 90 "Memory"
+          "100 * (1 - node_memory_MemAvailable_bytes{instance=\"${instance}\"} / node_memory_MemTotal_bytes)"
+        )
+        (percent 75 85 "Fullest disk"
+          "100 * max(1 - node_filesystem_avail_bytes{instance=\"${instance}\",fstype!~\"tmpfs|ramfs|squashfs|erofs|overlay|nsfs\"} / node_filesystem_size_bytes)"
+        )
       ];
       identifying =
         summary:
@@ -120,28 +213,96 @@ in
             ) config.fleet.alerts
           )
       );
+      row = tab: columns: {
+        inherit tab columns;
+        style = "row";
+      };
+      images = pkgs.linkFarm "homepage-images" {
+        "wallpaper.jpg" = ../../assets/wallpaper.jpg;
+      };
     in
     {
+      sops.templates."homepage.env" = {
+        content = lib.concatStrings (
+          lib.mapAttrsToList (subdomain: key: "${variable subdomain}='${key}'\n") keys
+        );
+        restartUnits = [ "homepage-dashboard.service" ];
+      };
       services.homepage-dashboard = {
         enable = true;
         listenPort = port;
         allowedHosts = hostname;
+        environmentFiles = [ config.sops.templates."homepage.env".path ];
+        customCSS = builtins.readFile ../../assets/homepage.css;
         settings = {
           title = "Fleet";
-          headerStyle = "clean";
+          theme = "dark";
+          color = "zinc";
+          background = "/images/wallpaper.jpg";
+          cardBlur = "xl";
           cardStyle = "hairline";
           blockStyle = "refined";
+          headerStyle = "clean";
           statusStyle = "dot";
+          iconStyle = "theme";
+          fullWidth = true;
           useEqualHeights = true;
           hideVersion = true;
           disableUpdateCheck = true;
           layout = [
-            (card "Health" {
-              style = "row";
-              columns = 3;
-            })
+            (card "Health" (row "Today" 5))
+            (card "Now" (row "Today" 3))
+            (card "Media" (row "Today" 5))
+            (card "Home" (row "Today" 5))
+            (card "Tools" (row "Today" 7))
+            (card "System" (row "Manage" 3))
+            (card "Shortcuts" (row "Manage" 4))
           ];
         };
+        widgets = [
+          {
+            datetime = {
+              text_size = "3xl";
+              format = {
+                hour = "2-digit";
+                minute = "2-digit";
+                hourCycle = "h23";
+              };
+            };
+          }
+          {
+            datetime = {
+              text_size = "md";
+              format = {
+                weekday = "long";
+                day = "numeric";
+                month = "long";
+              };
+            };
+          }
+          {
+            search = {
+              provider = "custom";
+              url = search;
+              target = "_self";
+            };
+          }
+        ];
+        bookmarks = [
+          (card "Shortcuts" (
+            lib.mapAttrsToList (
+              title:
+              { name, icon }:
+              card title [
+                {
+                  inherit icon;
+                  href = name;
+                  description = "";
+                }
+              ]
+            ) manage
+          ))
+        ];
         services = [
           (card "Health" [
             (card "Problems" {
@@ -158,32 +319,75 @@ in
                 };
               };
             })
-            (metrics "bastion" (
+            (metrics "bastion" (node "bastion") (
               usage "bastion"
               ++ [
-                (lib.recursiveUpdate (metric "number" "CPU heat"
-                  "node_thermal_zone_temp{instance=\"bastion\",type=\"x86_pkg_temp\"}"
-                ) { format.suffix = "°C"; })
+                {
+                  label = "Heat";
+                  query = "node_thermal_zone_temp{instance=\"bastion\",type=\"x86_pkg_temp\"}";
+                  format = {
+                    type = "number";
+                    suffix = "°C";
+                  };
+                  highlight = over 80 95;
+                }
               ]
             ))
-            (metrics "edge" (usage "edge"))
-            (metrics "Backups" [
-              (ago "USB" "restic_last_success_timestamp_seconds{backup=\"usb\"}")
-              (ago "pCloud" "restic_last_success_timestamp_seconds{backup=\"pcloud\"}")
-              (ago "Restore drill" "restic_last_success_timestamp_seconds{backup=\"drill-usb\"}")
+            (metrics "edge" (node "edge") (usage "edge"))
+            (metrics "Backups" "https://grafana.${domain}/alerting/list" [
+              (age " h" 3600 30 "USB" "usb")
+              (age " h" 3600 30 "pCloud" "pcloud")
+              (age " days" 86400 40 "Drill" "drill-usb")
             ])
-            (metrics "Pools and power" [
-              (metric "number" "Pools online" "sum(node_zfs_zpool_state{state=\"online\"})")
-              (percent "UPS battery" "apcupsd_battery_charge_percent")
-              (percent "UPS load" "apcupsd_ups_load_percent")
+            (metrics "Pools and power" (board "FBsdas" "from=now-24h&to=now") [
+              (lib.mergeAttrsList [
+                (metric "number" "Bad pools" "sum(node_zfs_zpool_state{state!=\"online\"})")
+                { highlight = over 1 1; }
+              ])
+              (percent 70 90 "UPS load" "apcupsd_ups_load_percent")
               (metric "duration" "UPS runtime" "apcupsd_battery_time_left_seconds")
             ])
           ])
+          (card "Now" (
+            links groups.Now
+            ++ [
+              (card "Upcoming" {
+                icon = "mdi-calendar";
+                widget = {
+                  type = "calendar";
+                  view = "agenda";
+                  maxEvents = 6;
+                  showTime = true;
+                  timezone = config.time.timeZone;
+                  integrations =
+                    map
+                      (name: {
+                        type = name;
+                        service_group = "Now";
+                        service_name = groups.Now.${name}.name;
+                        baseUrl = "https://${name}.${domain}";
+                      })
+                      [
+                        "sonarr"
+                        "radarr"
+                      ];
+                };
+              })
+            ]
+          ))
+          (group "Media")
+          (group "Home")
+          (group "Tools")
+          (group "System")
         ]
-        ++ lib.mapAttrsToList (name: apps: card name (links apps)) groups
         ++ lib.optional (unlisted != { }) (card "Other" (links unlisted));
       };
-      systemd.services.homepage-dashboard.environment.HOSTNAME = "127.0.0.1";
+      systemd.services.homepage-dashboard = {
+        environment.HOSTNAME = "127.0.0.1";
+        serviceConfig.BindReadOnlyPaths = [
+          "${images}:${config.services.homepage-dashboard.package}/share/homepage/public/images"
+        ];
+      };
       users.users.${user} = {
         isSystemUser = true;
         group = user;
@@ -200,7 +404,9 @@ in
       services.authelia.instances.main.settings.access_control.rules = [
         {
           domain = [ hostname ];
-          networks = map (name: "${hosts.${name}.tailnetAddress}/32") operators;
+          networks = map (address: "${address}/32") (
+            [ (lib.head phoneAddresses) ] ++ map (name: hosts.${name}.tailnetAddress) operators
+          );
           policy = "bypass";
         }
         {
@@ -215,7 +421,11 @@ in
     { lib, osConfig, ... }:
     {
       programs.zen-browser.policies = lib.mkIf (lib.elem osConfig.networking.hostName operators) {
-        Homepage.URL = "https://${hostname}";
+        Homepage = {
+          URL = "https://${hostname}";
+          Locked = true;
+          StartPage = "homepage-locked";
+        };
       };
     };
 }

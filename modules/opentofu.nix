@@ -40,6 +40,7 @@ let
         inherit (config.flake.nixosConfigurations.bastion.config) microvm fleet;
       in
       lib.mergeAttrsList [
+        { grafite = config.fleet.phoneAddresses; }
         (lib.mapAttrs (guest: _: fleet.web.clients."${guest}-guest".addresses) (
           lib.filterAttrs (guest: _: fleet.web.clients ? "${guest}-guest") microvm.vms
         ))
@@ -84,6 +85,11 @@ in
   fleet.operators = [
     "thinkpad"
     "beast"
+  ];
+
+  fleet.phoneAddresses = [
+    "100.91.224.11"
+    "fd7a:115c:a1e0::252c:2f5a"
   ];
 
   flake.modules.nixos.opentofu-state =

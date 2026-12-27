@@ -5,7 +5,7 @@ rules stay in Grafana ([monitoring.md](monitoring.md)). The page is all Nix, so 
 state and cache are lost on reboot on purpose.
 
 It has no login of its own: `forwardAuth` puts Authelia in front ([proxy skill](../proxy/SKILL.md)), and an `access_control` rule
-lets the `fleet.operators` hosts through without one, by the tailnet address Caddy reports. That covers whoever is at those machines, and only
+lets the `fleet.operators` hosts and the operator's phone (`fleet.phoneAddresses`, which `tofu tailscale plan` checks against the device) through without one, by the tailnet address Caddy reports. That covers whoever holds those devices unlocked, and only
 while they reach bastion over the tailnet: with Tailscale off the request comes from a LAN address and gets the sign-in. Everyone else
 needs `marcos` and two factors.
 
@@ -13,12 +13,21 @@ needs `marcos` and two factors.
 threshold; beside each stand the labels its summary names. It ignores an alert's `for`, so it shows a problem before the notification does, and leaves out the Loki alerts, since Homepage's
 user may connect to Prometheus alone.
 
-**Apps** come from `fleet.web.apps`: one missing from `groups` in the module lands under Other with a generic icon, so give a new app its name and icon there.
+**Apps** come from `fleet.web.apps`: one missing from `groups` in the module lands under Other, on both tabs, with a generic icon, so give a new app its name and icon there.
 A dot is green when the hostname answers bastion through the LAN proxy with anything up to 403, a sign-in page included, so it proves the app
 is up, not that it works. An app with `forwardAuth` gets no dot, since Authelia would answer for it. Bastion itself serves the page: when it is down there is no page, and healthchecks.io is what tells.
 
-The widgets hold no API key; an app's own widget would need one, readable by this unit. The browser loads the icons from jsDelivr, since shipping them means
+**Now** and Prowlarr and slskd on the Manage tab show live data through each app's API, over the LAN proxy like any client. The keys are the ones the apps
+already use ([arr.md](arr.md), [jellyfin.md](jellyfin.md)), in a sops template the unit reads as its environment; Homepage calls the apps from bastion, so a key never
+reaches the browser. They are full keys, since these apps have no read-only one here: whoever takes over Homepage's unit holds the media apps. That is why the
+photos, home, budget and forge accounts are links alone, and why a widget for one of them needs a key limited to reading first.
+
+The page changes one thing: the button on Jellyfin's card pauses and resumes a stream, for anyone the page admits. Everything else is managed in the app
+itself, which the Manage tab links to, with the app's own login: a machine that skips the sign-in must not restart services.
+
+The look is [homepage.css](../../../assets/homepage.css) over the desktop's default wallpaper, bound over the package's own `images` folder, since Homepage serves local images from
+there alone. The colours on the health numbers are thresholds in the module, for the eye only; the alerts keep their own. The browser loads the icons from jsDelivr, since shipping them means
 rebuilding the package at every update.
 
-Zen opens the page as its home on the `fleet.operators` hosts. The policy sets the address and leaves "Open previous windows and tabs" to the user, since forcing the home
-page would drop the open tabs at each start; with that setting on, the page shows only on Alt+Home.
+Zen opens the page at every start on the `fleet.operators` hosts: the policy locks it, so "Open previous windows and tabs" cannot win over it, and the last session comes
+back from the history menu. A new tab stays Zen's own, since no policy sets its address.

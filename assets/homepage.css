@@ -1,0 +1,45 @@
+#background {
+  background-attachment: fixed;
+}
+
+#background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(9 14 18 / 45%), rgb(9 14 18 / 80%));
+}
+
+.service-card,
+.bookmark a {
+  border-radius: 14px;
+  background-color: rgb(14 20 25 / 55%);
+  transition:
+    background-color 160ms ease-out,
+    translate 160ms ease-out;
+}
+
+.service-card:hover,
+.bookmark a:hover {
+  background-color: rgb(28 38 46 / 70%);
+  translate: 0 -2px;
+}
+
+.service-block {
+  border-radius: 10px;
+}
+
+.service-block-value {
+  font-size: 1.05rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-card,
+  .bookmark a {
+    transition: none;
+  }
+
+  .service-card:hover,
+  .bookmark a:hover {
+    translate: none;
+  }
+}
