@@ -57,6 +57,15 @@ Every route below is written as `jobops` takes it, without the `/api` it adds.
   `GET /pipeline/status`, `GET /pipeline/progress/snapshot` and `GET /pipeline/runs` follow it, and
   `POST /pipeline/cancel` stops it. A run scrapes job boards and scores jobs with Marcos's API
   credits: start one only when he asks, and never two at once.
+- Search Toronto and 50 miles around it, unless Marcos names another place: give every run and every
+  search you save `country: "canada"`, `cityLocations: ["Toronto"]`, `matchStrictness: "flexible"` and
+  `proximity: null`, and a saved search `locationMode: "cities"` too. These replace the places of a saved
+  search he asks you to run; tell him when they differ, and leave the saved search as it is. Indeed and LinkedIn already look 50
+  miles around a city, and `flexible` keeps the jobs they find in the towns nearby. `proximity`, JobOps'
+  own radius, searches up to 25 towns one by one for every term instead, and a board not done in 10
+  minutes loses all it found.
+- Never cancel a run in order to start it again, however slow it looks: the board search under way goes on
+  after the cancel and slows the new run. Cancel only when Marcos asks.
 - A run you started stays paused while its step is `challenge_required`: a job board wants a captcha that
   nobody may be there to solve. Follow the run until it ends, and each time it pauses, drop every board
   `GET /pipeline/challenges` lists, without asking: `POST /pipeline/cancel-challenge-source` with its
