@@ -15,6 +15,7 @@
         "/srv/forgejo/repositories" = "tank/forgejo";
         "/srv/nixflix-state" = "apps/nixflix";
         "/srv/immich" = "tank/immich";
+        "/srv/immich/library/thumbs" = "apps/immich-thumbs";
         "/srv/opencloud" = "tank/opencloud";
         "/srv/media" = "tank/media";
         "/var/lib/frigate" = "scratch/frigate";

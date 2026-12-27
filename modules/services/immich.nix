@@ -121,7 +121,7 @@ in
             "redis-immich.service"
             gpu
           ];
-          unitConfig.RequiresMountsFor = root;
+          unitConfig.RequiresMountsFor = "${root}/library/thumbs";
           serviceConfig.SupplementaryGroups = [ "render" ];
         };
         immich-machine-learning = {

@@ -7,8 +7,9 @@ password login and first-admin setup are off, and `autoRegister` is off, so a pe
 only once an Immich admin has created their user with the same email. The `immich-HOST` check parses
 the settings with Immich's own schema and fails if setup is still offered.
 
-Originals, thumbnails and encoded video live on `tank/immich` at `/srv/immich/library`, and the
-server refuses to start without that mount; the `immich` uid and gid are pinned to the ids that
+Originals and encoded video live on `tank/immich` at `/srv/immich/library`. Thumbnails, many small files the timeline
+reads at random, live on `apps/immich-thumbs` (NVMe), outside the snapshots and the backups since Immich can generate them again; its ZFS quota, set by hand, keeps them from
+filling the pool PostgreSQL shares. The server refuses to start without both mounts, or on a thumbnails folder with no `.immich` file, which a recreated dataset needs first, owned by `immich`; the `immich` uid and gid are pinned to the ids that
 own the dataset, since a reinstall would otherwise allocate new ones. The database is `immich` in the shared PostgreSQL, with the VectorChord extension
 the upstream module adds to the cluster; the nightly PostgreSQL dumps include it, though the integrity drill does not load them.
 
