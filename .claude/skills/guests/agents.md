@@ -114,7 +114,7 @@ skill directory of the `typesafe-skills` pin is copied, never its plugin manifes
 commit cannot add hooks, commands or MCP servers; its moves are instructions Claude Code follows,
 part of the update read.
 
-The fleet ships jaq instead of jq ([home.nix](../../../modules/desktop/home.nix)); the guest carries both, so
+The workstations and the guest ship jaq instead of jq ([shell.nix](../../../modules/desktop/shell.nix)); the guest carries both, so
 an agent that reaches for `jq` gets jq itself.
 Python 3 (nixpkgs' `python3`, no extra modules) is on the PATH for the scripts agents write and run.
 

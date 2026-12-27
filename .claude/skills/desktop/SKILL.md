@@ -97,9 +97,9 @@ browser window, which returns when the session expires, and keeps the cookies in
 college forbids giving an AI tool the sign-in, so the app never runs on a guest, and the files stay out of Hermes's reach only in a folder outside OpenCloud, whose app token it holds ([guests: hermes](../guests/hermes.md#credentials)). Its setup asks api.ipify.org and an RDAP server for the network's
 owner to guess the school, at every start.
 
-Home Manager's `base` ([shell.nix](../../../modules/desktop/shell.nix), [home.nix](../../../modules/desktop/home.nix))
+Home Manager's `base` ([shell.nix](../../../modules/desktop/shell.nix)): zsh with Tab completion, fzf, zoxide, Neovim and Rex,
 reaches every host `marcos` logs in to through `operator-login`
-([access.nix](../../../modules/operating/access.nix)), and the agents guest, which imports it itself; only the `desktop` role adds `dev`
+([access.nix](../../../modules/operating/access.nix)), and the agents guest, which imports it itself. `tools`, beside it, adds Starship and the other command-line tools on the workstations and in the guest alone, so a server stays plain; only the `desktop` role adds `dev`
 ([git.nix](../../../modules/desktop/git.nix), [neovim.nix](../../../modules/desktop/neovim.nix)) and Zed
 ([zed.nix](../../../modules/desktop/zed.nix)). The prompt always shows the hostname, so a Rex or SSH session
 names the machine it is on.

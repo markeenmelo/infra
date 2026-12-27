@@ -138,6 +138,7 @@ let
             imports = [
               hm.ponytail
               hm.base
+              hm.tools
             ];
             home.stateVersion = osConfig.system.stateVersion;
             home.file.".zed_server/${pkgs.zed-editor.remoteServerExecutableName}".source =

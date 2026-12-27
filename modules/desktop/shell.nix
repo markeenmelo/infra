@@ -1,6 +1,7 @@
 { config, ... }:
 let
   bastion = config.flake.nixosConfigurations.bastion;
+  inherit (config.flake.modules.homeManager) tools;
 in
 {
   # shortcut: checks the x86_64 build of the light shell, so an aarch64-only perl dependency still reaches edge; upgrade when CI builds aarch64
@@ -32,7 +33,6 @@ in
           autosuggestion.enable = true;
           syntaxHighlighting.enable = true;
           defaultKeymap = "emacs";
-          setOptions = [ "TRANSIENT_RPROMPT" ];
           history = {
             size = 50000;
             save = 50000;
@@ -42,39 +42,68 @@ in
             ignoreSpace = true;
             expireDuplicatesFirst = true;
           };
-          initContent = ''
-            sudo-command-line() {
-              [[ -z $BUFFER ]] && zle up-history
-              if [[ $BUFFER == sudo\ * ]]; then
-                BUFFER=''${BUFFER#sudo }
-                (( CURSOR = CURSOR > 5 ? CURSOR - 5 : 0 ))
-              else
-                BUFFER="sudo $BUFFER"
-                (( CURSOR += 5 ))
-              fi
-            }
-            autoload -Uz up-line-or-beginning-search down-line-or-beginning-search edit-command-line
-            zle -N sudo-command-line
-            zle -N up-line-or-beginning-search
-            zle -N down-line-or-beginning-search
-            zle -N edit-command-line
+          initContent = lib.mkMerge [
+            (lib.mkBefore ''
+              PROMPT='%B%F{green}%m%f%b %F{cyan}%2~%f %B%(?.%F{green}.%F{red})❯%f%b '
+            '')
+            ''
+              sudo-command-line() {
+                [[ -z $BUFFER ]] && zle up-history
+                if [[ $BUFFER == sudo\ * ]]; then
+                  BUFFER=''${BUFFER#sudo }
+                  (( CURSOR = CURSOR > 5 ? CURSOR - 5 : 0 ))
+                else
+                  BUFFER="sudo $BUFFER"
+                  (( CURSOR += 5 ))
+                fi
+              }
+              autoload -Uz up-line-or-beginning-search down-line-or-beginning-search edit-command-line
+              zle -N sudo-command-line
+              zle -N up-line-or-beginning-search
+              zle -N down-line-or-beginning-search
+              zle -N edit-command-line
 
-            WORDCHARS=''${WORDCHARS//\/}
-            bindkey '^[^[' sudo-command-line
-            bindkey '^[[1;5D' backward-word '^[[1;3D' backward-word
-            bindkey '^[[1;5C' forward-word '^[[1;3C' forward-word
-            bindkey '^[[H' beginning-of-line '^[OH' beginning-of-line
-            bindkey '^[[F' end-of-line '^[OF' end-of-line
-            bindkey '^[[3~' delete-char '^[[3;5~' kill-word '^H' backward-kill-word
-            bindkey '^[[A' up-line-or-beginning-search '^[OA' up-line-or-beginning-search
-            bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
-            bindkey '^X^E' edit-command-line
+              WORDCHARS=''${WORDCHARS//\/}
+              bindkey '^[^[' sudo-command-line
+              bindkey '^[[1;5D' backward-word '^[[1;3D' backward-word
+              bindkey '^[[1;5C' forward-word '^[[1;3C' forward-word
+              bindkey '^[[H' beginning-of-line '^[OH' beginning-of-line
+              bindkey '^[[F' end-of-line '^[OF' end-of-line
+              bindkey '^[[3~' delete-char '^[[3;5~' kill-word '^H' backward-kill-word
+              bindkey '^[[A' up-line-or-beginning-search '^[OA' up-line-or-beginning-search
+              bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
+              bindkey '^X^E' edit-command-line
 
-            zstyle ':completion:*' menu select
-            zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
-            zstyle -e ':completion:*' list-colors 'reply=(''${(s.:.)LS_COLORS})'
-          '';
+              zstyle ':completion:*' menu select
+              zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+              zstyle -e ':completion:*' list-colors 'reply=(''${(s.:.)LS_COLORS})'
+            ''
+          ];
         };
+        neovim = {
+          enable = lib.mkDefault true;
+          defaultEditor = true;
+          viAlias = true;
+          vimAlias = true;
+          withNodeJs = false;
+          withPython3 = false;
+          withRuby = false;
+          waylandSupport = false;
+        };
+        fzf.enable = true;
+        zoxide.enable = true;
+      };
+    };
+
+  flake.modules.homeManager.tools =
+    { pkgs, ... }:
+    {
+      home.packages = [
+        pkgs.jaq
+        pkgs.ouch
+      ];
+      programs = {
+        zsh.setOptions = [ "TRANSIENT_RPROMPT" ];
         starship = {
           enable = true;
           settings = {
@@ -100,22 +129,10 @@ in
             cmd_duration.format = " [󱎫 $duration]($style)";
           };
         };
-        neovim = {
-          enable = lib.mkDefault true;
-          defaultEditor = true;
-          viAlias = true;
-          vimAlias = true;
-          withNodeJs = false;
-          withPython3 = false;
-          withRuby = false;
-          waylandSupport = false;
-        };
-        fzf.enable = true;
         vivid = {
           enable = true;
           activeTheme = "ansi";
         };
-        zoxide.enable = true;
         eza = {
           enable = true;
           icons = "auto";
@@ -139,6 +156,7 @@ in
   flake.modules.homeManager.dev =
     { lib, pkgs, ... }:
     {
+      imports = [ tools ];
       programs = {
         neovim.enable = false;
         btop.settings = {
