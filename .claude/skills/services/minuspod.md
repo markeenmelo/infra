@@ -9,9 +9,8 @@ the original. Skipping silence is the app's job, not MinusPod's. Podcast hosts s
 address. A show that only Spotify carries has no feed and cannot go through it.
 
 It runs through nixpkgs' `services.minuspod` module with a package of our own,
-[pkgs/minuspod.nix](../../../pkgs/minuspod.nix), built from a tack pin that follows upstream's releases:
-nixpkgs' package lags behind the release that brought the gPodder sync [oPodSync](opodsync.md) needs, and has no Parakeet or
-yt-dlp. Go back to it once it has all three. The web UI's npm dependencies are a fixed-output fetch whose hash
+[pkgs/minuspod.nix](../../../pkgs/minuspod.nix), built from a tack pin that follows upstream's releases;
+its `shortcut:` says why and when to go back to nixpkgs'. The web UI's npm dependencies are a fixed-output fetch whose hash
 `nix run .#update` rewrites after the pin moves. The Python libraries are nixpkgs', not the versions upstream pins,
 so read its `requirements.in` when a new version fails at run time. MinusPod updates its own copy of yt-dlp daily while YouTube feeds are on; nixpkgs' refuses to
 update itself, so turn automatic updates off in Settings > YouTube there and let `update` move it.
