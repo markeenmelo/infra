@@ -79,6 +79,10 @@ unset t
 
 ## CI runner
 
+Two runners, one module. `bastion` serves `marcos/infra` alone and is what this section describes. `projects`
+([Projects](#projects)) serves every repository of `marcos` under its own account, state, cache and
+memory cap, with the same sandbox and network limits.
+
 [forgejo-runner.nix](../../../modules/services/forgejo-runner.nix) runs nixpkgs' `services.forgejo-runner` instance `bastion` (unit `forgejo-runner-bastion`) as a
 runner scoped to `marcos/infra`, with the `bastion` host label, so a repository anyone else creates
 cannot use it: jobs run as its fixed `forgejo-runner-bastion` account,
@@ -133,7 +137,7 @@ is in `allowed-users`, never
 `trusted-users`, so it cannot import unsigned paths or change substituters; what its jobs build
 the daemon builds, and the post-build hook uploads to the binary cache like any build on bastion.
 
-The runner is registered declaratively: `forgejo/runner-bastion` in `secrets/hosts/bastion.yaml`
+Each runner is registered declaratively: `forgejo/runner-NAME` in `secrets/hosts/bastion.yaml`
 is a 40-hex secret that Forgejo's `preStart` registers with `forgejo-cli actions register`, and the
 runner connects with the UUID Forgejo derives from its first 16 characters, written as `uuid` in [forgejo-runner.nix](../../../modules/services/forgejo-runner.nix) since the module takes no UUID file; it is public, and the remaining 24 characters stay secret. The secret must be
 exactly 40 characters, without a newline, and must exist before the deploy that adds the runner.
@@ -146,6 +150,48 @@ openssl rand -hex 20 | tr -d '\n' | jaq -R . |
   sops set --value-stdin secrets/hosts/bastion.yaml '["forgejo"]["runner-bastion"]'
 sops -d --extract '["forgejo"]["runner-bastion"]' secrets/hosts/bastion.yaml | head -c16 | od -An -tx1 |
   tr -d ' \n' | sed -E 's/(.{8})(.{4})(.{4})(.{4})(.{12})/\1-\2-\3-\4-\5\n/'   # the uuid
+```
+
+## Projects
+
+The operator's own apps get their tooling here, each repository opting in:
+
+- **CI**: a workflow with `runs-on: projects`. Jobs run on bastion's host as `forgejo-runner-projects`, so
+  whoever can push to one of `marcos`'s repositories runs code there, and jobs of different projects share
+  that account. Keep npm out of the job itself: `nix build` or `nix flake check` runs it in Nix's sandbox. A
+  JavaScript package uses `importNpmLock`, not `npmDepsHash`, which Renovate cannot update.
+  `marcos/xuxulo`'s `check.yml` is the one to copy: gitleaks, osv-scanner (every locked package, where Renovate sees
+  only direct ones) and the flake's checks, daily too, with an issue when a daily run fails.
+- **Updates**: [renovate.nix](../../../modules/services/renovate.nix) runs Renovate daily as the `renovate` account over the
+  repositories in its `projects` list, with one policy for all; a `renovate.json` in a repository
+  overrides it. Ordinary updates come on Mondays, seven days after release; a known vulnerability in
+  a direct dependency gets a pull request on any day, without the wait. Renovate runs npm without install scripts.
+  Its clones and caches are lost on reboot, on purpose. It holds no GitHub token, so release notes may be missing.
+  Never list `marcos/infra`: a push there runs code beside infra's secrets, and `update` moves its pins.
+
+To add a project, add it to `projects` (`forgejo-config` then makes `renovate` a Write collaborator,
+hourly; it stays one when the entry goes, so remove it by hand) and copy the workflow.
+
+`renovate` is a restricted, non-admin local user, made once by hand because its token must be in sops before
+the deploy that reads it. `forgejo-config` keeps it restricted. From thinkpad; to replace the token, skip `user create`, pick
+a new token name and delete the old token afterwards:
+
+```sh
+ssh -t bastion 'umask 077; f=$(systemctl show -p ExecStart --value forgejo | grep -o "/nix/store/[^ ;]*/bin/forgejo" | head -n1)
+  forge() { sudo -u forgejo env FORGEJO_WORK_DIR=/srv/forgejo FORGEJO_CUSTOM=/srv/forgejo/custom "$f" admin user "$@"; }
+  forge create --username renovate --email renovate@DOMAIN --random-password --restricted --must-change-password=false > /dev/null &&
+  forge generate-access-token --username renovate --token-name renovate-1 \
+    --scopes write:repository,write:issue,read:user,read:organization --raw > /dev/shm/renovate-token'
+ssh bastion 'cat /dev/shm/renovate-token' | tr -d '\n' | grep -E '^[0-9a-f]{40}$' | jaq -R . |
+  sops set --value-stdin secrets/hosts/bastion.yaml '["renovate"]["forgejo-token"]' &&
+  ssh bastion 'rm /dev/shm/renovate-token'
+```
+
+The `projects` runner's secret starts with the 16 public characters its `uuid` was derived from:
+
+```sh
+{ printf d43206fa040c18f2; openssl rand -hex 12 | tr -d '\n'; } | jaq -R . |
+  sops set --value-stdin secrets/hosts/bastion.yaml '["forgejo"]["runner-projects"]'
 ```
 
 ## The agents account

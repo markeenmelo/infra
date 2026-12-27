@@ -50,6 +50,7 @@
       radicale
       forgejo
       forgejo-runner
+      renovate
       dorian
       xuxulo
       secure-boot

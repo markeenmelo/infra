@@ -3,7 +3,8 @@
 [xuxulo.nix](../../../modules/services/xuxulo.nix) runs [Xuxulo](https://git.marcosmelo.dev/marcos/xuxulo),
 the operator's Call of Cthulhu 7e table, on bastion through the NixOS module its own flake exports,
 from the `xuxulo` tack pin on the forge's `master`. `nix run .#update` moves it to that head. The
-package's build runs the app's unit tests, so a broken commit fails the build, not the deploy.
+package's build runs the app's type check and unit tests, so a broken commit fails the build, not the
+deploy. Its CI and dependency updates: [forgejo](forgejo.md#projects).
 
 ## Sign-in
 
