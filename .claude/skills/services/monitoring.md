@@ -1,7 +1,7 @@
 # Monitoring
 
 [monitoring.nix](../../../modules/services/monitoring.nix) runs the stack on bastion, every port on loopback except the ones Alloy takes other hosts' telemetry and the gateway's syslog on.
-Each exporter sits beside what it measures (SMART here, the UPS in the bastion host's `ups.nix`)
+Each exporter sits beside what it measures (SMART here, the UPS and ZFS in the bastion host's `ups.nix` and `data.nix`)
 and adds its port to `fleet.scrapeTargets`, which becomes a Prometheus job. Prometheus, Loki and
 every scrape target answer without authentication, so an nftables guard admits only root and the
 stack's own users (pinned uids) to Loki's ports, every `fleet.scrapeTargets` port and the ports Alloy receives other hosts' telemetry
@@ -9,6 +9,9 @@ on, with [Homepage](homepage.md) admitted to Prometheus's port alone, and refuse
 any service on bastion could read the whole journal through Loki or push data under another host's name. Exporter ports
 (`ports` in the module) stay clear of OpenCloud's internal block from 9100.
 Alloy ships bastion's journal to Loki.
+The node exporter cannot measure a mount inside a folder closed to it, such as Immich's private library, so the thumbnails
+dataset has its own alert, `Immich thumbnails almost full`, on the ZFS exporter's figures, which also fires when they are missing. That exporter reads only
+the thumbnails' pool, so it never wakes `tank`'s disks.
 Prometheus's, Loki's and Alloy's data lives under `/persist` and stays out of the backups ([backups skill](../backups/SKILL.md)):
 losing it costs history, nothing else. On a host with a `fleet.hosts.HOST.lan` fact, Alloy
 also takes the UniFi gateway's syslog (firewall blocks, IPS detections, admin activity) over UDP

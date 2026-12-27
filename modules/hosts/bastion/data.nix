@@ -24,6 +24,7 @@
         "/var/cache/garage/data" = "scratch/garage";
         "/var/cache/garage/meta" = "apps/garage";
       };
+      thumbs = datasets."/srv/immich/library/thumbs";
       pools = lib.unique (
         map (dataset: lib.head (lib.splitString "/" dataset)) (lib.attrValues datasets)
       );
@@ -79,7 +80,13 @@
           severity = "critical";
           summary = "ZFS reported {{ $labels.class }} errors on pool {{ $labels.pool }}; `zpool status -v` shows the failing device and any damaged files, which the backups can no longer read: restore those from a snapshot older than the error";
         };
+        "Immich thumbnails almost full" = {
+          expr = "zfs_dataset_used_bytes{name=\"${thumbs}\"} / (zfs_dataset_used_bytes + zfs_dataset_available_bytes) or absent(zfs_dataset_used_bytes{name=\"${thumbs}\"})";
+          threshold = 0.85;
+          summary = "{{ $labels.name }} is over 85% full, or the ZFS exporter no longer reports it; when it is full Immich cannot save new thumbnails";
+        };
       };
+      fleet.scrapeTargets.zfs = config.services.prometheus.exporters.zfs.port;
       networking.hostId = "ebbb349e";
       boot = {
         zfs.forceImportRoot = false;
@@ -129,6 +136,12 @@
           ACTION=="add", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ENV{ID_SERIAL_SHORT}=="${lib.concatStringsSep "|" serials}", RUN+="${lib.getExe pkgs.hdparm} -S 242 /dev/%k"
         '';
         zfs.autoScrub.enable = true;
+        prometheus.exporters.zfs = {
+          enable = true;
+          listenAddress = "127.0.0.1";
+          port = 19134;
+          pools = [ (lib.head (lib.splitString "/" thumbs)) ];
+        };
         sanoid = {
           enable = true;
           datasets = lib.mkMerge [
