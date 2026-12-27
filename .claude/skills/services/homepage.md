@@ -17,7 +17,7 @@ user may connect to Prometheus alone.
 A dot is green when the hostname answers bastion through the LAN proxy with anything up to 403, a sign-in page included, so it proves the app
 is up, not that it works. An app with `forwardAuth` gets no dot, since Authelia would answer for it. Bastion itself serves the page: when it is down there is no page, and healthchecks.io is what tells.
 
-**Now** and Prowlarr and slskd on the Manage tab show live data through each app's API, over the LAN proxy like any client. The keys are the ones the apps
+**Now** and Prowlarr, slskd and ntfy (its latest alert, which needs no key) on the Manage tab show live data through each app's API, over the LAN proxy like any client. The keys are the ones the apps
 already use ([arr.md](arr.md), [jellyfin.md](jellyfin.md)), in a sops template the unit reads as its environment; Homepage calls the apps from bastion, so a key never
 reaches the browser. They are full keys, since these apps have no read-only one here: whoever takes over Homepage's unit holds the media apps. That is why the
 photos, home, budget and forge accounts are links alone, and why a widget for one of them needs a key limited to reading first.

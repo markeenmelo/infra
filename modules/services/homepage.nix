@@ -64,7 +64,19 @@ let
       slskd = live "slskd" "slskd.svg" { };
       grafana = app "Grafana" "grafana.svg";
       git = app "Forgejo" "forgejo.svg";
-      ntfy = app "ntfy" "ntfy.svg";
+      ntfy = {
+        name = "ntfy";
+        icon = "ntfy.svg";
+        path = "/alerts";
+        widget = {
+          topic = "alerts";
+          fields = [
+            "title"
+            "message"
+            "lastReceived"
+          ];
+        };
+      };
       auth = app "Authelia" "authelia.svg";
     };
   };
@@ -115,18 +127,19 @@ in
         {
           name,
           icon,
+          path ? "",
           widget ? null,
         }:
         card name {
           inherit icon;
-          href = "https://${subdomain}.${domain}";
+          href = "https://${subdomain}.${domain}${path}";
           siteMonitor = lib.mkIf (!served.${subdomain}.forwardAuth) "https://${subdomain}.${domain}";
           widget = lib.mkIf (widget != null) (
             lib.mkMerge [
               {
                 type = lib.mkDefault subdomain;
                 url = lib.mkDefault "https://${subdomain}.${domain}";
-                key = "{{${variable subdomain}}}";
+                key = lib.mkIf (keys ? ${subdomain}) "{{${variable subdomain}}}";
               }
               widget
             ]
