@@ -96,11 +96,12 @@ Substituters go in `nix.settings`, never flake `nixConfig`. A cache on the tailn
 asleep, so every host gives up on an unreachable one sooner than Nix's defaults
 (`connect-timeout`, `download-attempts` in [base.nix](../../../modules/nix/base.nix)), and `fallback` then
 builds or tries the next cache; `download-attempts` applies to every download, not only substituters. Bastion, the builder
-([builder.nix](../../../modules/operating/builder.nix)), trusts after niks3 and cache.nixos.org the caches the
-pins' upstreams publish: nix-community's, microvm's, Numtide's and Rexia's. Every other host gets
+([builder.nix](../../../modules/operating/builder.nix)), trusts after niks3 and cache.nixos.org the caches
+upstreams publish: nix-community's, microvm's, Numtide's, Rexia's and devenv's. Every other host gets
 those paths only through niks3 (`niks3-cache` in [niks3.nix](../../../modules/services/niks3.nix)), and edge,
 which builds only nixpkgs, reads none of them. A trusted key signs any path, not only its project's,
-so a cache earns trust only by saving a build bastion would repeat; trusting one on the workstations
+so a cache earns trust only by saving a build bastion would repeat, and is deployed there before the
+pull request that needs it, which CI builds with the caches bastion already trusts; trusting one on the workstations
 alone buys nothing, since CI builds their closures on bastion, which serves them from niks3 first.
 
 **Apps** — every operator task is a flake app built with `writeShellApplication`; switch to

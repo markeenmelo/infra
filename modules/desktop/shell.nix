@@ -166,7 +166,7 @@ in
             ];
           };
         };
-        # shortcut: devenv is off while nixpkgs' build fails against libgit2 2.0 and no cache holds it; set devenv.enable = true once cache.nixos.org has it
+        # shortcut: devenv is off while nixpkgs' build fails against libgit2 2.0; build it from its own flake, whose cache bastion trusts, or set devenv.enable = true once cache.nixos.org has it and drop that cache from builder.nix
         direnv = {
           enable = true;
           silent = true;
