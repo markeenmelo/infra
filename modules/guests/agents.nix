@@ -23,6 +23,7 @@ let
     claude-agent
     git
     home-manager
+    minimal
     rex
     ;
   hm = config.flake.modules.homeManager;
@@ -76,6 +77,7 @@ let
         "${inputs.paseo}/nix/module.nix"
         claude-agent
         git
+        minimal
         rex
         (import ./_microvm-guest.nix {
           inherit
@@ -382,6 +384,7 @@ in
           ./_microvm-host.nix
           ./_tailnet-resolvers.nix
           ../desktop/rex.nix
+          ../nix/minimal.nix
           ./claude.nix
           ./_claude-privacy.nix
           ./_mcp.nix

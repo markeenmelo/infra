@@ -54,21 +54,6 @@
       };
       security.sudo-rs.execWheelOnly = true;
       users.users.deploy.extraGroups = [ "wheel" ];
-      security.wrappers =
-        lib.genAttrs
-          [
-            "mount"
-            "newgidmap"
-            "newgrp"
-            "newuidmap"
-            "sg"
-            "su"
-            "sudoedit"
-            "umount"
-          ]
-          (_: {
-            enable = false;
-          });
       services = {
         getty.enable = false;
         logrotate.enable = true;
@@ -81,12 +66,6 @@
           extraSetFlags = [ "--accept-dns=false" ];
         };
       };
-      systemd = lib.genAttrs [ "services" "sockets" ] (
-        _:
-        lib.genAttrs [ "systemd-importd" "systemd-machined" ] (_: {
-          enable = false;
-        })
-      );
       xdg.menus.enable = false;
     };
 }

@@ -18,7 +18,9 @@ locked: PCR 7 alone would hand the key to anyone who boots the genuine signed lo
 A reinstall follows [operating: deploy](../operating/deploy.md#install), opening the old LUKS partition
 first; wiping it destroys the old LUKS header and with it everything the old install held.
 
-## School VPN
+## School network
+
+The `school-wifi` module ([wifi.nix](../../../modules/desktop/wifi.nix)) joins SenecaNET with the college login, on this host alone.
 
 [network.nix](../../../modules/hosts/thinkpad/network.nix) installs `seneca-vpn`, a wrapper over
 `gpclient`, the SSO-capable GlobalProtect client, for Seneca's student portal. `seneca-vpn up` clears

@@ -109,7 +109,6 @@ in
         };
       };
       services.btrfs.autoScrub.interval = "weekly";
-      networking.modemmanager.enable = false;
       security.rtkit.enable = true;
       services = {
         resolved.enable = true;
@@ -181,7 +180,6 @@ in
       };
       home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [
         pkgs.loupe
-        pkgs.papers
         (pkgs.callPackage ../../pkgs/helium.nix {
           src = inputs.helium;
           inherit ((lib.importJSON ../../.tack/pins.lock.json).helium) version;

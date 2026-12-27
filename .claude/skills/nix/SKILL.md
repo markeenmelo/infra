@@ -12,7 +12,8 @@ description: "How this flake is organized (dendritic flake-parts + import-tree):
   `tack-resolver` check in [pins.nix](../../../modules/nix/pins.nix) holds to nixpkgs' `tack`.
 - [flake-parts.nix](../../../modules/nix/flake-parts.nix) lists the systems and loads the flake
   module that makes `flake.modules.*` exist. [base.nix](../../../modules/nix/base.nix) is what a
-  host gets before any role.
+  host gets before any role; [minimal.nix](../../../modules/nix/minimal.nix), which `base` and both
+  MicroVM guests import, takes away what no machine here needs from NixOS's defaults, such as the setuid helpers.
 
 Background: [dendritic pattern](https://github.com/mightyiam/dendritic),
 [module semantics](https://nixos.org/manual/nixos/stable/#sec-writing-modules).

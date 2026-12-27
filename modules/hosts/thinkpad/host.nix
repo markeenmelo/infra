@@ -10,6 +10,7 @@
     imports = with config.flake.modules.nixos; [
       desktop
       wifi
+      school-wifi
       remote-builds
       github-token
       gaming

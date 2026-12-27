@@ -282,12 +282,7 @@ in
         isNormalUser = true;
         uid = 1001;
         description = "Ian";
-        extraGroups = [
-          "audio"
-          "video"
-          "input"
-          "gamemode"
-        ];
+        extraGroups = [ "gamemode" ];
       };
       preservation.preserveAt."/persist".directories = [
         {
@@ -314,6 +309,7 @@ in
         criticalPowerAction = "PowerOff";
       };
       services.gvfs.enable = true;
+      services.speechd.enable = false;
       security.polkit.extraConfig = lib.mkBefore ''
         polkit.addRule(function (action, subject) {
           if (subject.user == "ian" && action.id.indexOf("org.freedesktop.NetworkManager.") == 0) {

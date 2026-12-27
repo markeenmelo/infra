@@ -11,6 +11,7 @@ in
         startWhenNeeded = false;
         drivers = [ pkgs.epson-escpr2 ];
       };
+      services.colord.enable = false;
       hardware.printers = {
         ensureDefaultPrinter = "ET-3850";
         ensurePrinters = [

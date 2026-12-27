@@ -1,4 +1,8 @@
-_: {
+{ config, ... }:
+let
+  inherit (config.flake.modules.nixos) minimal;
+in
+{
   flake.modules.nixos.base =
     {
       config,
@@ -6,6 +10,7 @@ _: {
       ...
     }:
     {
+      imports = [ minimal ];
       nix = {
         channel.enable = false;
         settings = {
@@ -73,16 +78,10 @@ _: {
       zramSwap.enable = true;
       security.protectKernelImage = true;
       systemd.coredump.settings.Coredump.Storage = "none";
-      environment = {
-        defaultPackages = [ ];
-        stub-ld.enable = false;
-      };
-      system.disableInstallerTools = true;
-      programs.nano.enable = false;
-      networking.useDHCP = false;
-      services.resolved.settings.Resolve = {
-        LLMNR = false;
-        MulticastDNS = false;
+      environment.stub-ld.enable = false;
+      networking = {
+        useDHCP = false;
+        modemmanager.enable = false;
       };
       services.ntpd-rs.enable = true;
       services.journald.settings.Journal = {

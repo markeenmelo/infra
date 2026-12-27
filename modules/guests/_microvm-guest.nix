@@ -39,6 +39,7 @@
     ];
   };
   services.journald.settings.Journal.ForwardToConsole = false;
+  security.sudo.enable = false;
   zramSwap.enable = true;
   users = {
     mutableUsers = false;

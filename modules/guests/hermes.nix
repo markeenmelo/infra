@@ -6,6 +6,7 @@
 }:
 let
   inherit (config.fleet) domain;
+  inherit (config.flake.modules.nixos) minimal;
   bastion = config.fleet.hosts.bastion.tailnetAddress;
   tailnetAddresses = [
     "100.99.65.37"
@@ -191,6 +192,7 @@ let
     {
       imports = [
         inputs.hermes-agent.nixosModules.default
+        minimal
         (import ./_microvm-guest.nix {
           inherit
             tap

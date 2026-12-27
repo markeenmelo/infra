@@ -154,7 +154,7 @@ in
     };
 
   flake.modules.homeManager.dev =
-    { lib, pkgs, ... }:
+    { lib, ... }:
     {
       imports = [ tools ];
       programs = {
@@ -202,29 +202,6 @@ in
           };
         };
         lazygit.enable = true;
-        yazi = {
-          enable = true;
-          shellWrapperName = "y";
-        };
       };
-      xdg.configFile."yazi/theme.toml".source = pkgs.runCommand "yazi-theme.toml" { } ''
-        cat >"$out" <<'EOF'
-        [tabs]
-        sep_inner = { open = " ", close = " " }
-        sep_outer = { open = " ", close = " " }
-
-        [indicator]
-        padding = { open = " ", close = " " }
-
-        [status]
-        sep_left = { open = " ", close = " " }
-        sep_right = { open = " ", close = " " }
-        EOF
-        awk '/^\[/ { icon = $0 == "[icon]" } icon' \
-          ${pkgs.yazi-unwrapped.srcs.code_src}/yazi-config/preset/theme-dark.toml |
-          sed -E 's/, fg = "#[0-9a-fA-F]{6}"//' >>"$out"
-        grep -q '^dirs' "$out"
-        if grep -q '#[0-9a-fA-F]\{6\}' "$out"; then exit 1; fi
-      '';
     };
 }

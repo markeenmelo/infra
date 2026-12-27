@@ -69,7 +69,7 @@ Two limits of filtering by destination address:
 
 ## Access
 
-`ssh marcos@agents` with the operator's login key; `marcos` has no sudo and there is no root login,
+`ssh marcos@agents` with the operator's login key; `marcos` has no sudo, which neither guest installs, and there is no root login,
 so a change to the guest is a change to agents.nix. The guest runs `marcos`'s Rex server
 ([rex.nix](../../../modules/desktop/rex.nix)), so its terminals, which see every credential the guest holds,
 outlive the connection. Zed opens it as a remote project over SSH: `~/.zed_server` links nixpkgs'

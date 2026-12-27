@@ -276,7 +276,7 @@ One file per concern, each setting its NixOS and Home Manager halves:
 [umbriel.nix](../../../modules/desktop/umbriel.nix), [noctalia.nix](../../../modules/desktop/noctalia.nix),
 [printing.nix](../../../modules/desktop/printing.nix), [odyssey.nix](../../../modules/desktop/odyssey.nix) (the desk
 monitor) and [bitwarden.nix](../../../modules/desktop/bitwarden.nix) (the SSH agent). A host imports
-[wifi.nix](../../../modules/desktop/wifi.nix) beside the role, so a host without it holds no Wi-Fi secrets,
+[wifi.nix](../../../modules/desktop/wifi.nix) beside the role, so a host without it holds no Wi-Fi secrets (`school-wifi`, in the same file, is the thinkpad's alone),
 and [gaming.nix](../../../modules/desktop/gaming.nix); the `kid-desktop` module (inspiron) imports only its
 `steam` and `gamemode` modules, `umbriel` and `operator-login`, which brings Rex's login server and `marcos`'s
 shell onto Ian's laptop.

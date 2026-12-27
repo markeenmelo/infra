@@ -224,6 +224,7 @@ in
       xdg.mimeApps = {
         enable = true;
         defaultApplications = lib.genAttrs [
+          "application/pdf"
           "text/html"
           "x-scheme-handler/http"
           "x-scheme-handler/https"

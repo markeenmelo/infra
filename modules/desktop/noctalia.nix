@@ -629,7 +629,6 @@ in
             ${config.programs.noctalia.package}/share/applications/dev.noctalia.Noctalia.desktop \
             ${config.programs.zellij.package}/share/applications/dev.zellij.Zellij.desktop \
             ${config.programs.btop.package}/share/applications/btop.desktop \
-            ${pkgs.yazi-unwrapped}/share/applications/yazi.desktop \
             ${pkgs.neovim-unwrapped}/share/applications/org.neovim.nvim.desktop; do
             sed '/^\[Desktop Entry\]$/a NoDisplay=true' "$entry" > "$out/''${entry##*/}"
           done
