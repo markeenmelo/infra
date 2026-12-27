@@ -43,9 +43,9 @@ without a response, so scanners learn nothing, and with no app `public` the list
 request. Every app authenticates natively, since mobile clients cannot pass a forward-auth portal
 (Grafana, Sonarr and Radarr through Authelia's OIDC, Aurral through it or a local
 password, Prowlarr, SABnzbd and slskd with `arr/password`,
-Frigate, Forgejo through Authelia's OIDC). The one exception is Xuxulo, a browser-only app with no
-login of its own: its `forwardAuth` makes both proxies ask Authelia first (the `authelia` snippet in
-[caddy.nix](../../../modules/proxy/caddy.nix)) and hand it only the `Remote-*` headers Authelia
+Frigate, Forgejo through Authelia's OIDC). The exceptions are Xuxulo and the LAN-only [Homepage](../services/homepage.md), browser-only apps with no
+login of their own: `forwardAuth` makes both proxies ask Authelia first (the `authelia` snippet in
+[caddy.nix](../../../modules/proxy/caddy.nix)) and hand the app only the `Remote-*` headers Authelia
 returns, after the `identity` snippet has stripped the client's. Authelia's session cookie is set on
 the whole domain for that, so the `session` snippet removes it from every request but `auth.`'s
 before the app sees it; Caddy runs `forward_auth` first, which still reads it. Publishing an app

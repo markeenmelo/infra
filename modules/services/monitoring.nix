@@ -348,6 +348,13 @@ in
         ntfy-publisher-token = "ntfy-token";
         authelia-smtp-password = "smtp-password";
       };
+      stack = [
+        "root"
+        "grafana"
+        "prometheus"
+        "loki"
+        "alloy"
+      ];
       ruleUid = title: lib.toLower (lib.replaceStrings [ " " ] [ "-" ] title);
       rule =
         title:
@@ -735,19 +742,17 @@ in
         {
           monitoring = {
             ports =
-              lib.attrValues config.fleet.scrapeTargets
+              lib.attrValues (removeAttrs config.fleet.scrapeTargets [ "prometheus" ])
               ++ [
                 ports.loki
                 ports.lokiGrpc
               ]
               ++ lib.concatMap (sender: senderPorts sender.telemetry) (lib.attrValues senders);
-            users = [
-              "root"
-              "grafana"
-              "prometheus"
-              "loki"
-              "alloy"
-            ];
+            users = stack;
+          };
+          prometheus = {
+            ports = [ ports.prometheus ];
+            users = stack;
           };
         }
         (lib.mkIf (lan != null) {

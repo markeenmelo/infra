@@ -44,6 +44,7 @@
       opentofu-state
       vpn-exit
       monitoring
+      homepage
       agents
       hermes
       radicale

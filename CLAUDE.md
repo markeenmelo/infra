@@ -10,7 +10,7 @@ Stack, decided: flake-parts + import-tree with tack pins, disko, btrfs root roll
 installs, Caddy (Porkbun DNS-01) with CrowdSec's firewall bouncer, nginx only as the edge's TLS passthrough, Authelia, OpenTofu HCL for
 Tailscale, Porkbun, UniFi and Oracle Cloud, Noctalia holding the palette at runtime, its templates styling every app, OpenCloud, microvm.nix for the guests on bastion, Nix's remote builders with niks3 and Garage on bastion as the one
 binary cache. No Hydra, Attic, Cachix, containers where a NixOS
-module exists, or dashboards beyond Grafana. Do not reopen these.
+module exists, or dashboards beyond Grafana and the Homepage start page. Do not reopen these.
 
 **A rule lives in one place:** the code that enforces it, the check that fails on it, or one skill.
 Docs point to the module or check instead of restating it, and never record live state, dates or

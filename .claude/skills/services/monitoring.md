@@ -5,7 +5,7 @@ Each exporter sits beside what it measures (SMART here, the UPS in the bastion h
 and adds its port to `fleet.scrapeTargets`, which becomes a Prometheus job. Prometheus, Loki and
 every scrape target answer without authentication, so an nftables guard admits only root and the
 stack's own users (pinned uids) to Loki's ports, every `fleet.scrapeTargets` port and the ports Alloy receives other hosts' telemetry
-on, and refuses the gateway's syslog port to every local sender; otherwise
+on, with [Homepage](homepage.md) admitted to Prometheus's port alone, and refuses the gateway's syslog port to every local sender; otherwise
 any service on bastion could read the whole journal through Loki or push data under another host's name. Exporter ports
 (`ports` in the module) stay clear of OpenCloud's internal block from 9100.
 Alloy ships bastion's journal to Loki.
