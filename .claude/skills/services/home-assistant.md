@@ -11,6 +11,7 @@ unauthenticated notification event proxy" is on by default and serves an event's
 without a login to anyone who has its id, so turn it off. The module lists
 `default_config`'s parts instead of loading it, leaving out `cloud`, `homeassistant_alerts`,
 which polls alerts.home-assistant.io, and `go2rtc`, which needs a server of its own: the camera plays over HLS. A release that adds a part to `default_config` needs it added here.
+nixpkgs would also grant the unit network administration and start BlueZ, for Bluetooth, whose driver [server.nix](../../../modules/operating/server.nix) blocks; the module takes both back and keeps only the raw sockets that DHCP discovery reads.
 
 Ecovacs refuses the login Home Assistant ships, so [ecovacs-login.nix](../../../pkgs/ecovacs-login.nix) replaces
 that integration with a copy of itself carrying an unmerged upstream fix, which signs in as the current app does.

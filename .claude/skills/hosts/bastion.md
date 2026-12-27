@@ -75,7 +75,7 @@ sudo -v; echo 10000000 | sudo tee $z/constraint_0_power_limit_uw >/dev/null
 ```
 
 The IT8613's sensors come from the out-of-tree `it87` ([hardware.nix](../../../modules/hosts/bastion/hardware.nix)); its watchdog (in-tree `it87_wdt`) is armed by systemd, so the firmware watchdog stays off;
-the UPS hooks drop to the power-saver profile on battery and cut UPS output after the pools
+the UPS hooks set the CPU's energy preference to `power` on battery ([ups.nix](../../../modules/hosts/bastion/ups.nix)) and cut UPS output after the pools
 unmount. The front-panel LEDs ([leds.nix](../../../modules/hosts/bastion/leds.nix), out-of-tree
 `led-ugreen` on the SMBus) show power, uplink and disk presence only, never activity: each blink
 is SMBus traffic that wakes a core. A disk LED follows its `/dev/disk/by-id` device, so a new

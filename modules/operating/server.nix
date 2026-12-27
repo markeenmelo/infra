@@ -81,6 +81,12 @@
           extraSetFlags = [ "--accept-dns=false" ];
         };
       };
+      systemd = lib.genAttrs [ "services" "sockets" ] (
+        _:
+        lib.genAttrs [ "systemd-importd" "systemd-machined" ] (_: {
+          enable = false;
+        })
+      );
       xdg.menus.enable = false;
     };
 }

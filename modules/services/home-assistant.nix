@@ -266,7 +266,11 @@ in
           ];
         };
       };
+      hardware.bluetooth.enable = lib.mkForce false;
       systemd.services.home-assistant = {
+        serviceConfig = lib.genAttrs [ "AmbientCapabilities" "CapabilityBoundingSet" ] (
+          _: lib.mkForce [ "CAP_NET_RAW" ]
+        );
         wants = [ "caddy.service" ];
         after = [ "caddy.service" ];
         preStart = ''

@@ -52,7 +52,6 @@
       forgejo-runner
       dorian
       xuxulo
-      fwupd
       secure-boot
       fan2go
       lancache

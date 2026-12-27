@@ -76,12 +76,9 @@
         "vm.dirty_writeback_centisecs" = 1500;
       };
     };
-    services = {
-      power-profiles-daemon.enable = true;
-      udev.extraRules = ''
-        ACTION=="add", SUBSYSTEM=="pci", ATTR{class}!="0x020000", ATTR{power/control}="auto"
-        ACTION!="remove", SUBSYSTEM=="powercap", KERNEL=="intel-rapl:0", ATTR{constraint_0_power_limit_uw}="12000000", ATTR{constraint_1_power_limit_uw}="15000000"
-      '';
-    };
+    services.udev.extraRules = ''
+      ACTION=="add", SUBSYSTEM=="pci", ATTR{class}!="0x020000", ATTR{power/control}="auto"
+      ACTION!="remove", SUBSYSTEM=="powercap", KERNEL=="intel-rapl:0", ATTR{constraint_0_power_limit_uw}="12000000", ATTR{constraint_1_power_limit_uw}="15000000"
+    '';
   };
 }

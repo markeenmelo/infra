@@ -30,8 +30,8 @@ last wrote, which on the IT8613 is also the firmware curve's start value; so whe
 the unit writes back the PWM and the automatic mode it recorded before start, which differ by chip. Each
 host's file says which fans it drives and why their floors sit where they do.
 
-[fwupd.nix](../../../modules/hosts/fwupd.nix) runs fwupd on bastion, thinkpad, beast and inspiron, not edge, whose firmware is
-Oracle's, nor surface, whose firmware only Windows Update carries. Bastion, thinkpad, beast, inspiron and surface boot Limine with their own Secure Boot keys (the `secure-boot` module, [secure-boot.nix](../../../modules/hosts/secure-boot.nix): signing on, sbctl, `/var/lib/sbctl` carried and preserved), so nixpkgs' Limine module signs fwupd's EFI
+[fwupd.nix](../../../modules/hosts/fwupd.nix) runs fwupd on thinkpad, beast and inspiron, not edge, whose firmware is
+Oracle's, nor surface, whose firmware only Windows Update carries, nor bastion, where LVFS covers no drive or BIOS, only Microsoft's Secure Boot entries, and fwupd would bring udisks and polkit. Bastion, thinkpad, beast, inspiron and surface boot Limine with their own Secure Boot keys (the `secure-boot` module, [secure-boot.nix](../../../modules/hosts/secure-boot.nix): signing on, sbctl, `/var/lib/sbctl` carried and preserved), so nixpkgs' Limine module signs fwupd's EFI
 app with the sbctl keys (`fwupd-efi.service`) and has capsule updates boot it without shim, which
 none of them has. A capsule update reflashes the firmware, after which the TPM may not unseal and LUKS asks for the passphrase; re-seal as below.
 Of the boot path, only Limine's EFI binary is signed (fwupd's app, above, is signed too): the hash of its config is enrolled into it, and the config pins

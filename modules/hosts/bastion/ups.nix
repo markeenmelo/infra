@@ -7,14 +7,16 @@
       ...
     }:
     let
-      systemd = lib.getExe' config.systemd.package;
+      systemctl = lib.getExe' config.systemd.package "systemctl";
+      preference =
+        policy: "/sys/devices/system/cpu/cpufreq/policy${toString policy}/energy_performance_preference";
     in
     {
       services.apcupsd = {
         enable = true;
         hooks = {
-          onbattery = "${systemd "systemd-run"} --unit=ups-power-saver --collect ${lib.getExe' config.services.power-profiles-daemon.package "powerprofilesctl"} launch -p power-saver ${lib.getExe' pkgs.coreutils "sleep"} infinity";
-          offbattery = "${systemd "systemctl"} stop ups-power-saver";
+          onbattery = "${systemctl} start ups-power-saver";
+          offbattery = "${systemctl} stop ups-power-saver";
         };
         configText = ''
           UPSNAME bastion
@@ -41,6 +43,30 @@
       fleet.scrapeTargets.apcupsd = config.services.prometheus.exporters.apcupsd.port;
       systemd.services = {
         apcupsd.serviceConfig.Restart = "on-failure";
+        ups-power-saver = {
+          description = "Prefer low CPU power while on UPS battery";
+          enableStrictShellChecks = true;
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            RuntimeDirectory = "ups-power-saver";
+            NoNewPrivileges = true;
+            PrivateNetwork = true;
+            ProtectHome = true;
+            ProtectSystem = "strict";
+          };
+          script = ''
+            cat ${preference 0} > "$RUNTIME_DIRECTORY/preference"
+            for policy in ${preference "*"}; do
+              echo power > "$policy"
+            done
+          '';
+          preStop = ''
+            for policy in ${preference "*"}; do
+              cat "$RUNTIME_DIRECTORY/preference" > "$policy"
+            done
+          '';
+        };
         apcupsd-killpower.after = [ "umount.target" ];
       };
     };
