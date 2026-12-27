@@ -25,11 +25,8 @@ are what to read on the guest and delete.
 
 The gateway's Webapp is `https://hermes.DOMAIN` through the LAN proxy ([proxy skill](../proxy/SKILL.md)), from
 the LAN and the tailnet; the Hermes mobile app connects to that address as a self-hosted server, so the phone needs
-Tailscale on away from home. Hermes Desktop, the pin's `desktop` package on the workstations
-([desktop.nix](../../../modules/desktop/desktop.nix)), connects to it as an existing Hermes, set by hand on first start; it
-signs in through the Webapp's own login page, and its tools run on the guest. Its local runtime is a stub that refuses
-to start, so it never runs Hermes on a workstation. Authelia's forward auth stays off: the
-apps cannot pass a login wall in front of the Webapp. Hermes's own sign-in is the gate instead, self-hosted OIDC
+Tailscale on away from home. Authelia's forward auth stays off: the
+app cannot pass a login wall in front of the Webapp. Hermes's own sign-in is the gate instead, self-hosted OIDC
 against Authelia with the `hermes` client, which admits `marcos` alone with two factors
 ([services: identity](../services/identity.md)), since everyone who signs in acts as its one owner. It asks for `offline_access`, so the Webapp and the apps refresh their sign-in with a rotating refresh token, under OpenCloud's six-month `sync` lifespan and Hermes's own 30-day cookie, instead of falling back to Authelia's session, which a restart of Authelia ends. A loopback
 guard on the tap keeps bastion's processes other than Caddy off the port. The Webapp trusts bastion's tap address for forwarded headers and accepts only its public host name.
@@ -123,7 +120,7 @@ before each pin move, which hermes.nix forces when the `hermes-agent` pin's cata
 only to the paired relay URL (`/notify`, `/activity`, `/devices/ID/wake`, https required), and runs no
 subprocess, `exec` or socket of its own.
 
-Hermes's own screen, an Xfce desktop on TigerVNC, is started from Hermes Desktop's Screen pane or with
+Hermes's own screen, an Xfce desktop on TigerVNC, is started with
 `hermes computer-use screen start`, and Hermes stops it when idle. It listens on a Unix socket alone and is watched or
 taken over through the gateway's sign-in. Its packages are in hermes.nix, since Hermes's Install button knows only apt,
 dnf and pacman; when it reports one missing after a pin move, compare them with `REQUIRED_BINARIES` in upstream's

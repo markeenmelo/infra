@@ -114,10 +114,9 @@ Answer each before the module is done; a reviewer will ask otherwise.
    ahead. A pin then supplies only what nixpkgs lacks, usually the module (Umbriel, Luciole,
    niks3). The one exception is `vulnix`, whose pin replaces the source of nixpkgs' package
    ([vulnerabilities.nix](../../../modules/nix/vulnerabilities.nix)).
-2. **It is a coding agent:** Claude Code, its ACP adapter, Paseo with its desktop app, and Hermes
+2. **It is a coding agent:** Claude Code, its ACP adapter, Paseo and Hermes
    come from `llm-agents`, which nixpkgs trails by days on a model release. The `paseo` pin
-   supplies only Paseo's NixOS module; `hermes-agent` supplies Hermes's module, plugin catalog and
-   desktop app.
+   supplies only Paseo's NixOS module; `hermes-agent` supplies Hermes's module and plugin catalog.
 3. **nixpkgs lacks it:** use a pin built against our nixpkgs. The exceptions are a build too large
    to repeat (Zed), a flake upstream says is not for consumers (Tailscale), and a pin that keeps
    its own nixpkgs with `exclude_follow`, for its upstream's cache or because it breaks against
@@ -247,10 +246,10 @@ because their code runs beside credentials:
 
 | Pin | Runs |
 |---|---|
-| `llm-agents` | Claude Code in the agents guest, in Hermes and in the review job with its tokens; Hermes itself; Paseo's daemon in the guest and its app on the workstations |
+| `llm-agents` | Claude Code in the agents guest, in Hermes and in the review job with its tokens; Hermes itself; Paseo's daemon in the guest |
 | `claude-plugins-official`, `ponytail`, `typesafe-skills` | as `marcos` in the agents guest |
 | `paseo-kit`, `better-paseo` | in the guest's Paseo daemon, with every credential it holds ([agents](../guests/agents.md)) |
-| `hermes-agent` | Hermes's NixOS module in the hermes guest, and its desktop app on the workstations |
+| `hermes-agent` | Hermes's NixOS module in the hermes guest |
 | `hermes-baikal`, `mealie-mcp` | in the hermes guest: the first beside every token the gateway holds, the second with Mealie's ([hermes](../guests/hermes.md), which also says to check their tools against `approvals.tools`) |
 | `job-ops`, `minuspod` | sandboxed on bastion, each with its own Anthropic API key |
 | `py-cord` | sandboxed on bastion in Dorian, with the Discord token |

@@ -25,7 +25,7 @@ in its wallpaper panel (`Mod + Shift + Space`) lasts until the next pick, kept i
 also sets the system color scheme. Its templates reach Umbriel
 ([umbriel.nix](../../../modules/desktop/umbriel.nix)), GTK, Qt and Luciole (noctalia.nix), Ghostty ([ghostty.nix](../../../modules/desktop/ghostty.nix)), Zellij
 ([zellij.nix](../../../modules/desktop/zellij.nix)), Zed ([zed.nix](../../../modules/desktop/zed.nix)), Neovim
-([neovim.nix](../../../modules/desktop/neovim.nix)), Zen ([zen.nix](../../../modules/desktop/zen.nix)), Vesktop and Feishin
+([neovim.nix](../../../modules/desktop/neovim.nix)), Zen ([zen.nix](../../../modules/desktop/zen.nix)), Vesktop
 ([desktop.nix](../../../modules/desktop/desktop.nix)) and MangoHud ([gaming.nix](../../../modules/desktop/gaming.nix)).
 Each template writes its own file, which the app's Nix-managed config includes, so no template
 script edits an app's config; MangoHud has no include, so its template writes the whole file. No
@@ -37,12 +37,6 @@ community template's `apply.sh` runs.
   Discord templates import unpinned CSS from the web into the signed-in page.
 - Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
   community template is read from the `noctalia-templates` pin as a user template.
-- Feishin, the music player for Aurral ([services: arr](../services/arr.md#music)), reloads the
-  template's `custom.css` when it changes. Its own settings are not declared, since NixOS's
-  `services.feishin` covers only the web version: on each workstation turn on Custom CSS and following
-  the system theme once. Its analytics are on by
-  default and load from one host, which [desktop.nix](../../../modules/desktop/desktop.nix) resolves to nowhere,
-  so they never send, whatever its switch says.
 - Telegram reads its theme only when imported through its settings, so a palette switch reaches it
   on the next import.
 - Ghostty's colors are an optional `config-file`, so a missing file before the first pick fails
@@ -61,8 +55,11 @@ policy has no setting that turns it on yet leaves the toggle, and only enabled i
 [desktop.nix](../../../modules/desktop/desktop.nix), the search engine in
 [searxng.nix](../../../modules/services/searxng.nix)); LibRedirect is not in the Chrome Web Store and stays
 out. An activation step merges Helium's layout and `helium.services.ext_proxy` (without which it
-skips every force-installed Web Store extension) into `Preferences`, skipping while Helium runs,
-since it writes that file back on exit. Bookmarks sync through Floccus, force-installed in both
+skips every force-installed Web Store extension) and the pinned tabs into `Preferences`, skipping while Helium runs,
+since it writes that file back on exit. The apps used in the browser instead of a desktop app are the
+list in [web-apps.nix](../../../modules/desktop/web-apps.nix): each has a `Mod` key that opens it in a new Zen tab, an
+essential in Zen and a pinned tab in Helium. Both browsers take pins only while closed, on an activation, and keep the
+operator's own; one unpinned by hand returns at the next activation, and one dropped from the list stays until unpinned. Bookmarks sync through Floccus, force-installed in both
 browsers and set up by hand in each profile (its account holds a credential): "XBEL in WebDAV" on
 OpenCloud (`https://cloud.DOMAIN/remote.php/webdav/`, the OpenCloud user and an app token, one
 `bookmarks.xbel` shared by every profile). Vanadium has no sync or extensions; on the phone the

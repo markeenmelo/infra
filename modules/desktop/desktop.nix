@@ -1,6 +1,7 @@
 { config, inputs, ... }:
 let
   inherit (config.flake.modules) homeManager;
+  inherit (config.fleet) domain;
 in
 {
   flake.modules.nixos.home-manager = {
@@ -109,7 +110,6 @@ in
       };
       services.btrfs.autoScrub.interval = "weekly";
       networking.modemmanager.enable = false;
-      networking.hosts."0.0.0.0" = [ "umami.jeffvli.org" ];
       security.rtkit.enable = true;
       services = {
         resolved.enable = true;
@@ -168,6 +168,9 @@ in
       inherit (osConfig.fonts.fontconfig) defaultFonts;
       sans = lib.head defaultFonts.sansSerif;
       mono = lib.head defaultFonts.monospace;
+      pins = map (pin: pin.url) (
+        lib.sortOn (pin: pin.position) (lib.attrValues config.programs.zen-browser.profiles.default.pins)
+      );
     in
     {
       imports = [ "${inputs.luciole}/nix/home-module.nix" ];
@@ -181,18 +184,10 @@ in
         };
       };
       home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [
-        pkgs.feishin
         pkgs.loupe
         pkgs.papers
         pkgs.telegram-desktop
         pkgs.whatsapp-electron
-        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop
-        (inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.desktop.override {
-          hermesAgent = pkgs.writeShellScriptBin "hermes" ''
-            echo "hermes-desktop: Hermes runs only on the hermes guest; connect to its Webapp address" >&2
-            exit 1
-          '';
-        })
         (pkgs.callPackage ../../pkgs/helium.nix {
           src = inputs.helium;
           inherit ((lib.importJSON ../../.tack/pins.lock.json).helium) version;
@@ -209,7 +204,7 @@ in
         elif [[ -L $data/SingletonLock ]]; then
           echo "Helium is running: its preferences are set on the next activation" >&2
         # layout 2: HeliumLayoutType::kVertical
-        elif (umask 077; ${lib.getExe pkgs.jq} '.helium.browser += {layout: 2, zen_mode: true, zen_mode_sidebar_pinned: false, zen_mode_top_chrome_pinned: false} | .helium.services.ext_proxy = true' "$prefs" > "$prefs.nix-tmp"); then
+        elif (umask 077; ${lib.getExe pkgs.jq} --argjson pins ${lib.escapeShellArg (builtins.toJSON pins)} --arg signIn https://auth.${domain}/ '.helium.browser += {layout: 2, zen_mode: true, zen_mode_sidebar_pinned: false, zen_mode_top_chrome_pinned: false} | .helium.services.ext_proxy = true | [.pinned_tabs[]? | select(.url | startswith($signIn) | not)] as $tabs | .pinned_tabs = $tabs + [$pins[] | . as $pin | select(any($tabs[]; .url | startswith($pin)) | not) | {url: .}]' "$prefs" > "$prefs.nix-tmp"); then
           mv "$prefs.nix-tmp" "$prefs"
         else
           rm -f "$prefs.nix-tmp"
@@ -235,10 +230,6 @@ in
         noctalia.settings.theme.templates.user.telegram = {
           input_path = "${inputs.noctalia-templates}/telegram/telegram.tdesktop-theme";
           output_path = "$XDG_CONFIG_HOME/telegram-desktop/themes/noctalia.tdesktop-theme";
-        };
-        noctalia.settings.theme.templates.user.feishin = {
-          input_path = "${inputs.noctalia-templates}/feishin/custom.css";
-          output_path = "$XDG_CONFIG_HOME/feishin/custom.css";
         };
         noctalia.settings.theme.templates.user.vesktop = {
           input_path = ../../assets/vesktop-noctalia.css;

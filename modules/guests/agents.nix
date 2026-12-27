@@ -6,6 +6,7 @@
 }:
 let
   paseoPort = 6767;
+  paseoHost = "agents.stegosaurus-tiaki.ts.net";
   bastion = config.fleet.hosts.bastion.tailnetAddress;
   inherit (config.fleet) domain;
   forge = "git.${domain}";
@@ -115,9 +116,6 @@ let
       systemd.network.networks."10-uplink".matchConfig.MACAddress = mac;
       networking.firewall.enable = true;
       networking.hosts.${bastion} = map (app: "${app}.${domain}") reaches;
-      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
-        paseoPort
-      ];
       services.openssh.settings.AllowUsers = [ "marcos" ];
 
       programs.zsh.enable = true;
@@ -246,9 +244,9 @@ let
         user = "marcos";
         group = "users";
         relay.enable = false;
-        listenAddress = "0.0.0.0";
+        listenAddress = "127.0.0.1";
         port = paseoPort;
-        hostnames = [ "agents" ];
+        hostnames = [ paseoHost ];
         settings = {
           version = 1;
           pluginsEnabled = true;
@@ -296,6 +294,26 @@ let
           };
         };
       };
+      systemd.services.paseo-tailscale-serve =
+        let
+          tailscale = lib.getExe config.services.tailscale.package;
+          serve = "${tailscale} serve --https=${toString paseoPort}";
+        in
+        {
+          description = "Serve Paseo over HTTPS on the tailnet";
+          wantedBy = [ "multi-user.target" ];
+          requires = [ "tailscaled.service" ];
+          after = [ "tailscaled.service" ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            Restart = "on-failure";
+            RestartSec = 5;
+            ExecStartPre = "${tailscale} wait";
+            ExecStart = "${serve} --bg http://127.0.0.1:${toString paseoPort}";
+            ExecStop = "${serve} off";
+          };
+        };
       systemd.services.paseo = {
         wants = [
           "network-online.target"
@@ -335,6 +353,12 @@ let
     };
 in
 {
+  options.fleet.paseoUrl = lib.mkOption {
+    type = lib.types.str;
+    description = "Paseo's address on the tailnet, which the start page links and the browsers pin.";
+  };
+  config.fleet.paseoUrl = "https://${paseoHost}:${toString paseoPort}";
+
   config.flake.checks.${config.fleet.hosts.bastion.system}.better-paseo =
     betterPaseo config.flake.nixosConfigurations.bastion.pkgs;
 

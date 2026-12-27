@@ -40,11 +40,6 @@ cve = ["CVE-2026-56389", "CVE-2026-56390"]
 comment = "the Thunderbolt daemon, not Bolt CMS or Puppet Bolt"
 cve = ["CVE-2021-27367", "CVE-2022-31321", "CVE-2023-5214", "CVE-2025-34086"]
 
-["brotli-1.2.0"]
-comment = "unfixed in the Electron of the Hermes desktop app, until its nixpkgs moves"
-until = "2027-03-31"
-cve = ["CVE-2026-111497"]
-
 ["brotli-1.2.1"]
 comment = "fixed in 1.2.1, the range is that of the Go port"
 cve = ["CVE-2026-111497"]
@@ -145,7 +140,7 @@ comment = "fixed in January 2025, before the releases in use; the range is a dat
 cve = ["CVE-2025-25468", "CVE-2025-25469"]
 
 [["ffmpeg"]]
-comment = "unfixed in the releases that Telegram, Feishin, Frigate, Zed and the Electron apps decode media with, until those move"
+comment = "unfixed in the releases that Telegram, Frigate, Zed and the Electron apps decode media with, until those move"
 until = "2027-03-31"
 cve = [
   "CVE-2026-52295",
@@ -427,11 +422,6 @@ cve = [
   "CVE-2022-38663",
 ]
 
-["glib"]
-comment = "unfixed in the Electron of the Hermes desktop app, until its nixpkgs moves"
-until = "2027-03-31"
-cve = ["CVE-2026-58016"]
-
 ["glibc"]
 comment = "deprecated debug functions, outside the resolver's code path according to the advisory"
 cve = ["CVE-2026-5435", "CVE-2026-6238"]
@@ -500,11 +490,6 @@ cve = ["CVE-2022-37416"]
 [["libsndfile"]]
 comment = "an assertion and a leak in the MP3 encoder, and an IRCAM overflow upstream could not reproduce"
 cve = ["CVE-2024-50613", "CVE-2025-52194", "CVE-2025-56226"]
-
-[["libsndfile"]]
-comment = "unfixed in the Electron of the Hermes desktop app, until its nixpkgs moves"
-until = "2027-03-31"
-cve = ["CVE-2024-50612", "CVE-2026-37555"]
 
 ["lua"]
 comment = "runs only the scripts in mpv's package"
@@ -707,23 +692,6 @@ cve = ["CVE-2021-28794"]
 ["snappy"]
 comment = "Google's compression library, not KnpLabs' PDF library"
 cve = ["CVE-2023-28115", "CVE-2023-41330"]
-
-["sqlite"]
-comment = "unfixed in the Electron of the Hermes desktop app, until its nixpkgs moves"
-until = "2027-03-31"
-cve = [
-  "CVE-2026-119371",
-  "CVE-2026-119372",
-  "CVE-2026-119373",
-  "CVE-2026-119374",
-  "CVE-2026-119375",
-  "CVE-2026-119376",
-  "CVE-2026-119377",
-  "CVE-2026-119378",
-  "CVE-2026-119379",
-  "CVE-2026-119586",
-  "CVE-2026-119591",
-]
 
 ["stringbuilder"]
 comment = "the Haskell library, not the npm package"

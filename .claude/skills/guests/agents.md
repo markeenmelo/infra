@@ -119,12 +119,11 @@ an agent that reaches for `jq` gets jq itself.
 Python 3 (nixpkgs' `python3`, no extra modules) is on the PATH for the scripts agents write and run.
 
 The [Paseo](https://paseo.sh) daemon runs agents as `marcos` with the same tokens a shell gets. Its
-port is open on the tailnet interface only and granted to admin clients alone
+port listens on loopback, served over HTTPS on the tailnet by Tailscale Serve, and is granted to admin clients alone
 ([opentofu skill](../opentofu/SKILL.md)); it asks every client for `agents/paseo-password`, which may
-not hold a single quote, and does not start without it. The phone app connects to `agents` on that
-port, a browser on an admin device opens `http://agents:6767` (the daemon refuses the full tailnet
-name), and the desktop app connects as `ssh://marcos@agents`. Traffic is plain HTTP inside
-WireGuard.
+not hold a single quote, and does not start without it. The phone app, with TLS on, and a
+browser on an admin device (`Mod + A` on the workstations) use `fleet.paseoUrl`, the guest's full tailnet name: the
+certificate covers no other, and the daemon refuses `agents` alone.
 
 - The `https://app.paseo.sh` origin is dropped, so a web page elsewhere cannot drive the daemon, and
   the browser tools are off, since their tabs would browse from the workstation, outside the guest.

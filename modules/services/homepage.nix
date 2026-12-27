@@ -87,7 +87,7 @@ let
     };
   };
   manage = {
-    "Paseo agents" = app "http://agents:6767" "/images/paseo.svg";
+    "Paseo agents" = app config.fleet.paseoUrl "/images/paseo.svg";
     "Pull requests" = app "https://git.${domain}/marcos/infra/pulls" "forgejo.svg";
     "CI runs" = app "https://git.${domain}/marcos/infra/actions" "mdi-play-circle-outline";
     "Alert rules" = app "https://grafana.${domain}/alerting/list" "mdi-bell-outline";
@@ -530,6 +530,20 @@ in
           policy = "two_factor";
         }
       ];
+    };
+
+  flake.modules.nixos.desktop =
+    { config, lib, ... }:
+    {
+      programs.chromium = lib.mkIf (lib.elem config.networking.hostName operators) {
+        homepageLocation = "https://${hostname}";
+        extraOpts = {
+          HomepageIsNewTabPage = false;
+          # 4: RestoreOnStartupIsURLs
+          RestoreOnStartup = 4;
+          RestoreOnStartupURLs = [ "https://${hostname}" ];
+        };
+      };
     };
 
   flake.modules.homeManager.desktop =

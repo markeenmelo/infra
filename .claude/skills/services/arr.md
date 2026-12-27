@@ -95,7 +95,7 @@ Aurral's sandbox replaces nixpkgs' read-only mounts (`mkForce` on `BindReadOnlyP
 the `aurral` and `slskd` users adds the uids nixflix means to pin but drops.
 
 Everyone Authelia lets into the OIDC clients can sign in, and `marcos` is the admin. `marcos` is also the
-declared local account, whose password Feishin uses, since it has no single sign-on. Aurral never joins the
+declared local account. Aurral never joins the
 two by name, so the first sign-in is the local one, and single sign-on is added under Settings > Profile >
 Sign-in methods; signing in through Authelia first makes a second account, `marcos-2`. The password is set
 only when the account is created, so changing the secret later changes nothing: change it in Aurral too.

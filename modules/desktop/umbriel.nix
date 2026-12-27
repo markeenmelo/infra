@@ -282,7 +282,6 @@
               "Mod+Down" = "window-focus-or-output-down";
               "Mod+Shift+Up" = "window-move-or-output-up";
               "Mod+Shift+Down" = "window-move-or-output-down";
-              "Mod+A" = spawn inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop;
               "Mod+B" = spawn config.programs.zen-browser.package;
               "Mod+E" = spawn pkgs.luciole;
               "Mod+Z" = spawn config.programs.zed-editor.package;
