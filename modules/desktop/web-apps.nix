@@ -17,6 +17,18 @@ let
       key = "Mod+S";
       url = "https://aurral.${domain}";
     }
+    {
+      name = "Telegram";
+      url = "https://web.telegram.org";
+    }
+    {
+      name = "WhatsApp";
+      url = "https://web.whatsapp.com";
+    }
+    {
+      name = "Discord";
+      url = "https://discord.com/app";
+    }
   ];
 in
 {
@@ -30,7 +42,7 @@ in
             action = "spawn ${lib.getExe config.programs.zen-browser.package} ${app.url}";
             repeat = false;
           }
-        ) apps
+        ) (lib.filter (app: app ? key) apps)
       );
       programs.zen-browser.profiles.default.pins = lib.listToAttrs (
         lib.imap1 (

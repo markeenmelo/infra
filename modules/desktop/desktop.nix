@@ -160,14 +160,10 @@ in
     {
       config,
       lib,
-      osConfig,
       pkgs,
       ...
     }:
     let
-      inherit (osConfig.fonts.fontconfig) defaultFonts;
-      sans = lib.head defaultFonts.sansSerif;
-      mono = lib.head defaultFonts.monospace;
       pins = map (pin: pin.url) (
         lib.sortOn (pin: pin.position) (lib.attrValues config.programs.zen-browser.profiles.default.pins)
       );
@@ -186,8 +182,6 @@ in
       home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [
         pkgs.loupe
         pkgs.papers
-        pkgs.telegram-desktop
-        pkgs.whatsapp-electron
         (pkgs.callPackage ../../pkgs/helium.nix {
           src = inputs.helium;
           inherit ((lib.importJSON ../../.tack/pins.lock.json).helium) version;
@@ -204,38 +198,13 @@ in
         elif [[ -L $data/SingletonLock ]]; then
           echo "Helium is running: its preferences are set on the next activation" >&2
         # layout 2: HeliumLayoutType::kVertical
-        elif (umask 077; ${lib.getExe pkgs.jq} --argjson pins ${lib.escapeShellArg (builtins.toJSON pins)} --arg signIn https://auth.${domain}/ '.helium.browser += {layout: 2, zen_mode: true, zen_mode_sidebar_pinned: false, zen_mode_top_chrome_pinned: false} | .helium.services.ext_proxy = true | [.pinned_tabs[]? | select(.url | startswith($signIn) | not)] as $tabs | .pinned_tabs = $tabs + [$pins[] | . as $pin | select(any($tabs[]; .url | startswith($pin)) | not) | {url: .}]' "$prefs" > "$prefs.nix-tmp"); then
+        elif (umask 077; ${lib.getExe pkgs.jq} --argjson pins ${lib.escapeShellArg (builtins.toJSON pins)} --arg signIn https://auth.${domain}/ 'def origin: split("/")[:3] | join("/"); .helium.browser += {layout: 2, zen_mode: true, zen_mode_sidebar_pinned: false, zen_mode_top_chrome_pinned: false} | .helium.services.ext_proxy = true | [.pinned_tabs[]? | select(.url | startswith($signIn) | not)] as $tabs | .pinned_tabs = $tabs + [$pins[] | . as $pin | select(any($tabs[]; (.url | origin) == ($pin | origin)) | not) | {url: .}]' "$prefs" > "$prefs.nix-tmp"); then
           mv "$prefs.nix-tmp" "$prefs"
         else
           rm -f "$prefs.nix-tmp"
           echo "Helium's Preferences is not JSON: it is left as is" >&2
         fi
       '';
-      programs = {
-        vesktop = {
-          enable = true;
-          vencord = {
-            themes.fonts = ''
-              :root {
-                --font: "${sans}";
-                --font-code: "${mono}";
-              }
-            '';
-            settings.enabledThemes = [
-              "fonts.css"
-              "noctalia.css"
-            ];
-          };
-        };
-        noctalia.settings.theme.templates.user.telegram = {
-          input_path = "${inputs.noctalia-templates}/telegram/telegram.tdesktop-theme";
-          output_path = "$XDG_CONFIG_HOME/telegram-desktop/themes/noctalia.tdesktop-theme";
-        };
-        noctalia.settings.theme.templates.user.vesktop = {
-          input_path = ../../assets/vesktop-noctalia.css;
-          output_path = "$XDG_CONFIG_HOME/vesktop/themes/noctalia.css";
-        };
-      };
       xdg = {
         enable = true;
         userDirs = {
