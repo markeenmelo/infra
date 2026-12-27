@@ -146,16 +146,46 @@ tag = "v{version}"
 type = "fixed"
 unpack = "file"
 
+[inputs.minecraft.effortless-building]
+url = "https://cdn.modrinth.com/data/DYtfQEYj/versions/{build}/effortlessbuilding-{version}%2B26.3.jar"
+tag = "versions/{build}/effortlessbuilding-{version}%2B26.3.jar"
+tags_from = "https://api.modrinth.com/v2/project/DYtfQEYj/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
+frozen = true
+
+[inputs.minecraft.friends-and-foes]
+url = "https://cdn.modrinth.com/data/POQ2i9zu/versions/{build}/friendsandfoes-fabric-{version}%2Bmc26.3.jar"
+tag = "versions/{build}/friendsandfoes-fabric-{version}%2Bmc26.3.jar"
+tags_from = "https://api.modrinth.com/v2/project/POQ2i9zu/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
+frozen = true
+
 [inputs.minecraft.greborn]
 url = "https://cdn.modrinth.com/data/c0psytNm/versions/{build}/greborn-{version}-forge-1.20.1.jar"
 tag = "versions/{build}/greborn-{version}-forge-1.20.1.jar"
 tags_from = "https://api.modrinth.com/v2/project/c0psytNm/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22forge%22%5D"
 frozen = true
 
+[inputs.minecraft.immersive-aircraft]
+url = "https://cdn.modrinth.com/data/x3HZvrj6/versions/{build}/immersive_aircraft-fabric-{version}%2B26.3.jar"
+tag = "versions/{build}/immersive_aircraft-fabric-{version}%2B26.3.jar"
+tags_from = "https://api.modrinth.com/v2/project/x3HZvrj6/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
+frozen = true
+
+[inputs.minecraft.macaws-furniture]
+url = "https://cdn.modrinth.com/data/dtWC90iB/versions/{build}/mcw-furniture-{version}-mc26.3fabric.jar"
+tag = "versions/{build}/mcw-furniture-{version}-mc26.3fabric.jar"
+tags_from = "https://api.modrinth.com/v2/project/dtWC90iB/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
+frozen = true
+
 [inputs.minecraft.mutant-monsters]
 url = "https://cdn.modrinth.com/data/derP0ten/versions/{build}/mutantmonsters-v{version}-mc26.3.x%2Bfabric.jar"
 tag = "versions/{build}/mutantmonsters-v{version}-mc26.3.x%2Bfabric.jar"
 tags_from = "https://api.modrinth.com/v2/project/derP0ten/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
+frozen = true
+
+[inputs.minecraft.naturalist]
+url = "https://cdn.modrinth.com/data/F8BQNPWX/versions/{build}/naturalist-{version}-fabric-26.3.jar"
+tag = "versions/{build}/naturalist-{version}-fabric-26.3.jar"
+tags_from = "https://api.modrinth.com/v2/project/F8BQNPWX/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
 frozen = true
 
 [inputs.minecraft.puzzles-lib]

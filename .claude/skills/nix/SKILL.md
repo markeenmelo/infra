@@ -200,7 +200,7 @@ Every input is a table in [pins.toml](../../../.tack/pins.toml), locked in `.tac
   downloads it.
 - What a pin cannot lock is left to nix-update: a build with its own dependency hash
   ([Package updates](#package-updates)). Nothing moves the Minecraft pack, game and loader versions
-  in kid-desktop.nix, as its `shortcut:` says.
+  in [_minecraft.nix](../../../modules/desktop/_minecraft.nix), as its `shortcut:` says.
 
 ### What moves a pin
 
@@ -218,7 +218,7 @@ Before moving a frozen pin, read `look -v` and the reason it is held:
 | `home-assistant` group | The tablet's voice satellite runs on surface as `kiosk`, with the microphone and the dashboard's Home Assistant session: read the diff. `pymicro-wakeword`'s release carries a prebuilt library no diff shows. |
 | `voice` group | Upstream does not tag by version, so a better model or voice is a new URL. The two `piper-voice` pins move together. |
 | `minecraft` group | The mods match the pack's Minecraft version, through `tag` and `tags_from`. |
-| `nix-minecraft` | The pack's `packHash` depends on its fetcher. |
+| `nix-minecraft` | The pack's `packHash` depends on its fetcher, and bastion runs its module and Fabric server. |
 | `wallpapers` group | A favourite's file must not vanish: check the list. |
 | `dorian` | The bot is finished upstream and runs with the Discord token: read the diff. |
 | `grafana` group | Dashboards are downloaded files, not Git trees: compare the JSON and check the panels after the deploy. |

@@ -44,7 +44,10 @@ in
       steam
       gamemode
     ];
-    home-manager.users.marcos.imports = [ homeManager.gaming ];
+    home-manager.users.marcos.imports = [
+      homeManager.gaming
+      homeManager.minecraft
+    ];
     users.users.marcos.extraGroups = [ "gamemode" ];
   };
 

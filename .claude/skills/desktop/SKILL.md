@@ -277,8 +277,9 @@ One file per concern, each setting its NixOS and Home Manager halves:
 [printing.nix](../../../modules/desktop/printing.nix), [odyssey.nix](../../../modules/desktop/odyssey.nix) (the desk
 monitor) and [bitwarden.nix](../../../modules/desktop/bitwarden.nix) (the SSH agent). A host imports
 [wifi.nix](../../../modules/desktop/wifi.nix) beside the role, so a host without it holds no Wi-Fi secrets (`school-wifi`, in the same file, is the thinkpad's alone),
-and [gaming.nix](../../../modules/desktop/gaming.nix); the `kid-desktop` module (inspiron) imports only its
-`steam` and `gamemode` modules, `umbriel` and `operator-login`, which brings Rex's login server and `marcos`'s
+and [gaming.nix](../../../modules/desktop/gaming.nix), which also gives `marcos` the Minecraft client
+([minecraft.nix](../../../modules/desktop/minecraft.nix), described with [inspiron](../hosts/inspiron.md#minecraft)); the `kid-desktop` module (inspiron) imports only its
+`steam` and `gamemode` modules, that client for `ian`, `umbriel` and `operator-login`, which brings Rex's login server and `marcos`'s
 shell onto Ian's laptop.
 
 No coding agent is installed on a workstation: Zed's agent panel serves the agents guest's agents,

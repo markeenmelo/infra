@@ -71,6 +71,9 @@ let
       voice = config.fleet.voicePort;
       forgejo_ssh =
         config.flake.nixosConfigurations.bastion.config.services.forgejo.settings.server.SSH_PORT;
+      minecraft = lib.mapAttrsToList (
+        _: server: server.serverProperties.server-port
+      ) config.flake.nixosConfigurations.bastion.config.services.minecraft-servers.servers;
       tailscale = tailscalePort;
       livekit = edgeLivekit.port;
       livekit_tcp = edgeLivekit.rtc.tcp_port;
