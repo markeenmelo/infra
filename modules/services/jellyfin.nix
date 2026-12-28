@@ -24,6 +24,8 @@ in
       gpu = "${utils.escapeSystemdPath config.fleet.renderDevice}.device";
       media = dirOf config.nixflix.mediaDir;
       secret = name: { _secret = config.sops.secrets."jellyfin-${name}".path; };
+      ldap = config.services.lldap.settings;
+      member = group: "(memberof=cn=${group},ou=groups,${ldap.ldap_base_dn})";
       autheliaUsers = map lib.toLower (lib.attrNames config.fleet.people);
     in
     {
@@ -53,6 +55,7 @@ in
             password = [ "jellyfin-users-config" ];
             ian-password = [ "jellyfin-users-config" ];
             oidc-client-secret = [ "jellyfin-plugins" ];
+            ldap-password = [ "jellyfin-plugins" ];
           };
       nixflix.jellyfin = {
         enable = true;
@@ -153,6 +156,23 @@ in
           };
           "TMDb Box Sets".enable = true;
           Fanart.enable = true;
+          "LDAP Authentication" = {
+            enable = true;
+            apiName = "LDAP-Auth";
+            config = {
+              LdapServer = ldap.ldap_host;
+              LdapPort = ldap.ldap_port;
+              UseSsl = false;
+              LdapBindUser = "uid=jellyfin,ou=people,${ldap.ldap_base_dn}";
+              LdapBindPassword = secret "ldap-password";
+              LdapBaseDn = "ou=people,${ldap.ldap_base_dn}";
+              LdapSearchFilter = "(|${lib.concatMapStrings member (lib.attrValues groups)})";
+              LdapAdminFilter = member groups.admins;
+              LdapSearchAttributes = "uid";
+              LdapUsernameAttribute = "uid";
+              EnableAllFolders = true;
+            };
+          };
           # shortcut: nixflix's plugin manifest has no Jellyfin 12 build of the SSO plugin; use its package once it lists K0lin's 5.x
           "SSO Authentication" = {
             enable = true;
@@ -196,7 +216,7 @@ in
           ]
           ++ lib.optional config.nixflix.seerr.enable config.nixflix.seerr.user;
           denied = [
-            "path_regexp ${api}(Backup|Devices|Plugins|Packages|Repositories|Environment|ScheduledTasks|Startup|Auth/Keys|Library/(VirtualFolders|Refresh)|LiveTv/(TunerHosts|ListingProviders)|Items/(RemoteSearch/Apply|[^/]+/(Refresh|ContentType|RemoteImages/Download))|Videos/(MergeVersions|[^/]+/AlternateSources)|Library/(Media|Movies|Series)/(Added|Updated)|System/(ActivityLog|Configuration|Restart|Shutdown|Logs)|Users/(New|Password|Policy|[^/]+/(Policy|Password))|sso/((OID|SAML)/((Add|Del)/|(Get|States)/?$)|Unregister/))"
+            "path_regexp ${api}(Backup|Devices|Ldap|Plugins|Packages|Repositories|Environment|ScheduledTasks|Startup|Auth/Keys|Library/(VirtualFolders|Refresh)|LiveTv/(TunerHosts|ListingProviders)|Items/(RemoteSearch/Apply|[^/]+/(Refresh|ContentType|RemoteImages/Download))|Videos/(MergeVersions|[^/]+/AlternateSources)|Library/(Media|Movies|Series)/(Added|Updated)|System/(ActivityLog|Configuration|Restart|Shutdown|Logs)|Users/(New|Password|Policy|[^/]+/(Policy|Password))|sso/((OID|SAML)/((Add|Del)/|(Get|States)/?$)|Unregister/))"
             "path_regexp ${api}Users/(AuthenticateByName|[^/]+/Authenticate)/?$"
             "method DELETE\n  path_regexp ${api}Users/[^/]+/?$"
             "method DELETE POST\n  path_regexp ${api}Items(/[^/]+(/Images(/.*)?)?)?/?$"

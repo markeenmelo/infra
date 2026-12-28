@@ -84,6 +84,7 @@ let
         };
       };
       auth = app "Authelia" "authelia.svg";
+      people = app "People" "lldap.svg";
     };
   };
   manage = {

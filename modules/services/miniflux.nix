@@ -64,6 +64,7 @@ let
       "Invidious releases" = "https://github.com/iv-org/invidious/releases.atom";
       Jellyfin = "https://jellyfin.org/posts/rss.xml";
       "JobOps releases" = "https://github.com/DaKheera47/job-ops/releases.atom";
+      "lldap releases" = "https://github.com/lldap/lldap/releases.atom";
       "Loki releases" = "https://github.com/grafana/loki/releases.atom";
       "Mealie releases" = "https://github.com/mealie-recipes/mealie/releases.atom";
       Miniflux = "https://miniflux.app/feed.xml";

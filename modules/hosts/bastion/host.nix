@@ -21,6 +21,7 @@
       public-proxy
       crowdsec-engine
       authelia
+      lldap
       immich
       frigate
       opencloud

@@ -27,7 +27,8 @@ reaches only the apps an `access_control` rule admits them to (the Xuxulo player
 `authelia/USER-email` and `authelia/USER-password-hash` in `secrets/hosts/bastion.yaml`, rendered with them into the users
 file Authelia reads read-only. So the portal offers no password reset or change: a person types
 a new password into the hash command in the operator's private terminal, and the operator
-deploys.
+deploys. Removing a person here leaves their [lldap](lldap.md) account, which still opens Jellyfin and Seerr:
+remove that one too.
 
 ```sh
 read -rs pw && printf %s "$pw" |

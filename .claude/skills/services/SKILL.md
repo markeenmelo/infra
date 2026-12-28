@@ -1,6 +1,6 @@
 ---
 name: services
-description: "The apps on bastion: Authelia and the shared PostgreSQL, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps, Aurral music and Soulseek with their PIA VPN namespace, the JobOps job search tracker, Invidious and its companion, the MinusPod podcast ad remover, the oPodSync podcast sync server, SearXNG search, the Miniflux feed reader, the SparkyFitness tracker, the Mealie recipe book, Home Assistant, the Wallos subscription tracker, the Actual budget, Frigate cameras, the Dorian bot, the Xuxulo Call of Cthulhu table, the Forgejo Git forge, its CI runners and Renovate, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the Homepage start page, the game download cache, the Minecraft servers, niks3 and Garage, the binary cache and its object store. Use before touching modules/services/ or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, feeds, recipes, budgets, transcoding, downloads, cameras, alerts or notifications."
+description: "The apps on bastion: Authelia and the shared PostgreSQL, the lldap directory, OpenCloud, Radicale calendars and contacts, Immich, Jellyfin and nixflix, the arr apps, Aurral music and Soulseek with their PIA VPN namespace, the JobOps job search tracker, Invidious and its companion, the MinusPod podcast ad remover, the oPodSync podcast sync server, SearXNG search, the Miniflux feed reader, the SparkyFitness tracker, the Mealie recipe book, Home Assistant, the Wallos subscription tracker, the Actual budget, Frigate cameras, the Dorian bot, the Xuxulo Call of Cthulhu table, the Forgejo Git forge, its CI runners and Renovate, monitoring (Prometheus, Loki, Alloy, Grafana, alerts, ntfy), the Homepage start page, the game download cache, the Minecraft servers, niks3 and Garage, the binary cache and its object store. Use before touching modules/services/ or their pkgs/NAME.nix pins, adding a person or an app, rotating an app credential, or debugging sign-in, sync, feeds, recipes, budgets, transcoding, downloads, cameras, alerts or notifications."
 ---
 
 # Services
@@ -11,6 +11,7 @@ and the decisions taken against.
 | File | App | Modules |
 |---|---|---|
 | [identity.md](identity.md) | Authelia, OIDC clients, people, shared PostgreSQL | `authelia.nix`, `postgresql.nix` |
+| [lldap.md](lldap.md) | lldap, the directory of people Jellyfin and Seerr check passwords against | `lldap.nix` |
 | [opencloud.md](opencloud.md) | OpenCloud file sync | `opencloud.nix` |
 | [calendar.md](calendar.md) | Radicale CalDAV and CardDAV behind OpenCloud | `radicale.nix` |
 | [immich.md](immich.md) | Immich photos | `immich.nix` |
@@ -43,7 +44,8 @@ The rules apps share live elsewhere: reach through the proxies in the
 datasets in [data.nix](../../../modules/hosts/bastion/data.nix), uids pinned by each module ([nix skill](../nix/SKILL.md)), backup roots in the
 [backups skill](../backups/SKILL.md), and how a unit reads a secret in the
 [operating: secrets](../operating/secrets.md). Not every app follows them: Frigate, Home Assistant, Wallos,
-Prowlarr, SABnzbd, slskd, MinusPod, oPodSync, Invidious and JobOps keep their own logins (JobOps as a fallback),
-Miniflux, Jellyfin (which Seerr signs in with), Aurral and Grafana keep a local password beside Authelia,
+Prowlarr, SABnzbd, slskd, MinusPod, oPodSync, Invidious, JobOps and lldap keep their own logins (JobOps as a fallback),
+Miniflux, Aurral and Grafana keep a local password beside Authelia, Jellyfin (which Seerr signs in with) takes
+[lldap](lldap.md) passwords beside it,
 SearXNG and the ntfy `alerts` topic have none, Radicale is reached with OpenCloud app tokens, the Minecraft servers trust the tailnet alone, Dorian serves
 nothing, OpenCloud keeps its own secrets in a generated config. Each file says where its app differs.
