@@ -100,6 +100,11 @@ unpack = "file"
 tag = "{version}"
 tags_from = "github:imputnet/helium-linux"
 
+[inputs.desktop.offprism]
+url = "github:offprism/launcher"
+type = "fetch"
+tag = "{version}"
+
 # shortcut: keeps upstream's nixpkgs so the build matches what its cache holds; follow ours once the fleet builds rexia itself
 [inputs.desktop.rexia]
 url = "github:hackrdotsh/rexia"

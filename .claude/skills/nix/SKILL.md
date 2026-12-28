@@ -115,7 +115,8 @@ Answer each before the module is done; a reviewer will ask otherwise.
    ahead. A pin then supplies only what nixpkgs lacks, usually the module (Umbriel, Luciole,
    niks3). The exceptions are `vulnix` ([vulnerabilities.nix](../../../modules/nix/vulnerabilities.nix))
    and `lazymc` ([minecraft.nix](../../../modules/services/minecraft.nix)), whose pins replace the source of
-   nixpkgs' package.
+   nixpkgs' package, and `offprism` ([minecraft.nix](../../../modules/desktop/minecraft.nix)), a fork built with nixpkgs'
+   Prism Launcher expression.
 2. **It is a coding agent:** Claude Code, its ACP adapter, Paseo and Hermes
    come from `llm-agents`, which nixpkgs trails by days on a model release. The `paseo` pin
    supplies only Paseo's NixOS module; `hermes-agent` supplies Hermes's module and plugin catalog.
@@ -257,6 +258,7 @@ because their code runs beside credentials:
 | `job-ops`, `minuspod` | sandboxed on bastion, each with its own Anthropic API key |
 | `py-cord` | sandboxed on bastion in Dorian, with the Discord token |
 | `invidious-companion` | sandboxed on bastion, with only the key it shares with Invidious |
+| `offprism` | unsandboxed as `marcos` and `ian` on the gaming hosts and inspiron, holding their Microsoft sign-ins |
 | `handset` | unsandboxed as `marcos` on the workstation that takes calls, with the phone's calls, contacts and call history |
 | `blackboard-sync` group | unsandboxed as `marcos` on the workstations, beside the college session |
 

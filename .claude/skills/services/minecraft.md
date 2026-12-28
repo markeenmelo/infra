@@ -2,7 +2,7 @@
 
 [minecraft.nix](../../../modules/services/minecraft.nix) runs two creative-mode servers on bastion for
 Ian and the operator, through [nix-minecraft](https://github.com/Infinidoge/nix-minecraft)'s NixOS module:
-`creative` on Fabric, and `godzilla` on Forge. Each matches the Prism instance that joins it.
+`creative` on Fabric, and `godzilla` on Forge. Each matches the OffPrism instance that joins it.
 [_minecraft.nix](../../../modules/desktop/_minecraft.nix) holds what the two sides must share: the game and
 loader versions, the mods and the ports, so a bump ([inspiron](../hosts/inspiron.md#minecraft)) deploys to
 bastion and the clients together, or the clients are refused. `creative` loads those mods with

@@ -53,6 +53,7 @@
     "noctalia-plugins": "github:noctalia-dev/community-plugins",
     "noctalia-templates": "github:noctalia-dev/community-templates",
     "nvf": "github:NotAShelf/nvf",
+    "offprism": "github:offprism/launcher",
     "onnx-asr": "github:istupakov/onnx-asr",
     "opodsync": "github:kd2org/opodsync",
     "parakeet": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
@@ -667,6 +668,21 @@
     "public": true,
     "tag": "v26.12",
     "version": "26.12"
+  },
+  "offprism": {
+    "type": "github",
+    "owner": "offprism",
+    "repo": "launcher",
+    "rev": "d55f88691858f29b7fc0c692929a9e9d62ac9e79",
+    "narHash": "sha256-vCTMcwWPZEgzu8jLWQwnAh4SQIR84uU19XJ4XeqT0oc=",
+    "lastModified": 1797934823,
+    "archive": {
+      "hash": "sha256-zuqY8h/7oOC5NzvLgs30HfReKmGkOjhPvpp5800unj4=",
+      "outHash": "sha256-5jPIsZ9SGJXNxUkdkTD5AkPIT0cWcKw83FQeWGLB6Pc="
+    },
+    "public": true,
+    "tag": "1.1.1",
+    "version": "1.1.1"
   },
   "onnx-asr": {
     "type": "github",

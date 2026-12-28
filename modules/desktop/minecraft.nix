@@ -14,6 +14,13 @@ in
       minecraft = import ./_minecraft.nix { inherit inputs pkgs; };
       inherit (minecraft) pack;
       prism = pkgs.prismlauncher.override {
+        prismlauncher-unwrapped = pkgs.prismlauncher-unwrapped.overrideAttrs {
+          inherit ((lib.importJSON ../../.tack/pins.lock.json).offprism) version;
+          src = inputs.offprism;
+          # shortcut: upstream sets -Werror and GCC 16 warns falsely in RPCSink.h, drop this once OffPrism stops setting -Werror, as Prism 12.0.0 did
+          env.NIX_CFLAGS_COMPILE = "-Wno-error";
+          postInstall = "ln -s offprism $out/bin/prismlauncher";
+        };
         jdks = [
           minecraft.fo.java
           minecraft.godzilla.java
@@ -80,6 +87,13 @@ in
           OverridePerformance=true
           EnableFeralGamemode=true
         '';
+      launcherSettings = pkgs.writeText "offprism.cfg" ''
+        [General]
+        Language=en_US
+        ApplicationTheme=system
+        JavaPath=${minecraft.fo.java}/bin/java
+        ${lib.generators.toKeyValue { } memory}
+      '';
       components =
         instance:
         pkgs.writeText "mmc-pack.json" (
@@ -95,21 +109,12 @@ in
             ];
           }
         );
-      relative = id: "PrismLauncher/instances/${id}";
+      relative = id: "OffPrism/instances/${id}";
       instanceDir = id: "${config.xdg.dataHome}/${relative id}";
       game = "${instanceDir "fo"}/.minecraft";
     in
     {
-      programs.prismlauncher = {
-        enable = true;
-        package = prism;
-        settings = {
-          Language = "en_US";
-          ApplicationTheme = "system";
-          JavaPath = "${minecraft.fo.java}/bin/java";
-          inherit (memory) MinMemAlloc MaxMemAlloc;
-        };
-      };
+      home.packages = [ prism ];
       xdg.desktopEntries = lib.mkMerge (
         lib.mapAttrsToList (
           id: instance:
@@ -156,6 +161,8 @@ in
               '') instances
             )
             + ''
+              touch ${config.xdg.dataHome}/OffPrism/offprism.cfg
+              ${lib.getExe pkgs.crudini} --ini-options=nospace --merge ${config.xdg.dataHome}/OffPrism/offprism.cfg < ${launcherSettings}
               [ -e ${game}/config ] || { cp -r ${pack}/config ${game}/config; chmod -R u+w ${game}/config; }
             ''
           );
