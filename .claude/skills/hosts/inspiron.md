@@ -24,12 +24,12 @@ Ian's and no deploy touches them, but Minecraft upgrades a world when it opens i
 world no longer opens in the older version. The Microsoft sign-in is the one step by hand, and the
 tokens Prism keeps in `accounts.json` stay out of Nix.
 
-The Godzilla entry starts the Prism instance `godzilla`: Godzilla: Reborn alone on Forge for
-Minecraft 1.20.1, on the Temurin 17 JRE with the same heap, since no kaiju mod is built for Fabric on
-`fo`'s Minecraft. Its worlds are its own; `fo`'s do not open in it. Home Manager writes its settings
-and links its mods the same way. A mod added to it must be a Forge 1.20.1 build; its
-mod is the `greborn` pin of the same group, and the Forge version, set by hand, is Prism's recommended build for that
-Minecraft version.
+The Godzilla entry starts the Prism instance `godzilla`: Godzilla: Reborn, and Fossils and
+Archeology: Revival's dinosaurs with the four libraries they need, on Forge for Minecraft 1.20.1, on
+the Temurin 17 JRE with the same heap, since no kaiju mod is built for Fabric on `fo`'s Minecraft.
+Its worlds are its own; `fo`'s do not open in it. Home Manager writes its settings and links its
+mods the same way. A mod added to it must be a Forge 1.20.1 build; its mods are pins of the same
+group, and the Forge version, set by hand, is Prism's recommended build for that Minecraft version.
 
 Each instance has a second entry, Minecraft Online and Godzilla Online, that joins its server on bastion
 ([services: minecraft](../services/minecraft.md)); the plain entries open Prism's own worlds.

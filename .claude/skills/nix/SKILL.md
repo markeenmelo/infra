@@ -113,8 +113,9 @@ Answer each before the module is done; a reviewer will ask otherwise.
 
 1. **nixpkgs ships it:** use nixpkgs, for cache.nixos.org's build, even when the upstream flake is
    ahead. A pin then supplies only what nixpkgs lacks, usually the module (Umbriel, Luciole,
-   niks3). The one exception is `vulnix`, whose pin replaces the source of nixpkgs' package
-   ([vulnerabilities.nix](../../../modules/nix/vulnerabilities.nix)).
+   niks3). The exceptions are `vulnix` ([vulnerabilities.nix](../../../modules/nix/vulnerabilities.nix))
+   and `lazymc` ([minecraft.nix](../../../modules/services/minecraft.nix)), whose pins replace the source of
+   nixpkgs' package.
 2. **It is a coding agent:** Claude Code, its ACP adapter, Paseo and Hermes
    come from `llm-agents`, which nixpkgs trails by days on a model release. The `paseo` pin
    supplies only Paseo's NixOS module; `hermes-agent` supplies Hermes's module and plugin catalog.
@@ -220,6 +221,7 @@ Before moving a frozen pin, read `look -v` and the reason it is held:
 | `minecraft` group | The mods match the pack's Minecraft version, through `tag` and `tags_from`. |
 | `nix-minecraft` | The pack's `packHash` depends on its fetcher, and bastion runs its module and Fabric server. |
 | `wallpapers` group | A favourite's file must not vanish: check the list. |
+| `lazymc` | A commit past the last release, whose `cargoHash` [minecraft.nix](../../../modules/services/minecraft.nix) sets: see its `shortcut:`. |
 | `dorian` | The bot is finished upstream and runs with the Discord token: read the diff. |
 | `grafana` group | Dashboards are downloaded files, not Git trees: compare the JSON and check the panels after the deploy. |
 | `vulnix`, `camoufox`, `yolov9`, `yolov9-s` | See its `shortcut:` in pins.toml, [jobops](../services/jobops.md) and [frigate](../services/frigate.md). |

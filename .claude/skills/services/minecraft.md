@@ -11,23 +11,31 @@ nix-minecraft has no Forge server, so [forge-server.nix](../../../pkgs/forge-ser
 installer in a fixed-output derivation; a Forge bump needs its new `hash`.
 
 The servers run from 9:00 to 21:00 (`opens` and `closes`): timers start and stop them, and an
-`ExecCondition` skips any start outside those hours, so a boot or a deploy at night leaves them off.
+`ExecCondition` skips any start outside those hours, so a boot or a deploy at night leaves them off. Within
+them each unit runs only [lazymc](https://github.com/timvisee/lazymc), which listens on the tailnet address,
+starts Minecraft when someone joins and stops it after `sleep_after` without players. Looking at the
+multiplayer list wakes nothing. lazymc holds the first join for 25 seconds, then turns it away with a
+message to try again, so a slow start takes a second try. It binds an address `tailscaled` may not have set
+yet, which the host-wide `ip_nonlocal_bind` of [lancache.nix](../../../modules/services/lancache.nix)
+allows.
 
 ## Access
 
 The servers run in offline mode, the operator's choice: whoever connects picks any name, an operator's
 included. The whitelist, which Minecraft 26.3 turns on by default, is off, since it would match those same
 unverified names. What stands in for the sign-in is the network: the tailnet admits `tag:kid` and the
-operator machines to the ports, and the units' `IPAddressAllow` names those hosts alone. That filter also
-keeps bastion's own processes out, in place of a loopback guard, and the third-party mods away from
-the LAN, bastion's other services and the internet.
+operator machines to the ports, and the units' `IPAddressAllow` names those hosts and loopback, where lazymc
+reaches Minecraft. A loopback guard keeps bastion's other accounts off the ports, and an nftables rule
+leaves the servers' own account nothing else on loopback, so the third-party mods reach neither the LAN,
+bastion's other services nor the internet. The units hide the sockets that would look names up for them.
+Behind lazymc every player comes from 127.0.0.1, so `ban-ip` on one bans everyone.
 
-Offline mode derives a player's id from the name, capitals included, so a player's inventory,
-operator rights and tamed animals belong to that exact name, not to the Microsoft account. A world from
-single player keeps its player files under the account's id until they are renamed to the offline one.
-`op NAME` for a player who is not connected lowercases the name and so grants another id: run it while
-they are in the game. Operator rights, which WorldEdit needs, live in each server's `ops.json`. The
-console is a pipe, and its output is in the journal:
+Offline mode derives a player's id from the name, capitals included, so a player's inventory, operator
+rights and tamed animals belong to that exact name, not to the Microsoft account. A world from single player
+keeps its player files under the account's id until they are renamed to the offline one. `op NAME` for a
+player who is not connected lowercases the name and so grants another id: run it while they are in the game.
+Operator rights, which WorldEdit needs, live in each server's `ops.json`. The console is a pipe, and its
+output is in the journal. A command sent while Minecraft sleeps waits in the pipe until it next starts:
 
 ```sh
 echo 'op NAME' | sudo tee /run/minecraft/creative.stdin

@@ -27,6 +27,7 @@ let
       ''[^#]+ oifname "lo" reject''
     ];
     runner-loopback = [ ''[^#]+ oifname "lo" reject'' ];
+    minecraft = [ ''meta skuid [0-9]+ oifname "lo" reject'' ];
     minuspod = [ ''meta skuid [0-9]+ oifname "lo" reject'' ];
     vpn-exit = blocks ''ip saddr \{ [^}]+ \}'' "drop";
   };
@@ -41,6 +42,7 @@ let
       arr = config.fleet.web.clients or { } ? arr-namespace;
       build-egress = config.services.forgejo-runner.instances or { } != { };
       runner-loopback = config.services.forgejo-runner.instances or { } != { };
+      minecraft = config.systemd.services ? minecraft-layout;
       minuspod = config.systemd.services ? minuspod;
       vpn-exit = config.vpnNamespaces or { } ? pvca;
     };

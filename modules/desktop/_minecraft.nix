@@ -30,6 +30,13 @@ rec {
     minecraft = "1.20.1";
     loader = "47.4.32";
     port = 25566;
-    mods = pkgs.linkFarm "godzilla-mods" { "greborn.jar" = inputs.greborn; };
+    mods = pkgs.linkFarm "godzilla-mods" {
+      "architectury.jar" = inputs.architectury;
+      "fossils-and-archeology.jar" = inputs.fossils-and-archeology;
+      "geckolib.jar" = inputs.geckolib;
+      "greborn.jar" = inputs.greborn;
+      "more-hitboxes.jar" = inputs.more-hitboxes;
+      "terrablender.jar" = inputs.terrablender;
+    };
   };
 }
