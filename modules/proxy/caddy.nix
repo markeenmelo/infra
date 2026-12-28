@@ -95,7 +95,7 @@ in
               forwardAuth = lib.mkOption {
                 type = lib.types.bool;
                 default = false;
-                description = "Whether both proxies ask Authelia first and pass the app only the identity headers it returns, for apps that trust `Remote-User` or whose own login is off.";
+                description = "Whether both proxies ask Authelia first and pass the app only the identity headers it returns, for apps that trust `Remote-User`, whose own login is off or whose login is too weak alone.";
               };
               media = lib.mkOption {
                 type = lib.types.bool;

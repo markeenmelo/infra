@@ -25,7 +25,7 @@ claim, which is how apps such as OpenCloud and Jellyfin assign roles.
 People, their groups and their passwords live in [lldap](lldap.md), which Authelia
 rereads every few minutes. A person changes their own password in the portal's settings, after a second factor or, for someone who has
 none, a code sent by mail; the module refuses weak ones. There is no reset of a forgotten password, since a mailbox would then be enough to take over
-an account that signs in with a password alone (the Xuxulo players): an admin sets a new one in lldap.
+an account that signs in with a password alone (the Xuxulo players): an admin sets a new one in lldap, whose own admins change theirs there too.
 Without lldap, or with a wrong `authelia/ldap-password`, Authelia does not start and nobody signs in.
 
 Two-factor registrations (kept by user name), sessions and bans are in the `authelia-main` database of the shared

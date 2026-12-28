@@ -25,6 +25,7 @@ in
       media = dirOf config.nixflix.mediaDir;
       secret = name: { _secret = config.sops.secrets."jellyfin-${name}".path; };
       ldap = config.services.lldap.settings;
+      ldapProvider = "Jellyfin.Plugin.LDAP_Auth.LdapAuthenticationProviderPlugin";
       member = group: "(memberof=cn=${group},ou=groups,${ldap.ldap_base_dn})";
     in
     {
@@ -44,7 +45,6 @@ in
               "jellyfin-api-key"
             ];
             password = [ "jellyfin-users-config" ];
-            ian-password = [ "jellyfin-users-config" ];
             oidc-client-secret = [ "jellyfin-plugins" ];
             ldap-password = [ "jellyfin-plugins" ];
           };
@@ -98,8 +98,10 @@ in
         };
         users.ian = {
           mutable = false;
-          password = secret "ian-password";
+          password = secret "password";
           policy = {
+            authenticationProviderId = ldapProvider;
+            passwordResetProviderId = ldapProvider;
             # Jellyfin's score for PG and TV-PG
             maxParentalRating = 10;
             blockUnratedItems = [

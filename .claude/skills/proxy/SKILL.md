@@ -50,7 +50,7 @@ hostname, forwarding to the app's address and port. Anything else on the wildcar
 without a response, so scanners learn nothing, and with no app `public` the listener aborts every
 request. An app that speaks OIDC signs in through Authelia itself, since mobile clients cannot pass a forward-auth portal.
 The ones that cannot, Xuxulo, [Homepage](../services/homepage.md), Frigate, Prowlarr, SABnzbd, slskd and MinusPod, have no login or have
-it turned off, and need a browser: `forwardAuth` makes both proxies ask Authelia first (the `authelia` snippet in
+it turned off, and [lldap](../services/lldap.md)'s has no second factor; all need a browser: `forwardAuth` makes both proxies ask Authelia first (the `authelia` snippet in
 [caddy.nix](../../../modules/proxy/caddy.nix)) and hand the app only the `Remote-*` headers Authelia
 returns, after the `identity` snippet has stripped the client's. Authelia's session cookie is set on
 the whole domain for that, so the `session` snippet removes it from every request but `auth.`'s

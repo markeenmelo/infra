@@ -34,13 +34,13 @@ is how people sign in to Seerr; it asks for no second factor. A first sign-in cr
 through Authelia adopts it, leaving its lldap password working. An account made by Authelia first belongs to the SSO plugin and refuses every password until an
 admin sets its authentication provider to `LDAP-Authentication` once, under Dashboard → Users.
 
-A child account is a native user declared in `nixflix.jellyfin.users` with `mutable = false` and
+A child account is declared in `nixflix.jellyfin.users` with `mutable = false`, the LDAP plugin as its provider (`ldapProvider`) and
 parental limits (`maxParentalRating`, `blockUnratedItems`, `accessSchedules`), signed in on the TV
 by Quick Connect approved from a session signed in as the child. Libraries are not split by
 rating: limits come from TMDb's ratings, so a library's `metadataCountryCode` decides which rating
-system applies. An SSO login adopts a native account of the same name, so nobody in [lldap](lldap.md) may be
-named like a native account; the plugin otherwise never touches native
-accounts nor anyone's parental limits.
+system applies. nixflix wants a `password` too and sets it only when it creates the account; the LDAP plugin never asks for it, so it reuses `jellyfin/password`. The child is a user of the same name in [lldap](lldap.md), in the group `jellyfin` alone, so its password opens Jellyfin and
+no other app. An SSO login adopts a native account of the same name, so nobody in lldap may be
+named `nixflix`; neither plugin touches anyone's parental limits.
 
 ## Media and transcoding
 

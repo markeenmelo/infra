@@ -24,8 +24,8 @@ uploaded as a logo), and `migrations` too; keep it in step with that file. Caddy
 ## Sign-in
 
 People sign in through Authelia only; `OIDC_DISABLE_PASSWORD_LOGIN` turns Wallos passwords off. An Authelia sign-in not linked yet takes over the
-Wallos account with the same email address, linked already or not; it creates none, so the admin adds a person first. People edit their own address in
-[lldap](lldap.md), which only refuses one already in use: keep every Wallos account on the address its owner has there, or someone else can claim it. Wallos sends no PKCE, so its client
+Wallos account with the same email address, linked already or not; it creates none, so the admin adds a person first. Keep every Wallos account on the address its owner has in
+[lldap](lldap.md), or someone else can claim it. Wallos sends no PKCE, so its client
 sets `pkce = false`, which only a client with a secret may; drop that once upstream sends it. The settings come from the
 pool's environment, which overrides the Admin page's. So does `SSRF_ALLOWLIST`, which lets Wallos reach `auth.`
 on its private address: the pool ignores the private hosts allowed on that page, while the timers' notifications still use them.

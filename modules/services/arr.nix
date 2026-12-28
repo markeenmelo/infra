@@ -568,6 +568,7 @@ let
           enable = true;
           vpn.enable = false;
           apiKey._secret = secret "seerr-api-key";
+          settings.users.newPlexLogin = false;
           settings.users.localLogin = false;
         }
         (lib.genAttrs seerrApps (
