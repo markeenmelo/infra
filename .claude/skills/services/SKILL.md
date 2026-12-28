@@ -10,8 +10,8 @@ and the decisions taken against.
 
 | File | App | Modules |
 |---|---|---|
-| [identity.md](identity.md) | Authelia, OIDC clients, people, shared PostgreSQL | `authelia.nix`, `postgresql.nix` |
-| [lldap.md](lldap.md) | lldap, the directory of people Jellyfin and Seerr check passwords against | `lldap.nix` |
+| [identity.md](identity.md) | Authelia, OIDC clients, shared PostgreSQL | `authelia.nix`, `postgresql.nix` |
+| [lldap.md](lldap.md) | lldap, the directory of people, groups and passwords behind Authelia, Jellyfin and Seerr | `lldap.nix` |
 | [opencloud.md](opencloud.md) | OpenCloud file sync | `opencloud.nix` |
 | [calendar.md](calendar.md) | Radicale CalDAV and CardDAV behind OpenCloud | `radicale.nix` |
 | [immich.md](immich.md) | Immich photos | `immich.nix` |

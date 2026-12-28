@@ -24,7 +24,7 @@ account. `SPARKY_FITNESS_DISABLE_SIGNUP` stays unset: it blocks every new user, 
 ones too. Its startup log warns about open sign-up anyway; the account takeover it describes
 needs email or magic-link sign-up, which are both off. The loopback site also answers 404 to
 the sign-up and magic-link routes, so they stay closed whatever an upstream release does with
-those switches. The `sparkyfitness-admins` group in [authelia.nix](../../../modules/services/authelia.nix)
+those switches. The `sparkyfitness-admins` group in [lldap](lldap.md)
 makes its members admins. It is a confidential client posting `sparkyfitness/oidc-client-secret`
 to the token endpoint, and Authelia holds its digest `authelia/sparkyfitness-client-secret-hash`.
 

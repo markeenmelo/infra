@@ -342,10 +342,9 @@ in
       host = config.networking.hostName;
       inherit (hosts.${host}) lan;
       smtp = config.services.authelia.instances.main.settings.notifier.smtp;
-      adminUsers = lib.attrNames (
-        lib.filterAttrs (_: person: lib.elem admins person.groups) config.fleet.people
-      );
+      alertEmail = "authelia-marcos-email";
       grafanaSecrets = {
+        ${alertEmail} = "admin-emails";
         grafana-oidc-client-secret = "oidc-client-secret";
         grafana-secret-key = "secret-key";
         grafana-admin-password = "admin-password";
@@ -442,19 +441,12 @@ in
           (lib.mkIf (lib.hasPrefix "grafana-" name) {
             key = "grafana/${lib.removePrefix "grafana-" name}";
           })
+          (lib.mkIf (name == alertEmail) { key = "authelia/marcos-email"; })
         ]
       ) grafanaSecrets;
-      sops.templates.grafana-admin-emails = {
-        content = lib.concatMapStringsSep ";" (
-          user: config.sops.placeholder."authelia-${user}-email"
-        ) adminUsers;
-        restartUnits = [ "grafana.service" ];
-      };
-      systemd.services.grafana.serviceConfig.LoadCredential =
-        lib.mapAttrsToList (
-          name: credential: "${credential}:${config.sops.secrets.${name}.path}"
-        ) grafanaSecrets
-        ++ [ "admin-emails:${config.sops.templates.grafana-admin-emails.path}" ];
+      systemd.services.grafana.serviceConfig.LoadCredential = lib.mapAttrsToList (
+        name: credential: "${credential}:${config.sops.secrets.${name}.path}"
+      ) grafanaSecrets;
 
       services = {
         udev.extraRules = ''

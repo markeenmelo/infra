@@ -53,11 +53,18 @@
                 other: lib.head (lib.splitString " " other) == lib.head (lib.splitString " " claim)
               ) claims > 1
             ) claims;
+            unpinned = lib.filter (user: config.users.users.${user}.uid == null) (
+              lib.concatMap (guard: guard.users) (lib.attrValues guards)
+            );
           in
           [
             {
               assertion = clashes == [ ];
               message = "Two loopback guards claim the same port: ${lib.concatStringsSep ", " clashes}";
+            }
+            {
+              assertion = unpinned == [ ];
+              message = "Loopback guards match users by uid, so each needs a pinned one: ${lib.concatStringsSep ", " unpinned}";
             }
           ];
         networking.nftables.tables.loopback-guards = {

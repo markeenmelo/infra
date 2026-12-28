@@ -10,8 +10,8 @@ Authelia nothing after the upgrade, so any shorter idle limit would meet its nex
 sign-in redirect the websocket cannot follow, as Authelia's defaults (five minutes, an hour) did.
 
 Authelia is also the OIDC provider. An app module declares its client in `fleet.oidc.clients.ID`
-(Authelia's client schema); every client gets the `people` policy (two factors, only the people
-whose `oidc` is true), or with `people` set a `people-ID` policy admitting only those, S256 PKCE
+(Authelia's client schema); every client gets the `people` policy (two factors, only the lldap
+group `people`), or with `people` set a `people-ID` policy admitting only those user names, S256 PKCE
 and `openid profile email`, and a confidential one reads its pbkdf2
 digest from `authelia/ID-client-secret-hash` while the app holds the plaintext under its own
 key. The tokens are signed with `authelia/oidc-signing-key` and `authelia/oidc-hmac`; replacing
@@ -19,26 +19,16 @@ either signs every app out. The `authelia-HOST` check fails a client that drops 
 PKCE, or redirects anywhere but https, a native app's loopback (`http://127.0.0.1`,
 `http://localhost`) or an app's own scheme. A client that must
 stay signed in while its machine sleeps sets `lifespan = "sync"`, the module's long refresh token;
-every other client keeps Authelia's default lifespans. A person's groups in the module become the `groups`
+every other client keeps Authelia's default lifespans. A person's lldap groups become the `groups`
 claim, which is how apps such as OpenCloud and Jellyfin assign roles.
 
-People live in the module with their name, groups and `oidc`, which is false for someone who
-reaches only the apps an `access_control` rule admits them to (the Xuxulo players); their email and argon2 hash are
-`authelia/USER-email` and `authelia/USER-password-hash` in `secrets/hosts/bastion.yaml`, rendered with them into the users
-file Authelia reads read-only. So the portal offers no password reset or change: a person types
-a new password into the hash command in the operator's private terminal, and the operator
-deploys. Removing a person here leaves their [lldap](lldap.md) account, which still opens Jellyfin and Seerr:
-remove that one too.
+People, their groups and their passwords live in [lldap](lldap.md), which Authelia
+rereads every few minutes. A person changes their own password in the portal's settings, after a second factor or, for someone who has
+none, a code sent by mail; the module refuses weak ones. There is no reset of a forgotten password, since a mailbox would then be enough to take over
+an account that signs in with a password alone (the Xuxulo players): an admin sets a new one in lldap.
+Without lldap, or with a wrong `authelia/ldap-password`, Authelia does not start and nobody signs in.
 
-```sh
-read -rs pw && printf %s "$pw" |
-  nix run nixpkgs#libargon2 -- "$(openssl rand -hex 16)" -id -t 3 -m 16 -p 4 -l 32 -e | jaq -R . |
-  sops set --value-stdin secrets/hosts/bastion.yaml '["authelia"]["USER-password-hash"]'; unset pw
-```
-
-That is Authelia's default argon2id.
-
-Two-factor registrations, sessions and bans are in the `authelia-main` database of the shared
+Two-factor registrations (kept by user name), sessions and bans are in the `authelia-main` database of the shared
 [PostgreSQL](../../../modules/services/postgresql.nix), encrypted with `authelia/storage`; losing that
 key loses every registration. PostgreSQL 17 keeps its data on `apps/postgresql` and refuses
 to start without `PG_VERSION` there, so a missing pool never initializes an empty cluster. A

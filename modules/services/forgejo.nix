@@ -313,7 +313,6 @@ in
         sshPort
       ];
       fleet = {
-        people.marcos.groups = [ admins ];
         web.apps.git = {
           inherit port;
           localClients = [ config.services.forgejo.user ];

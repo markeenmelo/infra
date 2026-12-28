@@ -11,16 +11,9 @@ deploy. Its CI and dependency updates: [forgejo](forgejo.md#projects).
 The app has no login: it trusts `Remote-User` and `Remote-Groups`, so it sits behind `forwardAuth`
 ([proxy skill](../proxy/SKILL.md)) and a loopback guard admits only Caddy to its port. Authelia
 admits `marcos` with two factors and the rest of the `xuxulo` group with a password alone; the
-players have `oidc = false`, so they reach no other app ([identity.md](identity.md)). The Keeper
-is whoever holds the `keeper` group.
-
-Each player needs `authelia/USER-email` and `authelia/USER-password-hash` in
-`secrets/hosts/bastion.yaml` before the deploy that adds them, or sops-nix fails the activation
-(the hash command is in [identity.md](identity.md)):
-
-```sh
-sops set secrets/hosts/bastion.yaml '["authelia"]["USER-email"]' '"EMAIL"'
-```
+players are not in the group `people`, so they reach no other app ([identity.md](identity.md)). The Keeper
+is whoever holds the `keeper` group. A new player is a user in [lldap](lldap.md) in the group `xuxulo`, with a real email address, which
+changing their password needs.
 
 ## State
 

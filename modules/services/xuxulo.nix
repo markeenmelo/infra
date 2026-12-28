@@ -22,12 +22,6 @@ let
     "BR"
     "NL"
   ];
-  players = {
-    santhiago = "Santhiago";
-    henrique = "Henrique";
-    herlon = "Herlon";
-    helio = "Helio";
-  };
 in
 {
   flake.modules.nixos.xuxulo =
@@ -56,17 +50,6 @@ in
         };
       };
       fleet = {
-        people = lib.mkMerge [
-          (lib.mapAttrs (_: displayname: {
-            inherit displayname;
-            oidc = false;
-            groups = [ group ];
-          }) players)
-          {
-            marcos.groups = [ group ];
-            santhiago.groups = [ "keeper" ];
-          }
-        ];
         web.apps.xuxulo = {
           inherit port countries;
           public = true;

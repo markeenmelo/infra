@@ -79,7 +79,7 @@ Grafana evaluates the rules in the `Fleet` folder every minute; each is one `fle
 its `threshold`; no data counts as fine) in the module of what it watches, or in monitoring.nix when it watches every
 host or the stack's own exporters, so dropping a service drops the declaration; the running Grafana keeps the rule until its uid is deleted (below). `Gateway security event` fires on any `UNIFIcategory=Security`
 line except a plain firewall block. Everything goes to ntfy's `alerts` topic; `severity=critical` also goes to ntfy at high
-priority and to the email of every `grafana-admins` person, through Authelia's SMTP account. The
+priority and to `authelia/marcos-email`, through Authelia's SMTP account. The
 always-firing `Heartbeat` goes only to the healthchecks.io URL in `grafana/heartbeat-url` about
 every 5 minutes (repeat 4 m on a 1 m tick, since a repeat equal to the tick fires every other
 tick), so the outside check, period 5 m and grace 10 m, alerts when bastion, Grafana or the

@@ -26,18 +26,9 @@ in
       secret = name: { _secret = config.sops.secrets."jellyfin-${name}".path; };
       ldap = config.services.lldap.settings;
       member = group: "(memberof=cn=${group},ou=groups,${ldap.ldap_base_dn})";
-      autheliaUsers = map lib.toLower (lib.attrNames config.fleet.people);
     in
     {
       imports = [ nixflix ];
-      assertions = [
-        {
-          assertion = lib.all (
-            user: cfg.users.${user}.policy.isAdministrator || !lib.elem (lib.toLower user) autheliaUsers
-          ) (lib.attrNames cfg.users);
-          message = "A non-admin Jellyfin user must not share an Authelia username: an SSO login adopts the account and replaces its password and admin status.";
-        }
-      ];
       sops.secrets =
         lib.mapAttrs'
           (name: units: {

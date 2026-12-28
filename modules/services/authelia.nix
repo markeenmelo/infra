@@ -50,9 +50,7 @@ in
           mkdir credentials
           printf '%064d' 0 > secret
           cp secret credentials/smtp-password
-          printf '{"users":{"check":{"displayname":"Check","email":"check@example.org","groups":[],"password":"%s"}}}' \
-            "$(${lib.getExe instance.package} crypto hash generate argon2 --password test-only-not-a-credential | ${lib.getExe nixos.pkgs.gawk} '/Digest:/{print $2}')" \
-            > credentials/users
+          cp secret credentials/ldap-password
           ${lib.getExe nixos.pkgs.openssl} genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 \
             -out credentials/oidcIssuerPrivateKeyFile 2>/dev/null
           ${lib.getExe instance.package} crypto hash generate pbkdf2 --password test-only-not-a-credential \
@@ -72,6 +70,7 @@ in
           export AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE=$PWD/secret
           export AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET_FILE=$PWD/secret
           export AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE=$PWD/credentials/smtp-password
+          export AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE=$PWD/credentials/ldap-password
           (IFS=,; ${lib.getExe instance.package} --config "''${files[*]}" validate-config)
           touch $out
         ''
@@ -80,28 +79,6 @@ in
   flake.modules.nixos.base =
     { lib, ... }:
     {
-      options.fleet.people = lib.mkOption {
-        default = { };
-        description = "The people Authelia signs in, by user name; the apps read their groups to decide roles.";
-        type = lib.types.attrsOf (
-          lib.types.submodule {
-            options = {
-              displayname = lib.mkOption {
-                type = lib.types.str;
-                description = "Name shown in the portal and passed to the apps.";
-              };
-              groups = lib.mkOption {
-                type = lib.types.listOf lib.types.str;
-                description = "Authelia groups, which the apps map to roles.";
-              };
-              oidc = lib.mkOption {
-                type = lib.types.bool;
-                description = "Whether the person may sign in to the OIDC clients, or only to the apps an access_control rule admits them to.";
-              };
-            };
-          }
-        );
-      };
       options.fleet.oidc.clients = lib.mkOption {
         default = { };
         description = "Authelia OIDC clients keyed by client_id, in Authelia's client schema. A client without `public = true` reads its secret digest from the sops key authelia/ID-client-secret-hash.";
@@ -116,7 +93,7 @@ in
             options.people = lib.mkOption {
               type = lib.types.nullOr (lib.types.nonEmptyListOf lib.types.str);
               default = null;
-              description = "The people the client admits, for an app where everyone who signs in acts as one owner; null admits every person whose `oidc` is true.";
+              description = "The people the client admits, for an app where everyone who signs in acts as one owner; null admits every member of the lldap group `people`.";
             };
           }
         );
@@ -126,12 +103,13 @@ in
   flake.modules.nixos.authelia =
     { config, lib, ... }:
     let
-      inherit (config.fleet) people;
-      everyone = lib.attrNames (lib.filterAttrs (_: person: person.oidc) people);
+      directory = config.services.lldap.settings;
       restricted = lib.filterAttrs (_: client: client.people != null) config.fleet.oidc.clients;
       policies = lib.listToAttrs (
-        [ (lib.nameValuePair "people" everyone) ]
-        ++ lib.mapAttrsToList (id: client: lib.nameValuePair (policyOf id client) client.people) restricted
+        [ (lib.nameValuePair "people" [ "group:people" ]) ]
+        ++ lib.mapAttrsToList (
+          id: client: lib.nameValuePair (policyOf id client) (map (user: "user:${user}") client.people)
+        ) restricted
       );
       secret = key: {
         key = "authelia/${key}";
@@ -140,60 +118,19 @@ in
     in
     {
       imports = [ postgresql ];
-      assertions = lib.mapAttrsToList (id: client: {
-        assertion = lib.all (user: lib.elem user everyone) client.people;
-        message = "OIDC client ${id} admits people who are not in fleet.people with oidc = true: ${toString (lib.subtractLists everyone client.people)}";
-      }) restricted;
-      fleet.people = {
-        marcos = {
-          displayname = "Marcos Melo";
-          oidc = true;
-          groups = [
-            "opencloudAdmin"
-            "jellyfin"
-            "jellyfin-admins"
-            "grafana-admins"
-            "sparkyfitness-admins"
-            "mealie-admins"
-          ];
-        };
-        nara = {
-          displayname = "Nara";
-          oidc = true;
-          groups = [
-            "opencloudUser"
-            "jellyfin"
-          ];
-        };
-      };
-      sops = {
-        secrets = lib.listToAttrs (
-          map (key: lib.nameValuePair "authelia-${key}" (secret key)) (
-            [
-              "jwt"
-              "storage"
-              "smtp-password"
-              "oidc-hmac"
-              "oidc-signing-key"
-            ]
-            ++ lib.concatMap (user: [
-              "${user}-password-hash"
-              "${user}-email"
-            ]) (lib.attrNames people)
-            ++ hashes config.fleet.oidc.clients
-          )
-        );
-        templates.authelia-users = {
-          content = builtins.toJSON {
-            users = lib.mapAttrs (user: person: {
-              inherit (person) displayname groups;
-              email = config.sops.placeholder."authelia-${user}-email";
-              password = config.sops.placeholder."authelia-${user}-password-hash";
-            }) people;
-          };
-          restartUnits = [ "${name}.service" ];
-        };
-      };
+      sops.secrets = lib.listToAttrs (
+        map (key: lib.nameValuePair "authelia-${key}" (secret key)) (
+          [
+            "jwt"
+            "storage"
+            "smtp-password"
+            "ldap-password"
+            "oidc-hmac"
+            "oidc-signing-key"
+          ]
+          ++ hashes config.fleet.oidc.clients
+        )
+      );
       services = {
         authelia.instances.main = {
           enable = true;
@@ -203,7 +140,10 @@ in
             oidcHmacSecretFile = config.sops.secrets.authelia-oidc-hmac.path;
             oidcIssuerPrivateKeyFile = config.sops.secrets.authelia-oidc-signing-key.path;
           };
-          environmentVariables.AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE = "${credentials}/smtp-password";
+          environmentVariables = {
+            AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE = "${credentials}/ldap-password";
+            AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE = "${credentials}/smtp-password";
+          };
           settings = {
             server.address = "tcp://127.0.0.1:${toString port}/";
             log.level = "warn";
@@ -224,10 +164,16 @@ in
               selection_criteria.user_verification = "required";
             };
             authentication_backend = {
-              file.path = "${credentials}/users";
+              ldap = {
+                implementation = "lldap";
+                address = "ldap://${directory.ldap_host}:${toString directory.ldap_port}";
+                base_dn = directory.ldap_base_dn;
+                user = "uid=authelia,ou=people,${directory.ldap_base_dn}";
+                users_filter = "(&({username_attribute}={input})(objectClass=person))";
+              };
               password_reset.disable = true;
-              password_change.disable = true;
             };
+            password_policy.zxcvbn.enabled = true;
             access_control = {
               default_policy = "deny";
               rules = [
@@ -249,12 +195,12 @@ in
                 ];
                 allowed_origins_from_client_redirect_uris = true;
               };
-              authorization_policies = lib.mapAttrs (_: users: {
+              authorization_policies = lib.mapAttrs (_: subject: {
                 default_policy = "deny";
                 rules = [
                   {
                     policy = "two_factor";
-                    subject = map (user: "user:${user}") users;
+                    inherit subject;
                   }
                 ];
               }) policies;
@@ -328,13 +274,18 @@ in
         for = "0s";
         summary = "Authelia logged an error about sending mail; identity checks for new devices do not arrive until its SMTP account works";
       };
+      users.users.${name}.uid = 999;
+      fleet.loopbackGuards.lldap.users = [ name ];
       fleet.web.apps.auth.port = port;
       systemd.services.${name} = {
         requires = [ "postgresql.target" ];
-        after = [ "postgresql.target" ];
+        after = [
+          "lldap.service"
+          "postgresql.target"
+        ];
         serviceConfig.LoadCredential = [
           "smtp-password:${config.sops.secrets.authelia-smtp-password.path}"
-          "users:${config.sops.templates.authelia-users.path}"
+          "ldap-password:${config.sops.secrets.authelia-ldap-password.path}"
         ]
         ++ map (file: "${file}:${config.sops.secrets."authelia-${file}".path}") (
           hashes config.fleet.oidc.clients

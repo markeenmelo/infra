@@ -48,8 +48,7 @@ first start and updates it on a later one only when its settings, the client sec
 which `/srv/forgejo/authelia-oauth.sha256` records, so its settings live in the module. An edit to
 the source in Forgejo's admin pages stays until then; deleting that file and restarting Forgejo
 reapplies the module's settings. It admits only
-people whose `groups` claim holds `forgejo-admins` and makes them site admins; the module gives
-that group to `marcos`. Git over HTTPS and API clients (`tea`, GitNex) use access tokens created
+people whose `groups` claim holds `forgejo-admins` and makes them site admins. Git over HTTPS and API clients (`tea`, GitNex) use access tokens created
 in the user settings, since an OIDC account has no password.
 
 ## Secrets
