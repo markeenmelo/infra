@@ -13,7 +13,8 @@ installer in a fixed-output derivation; a Forge bump needs its new `hash`.
 ## Access
 
 The servers run in offline mode, the operator's choice: whoever connects picks any name, an operator's
-included. What stands in for the sign-in is the network: the tailnet admits `tag:kid` and the
+included. The whitelist, which Minecraft 26.3 turns on by default, is off, since it would match those same
+unverified names. What stands in for the sign-in is the network: the tailnet admits `tag:kid` and the
 operator machines to the ports, and the units' `IPAddressAllow` names those hosts alone. That filter also
 keeps bastion's own processes out, in place of a loopback guard, and the third-party mods away from
 the LAN, bastion's other services and the internet.

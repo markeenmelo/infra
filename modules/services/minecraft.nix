@@ -24,6 +24,8 @@ in
           server-port = game.port;
           online-mode = false;
           gamemode = "creative";
+          allow-flight = true;
+          white-list = false;
         };
       };
     in
