@@ -82,7 +82,7 @@ let
         };
       };
       auth = app "Authelia" "authelia.svg";
-      people = app "People" "lldap.svg";
+      people = app "People" "sh-lldap-light.svg";
     };
   };
   manage = {

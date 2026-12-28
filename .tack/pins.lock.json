@@ -1029,9 +1029,9 @@
     "type": "git",
     "url": "https://git.marcosmelo.dev/marcos/xuxulo.git",
     "ref": "refs/heads/master",
-    "rev": "460ea76ab1acbdc525aa180926aeaf6e634334d5",
-    "narHash": "sha256-2iEEmwXFpFs4/sdhr/bmfYbpw2MjQo6hSrCdV+LTuSo=",
-    "lastModified": 1798409670
+    "rev": "b4b335f54e8564434ad118272f833b201408e529",
+    "narHash": "sha256-Ce33aijDjeNw57z8PsLVJmqPehTy5gRLD4XMu/GN1iA=",
+    "lastModified": 1798466953
   },
   "yolov9": {
     "type": "github",
