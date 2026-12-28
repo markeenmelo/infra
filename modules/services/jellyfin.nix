@@ -88,7 +88,7 @@ in
             enableHwEncoding = true;
           };
         };
-        users.marcos = {
+        users.nixflix = {
           mutable = false;
           password = secret "password";
           policy = {

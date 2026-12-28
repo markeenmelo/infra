@@ -48,7 +48,7 @@ switch, and retry until
 the request profile exists, three minutes apart, giving up after fifteen tries (about 45 minutes), since no
 unit ordering crosses into it. Its login
 takes a Jellyfin password, since Seerr has no OIDC: people use their [lldap](lldap.md) one, which Jellyfin
-checks ([Jellyfin](jellyfin.md#sign-in)), and `marcos` the native admin's. The first sign-in creates their Seerr account, which may request. Requests go to Sonarr and Radarr on
+checks ([Jellyfin](jellyfin.md#sign-in)). The first sign-in creates their Seerr account, which may request. Requests go to Sonarr and Radarr on
 `1080p Storage Efficient`, the profile Recyclarr syncs daily next to the TRaSH ones it already
 manages. Its size caps are Sonarr's and Radarr's quality definitions, which
 every profile shares, so they cap 1080p in all of them. Recyclarr talks only to the

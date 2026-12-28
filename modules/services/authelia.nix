@@ -29,8 +29,10 @@ in
             client.authorization_policy != policyOf client.client_id (
               nixos.config.fleet.oidc.clients.${client.client_id} or { people = null; }
             )
-            || !client.require_pkce
-            || client.pkce_challenge_method != "S256"
+            || (
+              (!(client.require_pkce or false) || (client.pkce_challenge_method or null) != "S256")
+              && (nixos.config.fleet.oidc.clients.${client.client_id} or { pkce = true; }).pkce
+            )
             || !lib.all (
               uri:
               lib.hasPrefix "https://" uri
@@ -43,7 +45,7 @@ in
           nixos.config.systemd.services.${name}.environment.X_AUTHELIA_CONFIG_FILTERS or null == "template"
         ) "authelia-main must run with the template filter, or OIDC client secrets stay literal templates";
         assert lib.assertMsg (unsafe == [ ])
-          "OIDC clients must keep their people policy, S256 PKCE and https or app-scheme redirects: ${
+          "OIDC clients must keep their people policy, S256 PKCE (unless declared with pkce = false) and https or app-scheme redirects: ${
             toString (map (client: client.client_id) unsafe)
           }";
         nixos.pkgs.runCommand "authelia-${host}" { } ''
@@ -90,6 +92,11 @@ in
               default = false;
               description = "Whether the client authenticates without a secret.";
             };
+            options.pkce = lib.mkOption {
+              type = lib.types.bool;
+              default = true;
+              description = "Whether the client must send S256 PKCE; false only for a confidential app that cannot.";
+            };
             options.people = lib.mkOption {
               type = lib.types.nullOr (lib.types.nonEmptyListOf lib.types.str);
               default = null;
@@ -118,6 +125,10 @@ in
     in
     {
       imports = [ postgresql ];
+      assertions = lib.mapAttrsToList (id: client: {
+        assertion = client.pkce || !client.public;
+        message = "OIDC client ${id} has neither a secret nor PKCE, so a stolen code would be enough to sign in.";
+      }) config.fleet.oidc.clients;
       sops.secrets = lib.listToAttrs (
         map (key: lib.nameValuePair "authelia-${key}" (secret key)) (
           [
@@ -211,14 +222,16 @@ in
                     inherit client_id;
                     authorization_policy = policyOf client_id client;
                     pre_configured_consent_duration = "1y";
-                    require_pkce = true;
-                    pkce_challenge_method = "S256";
                     scopes = [
                       "openid"
                       "profile"
                       "email"
                     ];
                   }
+                  (lib.optionalAttrs client.pkce {
+                    require_pkce = true;
+                    pkce_challenge_method = "S256";
+                  })
                   (lib.optionalAttrs client.public {
                     public = true;
                     token_endpoint_auth_method = "none";
@@ -228,6 +241,7 @@ in
                   })
                   (removeAttrs client [
                     "public"
+                    "pkce"
                     "people"
                   ])
                 ]

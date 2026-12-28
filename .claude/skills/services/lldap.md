@@ -31,9 +31,10 @@ Sign in at `https://people.DOMAIN` as `admin` with the first, which every start 
 
 1. Create the user `jellyfin` with the second password, in `lldap_strict_readonly` and no other group, and the user `authelia`
    with the third, in `lldap_password_manager` and no other group. The two services search with them.
+   Without its group, `authelia` sees only itself: lldap logs `Unprivileged search` and everyone is told their password is wrong.
 2. Create the groups below, spelled exactly so.
 3. Create each person, with their email and display name. Two-factor registrations and app accounts follow the user name, so it never changes.
-   Nobody takes the name of a [child account in Jellyfin](jellyfin.md#sign-in), which their sign-in would adopt.
+   Nobody takes the name of a [native Jellyfin account](jellyfin.md#sign-in), which their sign-in would adopt.
 4. Have whoever joins `people` register a second factor right away. Until then their password alone is enough to register one: it opens
    this page, where the email that receives the code can be changed.
 

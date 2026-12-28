@@ -77,6 +77,7 @@ in
         ];
         customComponents = [
           (pkgs.callPackage ../../pkgs/ecovacs-login.nix { })
+          pkgs.home-assistant-custom-components.auth_oidc
           pkgs.home-assistant-custom-components.frigate
         ];
         customLovelaceModules = lib.attrValues {
@@ -235,6 +236,16 @@ in
               external_url = "https://home.${domain}";
               internal_url = "https://home.${domain}";
             };
+            auth_oidc = {
+              client_id = "home-assistant";
+              discovery_url = "https://auth.${domain}/.well-known/openid-configuration";
+              display_name = "Authelia";
+              features = {
+                automatic_user_linking = true;
+                require_existing_user = true;
+                include_groups_scope = false;
+              };
+            };
             lovelace.dashboards.nixos-lovelace = {
               mode = "yaml";
               filename = "ui-lovelace.yaml";
@@ -292,6 +303,11 @@ in
             speakPort
           ];
           users = [ "hass" ];
+        };
+        oidc.clients.home-assistant = {
+          client_name = "Home Assistant";
+          public = true;
+          redirect_uris = [ "https://home.${domain}/auth/oidc/callback" ];
         };
         web = {
           apps.home = { inherit port; };

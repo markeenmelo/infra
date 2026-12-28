@@ -51,7 +51,14 @@ With the credits spent and none bought, Claude stops answering until the next cy
 
 ## Sign-in
 
-Home Assistant has no OpenID Connect, so it keeps its own login, like Frigate. The first person
+People sign in through Authelia with nixpkgs' `auth_oidc` component, a public client with PKCE, or with
+Home Assistant's own login, kept for when Authelia is down and for the [tablet](../hosts/surface.md#dashboard),
+which reaches no other app. The first Authelia sign-in links to the Home Assistant user whose username is
+the same, and nobody without one gets in: make that user first. The link stays on because only
+the operator makes names on either side. The phone app shows a code to enter in a browser. Someone removed from Authelia keeps the
+sessions they have until they are removed in Home Assistant too. The sign-in page offers both; `?skip_oidc_redirect=true` opens the own login directly.
+
+The first person
 to open it after the first deploy runs its onboarding and becomes the owner, so the operator
 onboards it right after that deploy. Users live in its `.storage`, not in Nix. Five failed logins
 ban the client address for good; the ban is a line in `/var/lib/hass/ip_bans.yaml`, removed by

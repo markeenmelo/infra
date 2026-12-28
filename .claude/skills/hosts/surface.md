@@ -21,7 +21,7 @@ forces it off.
 [dashboard.nix](../../../modules/hosts/surface/dashboard.nix) boots to Chromium full screen under cage, as the user `kiosk`,
 on Home Assistant's Family dashboard; its policy blocks every other site. Whoever stands at the tablet has what that session
 has, so it signs in as a Home Assistant user of its own that is not an administrator, once, with a USB keyboard and "Keep me
-logged in" ticked; the session lives in the preserved `/home/kiosk`. `?kiosk` in the address hides the sidebar and header on
+logged in" ticked, through "Default login (username & password)" on the sign-in page, since Authelia is blocked here; the session lives in the preserved `/home/kiosk`. `?kiosk` in the address hides the sidebar and header on
 this tablet alone. The screen's own scale enlarges the page, since Chromium's scale flag shrinks its window
 to a quarter of the screen under cage. The host file names bastion's tailnet address for `home.`, since the tablet has no tailnet DNS.
 The screen turns off when nobody has touched it for a while, even with the camera playing, and a touch turns it on; that

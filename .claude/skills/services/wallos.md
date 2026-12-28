@@ -23,8 +23,26 @@ uploaded as a logo), and `migrations` too; keep it in step with that file. Caddy
 
 ## Sign-in
 
-Wallos keeps its own accounts, not Authelia's. Its web sign-in sends no PKCE, and every client in
-[authelia.nix](../../../modules/services/authelia.nix) must require S256, so its OIDC is not enabled. Until
+People sign in through Authelia or with a Wallos password. An Authelia sign-in not linked yet takes over the
+Wallos account with the same email address, linked already or not; it creates none, so the admin adds a person first. People edit their own address in
+[lldap](lldap.md), which only refuses one already in use: keep every Wallos account on the address its owner has there, or someone else can claim it. Wallos sends no PKCE, so its client
+sets `pkce = false`, which only a client with a secret may; drop that once upstream sends it. The settings come from the
+pool's environment, which overrides the Admin page's. So does `SSRF_ALLOWLIST`, which lets Wallos reach `auth.`
+on its private address: the pool ignores the private hosts allowed on that page, while the timers' notifications still use them.
+
+It reads `wallos/oidc-client-secret`, and Authelia its digest `authelia/wallos-client-secret-hash`. To
+make or rotate the pair:
+
+```sh
+f=secrets/hosts/bastion.yaml
+secret=$(openssl rand -hex 32)
+printf %s "$secret" | jaq -R . | sops set --value-stdin $f '["wallos"]["oidc-client-secret"]'
+nix run nixpkgs#authelia -- crypto hash generate pbkdf2 --password "$secret" | awk '/Digest:/{print $2}' |
+  jaq -R . | sops set --value-stdin $f '["authelia"]["wallos-client-secret-hash"]'
+unset secret
+```
+
+Until
 the first account exists, the registration page makes an owner of whoever opens it, from the LAN or
 the tailnet; after that it stays closed unless the admin reopens it. After a deploy onto an empty
 `/srv/wallos`, register as soon as the unit is active.

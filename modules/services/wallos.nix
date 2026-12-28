@@ -1,5 +1,7 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
 let
+  inherit (config.fleet) domain;
+  auth = "auth.${domain}";
   port = 8283;
   root = "/srv/wallos";
   uid = 366;
@@ -32,6 +34,7 @@ in
       };
       pool = config.services.phpfpm.pools.wallos;
       environment.TZ = config.time.timeZone;
+      callback = "https://wallos.${domain}/index.php";
       command = script: "${lib.getExe php} -d display_errors=stderr ${wallos}/endpoints/${script}";
       serviceConfig = lib.mkMerge [
         (import ./_sandboxed-service.nix)
@@ -65,7 +68,20 @@ in
       services.phpfpm.pools.wallos = {
         user = "wallos";
         phpPackage = php;
-        phpEnv = environment;
+        phpEnv = lib.mkMerge [
+          environment
+          {
+            OIDC_ENABLED = "true";
+            OIDC_PROVIDER_NAME = "Authelia";
+            OIDC_CLIENT_ID = "wallos";
+            OIDC_CLIENT_SECRET = "$OIDC_CLIENT_SECRET";
+            OIDC_AUTH_URL = "https://${auth}/api/oidc/authorization";
+            OIDC_TOKEN_URL = "https://${auth}/api/oidc/token";
+            OIDC_USERINFO_URL = "https://${auth}/api/oidc/userinfo";
+            OIDC_REDIRECT_URL = callback;
+            SSRF_ALLOWLIST = auth;
+          }
+        ];
         settings = {
           "listen.owner" = config.services.caddy.user;
           "pm" = "ondemand";
@@ -105,7 +121,10 @@ in
           {
             phpfpm-wallos = {
               unitConfig.RequiresMountsFor = root;
-              serviceConfig.UMask = lib.mkForce "0022";
+              serviceConfig = {
+                UMask = lib.mkForce "0022";
+                EnvironmentFile = config.sops.templates."wallos.env".path;
+              };
             };
             wallos-migrate = {
               description = "Create or migrate the Wallos database";
@@ -158,6 +177,24 @@ in
           }
         ) jobs;
       };
-      fleet.web.apps.wallos = { inherit port; };
+      sops = {
+        secrets.wallos-oidc-client-secret = {
+          key = "wallos/oidc-client-secret";
+          restartUnits = [ "phpfpm-wallos.service" ];
+        };
+        templates."wallos.env" = {
+          content = "OIDC_CLIENT_SECRET='${config.sops.placeholder.wallos-oidc-client-secret}'";
+          restartUnits = [ "phpfpm-wallos.service" ];
+        };
+      };
+      fleet = {
+        web.apps.wallos = { inherit port; };
+        oidc.clients.wallos = {
+          client_name = "Wallos";
+          pkce = false;
+          token_endpoint_auth_method = "client_secret_post";
+          redirect_uris = [ callback ];
+        };
+      };
     };
 }

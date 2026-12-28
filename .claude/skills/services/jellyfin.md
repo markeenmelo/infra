@@ -22,8 +22,8 @@ Membership of `jellyfin` lets a person in and `jellyfin-admins` makes them an ad
 rewrites admin status from those groups at every login. The login page's button starts the flow at
 `/sso/OID/start/authelia`. Pushed authorization is off as a `shortcut:` in the module.
 
-`marcos` is also a native admin with a password from sops, since nixflix needs one admin it can
-manage, and the setup units use the API key. Published, the public listener would deny password
+nixflix needs one admin it can manage: the native `nixflix`, with `jellyfin/password`, which signs Seerr in once at its setup. The
+setup units use the API key. Published, the public listener would deny password
 sign-in, leaving Authelia and Quick Connect from the internet, and log each refused attempt as
 `edge_denied`, so repeated password sign-ins from outside would earn a CrowdSec ban on every
 hostname. TV and mobile apps cannot run the browser flow: they sign in with Quick Connect,
@@ -32,15 +32,14 @@ approved from a signed-in session.
 Jellyfin also takes an [lldap](lldap.md) password from members of the same two groups there, through the LDAP plugin, which
 is how people sign in to Seerr; it asks for no second factor. A first sign-in creates the account, and a later one
 through Authelia adopts it, leaving its lldap password working. An account made by Authelia first belongs to the SSO plugin and refuses every password until an
-admin sets its authentication provider to `LDAP-Authentication` once, under Dashboard → Users. `marcos` stays native: nixflix
-sets that account's provider and password again after every start.
+admin sets its authentication provider to `LDAP-Authentication` once, under Dashboard → Users.
 
 A child account is a native user declared in `nixflix.jellyfin.users` with `mutable = false` and
 parental limits (`maxParentalRating`, `blockUnratedItems`, `accessSchedules`), signed in on the TV
 by Quick Connect approved from a session signed in as the child. Libraries are not split by
 rating: limits come from TMDb's ratings, so a library's `metadataCountryCode` decides which rating
 system applies. An SSO login adopts a native account of the same name, so nobody in [lldap](lldap.md) may be
-named like a child account; the plugin otherwise never touches native
+named like a native account; the plugin otherwise never touches native
 accounts nor anyone's parental limits.
 
 ## Media and transcoding
