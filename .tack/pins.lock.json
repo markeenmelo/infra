@@ -27,7 +27,7 @@
     "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage",
     "hermes-agent": "github:NousResearch/hermes-agent",
     "hermes-baikal": "github:tedlefter/hermes-baikal",
-    "hermes-official-plugins": "github:NousResearch/hermes-official-plugins?rev=4ee5f2e99f354acd93753763439c268fa40af808",
+    "hermes-official-plugins": "github:NousResearch/hermes-official-plugins?rev=1e834f0eec1106d19354d5f58a0e564854ecd73f",
     "home-manager": "github:nix-community/home-manager",
     "immersive-aircraft": "https://cdn.modrinth.com/data/x3HZvrj6/versions/{build}/immersive_aircraft-fabric-{version}%2B26.3.jar",
     "import-tree": "github:denful/import-tree",
@@ -178,12 +178,12 @@
     "type": "github",
     "owner": "crowdsecurity",
     "repo": "hub",
-    "rev": "6ff3076cc821103ee3e0feb05375b57350887018",
-    "narHash": "sha256-cH7oBkClWinsXYzfEVMR8VFyNkWx5uD1p6ydNp/sImM=",
-    "lastModified": 1798394681,
+    "rev": "123e60cea432bae061a06a710663aa0e8cb9607b",
+    "narHash": "sha256-MRpyaj/dgnMQgs+65/F6ZpsLWV5fdibp+KVBwTNao9s=",
+    "lastModified": 1798437798,
     "archive": {
-      "hash": "sha256-R3Ls4FPT5fqXORn1Y2aSn5Er4qNFEVdFPKoFbu4JHIo=",
-      "outHash": "sha256-3RdabG8ScOEecv4T9Jgt5abhVsxljBBYbcTL5FPS6tM="
+      "hash": "sha256-BtXIx/iJkFlj9KRLO2YhyjAwGEp0gANe9uq2X875l9k=",
+      "outHash": "sha256-eAX4ctihU5ukRvqBbcbp9lU5axssNNdwKmRiaIMlU9c="
     },
     "public": true
   },
@@ -349,12 +349,12 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-agent",
-    "rev": "4f19896848cf7d09d934ec99c12f1c2e6c7de6ec",
-    "narHash": "sha256-bak/RxrGK/Kq12yJQ5s3ACrW9XU5UsEUtqtFP8Y/PLs=",
-    "lastModified": 1798140634,
+    "rev": "d8778557d325ba4ad5c7da02ec9717c7e7b72e66",
+    "narHash": "sha256-XCBqNsk+4Y9HlsLNSWeb9/q1qowRrdt6BlAjhZlBXZU=",
+    "lastModified": 1798421244,
     "public": true,
-    "tag": "v1.1.1",
-    "version": "1.1.1"
+    "tag": "v1.1.2",
+    "version": "1.1.2"
   },
   "hermes-baikal": {
     "type": "github",
@@ -375,12 +375,12 @@
     "type": "github",
     "owner": "NousResearch",
     "repo": "hermes-official-plugins",
-    "rev": "4ee5f2e99f354acd93753763439c268fa40af808",
-    "narHash": "sha256-5Z3M3J7+ezgDi/l+SCDN5kHE24X4MlECI+jsx3omR4U=",
-    "lastModified": 1797964619,
+    "rev": "1e834f0eec1106d19354d5f58a0e564854ecd73f",
+    "narHash": "sha256-TqLkx5FvMDlC4n/n30luej5JFwS/xs7Fidxq5JI5f4Q=",
+    "lastModified": 1798374587,
     "archive": {
-      "hash": "sha256-Pe5BGljTQMtpyWaP6dyAn6MmaGRC/queWzfRKMZ4hqE=",
-      "outHash": "sha256-kXltz4axpaGxT/f8DW2FkqJgDbYjlKzSoYKhPQj2u7s="
+      "hash": "sha256-3kGYE/GHGZb/fEGWmrw/wv/XruNqbdrx2yaXYdfx8/A=",
+      "outHash": "sha256-sBQW8HpgdlMauitPoDnJGEQIH4lrY9uYxilEMx3afMw="
     },
     "public": true
   },
@@ -388,9 +388,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "e05b268846553278ff4a10ab21686c80ccd9547a",
-    "narHash": "sha256-ch9pyThdDWHOs9VjXe6V+c+N6cGraKo5vWpSzxM32To=",
-    "lastModified": 1798366254,
+    "rev": "3162f22b2dec3fb49ae04d8b03f50a3cc251f086",
+    "narHash": "sha256-Fq6dx5k1qIfEomYQ8AI6b6bGb654LTu9h2vHEw7RZeE=",
+    "lastModified": 1798411770,
     "public": true
   },
   "immersive-aircraft": {
@@ -480,9 +480,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "cd84787edc07d98f2dac4ac0e922853d86765628",
-    "narHash": "sha256-BsEAN3wZfxZgj7udYf+6woH9yB7QxO+jRDTMPjx7TYw=",
-    "lastModified": 1798406645,
+    "rev": "9380e09375d8979d0f10c3f59be29fc4bc6ce946",
+    "narHash": "sha256-J2tTnOhIxEk021mAranxNY6mC247Y0NgMwEJjRXYt94=",
+    "lastModified": 1798431584,
     "public": true
   },
   "luciole": {
@@ -603,12 +603,12 @@
     "type": "github",
     "owner": "kiriwalawren",
     "repo": "nixflix",
-    "rev": "0806252ef6240012edcdbbe673993e6810b6e607",
-    "narHash": "sha256-qRqdWqTaRcf1ClXG5eI8UUxqlHwblxeh2o8zteTsufs=",
-    "lastModified": 1797798579,
+    "rev": "9cf2dda697b7034d3bcd54f296f2da3b8eeb426c",
+    "narHash": "sha256-RYf/DfZQ1XTTEVACMkb7AtENrPZ4NBu5nL1xK4UCcz8=",
+    "lastModified": 1798416903,
     "public": true,
-    "tag": "v7.1.0",
-    "version": "7.1.0"
+    "tag": "v7.2.0",
+    "version": "7.2.0"
   },
   "nixpkgs": {
     "type": "github",
@@ -739,12 +739,12 @@
     "type": "github",
     "owner": "a31521424",
     "repo": "paseo-kit",
-    "rev": "bae3f943d7c865cac7617b6fbe36549f13916e93",
-    "narHash": "sha256-v9SJkZE6C+W7FL0zFQxpaUePduWcbs9LJ8X3OV59W8c=",
-    "lastModified": 1797343309,
+    "rev": "7952b362ff93fb2af53bb346529b5ad1d432b724",
+    "narHash": "sha256-5S1se1YRs4au+tMvrVsOg77jTpVqWr/4hmkgqgN8rjw=",
+    "lastModified": 1798454746,
     "archive": {
-      "hash": "sha256-SyrJSsBD6cFqxI7TBOO+diBpRbXiiHdBWfYvTV5vots=",
-      "outHash": "sha256-tJVUIpv7aQlJkpAsbOnNU+bNrR0DyCW7ygroesF8U5Q="
+      "hash": "sha256-7mW4og4ck2DTezfJmN7SVEwsbNCGSd1cwimWgkJ/Eyc=",
+      "outHash": "sha256-uHS4HBmnrRj9oM9MLpu3Tfj2V6eSnq6fdAtXmBfVYqg="
     },
     "public": true
   },
@@ -1028,9 +1028,9 @@
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "72a8b125a9551521244c01efec3221317a69d547",
-    "narHash": "sha256-ODE9PQIaE2KmUnwSHdSBvgU0Ow+b4/1gejTG3JyFlqM=",
-    "lastModified": 1798261095,
+    "rev": "9239ea01dc0f5a652df6a1e3119df34112a11c63",
+    "narHash": "sha256-6A6taTouYtyB6iraxAhXvph37ZFPb1MfM7+GJzTbKDo=",
+    "lastModified": 1798444664,
     "public": true
   },
   "zen-theme-store": {

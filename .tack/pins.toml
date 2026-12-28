@@ -286,7 +286,7 @@ omit_inputs = ["home-manager"]
 
 # shortcut: upstream has no tags, so this is a fixed rev that hermes.nix asserts equals the hermes-agent catalog's; follow a tag if upstream starts tagging
 [inputs.hermes.hermes-official-plugins]
-url = "github:NousResearch/hermes-official-plugins?rev=4ee5f2e99f354acd93753763439c268fa40af808"
+url = "github:NousResearch/hermes-official-plugins?rev=1e834f0eec1106d19354d5f58a0e564854ecd73f"
 type = "fetch"
 
 [inputs.hermes.hermes-baikal]

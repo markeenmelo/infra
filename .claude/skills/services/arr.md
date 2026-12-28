@@ -7,7 +7,8 @@ databases in bastion's shared PostgreSQL ([identity](identity.md)). The file has
 proxy entries and the firewall; the secrets the apps read are linked under
 `/run/arr-secrets`.
 nixflix wires Prowlarr to Sonarr and Radarr and both to SABnzbd from the declared
-API keys; its setup units apply settings after every start. Their bind address also goes in as an
+API keys; its setup units apply settings after every start, and delete any import list or release profile that
+arr.nix does not declare, one added in the UI included. Their bind address also goes in as an
 environment variable, which wins over `config.xml`: the setup units can only reach an app at the
 namespace address, so an address carried in an old `config.xml` would keep it unreachable. SABnzbd's config is regenerated from
 Nix at each start, so its categories unit reruns with it; its queue and logs live in the state

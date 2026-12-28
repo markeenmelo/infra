@@ -72,17 +72,6 @@
         in
         {
           options = {
-            systemd.services = lib.mkOption {
-              type = lib.types.attrsOf (
-                lib.types.submodule (
-                  { config, ... }:
-                  {
-                    # shortcut: VPN-Confinement hides /run/nscd and /run/resolvconf without systemd's "-", so a confined unit starts after nscd creates the first, which nscd keeps by restarting in place (below); a confined unit started without /run/resolvconf still fails at namespace setup; drop both when upstream tolerates a missing path without exposing it once created
-                    config.after = lib.mkIf config.vpnConfinement.enable [ "nscd.service" ];
-                  }
-                )
-              );
-            };
             vpnNamespaces = lib.mkOption {
               type = lib.types.attrsOf (
                 lib.types.submodule (
@@ -116,10 +105,8 @@
             );
             systemd.services = lib.mkMerge [
               {
-                nscd = {
-                  stopIfChanged = false;
-                  serviceConfig.RuntimeDirectoryPreserve = "restart";
-                };
+                # shortcut: the nscd running before VPN-Confinement kept /run/nscd deletes it on a stop, which would expose the host's nscd to running confined units, so the switch restarts it in place; drop once bastion runs with the upstream setting
+                nscd.stopIfChanged = false;
               }
               (perNamespace (
                 namespace:

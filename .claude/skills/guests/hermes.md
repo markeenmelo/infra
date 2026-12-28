@@ -162,9 +162,9 @@ which the plugin resolves to what the pinned `claude` last answered for them (re
 `CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND`) with `CLAUDE_CODE_OAUTH_TOKEN`, with no tools
 and an MCP server that refuses every call, so Hermes still runs every tool; the plugin relays the one request through
 a listener on 127.0.0.1 to api.anthropic.com. The plugin would also run `claude update` once per plugin version,
-installing a Claude Code no pin names; `DISABLE_AUTOUPDATER` in the gateway's environment makes the plugin skip it, and `DISABLE_UPDATES` makes `claude` refuse any update. It drops Anthropic API keys from the child's environment, but its
-wider scrub calls a core module the pinned Hermes moved, so it logs that and the child inherits the gateway's other
-tokens, which a tool-less `claude` has no way to use. Turns
+installing a Claude Code no pin names; `DISABLE_AUTOUPDATER` in the gateway's environment makes the plugin skip it, and `DISABLE_UPDATES` makes `claude` refuse any update. It drops Anthropic API keys from the child's environment, and the
+credential names Hermes's own child-environment policy lists, which spares `CLAUDE_CODE_OAUTH_TOKEN`; a token that policy does not
+name still reaches the child, where a tool-less `claude` has no way to use it. Turns
 draw on the same plan as the token's other holders ([operating: secrets](../operating/secrets.md)) and the agents guest, at up to four `claude` processes of
 about 250 MB each. Hermes's built-in `anthropic` provider reads the same variable: picking it instead bills the
 account's extra usage, not the plan. The token sits in the gateway's environment beside the others, and Hermes passes it on
