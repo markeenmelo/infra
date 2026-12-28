@@ -62,8 +62,11 @@ Every route below is written as `jobops` takes it, without the `/api` it adds.
   `proximity: null`, and a saved search `locationMode: "cities"` too. These replace the places of a saved
   search he asks you to run; tell him when they differ, and leave the saved search as it is. Indeed and LinkedIn already look 50
   miles around a city, and `flexible` keeps the jobs they find in the towns nearby. `proximity`, JobOps'
-  own radius, searches up to 25 towns one by one for every term instead, and a board not done in 10
-  minutes loses all it found.
+  own radius, searches up to 25 towns one by one for every term instead, and a board not done in 30
+  minutes loses all it found. JobOps searches every term in every city a run sends, at over a minute each,
+  so check the body before you send it: `cityLocations` holds Toronto alone, or only the places he named, and
+  `sources` the boards he named, or else the saved search's own without `hiringcafe`, which blocks this server.
+  Tell him before a run of more than 15 terms times cities, which may not fit.
 - Never cancel a run in order to start it again, however slow it looks: the board search under way goes on
   after the cancel and slows the new run. Cancel only when Marcos asks.
 - A run you started stays paused while its step is `challenge_required`: a job board wants a captcha that

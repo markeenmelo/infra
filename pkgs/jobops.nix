@@ -30,10 +30,14 @@ buildNpmPackage {
   nodejs = nodejs_22;
   npmDepsFetcherVersion = 2;
   # shortcut: upstream caps a Claude answer at 4096 tokens, which its thinking counts against, so a long résumé would be cut off; drop the substitution once upstream raises it
+  # shortcut: upstream gives a board 10 minutes and drops all it found when they run out, while LinkedIn takes over a minute a term; drop the discover-jobs.ts substitutions once upstream keeps partial results or makes the limit a setting
   postPatch = ''
     cp ${npmDeps}/package-lock.json package-lock.json
     substituteInPlace orchestrator/src/server/services/llm/providers/anthropic.ts \
       --replace-fail 'DEFAULT_MAX_TOKENS = 4096' 'DEFAULT_MAX_TOKENS = 16000'
+    substituteInPlace orchestrator/src/server/pipeline/steps/discover-jobs.ts \
+      --replace-fail 'DISCOVERY_SOURCE_TIMEOUT_MS = 10 *' 'DISCOVERY_SOURCE_TIMEOUT_MS = 30 *' \
+      --replace-fail 'timed out after 10 minutes' 'timed out after 30 minutes'
   '';
   nativeBuildInputs = [ python3 ];
   npmFlags = [
