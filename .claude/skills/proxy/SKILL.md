@@ -48,11 +48,9 @@ never banned), and a local process on bastion, which reaches the apps on loopbac
 Everything decided per request lives in `policy` in edge.nix: one `handle` per published
 hostname, forwarding to the app's address and port. Anything else on the wildcard is aborted
 without a response, so scanners learn nothing, and with no app `public` the listener aborts every
-request. Every app authenticates natively, since mobile clients cannot pass a forward-auth portal
-(Grafana, Sonarr and Radarr through Authelia's OIDC, Aurral through it or a local
-password, Prowlarr, SABnzbd and slskd with `arr/password`,
-Frigate, Forgejo through Authelia's OIDC). The exceptions are Xuxulo and the LAN-only [Homepage](../services/homepage.md), browser-only apps with no
-login of their own: `forwardAuth` makes both proxies ask Authelia first (the `authelia` snippet in
+request. An app that speaks OIDC signs in through Authelia itself, since mobile clients cannot pass a forward-auth portal.
+The ones that cannot, Xuxulo, [Homepage](../services/homepage.md), Frigate, Prowlarr, SABnzbd, slskd and MinusPod, have no login or have
+it turned off, and need a browser: `forwardAuth` makes both proxies ask Authelia first (the `authelia` snippet in
 [caddy.nix](../../../modules/proxy/caddy.nix)) and hand the app only the `Remote-*` headers Authelia
 returns, after the `identity` snippet has stripped the client's. Authelia's session cookie is set on
 the whole domain for that, so the `session` snippet removes it from every request but `auth.`'s

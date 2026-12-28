@@ -1,4 +1,4 @@
-# shortcut: our own package, since nixpkgs' lacks the API tokens and gPodder sync oPodSync needs, Parakeet and yt-dlp; use pkgs.minuspod and drop this file and its pins once it has all four and is no older than the version running, whose database an older one may not open
+# shortcut: our own package, since nixpkgs' lacks the gPodder sync oPodSync needs, Parakeet and yt-dlp; use pkgs.minuspod and drop this file and its pins once it has all three and is no older than the version running, whose database an older one may not open
 {
   src,
   onnx-asr-src,

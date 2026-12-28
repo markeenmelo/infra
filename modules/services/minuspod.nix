@@ -4,6 +4,7 @@ let
   port = 8000;
   root = "/srv/minuspod";
   uid = 364;
+  hostname = "podcasts.${domain}";
 in
 {
   flake.modules.nixos.minuspod =
@@ -25,10 +26,9 @@ in
           onnx-asr-src = inputs.onnx-asr;
         };
         inherit port;
-        baseUrl = "https://podcasts.${domain}";
+        baseUrl = "https://${hostname}";
         environment = {
           TZ = config.time.timeZone;
-          MINUSPOD_REQUIRE_AUTH = "true";
           MINUSPOD_TRUSTED_PROXY_COUNT = "1";
           LLM_PROVIDER = "anthropic";
           OPENAI_MODEL = "claude-haiku-5-5";
@@ -82,7 +82,28 @@ in
       };
       fleet.web.apps.podcasts = {
         inherit port;
-        localClients = [ "root" ];
+        forwardAuth = true;
       };
+      services.authelia.instances.main.settings.access_control.rules = [
+        {
+          domain = [ hostname ];
+          resources = [
+            "^/[A-Za-z0-9_-]+(\\?.*)?$"
+            "^/[A-Za-z0-9_-]+/cover-minuspod[A-Za-z0-9_-]*\\.jpg(\\?.*)?$"
+            "^/episodes(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)+(\\?.*)?$"
+            "^/api/v1/feeds/[A-Za-z0-9_-]+/artwork(\\?.*)?$"
+          ];
+          methods = [
+            "GET"
+            "HEAD"
+          ];
+          policy = "bypass";
+        }
+        {
+          domain = [ hostname ];
+          subject = [ "user:marcos" ];
+          policy = "two_factor";
+        }
+      ];
     };
 }

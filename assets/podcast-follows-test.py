@@ -23,7 +23,6 @@ class MinusPod(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(body).encode())
 
     def do_GET(self):
-        assert self.headers["Authorization"] == "Bearer t"
         if self.path == "/settings/gpodder":
             return self.answer(200, sync)
         self.answer(200, {"feeds": [
@@ -54,7 +53,6 @@ class MinusPod(BaseHTTPRequestHandler):
 server = HTTPServer(("127.0.0.1", 0), MinusPod)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 directory = Path(tempfile.mkdtemp())
-(directory / "minuspod-token").write_text("t\n")
 state = directory / "follows.json"
 state.touch()
 db = sqlite3.connect(directory / "data.sqlite")
@@ -79,8 +77,7 @@ def run(code=0):
         "MINUSPOD_API": f"http://127.0.0.1:{server.server_port}",
         "MINUSPOD_FEEDS": served,
         "OPODSYNC_DATABASE": str(directory / "data.sqlite"),
-        "FOLLOWS_STATE": str(state),
-        "CREDENTIALS_DIRECTORY": str(directory)})
+        "FOLLOWS_STATE": str(state)})
     assert result.returncode == code
 
 

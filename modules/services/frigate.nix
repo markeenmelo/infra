@@ -60,9 +60,14 @@ in
           vaapiDriver = "iHD";
           preCheckConfig = "export FRIGATE_TAPO_MAIN=rtsp://127.0.0.1:554/main FRIGATE_TAPO_SUB=rtsp://127.0.0.1:554/sub";
           settings = {
-            auth = {
-              enabled = true;
-              cookie_secure = true;
+            auth.enabled = false;
+            proxy = {
+              header_map = {
+                user = "remote-user";
+                role = "remote-groups";
+                role_map.admin = [ "people" ];
+              };
+              logout_url = "https://auth.${domain}/logout";
             };
             mqtt = {
               enabled = true;
@@ -172,7 +177,17 @@ in
           appendConfig = lib.mkForce "";
         };
       };
-      fleet.web.apps.frigate.port = port;
+      fleet.web.apps.frigate = {
+        inherit port;
+        forwardAuth = true;
+      };
+      services.authelia.instances.main.settings.access_control.rules = [
+        {
+          domain = [ config.services.frigate.hostname ];
+          subject = [ "user:marcos" ];
+          policy = "two_factor";
+        }
+      ];
       fleet.loopbackGuards = {
         frigate = {
           ports = [

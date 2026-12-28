@@ -30,13 +30,14 @@ account whose `sub` is `oidcSubject` in the module, since each takes a single us
 `auth.DOMAIN` at Caddy on the bridge address, which their own `/etc/hosts` names, and trust
 forwarded headers only from the bridge, where Caddy comes from. The public path would leave through
 PIA and reach the edge from a hosting ASN it aborts and CrowdSec bans. Prowlarr,
-SABnzbd and slskd log in as `marcos` with `arr/password`, which Sonarr and Radarr keep for recovery: with
-Authelia down, stop the app, set `AuthenticationMethod` to `Forms` in its `config.xml` and start it.
+SABnzbd and slskd have their own login off and sit behind Authelia (`forwardAuth`), which admits `marcos` alone, so whatever
+opens a connection to one of them past Caddy controls it: Homepage's unit, for its widgets, and the other apps in the
+namespace, except JobOps and `easynews-indexer`, whose `IPAddressDeny` refuses the namespace address the apps listen on.
 SABnzbd pauses its queue once `tank` has less free space than `download_free` and `complete_free`,
 since the downloads share the pool with Immich, OpenCloud and the repositories and have no quota.
 The `arr` nftables table drops
 anything forwarded through the namespace's bridge and lets only root and Caddy open new
-connections into the namespace, and Seerr only to Sonarr and Radarr. It also drops every new connection the namespace
+connections into the namespace, besides each app's `localClients`: Seerr to Sonarr and Radarr, Homepage to the three behind `forwardAuth`. It also drops every new connection the namespace
 opens towards bastion itself except to Caddy on the bridge address, where the LAN proxy aborts any
 host but `auth.` from the namespace, so the apps reach no other listener on bastion; replies to bastion's
 own connections pass. Each app's System page shows its failing health checks.
@@ -95,11 +96,10 @@ Aurral's sandbox replaces nixpkgs' read-only mounts (`mkForce` on `BindReadOnlyP
 `/etc/resolv.conf` and the namespace's land on the same path and systemd keeps only one. The `mkForce` on
 the `aurral` and `slskd` users adds the uids nixflix means to pin but drops.
 
-Everyone Authelia lets into the OIDC clients can sign in, and `marcos` is the admin. `marcos` is also the
-declared local account. Aurral never joins the
-two by name, so the first sign-in is the local one, and single sign-on is added under Settings > Profile >
-Sign-in methods; signing in through Authelia first makes a second account, `marcos-2`. The password is set
-only when the account is created, so changing the secret later changes nothing: change it in Aurral too.
+Everyone Authelia lets into the OIDC clients can sign in, and `marcos` is the admin. `OIDC_ONLY` turns passwords off, except the
+one a Subsonic app uses. nixflix still needs a local admin, `marcos` with `arr/aurral-password`, to set Aurral up, and Aurral never joins it to
+the Authelia one by name. On an empty state, deploy without `OIDC_ONLY`, sign in with that password and add single sign-on under Settings > Profile >
+Sign-in methods; signing in through Authelia first makes a second account, `marcos-2`.
 
 Aurral Pocket on Android supports only the Aurral version each release names in its `.aurral-version`, so
 hold its updates in Obtainium until the server's version matches.

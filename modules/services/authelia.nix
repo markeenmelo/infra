@@ -74,6 +74,23 @@ in
           export AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE=$PWD/credentials/smtp-password
           export AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE=$PWD/credentials/ldap-password
           (IFS=,; ${lib.getExe instance.package} --config "''${files[*]}" validate-config)
+          ${lib.optionalString (nixos.config.fleet.web.apps ? podcasts) ''
+            policy() {
+              result=$(IFS=,; ${lib.getExe instance.package} --config "''${files[*]}" access-control check-policy \
+                --method "$2" --url "https://podcasts.${domain}$3" --ip 100.64.0.9 2>&1)
+              grep -qF "The policy '$1' from rule" <<< "$result" || { echo "$2 $3 is not $1: $result"; exit 1; }
+            }
+            for path in '/show?key=k' /episodes/show/abcdef012345-v2.mp3 /episodes/show/abcdef012345/chapters.json \
+              /show/cover-minuspod-ab.jpg /api/v1/feeds/show/artwork; do
+              policy bypass GET "$path"
+            done
+            for path in / /ui/ /api/v1/settings //api/v1/settings /%61pi/v1/settings \
+              /episodes/a/../../api/v1/settings /episodes/a/..%2f..%2fapi/v1/settings; do
+              policy two_factor GET "$path"
+            done
+            policy two_factor POST /show
+            policy two_factor POST /api/v1/feeds/show/artwork
+          ''}
           touch $out
         ''
       );

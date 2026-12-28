@@ -114,6 +114,7 @@ in
             ExecStart = "${tsx} src/server/index.ts";
             CacheDirectory = "jobops";
             CacheDirectoryMode = "0700";
+            IPAddressDeny = [ namespaceAddress ];
             BindPaths = [ "${root}:${dataDir}" ];
             BindReadOnlyPaths = [
               "${pkgs.writeText "jobops-hosts" ''

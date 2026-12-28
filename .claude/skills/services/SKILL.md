@@ -43,9 +43,9 @@ The rules apps share live elsewhere: reach through the proxies in the
 [proxy skill](../proxy/SKILL.md), sign-in and the shared PostgreSQL in [identity.md](identity.md),
 datasets in [data.nix](../../../modules/hosts/bastion/data.nix), uids pinned by each module ([nix skill](../nix/SKILL.md)), backup roots in the
 [backups skill](../backups/SKILL.md), and how a unit reads a secret in the
-[operating: secrets](../operating/secrets.md). Not every app follows them: Frigate,
-Prowlarr, SABnzbd, slskd, MinusPod, oPodSync, Invidious, JobOps and lldap keep their own logins (JobOps as a fallback),
-Miniflux, Aurral, Grafana, Home Assistant and Wallos keep a local password beside Authelia, Jellyfin (which Seerr signs in with) takes
+[operating: secrets](../operating/secrets.md). Not every app follows them:
+oPodSync, Invidious, JobOps and lldap keep their own logins (JobOps as a fallback),
+Miniflux and Home Assistant keep a local password beside Authelia, Jellyfin (which Seerr signs in with) takes
 [lldap](lldap.md) passwords beside it,
 SearXNG and the ntfy `alerts` topic have none, Radicale is reached with OpenCloud app tokens, the Minecraft servers trust the tailnet alone, Dorian serves
 nothing, OpenCloud keeps its own secrets in a generated config. Each file says where its app differs.

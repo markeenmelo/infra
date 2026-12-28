@@ -17,7 +17,7 @@ user may connect to Prometheus alone.
 A dot is green when the hostname answers bastion through the LAN proxy with anything up to 403, a sign-in page included, so it proves the app
 is up, not that it works. An app with `forwardAuth` gets no dot, since Authelia would answer for it. Bastion itself serves the page: when it is down there is no page, and healthchecks.io is what tells.
 
-**Now**, **Downloads** on the Media tab, and Prowlarr, slskd and ntfy (its latest alert, which needs no key) on the Manage tab show live data through each app's API, over the LAN proxy like any client. The keys are the ones the apps
+**Now**, **Downloads** on the Media tab, and Prowlarr, slskd and ntfy (its latest alert, which needs no key) on the Manage tab show live data through each app's API, over the LAN proxy like any client, or straight from the app when it is behind `forwardAuth`, as one of its `localClients`. The keys are the ones the apps
 already use ([arr.md](arr.md), [jellyfin.md](jellyfin.md)), in a sops template the unit reads as its environment; Homepage calls the apps from bastion, so a key never
 reaches the browser. They are full keys, since these apps have no read-only one here: whoever takes over Homepage's unit holds the media apps. That is why the
 photos, home, budget and forge accounts are links alone, and why a widget for one of them needs a key limited to reading first.
@@ -27,15 +27,15 @@ link (`homepage/family-ical-url`, `homepage/personal-ical-url`; Google's "Secret
 sends the browser the events, never a link, but it logs the whole address of a call that fails, so the unit's `LogFilterPatterns` drops that line for every
 host outside the fleet; the line after it still says what went wrong.
 
-**Frigate** shows the last detections, with their pictures in the response, to whoever the page admits. It signs in as `homepage`, a Frigate user with the viewer role made
-in Frigate's own settings, whose password is `homepage/frigate-password`; its port without a login would make the unit Frigate's admin ([frigate.md](frigate.md)).
+**Frigate** shows the last detections, with their pictures in the response, to whoever the page admits. Frigate takes a request without
+Authelia's headers for a viewer's, so the unit holds no password; one that forged them would be Frigate's admin ([frigate.md](frigate.md)).
 
 The weather is for Toronto's centre, from Open-Meteo without a key; a closer place would publish where the house is, and the proxy denies pages the browser's location.
 
 **Aurral** has no widget of its own: its card lists the download queue from Aurral's API with the admin key, which has no read-only form.
 
 The page changes one thing: the button on Jellyfin's card pauses and resumes a stream, for anyone the page admits. Everything else is managed in the app
-itself, which the Manage tab links to, with the app's own login: a machine that skips the sign-in must not restart services.
+itself, which the Manage tab links to, with the app's own sign-in or Authelia's: a machine that skips the sign-in must not restart services.
 
 The look is [homepage.css](../../../assets/homepage.css) over the desktop's default wallpaper, bound over the package's own `images` folder, since Homepage serves local images from
 there alone. The colours on the health numbers are thresholds in the module, for the eye only; the alerts keep their own. The browser loads the icons from jsDelivr, since shipping them means

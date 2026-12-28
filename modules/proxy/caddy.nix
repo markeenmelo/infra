@@ -95,7 +95,7 @@ in
               forwardAuth = lib.mkOption {
                 type = lib.types.bool;
                 default = false;
-                description = "Whether both proxies ask Authelia first and pass the app only the identity headers it returns, for apps that trust `Remote-User` and have no login of their own.";
+                description = "Whether both proxies ask Authelia first and pass the app only the identity headers it returns, for apps that trust `Remote-User` or whose own login is off.";
               };
               media = lib.mkOption {
                 type = lib.types.bool;
@@ -105,7 +105,7 @@ in
               localClients = lib.mkOption {
                 type = lib.types.listOf lib.types.str;
                 default = [ ];
-                description = "Accounts besides Caddy whose processes may connect to an app on `127.0.0.1`: its port gets a loopback guard admitting Caddy and these.";
+                description = "Accounts besides Caddy whose processes may connect to an app on `127.0.0.1`: its port gets a loopback guard admitting Caddy and these. For an app in the arr namespace, arr.nix lets them through its firewall table instead.";
               };
             };
           }

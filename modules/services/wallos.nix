@@ -73,6 +73,7 @@ in
           {
             OIDC_ENABLED = "true";
             OIDC_PROVIDER_NAME = "Authelia";
+            OIDC_DISABLE_PASSWORD_LOGIN = "true";
             OIDC_CLIENT_ID = "wallos";
             OIDC_CLIENT_SECRET = "$OIDC_CLIENT_SECRET";
             OIDC_AUTH_URL = "https://${auth}/api/oidc/authorization";

@@ -163,8 +163,8 @@ let
               misc = {
                 api_key = secret "sabnzbd-api-key";
                 nzb_key = secret "sabnzbd-nzb-key";
-                username = "marcos";
-                password = secret "password";
+                username = "";
+                password = "";
                 host_whitelist = "sabnzbd.${domain}";
                 inet_exposure = 4;
                 admin_dir = "${config.nixflix.stateDir}/sabnzbd/admin";
@@ -214,8 +214,9 @@ let
           config = {
             apiKey = secret "${name}-api-key";
             hostConfig = {
-              username = "marcos";
-              password = secret "password";
+              username = null;
+              password = null;
+              authenticationMethod = lib.mkDefault "external";
               authenticationRequired = "enabled";
             };
           };
@@ -240,12 +241,15 @@ let
           };
           slskd = {
             enable = true;
-            username = "marcos";
-            password = secret "password";
+            username = "slskd";
+            password = "slskd";
             apiKey = secret "slskd-api-key";
-            settings.soulseek = {
-              username = secret "soulseek-username";
-              password = secret "soulseek-password";
+            settings = {
+              web.authentication.disabled = true;
+              soulseek = {
+                username = secret "soulseek-username";
+                password = secret "soulseek-password";
+              };
             };
           };
         }
@@ -265,6 +269,7 @@ let
       services.aurral.environment = {
         AURRAL_PUBLIC_URL = "https://aurral.${domain}";
         TRUST_PROXY = bridgeAddress;
+        OIDC_ONLY = "true";
       };
       services.slskd.settings.remote_configuration = lib.mkOverride 40 true;
       users.users = lib.genAttrs [ "aurral" "slskd" ] (
@@ -304,6 +309,16 @@ let
             "applications"
           ]
         ++ [
+          {
+            assertion =
+              config.services.slskd.settings.web.https.disabled
+              && lib.all (address: address == namespaceAddress) [
+                config.nixflix.prowlarr.settings.server.bindaddress
+                config.nixflix.slskd.settings.web.ip_address
+                config.nixflix.usenetClients.sabnzbd.settings.misc.host
+              ];
+            message = "Prowlarr, slskd and SABnzbd have no login, so they must listen on the namespace address alone: JobOps and easynews-indexer are refused that address but share the loopback.";
+          }
           {
             assertion =
               builtins.hashFile "sha256" "${inputs.nixflix}/modules/prowlarr/printError.nix"
@@ -432,6 +447,7 @@ let
                 Restart = "on-failure";
                 RestartSec = "5s";
                 EnvironmentFile = config.sops.templates."easynews-indexer.env".path;
+                IPAddressDeny = [ namespaceAddress ];
                 ExecStart = "${
                   lib.getExe (pkgs.callPackage ../../pkgs/easynews-indexer.nix { src = inputs.easynews-indexer; })
                 } --bind 127.0.0.1:${toString easynewsPort} --threads 4";
@@ -470,7 +486,6 @@ let
         seerr-api-key = [ "seerr" ];
         aurral-api-key = [ "aurral-env" ];
         aurral-oidc-client-secret = [ "aurral-oidc-env" ];
-        password = [ "slskd-env" ];
         slskd-api-key = [ "slskd-env" ];
         soulseek-username = [ "slskd-env" ];
         soulseek-password = [ "slskd-env" ];
@@ -479,7 +494,6 @@ let
         "sonarr-api-key"
         "radarr-api-key"
         "prowlarr-api-key"
-        "password"
         "aurral-api-key"
         "aurral-password"
         "aurral-oidc-client-secret"
@@ -501,11 +515,24 @@ let
         "drunkenslug-api-key"
       ]
       ++ map (name: "${name}-oidc-client-secret") seerrApps;
-      toApps =
-        names: uid:
-        ''ct state new oifname "${vpn}-br" meta skuid ${toString uid} tcp dport { ${
-          lib.concatMapStringsSep ", " (name: toString (appPort name)) names
-        } } accept'';
+      admitted =
+        lib.concatMapStringsSep "\n"
+          (
+            app:
+            ''ct state new oifname "${vpn}-br" meta skuid { ${
+              lib.concatMapStringsSep ", " (user: toString config.users.users.${user}.uid) app.localClients
+            } } tcp dport ${toString app.port} accept''
+          )
+          (
+            lib.filter (app: app.address == namespaceAddress && app.localClients != [ ]) (
+              lib.attrValues config.fleet.web.apps
+            )
+          );
+      signedIn = [
+        "prowlarr"
+        "sabnzbd"
+        "slskd"
+      ];
     in
     {
       imports = [
@@ -541,6 +568,7 @@ let
           enable = true;
           vpn.enable = false;
           apiKey._secret = secret "seerr-api-key";
+          settings.users.localLogin = false;
         }
         (lib.genAttrs seerrApps (
           name:
@@ -558,6 +586,12 @@ let
         (lib.genAttrs apps (name: {
           port = appPort name;
           address = namespaceAddress;
+        }))
+        (lib.genAttrs seerrApps (_: {
+          localClients = [ config.nixflix.seerr.user ];
+        }))
+        (lib.genAttrs signedIn (_: {
+          forwardAuth = true;
         }))
         {
           aurral = {
@@ -595,6 +629,13 @@ let
           };
         }
       ];
+      services.authelia.instances.main.settings.access_control.rules = [
+        {
+          domain = map (name: "${name}.${domain}") signedIn;
+          subject = [ "user:marcos" ];
+          policy = "two_factor";
+        }
+      ];
       vpnNamespaces.${vpn}.allowedEgress = [ bridgeAddress ];
       fleet.web.clients.arr-namespace = {
         addresses = [ namespaceAddress ];
@@ -616,7 +657,7 @@ let
           }
           chain output {
             type filter hook output priority -150; policy accept;
-            ${toApps seerrApps config.users.users.${config.nixflix.seerr.user}.uid}
+            ${admitted}
             ct state new oifname "${vpn}-br" meta skuid != { ${
               lib.concatMapStringsSep ", " toString (
                 [ 0 ] ++ lib.optional config.services.caddy.enable config.users.users.caddy.uid

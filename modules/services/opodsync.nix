@@ -127,7 +127,6 @@ in
               Type = "oneshot";
               User = "podcast-follows";
               ExecStart = "${lib.getExe pkgs.python3} ${follows}";
-              LoadCredential = "minuspod-token:${config.sops.secrets."minuspod/api-token".path}";
               ProtectSystem = "strict";
               ProtectHome = true;
               PrivateTmp = true;
@@ -140,7 +139,6 @@ in
           timerConfig.OnCalendar = "*:0/2";
         };
       };
-      sops.secrets."minuspod/api-token" = { };
       fleet.web.apps = {
         podsync = {
           inherit port;

@@ -41,23 +41,14 @@ fresh install. Losing that file means typing both again.
 The model id in the unit (`OPENAI_MODEL`, which seeds every provider's despite its name) and the provider are only seeds: once MinusPod stores a value there,
 it wins over the environment.
 
-## First password
+## Sign-in
 
-The API refuses everything until an application password exists. Without
-`MINUSPOD_SETUP_TOKEN`, only a direct loopback request without forwarding headers may set it.
-Requests through Caddy carry `X-Forwarded-For`, so nobody on the LAN or the tailnet can claim the
-instance first. The loopback guard admits only Caddy and root to the port, so another service on
-bastion cannot claim it either. The operator sets the password on bastion as root after the first
-deploy:
-
-```sh
-sudo curl -sS -X PUT http://127.0.0.1:8000/api/v1/auth/password \
-  -H 'Content-Type: application/json' --data @-
-```
-
-Type `{"newPassword":"…"}` on stdin so the password stays out of argv and shell history, then
-sign in at `https://podcasts.DOMAIN/ui/`. Feeds are fetched with the feed keys MinusPod issues, not
-with the password.
+MinusPod has no application password, which leaves its API open to whoever reaches the port: Authelia admits
+`marcos` alone (`forwardAuth`), and the loopback guard admits Caddy and `podcast-follows`. Never set a password in
+Settings, or that service is refused. Podcast apps cannot pass Authelia, so its rules let through reads of the paths they
+fetch, feeds, episodes and artwork, which MinusPod's feed keys guard while feed authentication is on in
+Settings > Security. The rules list what is open, not what is closed, so a
+path a new version adds for the apps needs adding there.
 
 ## Data
 

@@ -1,13 +1,14 @@
 # Frigate
 
 [frigate.nix](../../../modules/services/frigate.nix) serves the NVR at `frigate.` through the LAN proxy
-only ([proxy skill](../proxy/SKILL.md)); it is not public, and Frigate's own login guards it.
+only ([proxy skill](../proxy/SKILL.md)); it is not public. Frigate's own login is off: Authelia admits `marcos` alone (`forwardAuth`), and `role_map` makes
+whoever it names in `people` Frigate's admin.
 The empty `appendConfig` drops the RTMP listener the upstream nginx config adds. The loopback ports behind
-that login (nginx's unauthenticated 5000, Frigate's API, go2rtc's API and RTSP) refuse every local
+nginx's 8971 (nginx's unauthenticated 5000, Frigate's API, go2rtc's API and RTSP) refuse every local
 user except `frigate` and `nginx`, by an nftables output rule, so another service on bastion
 cannot reach the cameras or Frigate's admin API. Home Assistant is the exception: `hass` may reach 5000, which acts as
 Frigate's admin without a login, and RTSP, so whoever signs in to Home Assistant can see the cameras. The start page also shows the last
-detections, to whoever it admits, through a viewer made by hand in Frigate's database ([homepage.md](homepage.md)): make it again if that database is rebuilt. Frigate's
+detections, to whoever it admits: its unit reaches 8971 without Authelia's headers, which makes it a viewer ([homepage.md](homepage.md)). Frigate's
 events reach it over Mosquitto, which listens on loopback without a password and admits only `frigate` and `hass`
 by the same rule; it keeps no state, since Frigate publishes again when it reconnects.
 
@@ -25,8 +26,7 @@ its input size there, not from the detector. False positives are held back by th
 default scores until real ones from the debug view justify raising `min_score` and `threshold`, and the next knobs
 after those are `min_area`, `min_ratio`/`max_ratio` and masks drawn in the UI.
 
-Phylax on the phone gets its alerts over Frigate's `/ws` WebSocket, so missing ones point at nginx's upgrade
-headers (`HTTP_UPGRADE is not defined` in Frigate's journal) before they point at the model.
+Phylax on the phone cannot pass Authelia, so it gets no alerts.
 
 Frigate's Logs page reads a file s6 writes in upstream's container; the module has no s6, so `frigate-log` copies
 Frigate's journal there in that format. go2rtc's and nginx's tabs stay empty (their logs are in the journal and

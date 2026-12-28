@@ -22,8 +22,6 @@ let
       };
       frigate = live "Frigate" "frigate-light.svg" {
         enableRecentEvents = true;
-        username = "homepage";
-        password = "{{HOMEPAGE_VAR_CAMERAS}}";
       };
     };
     Downloads = {
@@ -119,7 +117,6 @@ in
       ];
       keys = lib.mapAttrs (_: name: config.sops.placeholder.${name}) {
         aurral = "arr-aurral-api-key";
-        cameras = "homepage-frigate-password";
         college = "hermes-blackboard-ical-url";
         family = "homepage-family-ical-url";
         personal = "homepage-personal-ical-url";
@@ -141,15 +138,20 @@ in
           path ? "",
           widget ? null,
         }:
+        let
+          inherit (served.${subdomain}) address forwardAuth port;
+        in
         card name {
           inherit icon;
           href = "https://${subdomain}.${domain}${path}";
-          siteMonitor = lib.mkIf (!served.${subdomain}.forwardAuth) "https://${subdomain}.${domain}";
+          siteMonitor = lib.mkIf (!forwardAuth) "https://${subdomain}.${domain}";
           widget = lib.mkIf (widget != null) (
             lib.mkMerge [
               {
                 type = lib.mkDefault subdomain;
-                url = lib.mkDefault "https://${subdomain}.${domain}";
+                url = lib.mkDefault (
+                  if forwardAuth then "http://${address}:${toString port}" else "https://${subdomain}.${domain}"
+                );
                 key = lib.mkIf (keys ? ${subdomain}) "{{${variable subdomain}}}";
               }
               widget
@@ -264,7 +266,6 @@ in
     {
       sops.secrets = lib.mapAttrs' (name: key: lib.nameValuePair "homepage-${name}" { inherit key; }) {
         family-ical-url = "homepage/family-ical-url";
-        frigate-password = "homepage/frigate-password";
         personal-ical-url = "homepage/personal-ical-url";
       };
       sops.templates."homepage.env" = {
@@ -499,9 +500,13 @@ in
           BindReadOnlyPaths = [
             "${images}:${config.services.homepage-dashboard.package}/share/homepage/public/images"
           ];
-          LogFilterPatterns = "~Error calling https?://(?!127[.]|[a-z]+[.]${
-            lib.replaceStrings [ "." ] [ "[.]" ] domain
-          }[:/])";
+          LogFilterPatterns = "~Error calling https?://(?!127[.]|(${
+            lib.replaceStrings [ "." ] [ "[.]" ] (
+              lib.concatStringsSep "|" (
+                [ "[a-z]+.${domain}" ] ++ lib.unique (lib.mapAttrsToList (_: app: app.address) served)
+              )
+            )
+          })[:/])";
         };
       };
       users.users.${user} = {
@@ -512,10 +517,17 @@ in
       users.groups.${user}.gid = uid;
       fleet = {
         loopbackGuards.prometheus.users = [ user ];
-        web.apps.start = {
-          inherit port;
-          forwardAuth = true;
-        };
+        web.apps = lib.mkMerge [
+          (lib.genAttrs [ "frigate" "prowlarr" "sabnzbd" "slskd" ] (_: {
+            localClients = [ user ];
+          }))
+          {
+            start = {
+              inherit port;
+              forwardAuth = true;
+            };
+          }
+        ];
       };
       services.authelia.instances.main.settings.access_control.rules = [
         {

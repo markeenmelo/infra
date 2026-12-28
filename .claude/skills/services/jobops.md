@@ -22,8 +22,8 @@ which an assertion holds, and vpn-watch restarts it with the tunnel. The `arr` n
 apps confines it too: only root and Caddy open connections to it, through its namespace port
 mapping, which the namespace's DROP input policy needs as it does for the arr apps' ports (the
 tunnel interface admits no new connection, since `vpn.allowedTCPPorts` is empty), and it reaches nothing on
-bastion but Caddy for `auth.DOMAIN`, which its `/etc/hosts` points at the bridge. It shares that
-namespace's loopback with the arr apps, whose APIs all need their keys. Job boards block VPN
+bastion but Caddy for `auth.DOMAIN`, which its `/etc/hosts` points at the bridge. It shares the
+namespace with the arr apps, some of which have no login, so its `IPAddressDeny` refuses the address they listen on. Job boards block VPN
 addresses more often than home ones, so a search may fail or meet a Cloudflare challenge.
 
 It runs as its own user, `jobops`, in a root that holds nothing of bastion but the store paths it needs

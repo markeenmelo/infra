@@ -14,7 +14,6 @@ api = os.environ["MINUSPOD_API"]
 served = os.environ["MINUSPOD_FEEDS"]
 database = os.environ["OPODSYNC_DATABASE"]
 state_file = Path(os.environ["FOLLOWS_STATE"])
-token = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "minuspod-token").read_text().strip()
 
 
 def call(method, path, body=None):
@@ -22,7 +21,7 @@ def call(method, path, body=None):
         api + path,
         method=method,
         data=None if body is None else json.dumps(body).encode(),
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        headers={"Content-Type": "application/json"},
     )
     with urllib.request.urlopen(request, timeout=120) as response:
         return json.loads(response.read() or "null")

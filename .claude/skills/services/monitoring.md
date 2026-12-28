@@ -20,11 +20,8 @@ from the gateway alone and stores the lines unparsed under `host="gateway"`
 
 Grafana sits behind the LAN proxy at `grafana.`, on the LAN and the tailnet ([proxy skill](../proxy/SKILL.md)).
 People sign in through Authelia; membership of `grafana-admins` makes them Grafana admins and
-everyone else is refused ([identity](identity.md)). The local `admin` with
-`grafana/admin-password` is the break-glass login. Grafana reads that secret only when it creates
-its database, so rotating it also means setting the new value on the `admin` user under
-Administration → Users while signed in through Authelia; changing the secret alone restarts
-Grafana and changes nothing. Datasources (`prometheus`, `loki`) and
+everyone else is refused ([identity](identity.md)). There is no local login: with Authelia down, read the
+journal over SSH. Datasources (`prometheus`, `loki`) and
 dashboards are provisioned read-only: change them in Nix, not in the UI. Dashboards are
 community ones from grafana.com, each a `dashboard-NAME` pin of tack's frozen `grafana` group
 ([nix: pins](../nix/SKILL.md#pins)), with their datasource input replaced by the provisioned uid; a

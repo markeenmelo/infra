@@ -347,7 +347,6 @@ in
         ${alertEmail} = "admin-emails";
         grafana-oidc-client-secret = "oidc-client-secret";
         grafana-secret-key = "secret-key";
-        grafana-admin-password = "admin-password";
         grafana-heartbeat-url = "heartbeat-url";
         ntfy-publisher-token = "ntfy-token";
         authelia-smtp-password = "smtp-password";
@@ -559,11 +558,13 @@ in
             };
             security = {
               secret_key = "$__file{${credentials}/secret-key}";
-              admin_password = "$__file{${credentials}/admin-password}";
+              disable_initial_admin_creation = true;
               cookie_secure = true;
               disable_gravatar = true;
             };
             users.allow_sign_up = false;
+            auth.disable_login_form = true;
+            "auth.basic".enabled = false;
             analytics = {
               reporting_enabled = false;
               check_for_updates = false;

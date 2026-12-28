@@ -23,7 +23,7 @@ file, because the release reads `BASE_URL` from no environment variable.
   a host name it cannot resolve included, is retried for a day and fails the unit meanwhile.
 
 The service runs as its own user, which reads oPodSync's database through its group, so the PHP app
-the LAN reaches neither holds MinusPod's API token nor may connect to MinusPod.
+the LAN reaches may not connect to MinusPod, whose API asks this service for no password.
 
 `/srv/podcast-follows/follows.json` records the subscriptions already handled. Without it the
 service does not run; an empty one makes the next run record everything present as handled, so shows
@@ -33,23 +33,15 @@ MinusPod has no listening history: it is not a player. The history is what the a
 
 ## Setup
 
-1. In MinusPod, create an API token under Settings > Data and security > Security, and store it
-   before the deploy. Changing MinusPod's password revokes it.
-
-   ```sh
-   read -rs t && printf %s "$t" | jaq -R . |
-     sops set --value-stdin secrets/hosts/bastion.yaml '["minuspod"]["api-token"]'; unset t
-   ```
-
-2. After the deploy, open `https://podsync.DOMAIN/register.php` and create the account.
+1. After the deploy, open `https://podsync.DOMAIN/register.php` and create the account.
    Registration closes after the first one; until then anyone on the LAN or the tailnet can claim it.
    The password must hold no colon: oPodSync cuts it there.
-3. In MinusPod, Settings > General > Integrations > gPodder sync: server
+2. In MinusPod, Settings > General > Integrations > gPodder sync: server
    `http://127.0.0.1:8284`, that account, Subscribed on, and Remove the original feed on. MinusPod
    may not reach bastion's LAN proxy, so the public name does not work there.
-4. In AntennaPod, Settings > Synchronization > gpodder.net, with `https://podsync.DOMAIN` as the
+3. In AntennaPod, Settings > Synchronization > gpodder.net, with `https://podsync.DOMAIN` as the
    server and the same account. Let the first sync finish.
-5. On bastion, `sudo -u podcast-follows touch /srv/podcast-follows/follows.json` starts the phone-to-MinusPod
+4. On bastion, `sudo -u podcast-follows touch /srv/podcast-follows/follows.json` starts the phone-to-MinusPod
    direction.
 
 ## Data
