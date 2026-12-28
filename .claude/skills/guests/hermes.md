@@ -53,7 +53,7 @@ as the person whose token it holds, in their household. Hermes asks before it de
 [hermes-jobs-soul.md](../../../assets/hermes-jobs-soul.md) and JobOps, which the main agent lacks. Unlike the health bot it has the `terminal` toolset, since JobOps
 has no MCP server for its own data and the `jobops` skill calls its API with `curl`, so a posting that steers it can run commands as the gateway's user,
 which reaches everything the main agent does. `terminal.env_passthrough` hands its shell the three `JOBOPS_*` values of `hermes-jobs-env`: a
-profile's `.env` never enters the process environment, and Hermes passes on only the names listed there. It has no scheduling tool, though its shell can still leave cron jobs or user units behind.
+profile's `.env` never enters the process environment, and Hermes passes on only the names listed there. It also has the `cronjob` toolset, so it can run a saved search on a schedule asked for in its chat, and Hermes shows a card before it saves or changes one. The schedule lives in the bot's profile on `state.img`, not in Nix, and its hours are the guest's `time.timeZone`. Hermes withholds the tool from a scheduled run, though the bot's shell can still leave cron jobs or user units behind.
 
 ## Tools
 

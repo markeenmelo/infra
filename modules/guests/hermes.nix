@@ -102,7 +102,6 @@ let
                     "code_execution"
                     "computer_use"
                     "connections"
-                    "cronjob"
                     "file"
                   ]
                   ++ disabled;
@@ -127,6 +126,7 @@ let
         model = "sonnet";
         effort = "medium";
         toolsets = [
+          "cronjob"
           "skills"
           "terminal"
         ];
@@ -145,7 +145,10 @@ let
       botConfigs.health = botConfig {
         model = "haiku";
         effort = "high";
-        disabled = [ "terminal" ];
+        disabled = [
+          "cronjob"
+          "terminal"
+        ];
         settings = {
           compression.threshold_tokens = 80000;
           approvals.tools = lib.genAttrs [
@@ -210,6 +213,7 @@ let
           message = "the hermes-agent pin's catalog moved ${claudeProvider} to ${catalogSha}: read its code and ${connector}'s at that commit as .claude/skills/guests/hermes.md asks, then set ?rev=${catalogSha} on hermes-official-plugins in .tack/pins.toml and run `nix run .#tack -- update hermes-official-plugins`";
         }
       ];
+      time.timeZone = "America/Toronto";
       microvm = {
         mem = 6144;
         volumes = [

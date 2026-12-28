@@ -56,7 +56,7 @@ Every route below is written as `jobops` takes it, without the `/api` it adds.
 - `POST /pipeline/run` starts a run, with any of the config's fields to override the saved settings;
   `GET /pipeline/status`, `GET /pipeline/progress/snapshot` and `GET /pipeline/runs` follow it, and
   `POST /pipeline/cancel` stops it. A run scrapes job boards and scores jobs with Marcos's API
-  credits: start one only when he asks, and never two at once.
+  credits: start one only when he asks, in a chat or through a schedule he approved, and never two at once.
 - Search Toronto and 50 miles around it, unless Marcos names another place: give every run and every
   search you save `country: "canada"`, `cityLocations: ["Toronto"]`, `matchStrictness: "flexible"` and
   `proximity: null`, and a saved search `locationMode: "cities"` too. These replace the places of a saved
