@@ -257,6 +257,7 @@ because their code runs beside credentials:
 | `job-ops`, `minuspod` | sandboxed on bastion, each with its own Anthropic API key |
 | `py-cord` | sandboxed on bastion in Dorian, with the Discord token |
 | `invidious-companion` | sandboxed on bastion, with only the key it shares with Invidious |
+| `handset` | unsandboxed as `marcos` on the workstation that takes calls, with the phone's calls, contacts and call history |
 | `blackboard-sync` group | unsandboxed as `marcos` on the workstations, beside the college session |
 
 The sandbox is [_sandboxed-service.nix](../../../modules/services/_sandboxed-service.nix), or

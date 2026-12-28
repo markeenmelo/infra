@@ -24,9 +24,11 @@ stdenvNoCC.mkDerivation {
     substituteInPlace git_companion/widget.luau \
       --replace-fail 'barWidget.setText(text)' 'barWidget.setText(text) barWidget.setVisible(text ~= "" or (noctalia.state.get("status") or "ok") ~= "ok" or (noctalia.state.get("error_detail") or "") ~= "")' \
       --replace-fail 'noctalia.state.watch("reviews_count", render)' 'noctalia.state.watch("reviews_count", render) noctalia.state.watch("status", render) noctalia.state.watch("error_detail", render)'
+    substituteInPlace phone-connect/widget.luau \
+      --replace-fail 'barWidget.render(container(' 'barWidget.setVisible(d ~= nil and d.isPaired == true and d.isReachable == true) barWidget.render(container('
   '';
   installPhase = ''
     mkdir "$out"
-    cp -r tailscale zed-provider nix-search git_companion screen-toolkit "$out/"
+    cp -r tailscale zed-provider nix-search git_companion screen-toolkit phone-connect "$out/"
   '';
 }

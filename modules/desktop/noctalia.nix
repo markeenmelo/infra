@@ -388,6 +388,7 @@ in
               "gap"
               "tailscale"
               "network"
+              "phone"
               "bluetooth"
               "volume"
               "battery"
@@ -441,6 +442,7 @@ in
             };
             agenda.type = "marcos/agenda:bar";
             awake.type = "marcos/awake:bar";
+            phone.type = "icefish/phone-connect:bar";
             git.type = "tphilippot/git_companion:widget";
             screen-toolkit.type = "alexander/screen-toolkit:widget";
           };
@@ -462,6 +464,7 @@ in
           plugin_settings = {
             "tphilippot/git_companion".platform = "gitea";
             "alexander/screen-toolkit".hide-when-unused = true;
+            "icefish/phone-connect".battery_display = "hidden";
           };
           plugins = {
             enabled = [
@@ -473,6 +476,7 @@ in
               "knyrps/nix-search"
               "tphilippot/git_companion"
               "alexander/screen-toolkit"
+              "icefish/phone-connect"
             ];
             source = [
               {
@@ -628,6 +632,7 @@ in
             ${osConfig.services.printing.package}/share/applications/cups.desktop \
             ${config.programs.noctalia.package}/share/applications/dev.noctalia.Noctalia.desktop \
             ${config.programs.zellij.package}/share/applications/dev.zellij.Zellij.desktop \
+            ${config.services.kdeconnect.package}/share/applications/org.kde.kdeconnect.nonplasma.desktop \
             ${config.programs.btop.package}/share/applications/btop.desktop \
             ${pkgs.neovim-unwrapped}/share/applications/org.neovim.nvim.desktop; do
             sed '/^\[Desktop Entry\]$/a NoDisplay=true' "$entry" > "$out/''${entry##*/}"

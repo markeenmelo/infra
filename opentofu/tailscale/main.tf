@@ -55,6 +55,7 @@ variable "fleet" {
       forgejo_ssh = number
       livekit     = number
       minecraft   = list(number)
+      phone_link  = object({ from = number, to = number })
     })
   })
 }
@@ -72,6 +73,7 @@ locals {
   no_rex        = concat(local.rex, ["edge:${var.fleet.ports.rex}"])
   minecraft     = [for port in var.fleet.ports.minecraft : "bastion:${port}"]
   operators     = var.fleet.operators
+  phone_link    = ["tcp:${var.fleet.ports.phone_link.from}-${var.fleet.ports.phone_link.to}", "udp:${var.fleet.ports.phone_link.from}"]
   enrollment = merge({ for host in var.fleet.operators : host => ["tag:admin-client"] }, {
     edge     = ["tag:server"]
     bastion  = ["tag:server", "tag:bastion"]
@@ -121,6 +123,8 @@ locals {
       { src = ["bastion"], dst = ["tag:satellite"], ip = ["tcp:${var.fleet.ports.voice}"] },
       { src = local.operators, dst = ["bastion"], ip = ["tcp:${var.fleet.ports.state}"] },
       { src = local.admin_clients, dst = ["bastion"], ip = ["tcp:${var.fleet.ports.forgejo_ssh}"] },
+      { src = ["grafite"], dst = local.operators, ip = local.phone_link },
+      { src = local.operators, dst = ["grafite"], ip = local.phone_link },
       { src = concat(local.admin_clients, ["tag:kid", "tag:satellite"]), dst = ["bastion"], ip = ["tcp:${var.fleet.ports.nix_cache}", "tcp:${var.fleet.ports.garage}"] },
       { src = concat(local.operators, ["tag:kid"]), dst = ["bastion"], ip = [for port in var.fleet.ports.minecraft : "tcp:${port}"] },
       { src = concat(local.admin_clients, ["group:members"]), dst = ["bastion"], ip = ["tcp:443", "udp:443"] },
@@ -144,7 +148,8 @@ locals {
       { src = "tag:agent", proto = "tcp", deny = local.nix_cache },
       { src = "tag:hermes", proto = "tcp", accept = ["bastion:443"], deny = concat(local.nix_cache, local.no_rex, ["edge:${var.fleet.ports.livekit}", "bastion:${var.fleet.ports.forgejo_ssh}", "bastion:${var.fleet.ports.public}", "bastion:${var.fleet.ports.bans}", "bastion:22", "bastion:53", "bastion:${var.fleet.ports.state}", "tag:server:22", "tag:admin-client:22", "tag:agent:22", "tag:agent:${var.fleet.ports.paseo}", "tag:kid:22", "tag:satellite:22"]) },
       { src = "edge", proto = "tcp", deny = local.nix_cache },
-      ], [for src in ["edge", "grafite", "tag:agent", "tag:hermes", "group:members"] : { src = src, proto = "tcp", deny = local.minecraft }
+      ], [for proto in ["tcp", "udp"] : { src = "grafite", proto = proto, accept = [for host in local.operators : "${host}:${var.fleet.ports.phone_link.from}"] }
+      ], flatten([for proto in ["tcp", "udp"] : [for host in local.operators : { src = host, proto = proto, accept = ["grafite:${var.fleet.ports.phone_link.from}"], deny = [for other in local.operators : "${other}:${var.fleet.ports.phone_link.from}" if other != host] }]]), flatten([for proto in ["tcp", "udp"] : [for src in ["tag:server", "tag:vpn-exit", "tag:kid", "tag:satellite", "tag:agent", "tag:hermes", "group:members"] : { src = src, proto = proto, deny = [for host in concat(local.operators, ["grafite"]) : "${host}:${var.fleet.ports.phone_link.from}"] }]]), [for src in ["edge", "grafite", "tag:agent", "tag:hermes", "group:members"] : { src = src, proto = "tcp", deny = local.minecraft }
       ], [for src in ["edge", "tag:admin-client", "tag:kid", "tag:agent", "tag:hermes", "group:members"] : { src = src, proto = "tcp", deny = ["tag:satellite:${var.fleet.ports.voice}"] }
     ])
   }

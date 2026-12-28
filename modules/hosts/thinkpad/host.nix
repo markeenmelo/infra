@@ -14,6 +14,7 @@
       remote-builds
       github-token
       gaming
+      phone-calls
       telemetry
       fwupd
       secure-boot

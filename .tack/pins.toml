@@ -88,6 +88,11 @@ url = "github:noctalia-dev/community-templates"
 type = "fetch"
 frozen = true
 
+[inputs.desktop.handset]
+url = "github:KennyPorto/handset"
+type = "fetch"
+tag = "v{version}"
+
 [inputs.desktop.helium]
 url = "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage"
 type = "fixed"

@@ -1,6 +1,6 @@
 ---
 name: desktop
-description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: the rounded, floating design, the palette Noctalia holds at runtime, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/desktop/, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
+description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent, the phone link and calls) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: the rounded, floating design, the palette Noctalia holds at runtime, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/desktop/, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
 ---
 
 # Desktop
@@ -91,6 +91,19 @@ folder; from the next login its user service starts it, only on a workstation wh
 browser window, which returns when the session expires, and keeps the cookies in that workstation's home. The
 college forbids giving an AI tool the sign-in, so the app never runs on a guest, and the files stay out of Hermes's reach only in a folder outside OpenCloud, whose app token it holds ([guests: hermes](../guests/hermes.md#credentials)). Its setup asks api.ipify.org and an RDAP server for the network's
 owner to guess the school, at every start.
+
+KDE Connect ([phone.nix](../../../modules/desktop/phone.nix)) links the operator's phone with each workstation: notifications,
+SMS, clipboard and ringing it. It is reachable over the tailnet alone, whose policy lets only the phone and the workstations use its
+ports, though the daemon still announces the workstation's name on whatever network it joins. Since discovery does not cross Tailscale each side is told the other's IPv4 address by hand: the phone under
+"Add devices by IP", the workstation in KDE Connect's `customDevices`, set over D-Bus. A paired phone and workstation can each act
+on the other, SMS sign-in codes included, so no guest and no other host runs it. Android lets no app read the
+clipboard in the background, so phone to workstation takes a tap on the phone. The bar's phone item is the pinned phone-connect plugin, patched to show only while
+the phone is reachable; pairing starts from its panel (`noctalia msg panel-toggle icefish/phone-connect:details`).
+
+Calls are the `phone-calls` module in the same file, on one workstation because the phone gives the call audio to a single
+Bluetooth device. PipeWire acts as the phone's hands-free set by default, and Handset ([handset.nix](../../../pkgs/handset.nix))
+answers through its telephony service. Leave `bluez5.telephony.provide-ofono` unset, whatever Handset's README says: it moves that
+service to the system bus, where Handset does not look. PipeWire cannot hand a call's audio back, so that is done on the phone.
 
 Home Manager's `base` ([shell.nix](../../../modules/desktop/shell.nix)): zsh with Tab completion, fzf, zoxide, Neovim and Rex,
 reaches every host `marcos` logs in to through `operator-login`
@@ -261,7 +274,7 @@ Glyph icons come from the Nerd Font, never from a second icon font.
   never a second theme engine such as Kvantum. Only Noctalia writes the system color scheme, so an
   activation never resets it. qt5ct and qt6ct stay installed for the platform plugin that applies the
   colors; the template rewrites the config their settings apps edit.
-- Hidden from the launcher: those settings apps, the terminal tools, CUPS' Manage Printing and
+- Hidden from the launcher: those settings apps, the terminal tools, CUPS' Manage Printing, KDE Connect's tray indicator and
   Noctalia's own entry
   ([noctalia.nix](../../../modules/desktop/noctalia.nix)), and GP Connect
   ([network.nix](../../../modules/hosts/thinkpad/network.nix)). They take `NoDisplay`, not `Hidden`,
@@ -275,7 +288,7 @@ One file per concern, each setting its NixOS and Home Manager halves:
 [desktop.nix](../../../modules/desktop/desktop.nix) (the base and the apps),
 [umbriel.nix](../../../modules/desktop/umbriel.nix), [noctalia.nix](../../../modules/desktop/noctalia.nix),
 [printing.nix](../../../modules/desktop/printing.nix), [odyssey.nix](../../../modules/desktop/odyssey.nix) (the desk
-monitor) and [bitwarden.nix](../../../modules/desktop/bitwarden.nix) (the SSH agent). A host imports
+monitor), [phone.nix](../../../modules/desktop/phone.nix) (the phone) and [bitwarden.nix](../../../modules/desktop/bitwarden.nix) (the SSH agent). A host imports
 [wifi.nix](../../../modules/desktop/wifi.nix) beside the role, so a host without it holds no Wi-Fi secrets (`school-wifi`, in the same file, is the thinkpad's alone),
 and [gaming.nix](../../../modules/desktop/gaming.nix), which also gives `marcos` the Minecraft client
 ([minecraft.nix](../../../modules/desktop/minecraft.nix), described with [inspiron](../hosts/inspiron.md#minecraft)); the `kid-desktop` module (inspiron) imports only its

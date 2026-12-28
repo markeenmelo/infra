@@ -55,7 +55,8 @@ bastion on 443 and 53. Host addresses, telemetry ports, the operator laptops (en
 ([proxy skill](../proxy/SKILL.md)), and the LiveKit signalling port bastion reaches on the edge all come from `var.fleet`. The admin console is read-only for
 all of these; `acls_externally_managed_on` says so.
 
-- `grafite` is the operator's phone, an admin client outside the fleet.
+- `grafite` is the operator's phone, an admin client outside the fleet. It and the workstations reach each other on KDE Connect's
+  ports (`fleet.phoneLinkPorts`), the workstations not one another.
 - The operator's untagged devices (`markeenmelo@github`), such as the node PocketRex runs on the phone, reach
   each Rex host's login server (bastion and the tagged Rex hosts, not edge, which has no login) on `fleet.ports.rex` beside what `group:members` grants, and no SSH ([rex.nix](../../../modules/desktop/rex.nix)); Serve needs the tailnet's HTTPS certificates, the one setting turned on in the admin console (the `shortcut:` in main.tf).
 - `tag:kid` is inspiron, Ian's laptop on the Kids VLAN; its grants and their tests in `main.tf`

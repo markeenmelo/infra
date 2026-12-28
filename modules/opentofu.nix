@@ -69,6 +69,7 @@ let
         config.flake.nixosConfigurations.bastion.config.services.rex.loginServer.tailscaleServe.httpsPort;
       state = statePort;
       voice = config.fleet.voicePort;
+      phone_link = config.fleet.phoneLinkPorts;
       forgejo_ssh =
         config.flake.nixosConfigurations.bastion.config.services.forgejo.settings.server.SSH_PORT;
       minecraft = lib.mapAttrsToList (

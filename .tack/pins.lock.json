@@ -23,6 +23,7 @@
     "friends-and-foes": "https://cdn.modrinth.com/data/POQ2i9zu/versions/{build}/friendsandfoes-fabric-{version}%2Bmc26.3.jar",
     "geckolib": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/{build}/geckolib-forge-1.20.1-{version}.jar",
     "greborn": "https://cdn.modrinth.com/data/c0psytNm/versions/{build}/greborn-{version}-forge-1.20.1.jar",
+    "handset": "github:KennyPorto/handset",
     "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage",
     "hermes-agent": "github:NousResearch/hermes-agent",
     "hermes-baikal": "github:tedlefter/hermes-baikal",
@@ -319,6 +320,21 @@
     "unpack": "file",
     "tag": "versions/VVDQEfzp/greborn-1.0.1-forge-1.20.1.jar",
     "version": "1.0.1"
+  },
+  "handset": {
+    "type": "github",
+    "owner": "KennyPorto",
+    "repo": "handset",
+    "rev": "05f2b7ff6d9b1e33084cb1b2d9187d5e8f445479",
+    "narHash": "sha256-kGfCXW3wyG4Ufj1+2CPu9Ww40++Vwe1ixRj50bSdVPs=",
+    "lastModified": 1798296446,
+    "archive": {
+      "hash": "sha256-KxljAUNPC5lqUVmEO2l1Xq7T5hz3Zhe1aEQ6B36Hj+w=",
+      "outHash": "sha256-zVLwH00ipK4+2IuspdewoYol2J9szRJy6HTVzVKLyps="
+    },
+    "public": true,
+    "tag": "v0.1.5",
+    "version": "0.1.5"
   },
   "helium": {
     "type": "fixed",
