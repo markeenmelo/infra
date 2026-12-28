@@ -51,16 +51,18 @@ With the credits spent and none bought, Claude stops answering until the next cy
 
 ## Sign-in
 
-People sign in through Authelia with nixpkgs' `auth_oidc` component, a public client with PKCE, or with
-Home Assistant's own login, kept for when Authelia is down and for the [tablet](../hosts/surface.md#dashboard),
-which reaches no other app. The first Authelia sign-in links to the Home Assistant user whose username is
+People sign in through Authelia only, with nixpkgs' `auth_oidc` component, a public client with PKCE. Home Assistant's own login is off. The [tablet](../hosts/surface.md#dashboard),
+which reaches no other app, gets in by its tailnet address (`trusted_networks`) as `tabletUser` alone, without a password. That provider stays
+first in `auth_providers`, or `auth_oidc` sends the tablet to Authelia too. The first Authelia sign-in links to the Home Assistant user whose username is
 the same, and nobody without one gets in: make that user first. The link stays on because only
 the operator makes names on either side. The phone app shows a code to enter in a browser. Someone removed from Authelia keeps the
-sessions they have until they are removed in Home Assistant too. The sign-in page offers both; `?skip_oidc_redirect=true` opens the own login directly.
+sessions they have until they are removed in Home Assistant too.
 
-The first person
-to open it after the first deploy runs its onboarding and becomes the owner, so the operator
-onboards it right after that deploy. Users live in its `.storage`, not in Nix. Five failed logins
+Making a user with a username, or onboarding an empty state, needs Home Assistant's own login: deploy with
+`{ type = "homeassistant"; }` after `trusted_networks` in `auth_providers`, make the user, then deploy without it. If it was
+the tablet's, set `tabletUser` to the new id. Whoever opens an empty state first becomes the owner, so the operator onboards it right after that deploy.
+
+Users live in its `.storage`, not in Nix. Five failed logins
 ban the client address for good; the ban is a line in `/var/lib/hass/ip_bans.yaml`, removed by
 hand followed by a restart. It trusts
 `X-Forwarded-For` from loopback, so a loopback guard lets only Caddy connect to it: any other

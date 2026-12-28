@@ -4,6 +4,12 @@ let
   port = 8123;
   transcribePort = 10300;
   speakPort = 10200;
+  # the Home Assistant user the tablet is signed in as, not an administrator
+  tabletUser = "f5f3f4a5cf7e432c866bd1e2b270d988";
+  tabletAddresses = [
+    hosts.surface.tailnetAddress
+    hosts.surface.tailnetAddress6
+  ];
 in
 {
   flake.modules.nixos.home-assistant =
@@ -235,6 +241,14 @@ in
             homeassistant = {
               external_url = "https://home.${domain}";
               internal_url = "https://home.${domain}";
+              auth_providers = [
+                {
+                  type = "trusted_networks";
+                  trusted_networks = tabletAddresses;
+                  trusted_users = lib.genAttrs tabletAddresses (_: tabletUser);
+                  allow_bypass_login = true;
+                }
+              ];
             };
             auth_oidc = {
               client_id = "home-assistant";
@@ -312,10 +326,7 @@ in
         web = {
           apps.home = { inherit port; };
           clients.surface = {
-            addresses = [
-              hosts.surface.tailnetAddress
-              hosts.surface.tailnetAddress6
-            ];
+            addresses = tabletAddresses;
             apps = [ "home" ];
           };
         };

@@ -45,7 +45,7 @@ datasets in [data.nix](../../../modules/hosts/bastion/data.nix), uids pinned by 
 [backups skill](../backups/SKILL.md), and how a unit reads a secret in the
 [operating: secrets](../operating/secrets.md). Not every app follows them:
 oPodSync, Invidious, JobOps and lldap keep their own logins (JobOps as a fallback),
-Miniflux and Home Assistant keep a local password beside Authelia, Jellyfin (which Seerr signs in with) takes
+Home Assistant lets the tablet in by its address, Jellyfin (which Seerr signs in with) takes
 [lldap](lldap.md) passwords beside it,
 SearXNG and the ntfy `alerts` topic have none, Radicale is reached with OpenCloud app tokens, the Minecraft servers trust the tailnet alone, Dorian serves
 nothing, OpenCloud keeps its own secrets in a generated config. Each file says where its app differs.

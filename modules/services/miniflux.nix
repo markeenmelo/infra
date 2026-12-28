@@ -6,7 +6,6 @@ let
   user = "miniflux";
   uid = 370;
   hostname = "news.${domain}";
-  admin = "marcos";
   feeds = {
     Linux = {
       "LWN.net" = "https://lwn.net/headlines/rss";
@@ -149,27 +148,15 @@ in
       users.groups.${user}.gid = uid;
       sops = {
         secrets = {
-          miniflux-admin-password = secret "admin-password" [ ];
+          miniflux-api-key = secret "api-key" [ "miniflux-feeds.service" ];
           miniflux-oidc-client-secret = secret "oidc-client-secret" [ "miniflux.service" ];
-        };
-        templates = {
-          "miniflux-admin.env" = {
-            content = ''
-              ADMIN_USERNAME='${admin}'
-              ADMIN_PASSWORD='${config.sops.placeholder.miniflux-admin-password}'
-            '';
-            restartUnits = [ "miniflux.service" ];
-          };
-          miniflux-netrc = {
-            content = "machine 127.0.0.1 login ${admin} password ${config.sops.placeholder.miniflux-admin-password}\n";
-            restartUnits = [ "miniflux-feeds.service" ];
-          };
         };
       };
       services.miniflux = {
         enable = true;
-        adminCredentialsFile = config.sops.templates."miniflux-admin.env".path;
         config = {
+          CREATE_ADMIN = false;
+          DISABLE_LOCAL_AUTH = "1";
           LISTEN_ADDR = "127.0.0.1:${toString port}";
           BASE_URL = "https://${hostname}/";
           OAUTH2_PROVIDER = "oidc";
@@ -195,7 +182,7 @@ in
           ];
         };
         miniflux-feeds = {
-          description = "Subscribe Miniflux's admin to the declared feeds";
+          description = "Subscribe the operator to the declared feeds in Miniflux";
           wantedBy = [ "miniflux.service" ];
           requires = [ "miniflux.service" ];
           after = [ "miniflux.service" ];
@@ -205,12 +192,12 @@ in
             RemainAfterExit = true;
             DynamicUser = true;
             User = user;
-            LoadCredential = [ "netrc:${config.sops.templates.miniflux-netrc.path}" ];
+            LoadCredential = [ "api-key:${config.sops.secrets.miniflux-api-key.path}" ];
           };
           script = ''
-            ${lib.getExe pkgs.curl} --fail-with-body --silent --show-error \
+            printf 'X-Auth-Token: %s' "$(< "$CREDENTIALS_DIRECTORY/api-key")" | ${lib.getExe pkgs.curl} --fail-with-body --silent --show-error \
               --retry 5 --retry-connrefused --retry-delay 2 \
-              --netrc-file "$CREDENTIALS_DIRECTORY/netrc" \
+              --header @- \
               --data-binary @${opml} http://127.0.0.1:${toString port}/v1/import
           '';
         };
