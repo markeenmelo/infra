@@ -14,7 +14,7 @@ guest's pinned tailnet addresses, as for the agents guest ([agents.md](agents.md
 snapshotted between backups; the nightly restic runs ([backups](../backups/SKILL.md)) take `state.img` from their
 own snapshot while the guest runs, as after a power cut, with its memory, sessions, sign-ins and tailnet node, and
 leave the agents guest out. What the agent writes there outlives a restart and comes back with a restore, so code
-it was steered into writing runs again with every token in the gateway's environment. Each start empties
+it was steered into writing runs again with the gateway's Claude token and every bot's keys in reach. Each start empties
 `plugins/model-providers` down to the declared provider (hermes.nix's `preStart`), since Hermes imports every
 provider it finds there; nothing resets the rest: the `mcp_servers` entries in `config.yaml` (below), the other
 directories under `/var/lib/hermes/.hermes/plugins`, all of `/var/lib/hermes/.hermes/profiles` (the bots' plugins, cron jobs, skills and memory), Hermes's cron jobs, and user units under the `hermes` user's
@@ -31,6 +31,30 @@ against Authelia with the `hermes` client, which admits `marcos` alone with two 
 ([services: identity](../services/identity.md)), since everyone who signs in acts as its one owner. It asks for `offline_access`, so the Webapp and the apps refresh their sign-in with a rotating refresh token, under OpenCloud's six-month `sync` lifespan and Hermes's own 30-day cookie, instead of falling back to Authelia's session, which a restart of Authelia ends. A loopback
 guard on the tap keeps bastion's processes other than Caddy off the port. The Webapp trusts bastion's tap address for forwarded headers and accepts only its public host name.
 
+## The orchestrator
+
+`orchestrator` (Atlas) is the bot to talk to: it passes work to the others with Hermes's `message_agent` and brings back their
+answers. It has no shell, web, files, MCP servers or keys, so beside that tool it has only what every bot here
+gets: questions to the person, its own to-do list, its memory and a search of its own chats. Hermes offers the tool only in the chat titled `Bot Chat`, and only where
+`agent.bot_mode_protocol` is on: hermes.nix turns it off for every other bot, which can still receive a message and answer it but
+not start one. What a bot answers lands in Atlas's chat, health details included, where a later chat can find it, and Atlas could save it to memory or pass it on to a bot with a shell;
+only [its instructions](../../../assets/hermes-orchestrator-soul.md) say not to.
+It also carries text the other way: an event or a recipe that steers Tempo's or Basil's answer can reach the jobs bot's shell as a request from Atlas, and only the two
+bots' instructions stand between. An `ask` rule on `message_agent` would be a real barrier, at a card for each message.
+
+`faces` in hermes.nix names every bot, and `assets/hermes-BOT.svg` is its picture. Each start writes both into the
+profile over what the app set, though a phone may keep showing a picture it has cached. A chat keeps the instructions it started
+with, so a change to them shows in a new one.
+
+The main agent, which a new chat opens, is a general assistant outside the team: hermes.nix gives it no name, picture, instructions or
+app of the operator's. Hermes still lists it as `hermes` among the bots Atlas can message, and only Atlas's instructions say not to.
+
+## The calendar bot
+
+`calendar` (Tempo) keeps the calendar and to-dos through the `hermes-baikal` plugin ([below](#tools)), which it alone loads, with its instructions in
+[hermes-calendar-soul.md](../../../assets/hermes-calendar-soul.md) and a web search that opens no page. It is built like the health bot
+below, with no shell, files, browser or scheduling. An event's text can steer it into changing the calendar or sending details out in a search.
+
 ## The health bot
 
 `health` is a second Hermes agent, a profile under `HERMES_HOME/profiles/health`, served by the same gateway
@@ -42,10 +66,10 @@ each start, so a setting changed in the app lasts until then; its chats and memo
 gateway's Claude login, and its own keys, `hermes-health-env`, reach it as a systemd credential its `.env` links to, so
 `state.img` holds neither and the gateway's environment lacks the Mealie one. Its built-in tools are the allowlist
 `platform_toolsets`, with no shell, file, code or browser among them, nor scheduling, since a job picks its own tools and only `disabled_toolsets` limits those, and its web search returns results without opening pages. What it reads can still steer
-it into sending health data out in a web or shop search, or in the address of a recipe import, which asks first. A profile is not a sandbox: the main agent's shell runs as the same user and can read those keys.
+it into sending health data out in a web or shop search, or in the address of a recipe import. A profile is not a sandbox: the main agent's shell runs as the same user and can read those keys.
 
 Mealie's server is [mealie-mcp.nix](../../../pkgs/mealie-mcp.nix), run over stdio with the recipe, shopping and meal plan tools. It acts
-as the person whose token it holds, in their household. Hermes asks before it deletes a recipe or a list, rewrites a recipe or imports one from a web address; the rest it does unasked.
+as the person whose token it holds, in their household.
 
 Prices come from two unofficial servers, neither signed in to an account. [walmart-ca-mcp.nix](../../../pkgs/walmart-ca-mcp.nix) reads
 Walmart.ca through a Chromium on a virtual display, patched by its library to pass Walmart's bot check, so Walmart may block it; hermes.nix
@@ -84,22 +108,24 @@ and start runs that spend the API credits. No route returns JobOps' Anthropic ke
 provider at another address makes JobOps send it there, wherever the key is stored, so the spend limit of the key's workspace is what bounds a stolen one. The skill lists the API at JobOps's pinned release, so a JobOps
 update is checked against it.
 
-`approvals.tools` in hermes.nix makes Hermes ask before a tool that changes the calendar or SparkyFitness, or makes one of the Mealie changes above, runs. SparkyFitness's
-`sparky_manage_*` tools read and write through one `action` argument, so their reads ask too. Where nobody can
-answer, as in a cron job, the call is blocked. It covers tool calls alone: the agent's shell runs as the gateway's
-user, so a command that takes a token from the gateway's environment and calls the API itself is not asked about.
+The bots work without asking, by the operator's choice. `approvals.tools` in hermes.nix keeps a card only for what cannot be entered again in a moment: deleting
+an event or to-do, a recipe or a shopping list, and SparkyFitness's deletes and merges of foods, plans, photos, medications and definitions; deleting one diary entry
+does not ask. SparkyFitness's rules match the `action` argument, and it also takes a call with no `action`, guessing one from the fields or from a nested one's name, which no rule
+matches: they catch a mistake, not an attack. Where nobody can
+answer, as in a cron job, the call is blocked; a card raised by work Atlas passed on waits in the other bot's own chat. It covers tool calls alone: the agent's shell runs as the gateway's
+user, so a command that takes a token from the gateway's environment or a bot's `.env` and calls the API itself is not asked about.
 The strictest matching rule wins, so asking on every tool but the reads is not possible and a write tool the list does not
 name runs unasked: a `hermes-baikal`, `mealie-mcp` or SparkyFitness update is checked against the list, and one of the two price servers against its `tools.include`.
 
 Each boot deep-merges the declared servers into `/var/lib/hermes/.hermes/config.yaml` and deletes none, and `hermes mcp remove`
 saves nothing while NixOS manages Hermes, so a server dropped from hermes.nix keeps starting until its entry under
 `mcp_servers` is deleted from that file on the guest; the gateway drops it at its next restart. The same goes for any
-other key dropped from hermes.nix, an `approvals.tools` pattern included.
+other key dropped from hermes.nix, an `approvals.tools` pattern included. A bot's `config.yaml` and `SOUL.md` are written whole, so nothing lingers there, but its `profile.yaml` is merged, so a name dropped from `faces` stays.
 
 The calendar is the `hermes-baikal` plugin (the pin of that name, from Hermes's catalog): its tools read, create,
 change and delete events and todos in the operator's Radicale home through OpenCloud's proxy at `cloud.DOMAIN`
 ([services: calendar](../services/calendar.md)), `family` included, which every account shares. The plugin has
-no contact tools. It runs inside the gateway, whose environment holds every token here, so its code is read before each pin move: at the pinned release it reads only the `BAIKAL_*` variables, sends only through one HTTP client bound to the configured origin, and runs no subprocess, `exec` or socket of its own.
+no contact tools. It runs inside the gateway, which can read every token here, so its code is read before each pin move: at the pinned release it reads only the `BAIKAL_*` variables, sends only through one HTTP client bound to the configured origin, and runs no subprocess, `exec` or socket of its own.
 
 The `extras` override in hermes.nix replaces the package's optional dependencies with a chosen list, which rebuilds only
 its wrapper: the Anthropic SDK and MCP stay; the hosted web search backends (Exa, Firecrawl, Parallel), which SearXNG replaces, the chat platforms (Telegram,
@@ -144,13 +170,13 @@ account.
 ## Credentials
 
 Bastion renders `hermes-env` from the Claude token (as
-`CLAUDE_CODE_OAUTH_TOKEN`, below) and
+`CLAUDE_CODE_OAUTH_TOKEN`, below), and `hermes-calendar-env` for the calendar bot from
 `hermes/caldav-token`, an OpenCloud app token of `marcos`, which OpenCloud accepts on every route: whatever
 holds it can read, change and delete that account's files, contacts and shares as well as its calendars. From the guest, the LAN proxy admits it only on `cloud.`'s CalDAV paths (`paths.cloud` in hermes.nix's `fleet.web.clients` entry), so only a copy taken out of the guest reaches the rest. `hermes-health-env` holds the health bot's two keys: the SparkyFitness key (`agents/sparkyfitness-key`, which only that bot is given despite its path) and
 `hermes/mealie-token`, an API token made in Mealie under the user's profile and stored like the app token below. `hermes-jobs-env` holds
 `hermes/jobops-password-base64`, the password of `marcos`'s JobOps account in base64, since an env file's parser can alter quotes, backslashes and edge whitespace in a
 plain value (changing it in JobOps means storing it again as the app token below, with `base64 -w0` before `jaq`,
-under `["hermes"]["jobops-password-base64"]`). Bastion copies the three files into the secrets share as root's; the
+under `["hermes"]["jobops-password-base64"]`). Bastion copies the four files into the secrets share as root's; the
 gateway reads `hermes-env` as its environment, which MCP servers and plugins take their `${VAR}` values from, and a changed
 secret restarts the guest. To create or replace
 the app token, create one in OpenCloud's settings and store it:
@@ -175,7 +201,7 @@ credential names Hermes's own child-environment policy lists, which spares `CLAU
 name still reaches the child, where a tool-less `claude` has no way to use it. Turns
 draw on the same plan as the token's other holders ([operating: secrets](../operating/secrets.md)) and the agents guest, at up to four `claude` processes of
 about 250 MB each. Hermes's built-in `anthropic` provider reads the same variable: picking it instead bills the
-account's extra usage, not the plan. The token sits in the gateway's environment beside the others, and Hermes passes it on
+account's extra usage, not the plan. The token sits in the gateway's environment, and Hermes passes it on
 to the agent's shell on purpose, so the agent can run any Claude Code, tools included, on the plan, and what it reads can
 steer it into leaking the token. Revoking it cuts off its other holders too; the agents guest signs in on its own session. Hermes
 imports a provider plugin from `plugins/model-providers/` without `plugins.enabled`, through a copy it moves into

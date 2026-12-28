@@ -41,9 +41,28 @@ let
   hermesId = 1100;
   operatorKey = import ../operating/_operator-key.nix;
   bots = [
+    "calendar"
     "health"
     "jobs"
   ];
+  faces = {
+    orchestrator = {
+      title = "Atlas";
+      description = "The one to talk to: passes work to the other bots and brings back their answers";
+    };
+    calendar = {
+      title = "Tempo";
+      description = "Calendar and to-dos";
+    };
+    health = {
+      title = "Basil";
+      description = "Meals, recipes, shopping list, grocery prices, food diary and health goals";
+    };
+    jobs = {
+      title = "Scout";
+      description = "Job searches, applications, résumés and letters";
+    };
+  };
   mcpPackages =
     pkgs:
     lib.genAttrs [ "instacart-ca-mcp" "mealie-mcp" "walmart-ca-mcp" ] (
@@ -69,6 +88,8 @@ let
       connectorPlugin =
         pkgs.runCommand connector { }
           "cp -r ${inputs.hermes-official-plugins}/${connector} $out";
+      baikal = "hermes-baikal";
+      baikalPlugin = pkgs.runCommand baikal { } "cp -r ${inputs.hermes-baikal} $out";
       claudeProvider = "claude-subscription-directsdk";
       provider = "${claudeProvider}-experimental";
       auxiliary = lib.genAttrs [ "compression" "title_generation" ] (_: {
@@ -77,6 +98,10 @@ let
         reasoning_effort = "low";
       });
       searxng = removeAttrs (mcp pkgs).mcpServers.searxng [ "type" ];
+      searchOnly = lib.mergeAttrsList [
+        searxng
+        { tools.include = [ "searxng_web_search" ]; }
+      ];
       disabledToolsets = [
         "mobile_device"
         "tts"
@@ -87,7 +112,8 @@ let
           effort,
           toolsets ? [ ],
           disabled ? [ ],
-          settings,
+          messages ? false,
+          settings ? { },
         }:
         (pkgs.formats.json { }).generate "hermes-bot-config.yaml" (
           lib.mergeAttrsList [
@@ -99,6 +125,7 @@ let
               inherit auxiliary;
               agent = {
                 reasoning_effort = effort;
+                bot_mode_protocol = messages;
                 disabled_toolsets =
                   disabledToolsets
                   ++ [
@@ -126,6 +153,37 @@ let
             settings
           ]
         );
+      botConfigs.orchestrator = botConfig {
+        model = "sonnet";
+        effort = "low";
+        messages = true;
+        disabled = [
+          "cronjob"
+          "skills"
+          "terminal"
+        ];
+      };
+      botConfigs.calendar = botConfig {
+        model = "sonnet";
+        effort = "low";
+        toolsets = [ "baikal" ];
+        disabled = [
+          "cronjob"
+          "skills"
+          "terminal"
+        ];
+        settings = {
+          approvals.tools."baikal_delete_*" = "ask";
+          mcp_servers.searxng = searchOnly;
+          plugins = {
+            enabled = [
+              baikal
+              connector
+            ];
+            entries.${baikal}.settings.allow_write = true;
+          };
+        };
+      };
       botConfigs.jobs = botConfig {
         model = "sonnet";
         effort = "medium";
@@ -155,25 +213,28 @@ let
         ];
         settings = {
           compression.threshold_tokens = 80000;
-          approvals.tools = lib.genAttrs [
-            "mcp__sparkyfitness__sparky_manage_*"
-            "mcp__sparkyfitness__sparky_log_food_photo"
-            "mcp__sparkyfitness__sparky_food_assistant_state"
-            "mcp__sparkyfitness__sparky_sync_providers"
-            "mcp__mealie__delete_recipe"
-            "mcp__mealie__delete_shopping_list"
-            "mcp__mealie__import_recipe_from_url"
-            "mcp__mealie__update_recipe"
-          ] (_: "ask");
+          approvals.tools = lib.genAttrs (
+            [
+              "mcp__mealie__delete_recipe"
+              "mcp__mealie__delete_shopping_list"
+            ]
+            ++ map (action: "mcp__sparkyfitness__sparky_manage_*(action=${action})") [
+              "delete_custom_nutrient"
+              "delete_definition"
+              "delete_food"
+              "delete_meal_plan"
+              "delete_medication"
+              "delete_photo"
+              "delete_workout_*"
+              "merge_*"
+            ]
+          ) (_: "ask");
           mcp_servers = {
             sparkyfitness = {
               url = "https://fitness.${domain}/mcp";
               headers.Authorization = "Bearer \${SPARKYFITNESS_API_KEY}";
             };
-            searxng = lib.mergeAttrsList [
-              searxng
-              { tools.include = [ "searxng_web_search" ]; }
-            ];
+            searxng = searchOnly;
             mealie = {
               command = lib.getExe (mcpPackages pkgs).mealie-mcp;
               args = [
@@ -210,6 +271,16 @@ let
           };
         };
       };
+      avatars = pkgs.runCommand "hermes-avatars" { nativeBuildInputs = [ pkgs.librsvg ]; } (
+        "mkdir $out\n"
+        + lib.concatMapStrings (bot: ''
+          rsvg-convert --width 512 ${../../assets + "/hermes-${bot}.svg"} --output $out/${bot}.png
+        '') (lib.attrNames faces)
+      );
+      profileFaces = lib.mapAttrs (_: face: {
+        inherit (face) description;
+        ui_meta.hermes-bots = { inherit (face) title; };
+      }) faces;
       catalogSha = lib.removePrefix "sha: " (
         lib.findFirst (lib.hasPrefix "sha: ") "" (
           lib.splitString "\n" (
@@ -294,10 +365,7 @@ let
           pkgs.xset
           pkgs.setxkbmap
         ];
-        extraPlugins = [
-          (pkgs.runCommand "hermes-baikal" { } "cp -r ${inputs.hermes-baikal} $out")
-          connectorPlugin
-        ];
+        extraPlugins = [ connectorPlugin ];
         settings = {
           model = {
             inherit provider;
@@ -322,22 +390,11 @@ let
           };
           agent = {
             reasoning_effort = "medium";
+            bot_mode_protocol = false;
             disabled_toolsets = disabledToolsets;
           };
           stt.enabled = false;
-          approvals.tools = lib.genAttrs [
-            "baikal_create_*"
-            "baikal_update_*"
-            "baikal_complete_*"
-            "baikal_delete_*"
-          ] (_: "ask");
-          plugins = {
-            enabled = [
-              "hermes-baikal"
-              connector
-            ];
-            entries.hermes-baikal.settings.allow_write = true;
-          };
+          plugins.enabled = [ connector ];
           dashboard = {
             trusted_proxies = [ hostAddress ];
             oauth = {
@@ -358,8 +415,6 @@ let
         environment = lib.mergeAttrsList [
           (import ./_claude-privacy.nix)
           {
-            BAIKAL_CALDAV_URL = calendarHome;
-            BAIKAL_USERNAME = calendarUser;
             DISABLE_UPDATES = "1";
             DISABLE_AUTOUPDATER = "1";
             CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND =
@@ -379,16 +434,28 @@ let
             mkdir -p "$1/plugins/model-providers"
             cp -r --no-preserve=mode ${inputs.hermes-official-plugins}/${claudeProvider} "$1/plugins/model-providers"
           }
+          installFace() {
+            install -D -m 0600 "${avatars}/$2.png" "$1/assets/avatar.png"
+            [ -s "$1/profile.yaml" ] || echo '{}' > "$1/profile.yaml"
+            face=${
+              (pkgs.formats.json { }).generate "hermes-faces.json" profileFaces
+            } bot=$2 ${lib.getExe pkgs.yq-go} --inplace \
+              '. *= load(strenv(face))[strenv(bot)]' "$1/profile.yaml"
+          }
           installProvider "$home"
           ${lib.concatMapStrings (bot: ''
             profile=$home/profiles/${bot}
             mkdir -p "$profile"/{cron,sessions,logs,memories}
             installProvider "$profile"
+            installFace "$profile" ${bot}
             ln -sfn ${connectorPlugin} "$profile/plugins/${connector}"
             install -m 0600 ${botConfigs.${bot}} "$profile/config.yaml"
             install -m 0600 ${../../assets + "/hermes-${bot}-soul.md"} "$profile/SOUL.md"
-            ln -sfn "$CREDENTIALS_DIRECTORY/${bot}-env" "$profile/.env"
-          '') bots}
+            ${lib.optionalString (lib.elem bot bots) ''
+              ln -sfn "$CREDENTIALS_DIRECTORY/${bot}-env" "$profile/.env"
+            ''}
+          '') (lib.attrNames botConfigs)}
+          ln -sfn ${baikalPlugin} "$home/profiles/calendar/plugins/${baikal}"
           install -D -m 0600 ${../../assets/hermes-jobops-skill.md} "$home/profiles/jobs/skills/productivity/jobops/SKILL.md"
         '';
       };
@@ -467,6 +534,14 @@ in
           hermes-mealie-token.key = "hermes/mealie-token";
           hermes-jobops-password.key = "hermes/jobops-password-base64";
         };
+        templates.hermes-calendar-env = {
+          content = ''
+            BAIKAL_CALDAV_URL=${calendarHome}
+            BAIKAL_USERNAME=${calendarUser}
+            BAIKAL_PASSWORD=${config.sops.placeholder.hermes-caldav-token}
+          '';
+          inherit restartUnits;
+        };
         templates.hermes-health-env = {
           content = ''
             SPARKYFITNESS_API_KEY=${config.sops.placeholder.hermes-sparkyfitness-key}
@@ -484,7 +559,6 @@ in
         };
         templates.hermes-env = {
           content = ''
-            BAIKAL_PASSWORD=${config.sops.placeholder.hermes-caldav-token}
             CLAUDE_CODE_OAUTH_TOKEN=${config.sops.placeholder.hermes-claude-token}
           '';
           inherit restartUnits;
