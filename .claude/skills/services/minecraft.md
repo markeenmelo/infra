@@ -10,6 +10,9 @@ Fabric API and Forge Config API Port, copied from the client pack, whose other m
 nix-minecraft has no Forge server, so [forge-server.nix](../../../pkgs/forge-server.nix) runs Forge's own
 installer in a fixed-output derivation; a Forge bump needs its new `hash`.
 
+The servers run from 9:00 to 21:00 (`opens` and `closes`): timers start and stop them, and an
+`ExecCondition` skips any start outside those hours, so a boot or a deploy at night leaves them off.
+
 ## Access
 
 The servers run in offline mode, the operator's choice: whoever connects picks any name, an operator's

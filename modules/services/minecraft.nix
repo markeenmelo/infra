@@ -3,6 +3,8 @@ let
   inherit (config.fleet) hosts operators;
   root = "/srv/minecraft";
   uid = 375;
+  opens = 9;
+  closes = 21;
 in
 {
   flake.modules.nixos.minecraft =
@@ -94,10 +96,23 @@ in
                 ExecStart = "${lib.getExe' config.systemd.package "systemd-tmpfiles"} --create --prefix=${root}";
               };
             };
+            minecraft-close = {
+              description = "Stop the Minecraft servers for the night";
+              startAt = "${toString closes}:00";
+              serviceConfig = {
+                Type = "oneshot";
+                ExecStart = "${lib.getExe' config.systemd.package "systemctl"} stop ${toString units}";
+              };
+            };
           }
           (lib.genAttrs units (_: {
+            startAt = "${toString opens}:00";
             unitConfig.RequiresMountsFor = root;
             serviceConfig = {
+              ExecCondition = pkgs.writeShellScript "minecraft-open" ''
+                printf -v hour '%(%-H)T' -1
+                [ "$hour" -ge ${toString opens} ] && [ "$hour" -lt ${toString closes} ]
+              '';
               IPAddressDeny = "any";
               IPAddressAllow = map (host: hosts.${host}.tailnetAddress) (operators ++ [ "inspiron" ]);
               ProtectSystem = "strict";
