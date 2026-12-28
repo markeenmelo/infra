@@ -20,6 +20,14 @@ connection open, the edge caps the connections one address may hold, and its con
 is raised well above nginx's default so a few dozen sources cannot exhaust it with connections
 that never send a request, which bastion neither logs nor bans.
 
+The `night` role ([night.nix](../../../modules/proxy/night.nix)) stops nginx and LiveKit on the edge while the
+operator sleeps, so no published app is reachable from outside (`fleet.night`): timers stop and start them,
+cutting open connections, and an `ExecCondition` skips any start in between, a boot's or a deploy's included. The
+LAN and the tailnet keep every app but `video.`, which runs on the edge. Tailscale stays up, and with it SSH and
+deploys. The firewall's ports stay open with nothing behind them. LiveKit waits on its
+first stop signal for every participant to leave, so its `ExecStop` sends one and systemd's own is the second, which forces it; otherwise a call
+still running would end in a kill and a failed unit.
+
 The `public-proxy` role on bastion is a second Caddy listener on `fleet.publicPort`, in the LAN
 proxy's process and holding its wildcard certificate, obtained from Let's Encrypt alone through
 Porkbun DNS-01. It takes the client's address from the PROXY header of the edge host alone and

@@ -35,7 +35,7 @@ edge's LiveKit port over the tailnet, which edge's firewall admits from bastion 
 straight to edge's public address, on LiveKit's TCP port and UDP range, which the Oracle border and edge's
 firewall open to anyone ([opentofu skill](../opentofu/SKILL.md#oracle)). No country filter applies
 there; LiveKit admits only a room token Xuxulo signed. The browsers encrypt video and sound end to end with a key Xuxulo hands each player beside the token (kept in its SQLite file, so in the backups), which LiveKit never gets: edge relays frames it cannot read, and sees only who is in the room, who speaks and when. A browser that cannot encrypt is refused, and a tab loaded before a deploy that changes the client cannot see or hear the others until it reloads. There is no TURN server: a player whose
-network blocks both of them gets no video.
+network blocks both of them gets no video. Video closes at night for everyone, a call still running included, and the table for whoever is outside the LAN and the tailnet ([proxy skill](../proxy/SKILL.md)).
 
 The API secret is `secret` in `secrets/shared/livekit.yaml`, readable by edge and bastion; the key
 name, `xuxulo`, is not secret. Both units restart when it changes. Rotating it:

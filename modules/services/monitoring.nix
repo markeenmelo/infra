@@ -5,7 +5,12 @@
   ...
 }:
 let
-  inherit (config.fleet) domain hosts operators;
+  inherit (config.fleet)
+    domain
+    hosts
+    operators
+    night
+    ;
   bastion = hosts.bastion.tailnetAddress;
   senders = lib.filterAttrs (_: host: host.telemetry != null) hosts;
   asleep = lib.filterAttrs (_: host: !host.alwaysOn) senders;
@@ -894,7 +899,7 @@ in
               summary = "{{ $labels.job }} on {{ $labels.instance }} has not answered Prometheus for 10 minutes";
             };
             "Public endpoint down" = {
-              expr = "1 - probe_success";
+              expr = "1 - probe_success{probe=\"lan-proxy\"} or 1 - probe_success{probe!=\"lan-proxy\"} unless on () (node_systemd_unit_state{instance=~\"${lib.concatStringsSep "|" (lib.attrNames publishers)}\",name=\"nginx.service\",state=\"inactive\"} == 1 and on () (hour() >= ${toString (night.closes + 4)} < ${toString (night.opens + 5)}))";
               for = "5m";
               severity = "critical";
               summary = "{{ $labels.probe }} has failed its HTTPS probe from {{ $labels.instance }} for 5 minutes";

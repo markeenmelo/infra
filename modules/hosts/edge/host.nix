@@ -21,6 +21,7 @@
         passthrough
         crowdsec-bouncer
         livekit
+        night
         (
           {
             config,

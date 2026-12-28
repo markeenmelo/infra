@@ -66,7 +66,9 @@ Bastion's own Alloy probes `https://auth.DOMAIN` through the gateway's wildcard 
 LAN proxy's certificate and reachability get the same `Public endpoint down` and `Certificate
 expiring` alerts as the edge's. It also probes, from outside, the `fleet.hosts.HOST.publicAddress` of
 each host with `fleet.probes`, asking for the first of those hostnames, since the edge's own probes skip its firewall, the country check and CrowdSec; neither probe
-resolves the public record, and a home WAN outage fires this one too. The `alloy-HOST`
+resolves the public record, and a home WAN outage fires this one too. `Public endpoint down` ignores the edge's probes while its nginx is stopped during the
+night closure ([proxy skill](../proxy/SKILL.md)); an nginx that failed, or is stopped at another hour, still fires it. The rule compares UTC hours, so it adds Toronto's two offsets to
+`fleet.night` and covers the closure in summer and winter time. The `alloy-HOST`
 check runs `alloy fmt` on every host's Alloy configuration, which catches syntax errors (a missing
 trailing comma in a multi-line list) but not unknown arguments or wrong component wiring.
 
