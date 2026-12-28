@@ -31,6 +31,7 @@
     "home-manager": "github:nix-community/home-manager",
     "immersive-aircraft": "https://cdn.modrinth.com/data/x3HZvrj6/versions/{build}/immersive_aircraft-fabric-{version}%2B26.3.jar",
     "import-tree": "github:denful/import-tree",
+    "instacart-ca-mcp": "github:mcpware/instacart-ca-mcp?rev=673b7e72fb268ee9896e5088cf6545bcbd9df25e",
     "invidious-companion": "github:iv-org/invidious-companion",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
     "job-ops": "github:DaKheera47/job-ops",
@@ -79,6 +80,7 @@
     "vulnix": "github:nix-community/vulnix",
     "vyrx-wallpapers": "github:vyrx-dev/Wallpapers",
     "wallos": "github:ellite/Wallos",
+    "walmart-ca-mcp": "github:anaqi/walmart-ca-mcp?rev=7b3f79bf70e40d3f836a12b6f92ed0f29ea9cf87",
     "whoisit": "github:meeb/whoisit",
     "worldedit": "https://cdn.modrinth.com/data/1u6JkXh5/versions/{build}/worldedit-mod-{version}.jar",
     "xuxulo": "git+https://git.marcosmelo.dev/marcos/xuxulo.git?ref=master",
@@ -411,6 +413,19 @@
     "public": true,
     "tag": "v0.3.0",
     "version": "0.3.0"
+  },
+  "instacart-ca-mcp": {
+    "type": "github",
+    "owner": "mcpware",
+    "repo": "instacart-ca-mcp",
+    "rev": "673b7e72fb268ee9896e5088cf6545bcbd9df25e",
+    "narHash": "sha256-10C7khsLL0SpZdCw5itZYE/dhkEOCSIQyVlyjfwlyFg=",
+    "lastModified": 1787341230,
+    "archive": {
+      "hash": "sha256-xCqePAgNfrjaSJFyyVCVKO8vkgTMHzQnMpIY65QbnAk=",
+      "outHash": "sha256-Ge8/yblJmSK6zVNqVRLsV+/+Uls/xCE8ppkSvVIQ1Vg="
+    },
+    "public": true
   },
   "invidious-companion": {
     "type": "github",
@@ -973,6 +988,19 @@
     "public": true,
     "tag": "v6.2.1",
     "version": "6.2.1"
+  },
+  "walmart-ca-mcp": {
+    "type": "github",
+    "owner": "anaqi",
+    "repo": "walmart-ca-mcp",
+    "rev": "7b3f79bf70e40d3f836a12b6f92ed0f29ea9cf87",
+    "narHash": "sha256-QyS574lSiVwxdLZ3htpL3ZD5Jsp45EZlkZ2cwAPRDPc=",
+    "lastModified": 1796494700,
+    "archive": {
+      "hash": "sha256-9UjwOzoTSatkcoSxh26isNiK9aUZdV/EecABmBL0pr0=",
+      "outHash": "sha256-VIY1mtYLp1J/d/F2jBjBWAEnx8jeVC45tDo0vSgzj7E="
+    },
+    "public": true
   },
   "whoisit": {
     "type": "github",

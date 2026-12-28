@@ -294,10 +294,20 @@ url = "github:tedlefter/hermes-baikal"
 type = "fetch"
 tag = "v{version}"
 
+# shortcut: upstream has no tags and the code runs beside the health bot's keys, so this is a fixed rev, read before each move; follow a tag if upstream starts tagging
+[inputs.hermes.instacart-ca-mcp]
+url = "github:mcpware/instacart-ca-mcp?rev=673b7e72fb268ee9896e5088cf6545bcbd9df25e"
+type = "fetch"
+
 [inputs.hermes.mealie-mcp]
 url = "github:daften/mealie-mcp"
 type = "fetch"
 tag = "v{version}"
+
+# shortcut: upstream has no tags and the code runs beside the health bot's keys, so this is a fixed rev, read before each move; follow a tag if upstream starts tagging
+[inputs.hermes.walmart-ca-mcp]
+url = "github:anaqi/walmart-ca-mcp?rev=7b3f79bf70e40d3f836a12b6f92ed0f29ea9cf87"
+type = "fetch"
 
 [inputs.media.nixflix]
 url = "github:kiriwalawren/nixflix"

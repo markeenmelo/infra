@@ -42,10 +42,18 @@ each start, so a setting changed in the app lasts until then; its chats and memo
 gateway's Claude login, and its own keys, `hermes-health-env`, reach it as a systemd credential its `.env` links to, so
 `state.img` holds neither and the gateway's environment lacks the Mealie one. Its built-in tools are the allowlist
 `platform_toolsets`, with no shell, file, code or browser among them, nor scheduling, since a job picks its own tools and only `disabled_toolsets` limits those, and its web search returns results without opening pages. What it reads can still steer
-it into sending health data out in a search query, or in the address of a recipe import, which asks first. A profile is not a sandbox: the main agent's shell runs as the same user and can read those keys.
+it into sending health data out in a web or shop search, or in the address of a recipe import, which asks first. A profile is not a sandbox: the main agent's shell runs as the same user and can read those keys.
 
 Mealie's server is [mealie-mcp.nix](../../../pkgs/mealie-mcp.nix), run over stdio with the recipe, shopping and meal plan tools. It acts
 as the person whose token it holds, in their household. Hermes asks before it deletes a recipe or a list, rewrites a recipe or imports one from a web address; the rest it does unasked.
+
+Prices come from two unofficial servers, neither signed in to an account. [walmart-ca-mcp.nix](../../../pkgs/walmart-ca-mcp.nix) reads
+Walmart.ca through a Chromium on a virtual display, patched by its library to pass Walmart's bot check, so Walmart may block it; hermes.nix
+lists the read-only tools of both, which leaves out Walmart's cart, orders and time slots. Its profile, `/var/lib/hermes/walmart`, keeps the cookies
+that check sets, and its HTTP cache sits on `/tmp`. [instacart-ca-mcp.nix](../../../pkgs/instacart-ca-mcp.nix) reads other shops' prices, marked up at some of them, from Instacart's
+private API by query hashes that Instacart's site can retire: its patch names the shops and places them at Toronto's City Hall, and keeps upstream's Vancouver `zoneId`, which a search needs but which changes no price. Its browser starts at the
+first lookup and stays until the gateway restarts, while Walmart's closes after ten idle minutes. Both packages keep Chromium's sandbox, which
+upstream turns off, since the gateway's user can read every token. Neither upstream tags releases, so read the code before moving either pin.
 
 ## The jobs bot
 
@@ -57,7 +65,7 @@ profile's `.env` never enters the process environment, and Hermes passes on only
 
 ## Tools
 
-The MCP servers are SearXNG from the agents' ([_mcp.nix](../../../modules/guests/_mcp.nix), [agents.md](agents.md)), SparkyFitness and Mealie for the health bot alone, and JobOps for the jobs bot alone.
+The MCP servers are SearXNG from the agents' ([_mcp.nix](../../../modules/guests/_mcp.nix), [agents.md](agents.md)), SparkyFitness, Mealie, Walmart and Instacart for the health bot alone, and JobOps for the jobs bot alone.
 SparkyFitness is sent `agents/sparkyfitness-key`, a full-access API key of the operator's
 account, so the bot can log, edit and delete its entries and goals, and so can a prompt injected through anything
 it reads; that health data goes to the model's provider.
@@ -81,7 +89,7 @@ update is checked against it.
 answer, as in a cron job, the call is blocked. It covers tool calls alone: the agent's shell runs as the gateway's
 user, so a command that takes a token from the gateway's environment and calls the API itself is not asked about.
 The strictest matching rule wins, so asking on every tool but the reads is not possible and a write tool the list does not
-name runs unasked: a `hermes-baikal`, `mealie-mcp` or SparkyFitness update is checked against the list.
+name runs unasked: a `hermes-baikal`, `mealie-mcp` or SparkyFitness update is checked against the list, and one of the two price servers against its `tools.include`.
 
 Each boot deep-merges the declared servers into `/var/lib/hermes/.hermes/config.yaml` and deletes none, and `hermes mcp remove`
 saves nothing while NixOS manages Hermes, so a server dropped from hermes.nix keeps starting until its entry under

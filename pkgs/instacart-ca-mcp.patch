@@ -1,0 +1,121 @@
+diff --git a/src/cdp.ts b/src/cdp.ts
+index d69f746..1c9c99a 100644
+--- a/src/cdp.ts
++++ b/src/cdp.ts
+@@ -48,14 +48,15 @@ async function getPage(): Promise<Page> {
+   log(`Launching Chromium (headless=${HEADLESS}) profile=${PROFILE_DIR}`);
+   ctx = await chromium.launchPersistentContext(PROFILE_DIR, {
+     headless: HEADLESS,
++    executablePath: process.env.CHROME_PATH,
++    chromiumSandbox: true,
+     viewport: { width: 1280, height: 800 },
+     locale: "en-CA",
+-    timezoneId: "America/Vancouver",
++    timezoneId: "America/Toronto",
+     args: [
+       "--disable-blink-features=AutomationControlled",
+-      "--no-sandbox",
+-      "--disable-setuid-sandbox",
+       "--disable-dev-shm-usage",
++      "--disk-cache-size=268435456",
+     ],
+   });
+ 
+diff --git a/src/instacart.ts b/src/instacart.ts
+index f493c3a..c1c0677 100644
+--- a/src/instacart.ts
++++ b/src/instacart.ts
+@@ -29,70 +29,28 @@ export const HASHES = {
+ // captured 2026-05-31. Zone-specific. This is a convenient hand-picked subset;
+ // listStores() fetches the full live list (54 retailers) dynamically.
+ export const STORES: Record<string, string> = {
+-  // mainstream grocery + warehouse
+-  Walmart: "9057",
+-  Superstore: "3702",
+-  "Save-On-Foods": "25116",
+-  Costco: "5780",
+-  "Costco Business Centre": "4309",
+-  "Wholesale Club": "464303",
+-  "T&T": "42632",
+-  "Whole Foods": "119201",
+-  IGA: "267197",
+-  "Marketplace IGA": "312093",
+-  "Buy-Low Foods": "111933",
+-  "Choices Markets": "56647",
+-  "Pricesmart Foods": "17773",
+-  "Nesters Market": "204339",
+-  "Stong's Market": "401403",
+-  "Donald's Market": "412045",
+-  "Lous Market": "755358",
+-  // specialty / ethnic / natural
+-  "Persia Foods": "16705205",
+-  "Bosa Foods": "367149",
+-  "Famous Foods": "367110",
+-  Fruiticana: "530231",
+-  "Galloway's": "472015",
+-  Spud: "479467",
+-  "Pomme Natural Market": "481838",
+-  "Aurora Natural": "551777",
+-  "The Health Food": "499703",
+-  "Eternity Natural Market": "538330",
+-  "Bestie Natural Market": "767798",
+-  "Cobs Bread": "357534",
+-  // pharmacy
+-  "London Drugs": "24392",
+-  "Shoppers Drug Mart": "42116",
+-  Rexall: "16656370",
+-  // pet
+-  "Pet Food N More": "761252",
++  "Walmart": "157",
++  "Superstore": "230",
++  "Costco": "751324",
++  "No Frills": "16705697",
++  "FreshCo": "540836",
++  "Food Basics": "16859180",
+ };
+ 
+ // Retailer slug per STORES name (for storefront/collection URLs). Kept explicit
+ // because a chain can have several shopIds but one storefront slug, and the
+ // shopId→slug reverse lookup via the live list can pick the wrong branch.
+ export const STORE_SLUGS: Record<string, string> = {
+-  Walmart: "walmart-canada",
+-  Superstore: "real-canadian-superstore",
+-  "Save-On-Foods": "save-on-foods",
+-  Costco: "costco-canada",
+-  "Costco Business Centre": "costco-business-centre",
+-  "Wholesale Club": "real-canadian-wholesale-club",
+-  "T&T": "t-t",
+-  "Whole Foods": "whole-foods-ca",
+-  IGA: "georgia-main-iga",
+-  "Buy-Low Foods": "buy-low-foods",
+-  "Choices Markets": "choices-market",
+-  "Pricesmart Foods": "pricesmart-foods",
+-  "Nesters Market": "nesters",
+-  "Stong's Market": "stongs-market-canada",
+-  "London Drugs": "london-drugs",
+-  "Shoppers Drug Mart": "shoppers-drug-mart",
+-  Rexall: "rexall",
++  "Walmart": "walmart-canada",
++  "Superstore": "real-canadian-superstore",
++  "Costco": "costco-canada",
++  "No Frills": "no-frills-can",
++  "FreshCo": "freshco-ca",
++  "Food Basics": "food-basics-canada",
+ };
+ 
+ export const ZONE = {
+-  postalCode: process.env.INSTACART_POSTAL || "V6B6H4",
++  postalCode: process.env.INSTACART_POSTAL || "M5H2N2",
+   zoneId: process.env.INSTACART_ZONE || "755",
+ };
+ 
+@@ -254,8 +212,7 @@ export async function listStores(): Promise<Store[]> {
+   if (storesCache) return storesCache;
+   const variablesExpr = `{
+     postalCode: ${JSON.stringify(ZONE.postalCode)},
+-    coordinates: { latitude: 49.2840545, longitude: -123.113445 },
+-    addressId: "19137103560427752"
++    coordinates: { latitude: 43.6534, longitude: -79.3841 }
+   }`;
+   const fnBody = `
+     ${gqlFetchJs("ShopCollectionUnscoped", HASHES.ShopCollectionUnscoped, variablesExpr)}

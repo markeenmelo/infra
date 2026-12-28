@@ -44,7 +44,11 @@ let
     "health"
     "jobs"
   ];
-  mealieMcp = pkgs: pkgs.callPackage ../../pkgs/mealie-mcp.nix { src = inputs.mealie-mcp; };
+  mcpPackages =
+    pkgs:
+    lib.genAttrs [ "instacart-ca-mcp" "mealie-mcp" "walmart-ca-mcp" ] (
+      name: pkgs.callPackage (../../pkgs + "/${name}.nix") { src = inputs.${name}; }
+    );
 
   guest =
     {
@@ -171,7 +175,7 @@ let
               { tools.include = [ "searxng_web_search" ]; }
             ];
             mealie = {
-              command = lib.getExe (mealieMcp pkgs);
+              command = lib.getExe (mcpPackages pkgs).mealie-mcp;
               args = [
                 "--preset"
                 "default"
@@ -180,6 +184,28 @@ let
                 MEALIE_URL = "https://recipes.${domain}";
                 MEALIE_API_TOKEN = "\${MEALIE_API_TOKEN}";
               };
+            };
+            walmart = {
+              command = lib.getExe (mcpPackages pkgs).walmart-ca-mcp;
+              env.WALMART_PROFILE_DIR = "${config.services.hermes-agent.stateDir}/walmart";
+              tools.include = [
+                "search_products"
+                "get_product_details"
+                "get_flyer"
+                "session_status"
+              ];
+            };
+            instacart = {
+              command = lib.getExe (mcpPackages pkgs).instacart-ca-mcp;
+              env.INSTACART_PROFILE_DIR = "/tmp/instacart";
+              tools.include = [
+                "instacart_stores"
+                "instacart_categories"
+                "instacart_browse"
+                "instacart_search"
+                "instacart_compare"
+                "instacart_deals"
+              ];
             };
           };
         };
@@ -215,7 +241,7 @@ let
       ];
       time.timeZone = "America/Toronto";
       microvm = {
-        mem = 6144;
+        mem = 8192;
         volumes = [
           {
             image = "state.img";
@@ -389,8 +415,8 @@ let
     };
 in
 {
-  config.flake.checks.${config.fleet.hosts.bastion.system}.mealie-mcp =
-    mealieMcp config.flake.nixosConfigurations.bastion.pkgs;
+  config.flake.checks.${config.fleet.hosts.bastion.system} =
+    mcpPackages config.flake.nixosConfigurations.bastion.pkgs;
 
   config.flake.modules.nixos.hermes =
     {
