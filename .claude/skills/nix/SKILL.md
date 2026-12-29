@@ -217,6 +217,7 @@ Before moving a frozen pin, read `look -v` and the reason it is held:
 |---|---|
 | `umbriel` | The pin's minor release must match its package's in nixpkgs, which umbriel.nix asserts. When the package moves to a new minor, the update pull request fails evaluation until the pin is updated in that same pull request. |
 | `noctalia-plugins`, `noctalia-templates`, `easynews-indexer`, `zen-theme-store` | No tags, and the code runs beside credentials or in the browser: read the diff. |
+| `paseo-kit` | No tags, and the code runs beside the agents guest's credentials: read the diff, and check that `plugins/host-monitor` still holds a `paseo-plugin.json`, since no check does. |
 | `home-assistant` group | The tablet's voice satellite runs on surface as `kiosk`, with the microphone and the dashboard's Home Assistant session: read the diff. `pymicro-wakeword`'s release carries a prebuilt library no diff shows. |
 | `voice` group | Upstream does not tag by version, so a better model or voice is a new URL. The two `piper-voice` pins move together. |
 | `minecraft` group | The mods match the pack's Minecraft version, through `tag` and `tags_from`. |
@@ -253,6 +254,7 @@ because their code runs beside credentials:
 | `llm-agents` | Claude Code in the agents guest, in Hermes and in the review job with its tokens; Hermes itself |
 | `claude-plugins-official`, `ponytail`, `typesafe-skills` | as `marcos` in the agents guest |
 | `paseo` | the guest's Paseo daemon, with every credential it holds ([agents](../guests/agents.md)), and its NixOS module |
+| `paseo-kit`, `better-paseo` | in the guest's Paseo daemon, with the same credentials ([agents](../guests/agents.md)) |
 | `hermes-agent` | Hermes's NixOS module in the hermes guest |
 | `hermes-baikal`, `mealie-mcp`, `walmart-ca-mcp`, `instacart-ca-mcp` | in the hermes guest: the first beside every token the gateway holds, the second with Mealie's, the last two as the gateway's user, each driving a browser ([hermes](../guests/hermes.md), which also says to check their tools against `approvals.tools`, or the price servers' against `tools.include`) |
 | `job-ops`, `minuspod` | sandboxed on bastion, each with its own Anthropic API key |

@@ -2,6 +2,7 @@
   "$declared": {
     "architectury": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/{build}/architectury-{version}-forge.jar",
     "bblearn": "github:sanjacob/bblearn",
+    "better-paseo": "github:RoundRedDot/better-paseo",
     "blackboardsync": "github:sanjacob/BlackboardSync",
     "bwfilters": "github:sanjacob/bwfilters",
     "camoufox": "https://github.com/daijro/camoufox/releases/download/v159.0-beta.43/camoufox-159.0-beta.43-lin.x86_64.zip",
@@ -58,6 +59,7 @@
     "opodsync": "github:kd2org/opodsync",
     "parakeet": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
     "paseo": "github:getpaseo/paseo",
+    "paseo-kit": "github:a31521424/paseo-kit",
     "piper-voice": "https://huggingface.co/rhasspy/piper-voices/resolve/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
     "piper-voice-config": "https://huggingface.co/rhasspy/piper-voices/raw/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
     "ponytail": "github:DietrichGebert/ponytail",
@@ -109,6 +111,21 @@
     "public": true,
     "tag": "v0.3.6",
     "version": "0.3.6"
+  },
+  "better-paseo": {
+    "type": "github",
+    "owner": "RoundRedDot",
+    "repo": "better-paseo",
+    "rev": "b60318aa5ea42ea1aba217c3b61bd06d20f2df7b",
+    "narHash": "sha256-YqV7UPL2fqgDgNNG2BVdY7Qi/NkyK+BOPX7h7rgc8ec=",
+    "lastModified": 1798367861,
+    "archive": {
+      "hash": "sha256-GUbEzELrNoeLjxaMDSd2MSY9x5eehrzA6YR0KsKoUSQ=",
+      "outHash": "sha256-YTP2JdJKgm9Dk+QKg0E7lcLFDVBtzavkqhCrp1y9kro="
+    },
+    "public": true,
+    "tag": "1.11.0",
+    "version": "1.11.0"
   },
   "blackboardsync": {
     "type": "github",
@@ -728,6 +745,19 @@
     "public": true,
     "tag": "v0.23.0",
     "version": "0.23.0"
+  },
+  "paseo-kit": {
+    "type": "github",
+    "owner": "a31521424",
+    "repo": "paseo-kit",
+    "rev": "7952b362ff93fb2af53bb346529b5ad1d432b724",
+    "narHash": "sha256-5S1se1YRs4au+tMvrVsOg77jTpVqWr/4hmkgqgN8rjw=",
+    "lastModified": 1798454746,
+    "archive": {
+      "hash": "sha256-7mW4og4ck2DTezfJmN7SVEwsbNCGSd1cwimWgkJ/Eyc=",
+      "outHash": "sha256-uHS4HBmnrRj9oM9MLpu3Tfj2V6eSnq6fdAtXmBfVYqg="
+    },
+    "public": true
   },
   "piper-voice": {
     "type": "fixed",

@@ -246,9 +246,21 @@ frozen = true
 url = "github:numtide/llm-agents.nix"
 exclude_follow = ["nixpkgs"]
 
+# shortcut: nixpkgs packages Paseo, but neither it nor Home Manager has a module, so both come from upstream's flake; move to nixpkgs' package and drop this pin once either ships a module
 [inputs.agents.paseo]
 url = "github:getpaseo/paseo"
 tag = "v{version}"
+
+# shortcut: upstream has no tags, so this holds one commit until an update names it; add tag = "v{version}" once it tags a release
+[inputs.agents.paseo-kit]
+url = "github:a31521424/paseo-kit"
+type = "fetch"
+frozen = true
+
+[inputs.agents.better-paseo]
+url = "github:RoundRedDot/better-paseo"
+type = "fetch"
+tag = "{version}"
 
 [inputs.agents.claude-plugins-official]
 url = "github:anthropics/claude-plugins-official"

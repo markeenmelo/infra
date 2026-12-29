@@ -36,6 +36,7 @@ let
   storeImage = "store.img";
   agentUid = 1000;
   sharedKeys = import ./_agent-keys.nix;
+  betterPaseo = pkgs: pkgs.callPackage ../../pkgs/better-paseo.nix { src = inputs.better-paseo; };
   tokenVariables = lib.mergeAttrsList [
     sharedKeys
     {
@@ -234,6 +235,17 @@ let
         hostnames = [ paseoHost ];
         settings = {
           version = 1;
+          pluginsEnabled = true;
+          plugins.host-monitor = {
+            source = "directory";
+            path = "${inputs.paseo-kit}/plugins/host-monitor";
+            enabled = true;
+          };
+          plugins.better-paseo = {
+            source = "directory";
+            path = "${betterPaseo pkgs}";
+            enabled = true;
+          };
           features = {
             dictation.enabled = false;
             webUi.enabled = true;
@@ -241,9 +253,7 @@ let
           daemon = {
             cors.allowedOrigins = [ ];
             relay.enabled = false;
-            mcp.injectIntoAgents = true;
-            usage.enabled = true;
-            browserTools.enabled = false;
+            tools.groups.browser = false;
             enableTerminalAgentHooks = true;
             terminalProfiles = [
               {
@@ -256,7 +266,6 @@ let
             ];
           };
           agents = {
-            resumeOnStartup = false;
             providers = lib.genAttrs [ "codex" "pi" "muse" "antigravity" "copilot" "opencode" ] (_: {
               enabled = false;
             });
@@ -327,6 +336,9 @@ in
     description = "Paseo's address on the tailnet, which the start page links and the browsers pin.";
   };
   config.fleet.paseoUrl = "https://${paseoHost}:${toString paseoPort}";
+
+  config.flake.checks.${config.fleet.hosts.bastion.system}.better-paseo =
+    betterPaseo config.flake.nixosConfigurations.bastion.pkgs;
 
   config.flake.modules.nixos.agents =
     {
