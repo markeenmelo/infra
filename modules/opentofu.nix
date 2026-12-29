@@ -63,6 +63,7 @@ let
       garage = config.fleet.garagePort;
       public = config.fleet.publicPort;
       bans = config.fleet.bansPort;
+      orca = config.fleet.orcaPort;
       paseo =
         config.flake.nixosConfigurations.bastion.config.microvm.vms.agents.config.config.services.paseo.port;
       rex =

@@ -117,7 +117,7 @@ Answer each before the module is done; a reviewer will ask otherwise.
    and `lazymc` ([minecraft.nix](../../../modules/services/minecraft.nix)), whose pins replace the source of
    nixpkgs' package, and `offprism` ([minecraft.nix](../../../modules/desktop/minecraft.nix)), a fork built with nixpkgs'
    Prism Launcher expression.
-2. **It is a coding agent:** Claude Code, its ACP adapter and Hermes
+2. **It is a coding agent:** Claude Code, its ACP adapter, Orca and Hermes
    come from `llm-agents`, which nixpkgs trails by days on a model release. Paseo comes whole
    from its own flake, the `paseo` pin; `hermes-agent` supplies Hermes's module and plugin catalog.
 3. **nixpkgs lacks it:** use a pin built against our nixpkgs. The exceptions are a build too large
@@ -251,7 +251,7 @@ because their code runs beside credentials:
 
 | Pin | Runs |
 |---|---|
-| `llm-agents` | Claude Code in the agents guest, in Hermes and in the review job with its tokens; Hermes itself |
+| `llm-agents` | Claude Code in the agents guest, in Hermes and in the review job with its tokens; Orca in the agents guest; Hermes itself |
 | `claude-plugins-official`, `ponytail`, `typesafe-skills` | as `marcos` in the agents guest |
 | `paseo` | the guest's Paseo daemon, with every credential it holds ([agents](../guests/agents.md)), and its NixOS module |
 | `paseo-kit`, `better-paseo` | in the guest's Paseo daemon, with the same credentials ([agents](../guests/agents.md)) |

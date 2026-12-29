@@ -29,9 +29,9 @@ than the agents. Evaluating the whole flake fits only while no build runs and fe
 never several at once; [CLAUDE.md](../../../CLAUDE.md#method) says what to run instead.
 
 Everything in `home.img` is the agent's to write and outlives restarts: Claude Code's memory, Paseo's
-schedules, shell startup files, Git hooks, programs. A session steered by something it read can leave
+schedules, Orca's device pairings (`orca pair devices` lists them), shell startup files, Git hooks, programs. A session steered by something it read can leave
 any of those behind for later sessions, and nothing tells a planted one from a kept one. The reset
-is deleting `home.img` with the guest stopped; checkouts, Paseo's state, the memory and the Claude
+is deleting `home.img` with the guest stopped; checkouts, Paseo's state, Orca's with every pairing, the memory and the Claude
 Code sign-in go with it, while the tailnet login and SSH host key in `state.img` stay.
 
 Home Manager remakes its links at every restart. A file an agent left in one's way is moved aside as
@@ -48,7 +48,7 @@ firewall that fails to load keeps the guest down, and one that is stopped or res
 along. A switch reloads the ruleset and leaves the guest alone.
 
 The guest joins the tailnet as `tag:agent` ([main.tf](../../../opentofu/tailscale/main.tf)): admin
-clients reach its port 22, the Paseo port, and the operator alone Rex's login port (7297, served by
+clients reach its port 22, the Paseo and Orca ports, and the operator alone Rex's login port (7297, served by
 Tailscale Serve, which opens a shell holding every token), and the tag's one grant is bastion's port 443, the LAN
 proxy. The guest resolves the names `reaches` lists in agents.nix (Grafana, the forge, SearXNG) to
 bastion through its hosts file, and the proxy aborts every other name from the guest's tailnet
@@ -144,6 +144,27 @@ certificate covers no other, and the daemon refuses `agents` alone.
   `agents.providers.ID` names one; Hermes would also need its CLI and credentials here.
 - No node has the `funnel` attribute and the guest has no `cloudflared`, though an agent that
   installs one could open a quick tunnel, as it can any outbound connection.
+
+## Orca
+
+[Orca](https://orca.dev)'s server runs beside Paseo as `marcos`, from the `llm-agents` pin, whose cache bastion trusts, so
+a pin move is a download, not a build. Its web client is in that package, not in upstream's server-only tarball. Like
+Paseo it listens on loopback behind Tailscale Serve, for admin clients alone, but there is no
+password: each device is paired once and holds its own token, so a pairing link is a credential, and
+the unit prints none into the journal. As `marcos` in the guest, with `HOST` the host in `fleet.paseoUrl` and `PORT` `fleet.orcaPort`:
+
+| To | Run |
+|---|---|
+| Pair a browser (`webClientUrl`) or a desktop app (`pairingUrl`) | `orca pair --address wss://HOST:PORT --json` |
+| Pair the phone app | `orca pair --mobile --address wss://HOST:PORT` |
+| List, revoke | `orca pair devices`, `orca pair revoke ID` |
+
+- The login shell in `ExecStart` is what gives Orca the PATH and the exported tokens.
+- State is in `~/.config/orca`, its secrets unencrypted since the guest has no keyring. It also adds
+  hooks and a status line to `~/.claude/settings.json`, which do nothing outside an Orca terminal or chat.
+- At start it logs that the `orcad` runtime failed a checksum, since the package patches its binaries, and
+  falls back to Electron under Xvfb, which works.
+- A restart of the unit ends its terminals. Orca Relay and bots need an Orca account and stay signed out.
 
 ## Credentials
 

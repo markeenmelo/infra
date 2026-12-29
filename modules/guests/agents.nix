@@ -6,7 +6,8 @@
 }:
 let
   paseoPort = 6767;
-  paseoHost = "agents.stegosaurus-tiaki.ts.net";
+  inherit (config.fleet) orcaPort;
+  guestName = "agents.stegosaurus-tiaki.ts.net";
   bastion = config.fleet.hosts.bastion.tailnetAddress;
   inherit (config.fleet) domain;
   forge = "git.${domain}";
@@ -58,6 +59,7 @@ let
       ...
     }:
     let
+      orca = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.orca;
       teaLogin = "tea-login";
       forTokens =
         variables: line:
@@ -70,6 +72,27 @@ let
             fi
           '') (lib.filterAttrs (_: variable: variable != [ ]) variables)
         );
+      tailscaleServe =
+        name: port:
+        let
+          tailscale = lib.getExe config.services.tailscale.package;
+          serve = "${tailscale} serve --https=${toString port}";
+        in
+        {
+          description = "Serve ${name} over HTTPS on the tailnet";
+          wantedBy = [ "multi-user.target" ];
+          requires = [ "tailscaled.service" ];
+          after = [ "tailscaled.service" ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            Restart = "on-failure";
+            RestartSec = 5;
+            ExecStartPre = "${tailscale} wait";
+            ExecStart = "${serve} --bg http://127.0.0.1:${toString port}";
+            ExecStop = "${serve} off";
+          };
+        };
     in
     {
       imports = [
@@ -218,7 +241,9 @@ let
           };
         };
       };
+      environment.variables.ORCA_TELEMETRY_DISABLED = "1";
       environment.systemPackages = [
+        orca
         pkgs.tea
         pkgs.ripgrep
         pkgs.jaq
@@ -232,7 +257,7 @@ let
         relay.enable = false;
         listenAddress = "127.0.0.1";
         port = paseoPort;
-        hostnames = [ paseoHost ];
+        hostnames = [ guestName ];
         settings = {
           version = 1;
           pluginsEnabled = true;
@@ -272,26 +297,25 @@ let
           };
         };
       };
-      systemd.services.paseo-tailscale-serve =
-        let
-          tailscale = lib.getExe config.services.tailscale.package;
-          serve = "${tailscale} serve --https=${toString paseoPort}";
-        in
-        {
-          description = "Serve Paseo over HTTPS on the tailnet";
-          wantedBy = [ "multi-user.target" ];
-          requires = [ "tailscaled.service" ];
-          after = [ "tailscaled.service" ];
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            Restart = "on-failure";
-            RestartSec = 5;
-            ExecStartPre = "${tailscale} wait";
-            ExecStart = "${serve} --bg http://127.0.0.1:${toString paseoPort}";
-            ExecStop = "${serve} off";
-          };
+      systemd.services.paseo-tailscale-serve = tailscaleServe "Paseo" paseoPort;
+      systemd.services.orca-tailscale-serve = tailscaleServe "Orca" orcaPort;
+      systemd.services.orca = {
+        description = "Orca server";
+        wantedBy = [ "multi-user.target" ];
+        wants = [ "network-online.target" ];
+        after = [ "network-online.target" ];
+        unitConfig.RequiresMountsFor = [
+          "/home"
+          guestSecrets
+        ];
+        serviceConfig = {
+          User = "marcos";
+          WorkingDirectory = "~";
+          ExecStart = ''${pkgs.runtimeShell} -lc "exec ${lib.getExe' orca "orca"} serve --port ${toString orcaPort} --bind 127.0.0.1 --no-pairing"'';
+          Restart = "on-failure";
+          RestartSec = 5;
         };
+      };
       systemd.services.paseo = {
         wants = [
           "network-online.target"
@@ -335,7 +359,12 @@ in
     type = lib.types.str;
     description = "Paseo's address on the tailnet, which the start page links and the browsers pin.";
   };
-  config.fleet.paseoUrl = "https://${paseoHost}:${toString paseoPort}";
+  options.fleet.orcaPort = lib.mkOption {
+    type = lib.types.port;
+    description = "Port Orca's server answers on in the agents guest, which the tailnet policy opens to admin clients.";
+  };
+  config.fleet.orcaPort = 6768;
+  config.fleet.paseoUrl = "https://${guestName}:${toString paseoPort}";
 
   config.flake.checks.${config.fleet.hosts.bastion.system}.better-paseo =
     betterPaseo config.flake.nixosConfigurations.bastion.pkgs;
