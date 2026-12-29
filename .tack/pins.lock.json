@@ -629,9 +629,9 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "08188e72276848880a783b2a36619fe3766f3173",
-    "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
-    "lastModified": 1798271609,
+    "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
+    "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
+    "lastModified": 1798465808,
     "public": true
   },
   "noctalia-palettes": {
@@ -1025,9 +1025,9 @@
     "type": "git",
     "url": "https://git.marcosmelo.dev/marcos/xuxulo.git",
     "ref": "refs/heads/master",
-    "rev": "1d9d3623b7ad2edcf14642f04aeb19020c83fb73",
-    "narHash": "sha256-IZHstEOYQqtws7Oxy+NuY9kzhjSIbCsbHFK2vKcDIlw=",
-    "lastModified": 1798515492
+    "rev": "6acab3736e7fbcbb5a20e145eceb6aa43e9a5d39",
+    "narHash": "sha256-l1MnQpdFfcezFiTHJafteC2j6WITD9rnmybbfGB9DYY=",
+    "lastModified": 1798548444
   },
   "yolov9": {
     "type": "github",
