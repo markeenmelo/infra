@@ -249,18 +249,6 @@ exclude_follow = ["nixpkgs"]
 [inputs.agents.paseo]
 url = "github:getpaseo/paseo"
 tag = "v{version}"
-type = "fetch"
-frozen = "065d94f59e1d684b2290a5cd95860081164ada4e"
-
-# shortcut: upstream has no tags, so this follows the default branch; add tag = "v{version}" once it tags a release
-[inputs.agents.paseo-kit]
-url = "github:a31521424/paseo-kit"
-type = "fetch"
-
-[inputs.agents.better-paseo]
-url = "github:RoundRedDot/better-paseo"
-type = "fetch"
-tag = "{version}"
 
 [inputs.agents.claude-plugins-official]
 url = "github:anthropics/claude-plugins-official"

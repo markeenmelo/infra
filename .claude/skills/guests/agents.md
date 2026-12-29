@@ -108,8 +108,8 @@ read-only link from [ponytail.nix](../../../modules/guests/ponytail.nix): `/pony
 the session, `/ponytail default LEVEL` cannot save it, and a file put in its place is replaced at the
 next activation.
 
-Paseo's daemon comes from the `llm-agents` pin and its module from the `paseo` pin, frozen at the
-daemon's minor release ([nix skill](../nix/SKILL.md)). What a session reads from
+Paseo's daemon and module come from upstream's flake, the `paseo` pin, built
+against our nixpkgs. What a session reads from
 Grafana, logs with host names, addresses, user names and request paths, goes to Anthropic. Only the
 skill directory of the `typesafe-skills` pin is copied, never its plugin manifest, so an upstream
 commit cannot add hooks, commands or MCP servers; its moves are instructions Claude Code follows,
@@ -130,20 +130,8 @@ certificate covers no other, and the daemon refuses `agents` alone.
   the browser tools are off, since their tabs would browse from the workstation, outside the guest.
 - Paseo's MCP server is in every agent, so any session can start, prompt and stop other agents and
   create schedules.
-- The unit rewrites `~/.paseo/config.json` at every start, so an app's setting or installed plugin
-  lasts until the next restart: a plugin is a `plugins.ID` source in agents.nix.
-- `paseo-kit` ([Host monitor](https://paseo.sh/plugins/a31521424/host-monitor)) has no tags and follows the default branch, and runs in the daemon that
-  holds the credentials, so its moves are part of the update read
-  ([nix](../nix/SKILL.md#package-updates)).
-- Paseo never runs a directory source's build step, so
-  [better-paseo.nix](../../../pkgs/better-paseo.nix) builds [Better Paseo](https://paseo.sh/plugins/roundreddot/better-paseo), which follows plain version
-  tags with no `v`, and its check builds every
-  pin move in CI. A built path cannot be read while evaluating, so agents.nix's plugin assertion
-  leaves it to the build. It keeps an optional translation API key unencrypted under
-  `~/.paseo/plugin-data/better-paseo`, checks plugins.paseo.sh, GitHub and npm for updates without
-  installing, and fetches favicons through Google.
-- PDF files open in a panel from upstream's `pdf-panel` example, taken from the `paseo` pin itself,
-  so it moves with the daemon.
+- The unit rewrites `~/.paseo/config.json` at every start, so an app's setting
+  lasts until the next restart.
 - Voice is off, so no speech model is downloaded. Opt-in providers stay off until
   `agents.providers.ID` names one; Hermes would also need its CLI and credentials here.
 - No node has the `funnel` attribute and the guest has no `cloudflared`, though an agent that

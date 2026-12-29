@@ -36,7 +36,6 @@ let
   storeImage = "store.img";
   agentUid = 1000;
   sharedKeys = import ./_agent-keys.nix;
-  betterPaseo = pkgs: pkgs.callPackage ../../pkgs/better-paseo.nix { src = inputs.better-paseo; };
   tokenVariables = lib.mergeAttrsList [
     sharedKeys
     {
@@ -74,7 +73,7 @@ let
     {
       imports = [
         home-manager
-        "${inputs.paseo}/nix/module.nix"
+        inputs.paseo.nixosModules.default
         claude-agent
         git
         minimal
@@ -225,25 +224,8 @@ let
         pkgs.jq
         pkgs.python3
       ];
-      assertions =
-        lib.mapAttrsToList (id: plugin: {
-          assertion =
-            plugin.source != "directory"
-            || lib.any (context: context ? outputs) (lib.attrValues (builtins.getContext plugin.path))
-            || builtins.pathExists "${plugin.path}/paseo-plugin.json";
-          message = "Paseo plugin ${id} points at ${plugin.path}, which holds no paseo-plugin.json; its pin moved or dropped it";
-        }) config.services.paseo.settings.plugins
-        ++ [
-          {
-            assertion =
-              lib.versions.majorMinor config.services.paseo.package.version
-              == lib.versions.majorMinor (lib.importJSON ../../.tack/pins.lock.json).paseo.version;
-            message = "Paseo's module comes from the paseo pin (${(lib.importJSON ../../.tack/pins.lock.json).paseo.version}) and its daemon from llm-agents (${config.services.paseo.package.version}): move the frozen pin only to llm-agents' minor release";
-          }
-        ];
       services.paseo = {
         enable = true;
-        package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo;
         user = "marcos";
         group = "users";
         relay.enable = false;
@@ -252,22 +234,6 @@ let
         hostnames = [ paseoHost ];
         settings = {
           version = 1;
-          pluginsEnabled = true;
-          plugins.host-monitor = {
-            source = "directory";
-            path = "${inputs.paseo-kit}/plugins/host-monitor";
-            enabled = true;
-          };
-          plugins.pdf-panel = {
-            source = "directory";
-            path = "${inputs.paseo}/plugin-examples/pdf-panel";
-            enabled = true;
-          };
-          plugins.better-paseo = {
-            source = "directory";
-            path = "${betterPaseo pkgs}";
-            enabled = true;
-          };
           features = {
             dictation.enabled = false;
             webUi.enabled = true;
@@ -361,9 +327,6 @@ in
     description = "Paseo's address on the tailnet, which the start page links and the browsers pin.";
   };
   config.fleet.paseoUrl = "https://${paseoHost}:${toString paseoPort}";
-
-  config.flake.checks.${config.fleet.hosts.bastion.system}.better-paseo =
-    betterPaseo config.flake.nixosConfigurations.bastion.pkgs;
 
   config.flake.modules.nixos.agents =
     {

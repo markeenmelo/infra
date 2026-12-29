@@ -117,9 +117,9 @@ Answer each before the module is done; a reviewer will ask otherwise.
    and `lazymc` ([minecraft.nix](../../../modules/services/minecraft.nix)), whose pins replace the source of
    nixpkgs' package, and `offprism` ([minecraft.nix](../../../modules/desktop/minecraft.nix)), a fork built with nixpkgs'
    Prism Launcher expression.
-2. **It is a coding agent:** Claude Code, its ACP adapter, Paseo and Hermes
-   come from `llm-agents`, which nixpkgs trails by days on a model release. The `paseo` pin
-   supplies only Paseo's NixOS module; `hermes-agent` supplies Hermes's module and plugin catalog.
+2. **It is a coding agent:** Claude Code, its ACP adapter and Hermes
+   come from `llm-agents`, which nixpkgs trails by days on a model release. Paseo comes whole
+   from its own flake, the `paseo` pin; `hermes-agent` supplies Hermes's module and plugin catalog.
 3. **nixpkgs lacks it:** use a pin built against our nixpkgs. The exceptions are a build too large
    to repeat (Zed), a flake upstream says is not for consumers (Tailscale), and a pin that keeps
    its own nixpkgs with `exclude_follow`, for its upstream's cache or because it breaks against
@@ -215,7 +215,7 @@ Before moving a frozen pin, read `look -v` and the reason it is held:
 
 | Frozen | Why, and what to check |
 |---|---|
-| `paseo`, `umbriel` | The pin's minor release must match its package's (llm-agents' Paseo, nixpkgs' Umbriel), which agents.nix and umbriel.nix assert. When the package moves to a new minor, the update pull request fails evaluation until the pin is updated in that same pull request. |
+| `umbriel` | The pin's minor release must match its package's in nixpkgs, which umbriel.nix asserts. When the package moves to a new minor, the update pull request fails evaluation until the pin is updated in that same pull request. |
 | `noctalia-plugins`, `noctalia-templates`, `easynews-indexer`, `zen-theme-store` | No tags, and the code runs beside credentials or in the browser: read the diff. |
 | `home-assistant` group | The tablet's voice satellite runs on surface as `kiosk`, with the microphone and the dashboard's Home Assistant session: read the diff. `pymicro-wakeword`'s release carries a prebuilt library no diff shows. |
 | `voice` group | Upstream does not tag by version, so a better model or voice is a new URL. The two `piper-voice` pins move together. |
@@ -250,9 +250,9 @@ because their code runs beside credentials:
 
 | Pin | Runs |
 |---|---|
-| `llm-agents` | Claude Code in the agents guest, in Hermes and in the review job with its tokens; Hermes itself; Paseo's daemon in the guest |
+| `llm-agents` | Claude Code in the agents guest, in Hermes and in the review job with its tokens; Hermes itself |
 | `claude-plugins-official`, `ponytail`, `typesafe-skills` | as `marcos` in the agents guest |
-| `paseo-kit`, `better-paseo` | in the guest's Paseo daemon, with every credential it holds ([agents](../guests/agents.md)) |
+| `paseo` | the guest's Paseo daemon, with every credential it holds ([agents](../guests/agents.md)), and its NixOS module |
 | `hermes-agent` | Hermes's NixOS module in the hermes guest |
 | `hermes-baikal`, `mealie-mcp`, `walmart-ca-mcp`, `instacart-ca-mcp` | in the hermes guest: the first beside every token the gateway holds, the second with Mealie's, the last two as the gateway's user, each driving a browser ([hermes](../guests/hermes.md), which also says to check their tools against `approvals.tools`, or the price servers' against `tools.include`) |
 | `job-ops`, `minuspod` | sandboxed on bastion, each with its own Anthropic API key |
