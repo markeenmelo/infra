@@ -365,7 +365,6 @@ url = "github:crowdsecurity/hub"
 type = "fetch"
 fetch_mode = "build"
 
-# shortcut: upstream has no tags, so this holds one commit until an update names it; add tag = "v{version}" once it tags a release
 [inputs.services.dorian]
 url = "github:markeenmelo/Cthulu-Dice-Roller"
 type = "fetch"

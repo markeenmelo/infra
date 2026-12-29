@@ -207,9 +207,9 @@ Every input is a table in [pins.toml](../../../.tack/pins.toml), locked in `.tac
 ### What moves a pin
 
 A pin with a `tag` template follows upstream's newest matching release, any other its branch head.
-One whose upstream has no usable tags carries a `shortcut:` above its table. `frozen` holds a pin
-until an update names it, and a `?rev=` in the URL until the URL is edited. Naming a group moves
-its frozen pins too, so name single pins where only some are frozen.
+One whose upstream has no usable tags carries a `shortcut:` above its table, except `dorian`, which
+will get none. `frozen` holds a pin until an update names it, and a `?rev=` in the URL until the URL
+is edited. Naming a group moves its frozen pins too, so name single pins where only some are frozen.
 
 Before moving a frozen pin, read `look -v` and the reason it is held:
 

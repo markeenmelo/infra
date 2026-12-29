@@ -459,26 +459,6 @@ let
           install -D -m 0600 ${../../assets/hermes-jobops-skill.md} "$home/profiles/jobs/skills/productivity/jobops/SKILL.md"
         '';
       };
-      # shortcut: upstream activation chowns before userborn creates the user, drop when it chowns in a unit after userborn
-      systemd.services.hermes-config-owner = {
-        requiredBy = [ "hermes-agent.service" ];
-        before = [ "hermes-agent.service" ];
-        serviceConfig = {
-          Type = "oneshot";
-          ExecStart = "${lib.getExe' pkgs.coreutils "chown"} --no-dereference ${user}:${group} ${config.services.hermes-agent.stateDir}/.hermes/config.yaml";
-          ProtectSystem = "strict";
-          ReadWritePaths = [ config.services.hermes-agent.stateDir ];
-          ProtectHome = true;
-          PrivateTmp = true;
-          PrivateDevices = true;
-          ProtectKernelTunables = true;
-          ProtectControlGroups = true;
-          CapabilityBoundingSet = [
-            "CAP_CHOWN"
-            "CAP_DAC_READ_SEARCH"
-          ];
-        };
-      };
     };
 in
 {
