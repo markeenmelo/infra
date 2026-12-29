@@ -25,7 +25,7 @@ in its wallpaper panel (`Mod + Shift + Space`) lasts until the next pick, kept i
 also sets the system color scheme. Its templates reach Umbriel
 ([umbriel.nix](../../../modules/desktop/umbriel.nix)), GTK, Qt and Luciole (noctalia.nix), Ghostty ([ghostty.nix](../../../modules/desktop/ghostty.nix)), Zellij
 ([zellij.nix](../../../modules/desktop/zellij.nix)), Zed ([zed.nix](../../../modules/desktop/zed.nix)), Neovim
-([neovim.nix](../../../modules/desktop/neovim.nix)), Zen ([zen.nix](../../../modules/desktop/zen.nix)) and MangoHud ([gaming.nix](../../../modules/desktop/gaming.nix)).
+([neovim.nix](../../../modules/desktop/neovim.nix)), Zen ([zen.nix](../../../modules/desktop/zen.nix)), Helium ([desktop.nix](../../../modules/desktop/desktop.nix)) and MangoHud ([gaming.nix](../../../modules/desktop/gaming.nix)).
 Each template writes its own file, which the app's Nix-managed config includes, so no template
 script edits an app's config; MangoHud has no include, so its template writes the whole file. No
 community template's `apply.sh` runs.
@@ -44,12 +44,15 @@ community template's `apply.sh` runs.
   an extension that merely leaves the policy. Nothing recolors pages from the palette: Pywalfox needs Zen's Firefox themes, which the
   Zen sheets override, and zen-wabi needs chrome JavaScript and a Zen Boost per domain.
 
-Helium ([helium.nix](../../../pkgs/helium.nix)) takes no palette. Its extensions and settings are
+Helium ([helium.nix](../../../pkgs/helium.nix)) takes one color of the palette, the surface, as Chromium's
+`BrowserThemeColor` policy, and builds its own theme from it. The policy file links to one the desktop
+session writes, so any process of `marcos` can set Helium policies there; its `00-` name sorts first, so it
+cannot override ours. Its extensions and settings are
 Zen's where Chromium has them, as policies (HTTPS-only is forced in Helium, since Chromium's
 policy has no setting that turns it on yet leaves the toggle, and only enabled in Zen) (`programs.chromium` in
 [desktop.nix](../../../modules/desktop/desktop.nix), the search engine in
 [searxng.nix](../../../modules/services/searxng.nix)); LibRedirect is not in the Chrome Web Store and stays
-out. An activation step merges Helium's layout and `helium.services.ext_proxy` (without which it
+out. An activation step merges Helium's layout, Zen's split view key and `helium.services.ext_proxy` (without which it
 skips every force-installed Web Store extension) and the pinned tabs into `Preferences`, skipping while Helium runs,
 since it writes that file back on exit. The apps used in the browser instead of a desktop app are the
 list in [web-apps.nix](../../../modules/desktop/web-apps.nix): each is an essential in Zen
@@ -120,9 +123,9 @@ names the machine it is on.
   window rule's opacity fades the text too, so a focused Ghostty or Luciole makes only its background translucent
   ([ghostty.nix](../../../modules/desktop/ghostty.nix), [desktop.nix](../../../modules/desktop/desktop.nix)); unfocused, a light rule fades its text a little as well. Floating
   windows and Noctalia's popups and panels cast the stock drop shadow.
-- Floating: only Bitwarden, its Zen extension's popped-out window and Zen's picture-in-picture
+- Floating: only Bitwarden, its Zen extension's popped-out window and the browsers' picture-in-picture
   float; every other window tiles ([umbriel.nix](../../../modules/desktop/umbriel.nix)). Picture-in-picture
-  opens without taking focus from Zen. Both Bitwarden
+  opens without taking focus from the browser, and its rule matches the title alone, since Chromium gives that window no app id. Both Bitwarden
   windows stay out of screenshots and screen sharing. Sizes are pixels,
   not fractions, because the outputs run from 1920 to 5120 wide.
 - Screen sharing: an output darkens towards its corners while something captures it whole, a

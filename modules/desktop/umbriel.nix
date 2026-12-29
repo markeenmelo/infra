@@ -208,10 +208,7 @@
                 };
               }
               {
-                match = {
-                  app_id = "^zen";
-                  title = "^Picture-in-Picture$";
-                };
+                match.title = "^Picture(-in-Picture| in picture)$";
                 default_pinned = true;
                 default_focused = false;
                 default_floating_size_px = {
