@@ -156,6 +156,7 @@ in
         }
         "/var/lib/bluetooth"
         "/var/lib/NetworkManager"
+        "/var/lib/systemd/backlight"
       ];
       programs.brave = {
         enable = true;
@@ -192,7 +193,7 @@ in
       };
       systemd.services.bedtime = {
         description = "Power off for the night";
-        serviceConfig.ExecStart = "${config.systemd.package}/bin/systemctl poweroff";
+        serviceConfig.ExecStart = "${config.systemd.package}/bin/systemctl poweroff --check-inhibitors=no";
         startAt = [
           "*-*-* 13:00:00"
           "*-*-* 20:00:00"

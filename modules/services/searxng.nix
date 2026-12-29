@@ -42,6 +42,10 @@ in
           ];
         };
       };
+      systemd.services.searx.serviceConfig = {
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
       systemd.services.searx-init = {
         enableStrictShellChecks = true;
         script = lib.mkBefore ''

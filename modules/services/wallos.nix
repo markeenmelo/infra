@@ -33,9 +33,10 @@ in
         dataDir = root;
       };
       pool = config.services.phpfpm.pools.wallos;
-      environment.TZ = config.time.timeZone;
       callback = "https://wallos.${domain}/index.php";
-      command = script: "${lib.getExe php} -d display_errors=stderr ${wallos}/endpoints/${script}";
+      command =
+        script:
+        "${lib.getExe php} -d display_errors=stderr -d date.timezone=${config.time.timeZone} ${wallos}/endpoints/${script}";
       serviceConfig = lib.mkMerge [
         (import ./_sandboxed-service.nix)
         {
@@ -68,21 +69,18 @@ in
       services.phpfpm.pools.wallos = {
         user = "wallos";
         phpPackage = php;
-        phpEnv = lib.mkMerge [
-          environment
-          {
-            OIDC_ENABLED = "true";
-            OIDC_PROVIDER_NAME = "Authelia";
-            OIDC_DISABLE_PASSWORD_LOGIN = "true";
-            OIDC_CLIENT_ID = "wallos";
-            OIDC_CLIENT_SECRET = "$OIDC_CLIENT_SECRET";
-            OIDC_AUTH_URL = "https://${auth}/api/oidc/authorization";
-            OIDC_TOKEN_URL = "https://${auth}/api/oidc/token";
-            OIDC_USERINFO_URL = "https://${auth}/api/oidc/userinfo";
-            OIDC_REDIRECT_URL = callback;
-            SSRF_ALLOWLIST = auth;
-          }
-        ];
+        phpEnv = {
+          OIDC_ENABLED = "true";
+          OIDC_PROVIDER_NAME = "Authelia";
+          OIDC_DISABLE_PASSWORD_LOGIN = "true";
+          OIDC_CLIENT_ID = "wallos";
+          OIDC_CLIENT_SECRET = "$OIDC_CLIENT_SECRET";
+          OIDC_AUTH_URL = "https://${auth}/api/oidc/authorization";
+          OIDC_TOKEN_URL = "https://${auth}/api/oidc/token";
+          OIDC_USERINFO_URL = "https://${auth}/api/oidc/userinfo";
+          OIDC_REDIRECT_URL = callback;
+          SSRF_ALLOWLIST = auth;
+        };
         settings = {
           "listen.owner" = config.services.caddy.user;
           "pm" = "ondemand";
@@ -91,6 +89,7 @@ in
           "catch_workers_output" = true;
           "php_admin_flag[display_errors]" = false;
           "php_admin_flag[log_errors]" = true;
+          "php_admin_value[date.timezone]" = config.time.timeZone;
           "php_admin_value[error_log]" = "stderr";
           "php_admin_value[upload_max_filesize]" = "256M";
           "php_admin_value[post_max_size]" = "256M";
@@ -116,6 +115,7 @@ in
           ${root} = dir config.services.caddy.group "0710";
           "${root}/db" = dir "wallos" "0700";
           "${root}/logos" = dir "wallos" "0755";
+          "${root}/logos/avatars" = dir "wallos" "0755";
           "${root}/tmp" = dir "wallos" "0700";
         };
         services = lib.mkMerge [
@@ -132,7 +132,6 @@ in
               requiredBy = [ "phpfpm-wallos.service" ];
               before = [ "phpfpm-wallos.service" ];
               unitConfig.RequiresMountsFor = root;
-              inherit environment;
               serviceConfig = lib.mkMerge [
                 serviceConfig
                 {
@@ -157,7 +156,6 @@ in
               description = "Wallos job ${job}";
               requires = [ "wallos-migrate.service" ];
               after = [ "wallos-migrate.service" ];
-              inherit environment;
               serviceConfig = lib.mkMerge [
                 serviceConfig
                 {

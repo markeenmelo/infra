@@ -37,7 +37,8 @@ Each instance has a second entry, Minecraft Online and Godzilla Online, that joi
 ## Disk and boot
 
 `storage`: a btrfs root on LUKS rolled back at every boot; Ian's home (his worlds, OffPrism's accounts, Steam,
-Noctalia's state) and the paired Bluetooth devices persist under `/persist` ([kid-desktop.nix](../../../modules/hosts/kid-desktop.nix)).
+Noctalia's state), the paired Bluetooth devices and the screen brightness persist under `/persist` ([kid-desktop.nix](../../../modules/hosts/kid-desktop.nix)).
+The radio switches do not: Wi-Fi is the only way in, so a reboot clears an airplane mode.
 Writing a boot entry into this Dell's firmware variables froze the installer twice, so Limine installs to
 the removable fallback path `\EFI\BOOT\BOOTX64.EFI` and never touches them; fwupd's UEFI capsule updates still write them, so a firmware update may freeze it the same way, the `shortcut:` in
 [disko.nix](../../../modules/hosts/inspiron/disko.nix). Limine is

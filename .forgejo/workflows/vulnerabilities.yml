@@ -2,7 +2,8 @@ name: vulnerabilities
 
 on:
   schedule:
-    - cron: "17 11 * * *"
+    - cron: "17 6 * * *"
+      timezone: America/Toronto
   workflow_dispatch:
 
 env:

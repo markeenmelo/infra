@@ -39,6 +39,10 @@ in
           "authelia-main.service"
           "caddy.service"
         ];
+        serviceConfig = {
+          Restart = "on-failure";
+          RestartSec = 5;
+        };
       };
       sops = {
         secrets.mealie-oidc-client-secret = {

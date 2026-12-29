@@ -37,6 +37,10 @@ in
         };
         environmentFile = config.sops.templates."ntfy.env".path;
       };
+      systemd.services.ntfy-sh.serviceConfig = {
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
       preservation.preserveAt."/persist".directories = [
         (import ../hosts/_private-state.nix "ntfy-sh")
       ];

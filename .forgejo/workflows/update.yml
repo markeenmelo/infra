@@ -2,7 +2,8 @@ name: update
 
 on:
   schedule:
-    - cron: "41 12 * * *"
+    - cron: "41 4 * * *"
+      timezone: America/Toronto
   workflow_dispatch:
 
 env:

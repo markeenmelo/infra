@@ -71,7 +71,7 @@ in
           ) builderKeys;
         };
         gc = {
-          dates = "10:00 UTC";
+          dates = "04:10";
           persistent = false;
         };
         settings = {

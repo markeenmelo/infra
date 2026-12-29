@@ -42,7 +42,10 @@
       };
       fleet.scrapeTargets.apcupsd = config.services.prometheus.exporters.apcupsd.port;
       systemd.services = {
-        apcupsd.serviceConfig.Restart = "on-failure";
+        apcupsd.serviceConfig = {
+          Restart = "on-failure";
+          RuntimeDirectoryPreserve = "yes";
+        };
         ups-power-saver = {
           description = "Prefer low CPU power while on UPS battery";
           enableStrictShellChecks = true;

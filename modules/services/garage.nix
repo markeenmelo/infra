@@ -75,6 +75,8 @@ in
           ];
           serviceConfig = {
             DynamicUser = false;
+            Restart = "on-failure";
+            RestartSec = 5;
             User = "garage";
             Group = "garage";
             LoadCredential = credentials [

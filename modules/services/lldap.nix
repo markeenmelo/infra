@@ -37,9 +37,11 @@ in
           policy = "two_factor";
         }
       ];
-      systemd.services.lldap.serviceConfig.LoadCredential = [
-        "admin-password:${config.sops.secrets.lldap-admin-password.path}"
-      ];
+      systemd.services.lldap.serviceConfig = {
+        LoadCredential = [ "admin-password:${config.sops.secrets.lldap-admin-password.path}" ];
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
       preservation.preserveAt."/persist".directories = [
         (import ../hosts/_private-state.nix "lldap")
       ];

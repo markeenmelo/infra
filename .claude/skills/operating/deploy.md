@@ -49,7 +49,7 @@ Every host keeps its two newest system generations and collects the rest weekly
 ([base.nix](../../../modules/nix/base.nix)) through `nix-gc`, which first deletes the older system generations.
 Bastion collects daily in the early hours in Toronto, away from the evening merges whose pull
 request checks it would cut into ([builder.nix](../../../modules/operating/builder.nix)), and the CI crons,
-which Forgejo also reads in UTC, are scheduled after it, so their builds begin on a collected store
+which name Toronto's time zone too, are scheduled after it, so their builds begin on a collected store
 and the collection Nix starts on its own below `min-free` stays rare. Any collection, the scheduled
 one included, can delete paths a running CI evaluation reads, since `nix flake check --no-build`
 evaluates read-only and holds no GC root; the `check` job roots the pins and the flake's source for

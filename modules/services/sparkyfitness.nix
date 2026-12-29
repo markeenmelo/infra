@@ -99,7 +99,16 @@ in
           route {
             import identity
             import session
-            request_body {
+            @restore path /api/admin/backup/restore
+            request_body @restore {
+              max_size 501MB
+            }
+            @foods path /api/foods/bls/bulk-import
+            request_body @foods {
+              max_size 51MB
+            }
+            @other not path /api/admin/backup/restore /api/foods/bls/bulk-import
+            request_body @other {
               max_size 10MB
             }
             @signup path /api/auth/sign-up/* /api/auth/sign-in/magic-link /api/auth/magic-link/*
