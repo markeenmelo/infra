@@ -6,7 +6,13 @@ let
   port = 9091;
   credentials = "/run/credentials/${name}.service";
   hostname = "auth.${domain}";
-  policyOf = id: client: if client.people == null then "people" else "people-${id}";
+  everyone = {
+    people = null;
+    passwordOnly = [ ];
+  };
+  policyOf =
+    id: client:
+    if { inherit (client) people passwordOnly; } == everyone then "people" else "people-${id}";
   hashes =
     clients:
     map (id: "${id}-client-secret-hash") (lib.attrNames (lib.filterAttrs (_: c: !c.public) clients));
@@ -26,9 +32,8 @@ in
           oidc = instance.settings.identity_providers.oidc;
           unsafe = lib.filter (
             client:
-            client.authorization_policy != policyOf client.client_id (
-              nixos.config.fleet.oidc.clients.${client.client_id} or { people = null; }
-            )
+            client.authorization_policy
+            != policyOf client.client_id (nixos.config.fleet.oidc.clients.${client.client_id} or everyone)
             || (
               (!(client.require_pkce or false) || (client.pkce_challenge_method or null) != "S256")
               && (nixos.config.fleet.oidc.clients.${client.client_id} or { pkce = true; }).pkce
@@ -119,6 +124,11 @@ in
               default = null;
               description = "The people the client admits, for an app where everyone who signs in acts as one owner; null admits every member of the lldap group `people`.";
             };
+            options.passwordOnly = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+              description = "People the client admits besides those, without a second factor, for a child who has none.";
+            };
           }
         );
       };
@@ -128,12 +138,24 @@ in
     { config, lib, ... }:
     let
       directory = config.services.lldap.settings;
-      restricted = lib.filterAttrs (_: client: client.people != null) config.fleet.oidc.clients;
+      users = map (user: "user:${user}");
+      rulesOf =
+        client:
+        [
+          {
+            policy = "two_factor";
+            subject = if client.people == null then [ "group:people" ] else users client.people;
+          }
+        ]
+        ++ lib.optional (client.passwordOnly != [ ]) {
+          policy = "one_factor";
+          subject = users client.passwordOnly;
+        };
       policies = lib.listToAttrs (
-        [ (lib.nameValuePair "people" [ "group:people" ]) ]
+        [ (lib.nameValuePair "people" (rulesOf everyone)) ]
         ++ lib.mapAttrsToList (
-          id: client: lib.nameValuePair (policyOf id client) (map (user: "user:${user}") client.people)
-        ) restricted
+          id: client: lib.nameValuePair (policyOf id client) (rulesOf client)
+        ) config.fleet.oidc.clients
       );
       secret = key: {
         key = "authelia/${key}";
@@ -223,14 +245,9 @@ in
                 ];
                 allowed_origins_from_client_redirect_uris = true;
               };
-              authorization_policies = lib.mapAttrs (_: subject: {
+              authorization_policies = lib.mapAttrs (_: rules: {
                 default_policy = "deny";
-                rules = [
-                  {
-                    policy = "two_factor";
-                    inherit subject;
-                  }
-                ];
+                inherit rules;
               }) policies;
               clients = lib.mapAttrsToList (
                 client_id: client:
@@ -260,6 +277,7 @@ in
                     "public"
                     "pkce"
                     "people"
+                    "passwordOnly"
                   ])
                 ]
               ) config.fleet.oidc.clients;

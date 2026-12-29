@@ -45,7 +45,7 @@ step 5 is done, and sign in as `admin` (`sops -d --extract '["lldap"]["admin-pas
 |---|---|
 | `people` | sign-in to the OIDC apps, except those whose client names its people |
 | `opencloudUser`, `opencloudAdmin` | OpenCloud, one of the two |
-| `jellyfin`, `jellyfin-admins` | Jellyfin, and its admin; [Seerr](arr.md) needs an account there too |
+| `jellyfin`, `jellyfin-admins` | Jellyfin, and its admin, for someone also in `people` or in the client's `passwordOnly` ([identity](identity.md)); [Seerr](arr.md) needs an account there too |
 | `grafana-admins`, `forgejo-admins` | Grafana and Forgejo, which admit nobody else |
 | `mealie-admins`, `sparkyfitness-admins` | admin in Mealie and SparkyFitness |
 | `xuxulo`, `keeper` | the Xuxulo table, and its Keeper |

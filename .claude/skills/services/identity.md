@@ -11,7 +11,7 @@ sign-in redirect the websocket cannot follow, as Authelia's defaults (five minut
 
 Authelia is also the OIDC provider. An app module declares its client in `fleet.oidc.clients.ID`
 (Authelia's client schema); every client gets the `people` policy (two factors, only the lldap
-group `people`), or with `people` set a `people-ID` policy admitting only those user names, S256 PKCE
+group `people`), or with `people` set a `people-ID` policy admitting only those user names, and `passwordOnly` adds people who need no second factor, S256 PKCE
 (unless a confidential app that cannot send it sets `pkce = false`) and `openid profile email`, and a confidential one reads its pbkdf2
 digest from `authelia/ID-client-secret-hash` while the app holds the plaintext under its own
 key. The tokens are signed with `authelia/oidc-signing-key` and `authelia/oidc-hmac`; replacing

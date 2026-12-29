@@ -74,8 +74,8 @@ admin paths (Jellyfin's, including password changes, Immich's admin areas, and O
 group and role management) are
 answered 404 by the public listener as defence in depth, each app's own authorization being the primary control:
 administering those apps happens over the LAN or the tailnet, never through the public hostname. Each app's `denied` list says which logins the public hostname still takes, and its `blocked`
-list names routes both proxies answer 404, for an endpoint no client should reach (an app's
-unauthenticated setup route); the public listener logs both lists as denials; bans there come from CrowdSec, and a per-address `rate_limit` zone answers 429 past a ceiling set above an Immich thumbnail burst.
+list names routes both proxies answer 404, closed on the LAN and the tailnet too (an app's
+unauthenticated setup route, or a password login); the public listener logs both lists as denials; bans there come from CrowdSec, and a per-address `rate_limit` zone answers 429 past a ceiling set above an Immich thumbnail burst.
 
 Requests from outside the app's `countries` (Canada unless the app names others), from the `hosting` networks (clouds and server hosts, where scanners run, Canadian addresses included) and from the `crawlers` user agents are aborted without a response before any app sees them, the answer an unpublished name gets, so a refusal reveals nothing; `/robots.txt` on a published name disallows everything. A household member abroad, or on a VPN that exits through a hosting network, uses the tailnet. The lookups use the DB-IP
 country and ASN databases packaged in nixpkgs, so they update with the nixpkgs pin and need no account.

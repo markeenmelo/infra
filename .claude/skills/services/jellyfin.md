@@ -23,20 +23,18 @@ rewrites admin status from those groups at every login. The login page's button 
 `/sso/OID/start/authelia`. Pushed authorization is off as a `shortcut:` in the module.
 
 nixflix needs one admin it can manage: the native `nixflix`, with `jellyfin/password`, which signs Seerr in once at its setup. The
-setup units use the API key. Published, the public listener would deny password
-sign-in, leaving Authelia and Quick Connect from the internet, and log each refused attempt as
-`edge_denied`, so repeated password sign-ins from outside would earn a CrowdSec ban on every
-hostname. TV and mobile apps cannot run the browser flow: they sign in with Quick Connect,
+setup units use the API key. Nobody signs in to `jellyfin.` with a password: the page hides the form
+and both proxies answer the password route with 404, which Seerr, asking on loopback, does not meet. TV and mobile apps cannot run the browser flow: they sign in with Quick Connect,
 approved from a signed-in session.
 
-Jellyfin also takes an [lldap](lldap.md) password from members of the same two groups there, through the LDAP plugin, which
-is how people sign in to Seerr; it asks for no second factor. A first sign-in creates the account, and a later one
-through Authelia adopts it, leaving its lldap password working. An account made by Authelia first belongs to the SSO plugin and refuses every password until an
-admin sets its authentication provider to `LDAP-Authentication` once, under Dashboard → Users.
+On loopback Jellyfin still takes an [lldap](lldap.md) password from members of the same two groups there, through the LDAP plugin, which
+is how people sign in to Seerr; it asks for no second factor. The first sign-in through Authelia creates the account, or adopts
+one of the same name, and each one hands it to the LDAP plugin (`DefaultProvider`), so its lldap password works in Seerr.
 
 A child account is declared in `nixflix.jellyfin.users` with `mutable = false`, the LDAP plugin as its provider (`ldapProvider`) and
 parental limits (`maxParentalRating`, `blockUnratedItems`, `accessSchedules`), signed in on the TV
-by Quick Connect approved from a session signed in as the child. Libraries are not split by
+by Quick Connect approved from a session signed in as the child. The child signs in through Authelia with
+a password alone, being in the client's `passwordOnly` ([identity](identity.md)). Libraries are not split by
 rating: limits come from TMDb's ratings, so a library's `metadataCountryCode` decides which rating
 system applies. nixflix wants a `password` too and sets it only when it creates the account; the LDAP plugin never asks for it, so it reuses `jellyfin/password`. The child is a user of the same name in [lldap](lldap.md), in the group `jellyfin` alone, so its password opens Jellyfin and
 no other app. An SSO login adopts a native account of the same name, so nobody in lldap may be

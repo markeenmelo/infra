@@ -188,12 +188,18 @@ in
               AdminRoles = [ groups.admins ];
               EnableAllFolders = true;
               DefaultUsernameClaim = "preferred_username";
+              DefaultProvider = ldapProvider;
               SchemeOverride = "https";
               # shortcut: OidcClient 7.1.0 sends PAR with basic auth but the token request with post (DuendeSoftware/foss#349); drop once the plugin ships foss#351
               DisablePushedAuthorization = true;
             };
           };
         };
+        branding.customCss = ''
+          #loginPage :is(.manualLoginForm, .visualLoginForm, .btnManual, .btnForgotPassword) {
+            display: none !important;
+          }
+        '';
         branding.loginDisclaimer = ''
           <form action="https://${hostname}/sso/OID/start/authelia">
             <button class="raised block emby-button button-submit">Sign in with Authelia</button>
@@ -208,15 +214,16 @@ in
             cfg.user
           ]
           ++ lib.optional config.nixflix.seerr.enable config.nixflix.seerr.user;
+          blocked = [ "path_regexp ${api}Users/(AuthenticateByName|[^/]+/Authenticate)/?$" ];
           denied = [
             "path_regexp ${api}(Backup|Devices|Ldap|Plugins|Packages|Repositories|Environment|ScheduledTasks|Startup|Auth/Keys|Library/(VirtualFolders|Refresh)|LiveTv/(TunerHosts|ListingProviders)|Items/(RemoteSearch/Apply|[^/]+/(Refresh|ContentType|RemoteImages/Download))|Videos/(MergeVersions|[^/]+/AlternateSources)|Library/(Media|Movies|Series)/(Added|Updated)|System/(ActivityLog|Configuration|Restart|Shutdown|Logs)|Users/(New|Password|Policy|[^/]+/(Policy|Password))|sso/((OID|SAML)/((Add|Del)/|(Get|States)/?$)|Unregister/))"
-            "path_regexp ${api}Users/(AuthenticateByName|[^/]+/Authenticate)/?$"
             "method DELETE\n  path_regexp ${api}Users/[^/]+/?$"
             "method DELETE POST\n  path_regexp ${api}Items(/[^/]+(/Images(/.*)?)?)?/?$"
           ];
         };
         oidc.clients.jellyfin = {
           client_name = "Jellyfin";
+          passwordOnly = [ "ian" ];
           token_endpoint_auth_method = "client_secret_post";
           redirect_uris = [ "https://${hostname}/sso/OID/redirect/authelia" ];
           scopes = [

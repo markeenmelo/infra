@@ -31,6 +31,7 @@ buildNpmPackage {
   npmDepsFetcherVersion = 2;
   # shortcut: upstream caps a Claude answer at 4096 tokens, which its thinking counts against, so a long résumé would be cut off; drop the substitution once upstream raises it
   # shortcut: upstream gives a board 10 minutes and drops all it found when they run out, while LinkedIn takes over a minute a term; drop the discover-jobs.ts substitutions once upstream keeps partial results or makes the limit a setting
+  # shortcut: upstream has no setting to turn passwords off, so the SignInPage.tsx substitutions hide the form and keep its error line; drop them once it has one
   postPatch = ''
     cp ${npmDeps}/package-lock.json package-lock.json
     substituteInPlace orchestrator/src/server/services/llm/providers/anthropic.ts \
@@ -38,6 +39,9 @@ buildNpmPackage {
     substituteInPlace orchestrator/src/server/pipeline/steps/discover-jobs.ts \
       --replace-fail 'DISCOVERY_SOURCE_TIMEOUT_MS = 10 *' 'DISCOVERY_SOURCE_TIMEOUT_MS = 30 *' \
       --replace-fail 'timed out after 10 minutes' 'timed out after 30 minutes'
+    substituteInPlace orchestrator/src/client/pages/SignInPage.tsx \
+      --replace-fail '<form className="space-y-4"' '<form className="space-y-4 [&>:not([role=alert])]:hidden"' \
+      --replace-fail 'Enter your JobOps username and password.' 'Use your Authelia account.'
   '';
   nativeBuildInputs = [ python3 ];
   npmFlags = [

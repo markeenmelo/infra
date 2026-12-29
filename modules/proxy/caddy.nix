@@ -85,7 +85,7 @@ in
               blocked = lib.mkOption {
                 type = lib.types.listOf lib.types.str;
                 default = [ ];
-                description = "Caddy matcher bodies both proxies answer with 404, for routes no client should reach, such as an app's unauthenticated setup endpoint.";
+                description = "Caddy matcher bodies both proxies answer with 404, for routes closed on the LAN and the tailnet too, such as an app's unauthenticated setup endpoint.";
               };
               countries = lib.mkOption {
                 type = lib.types.nonEmptyListOf lib.types.str;

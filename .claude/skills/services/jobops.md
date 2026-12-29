@@ -32,11 +32,12 @@ that this root lacks, and systemd fails on hiding a missing path, so the module 
 a temporary filesystem there, lost at a restart like the image's. Xvfb switches to its own uid before it compiles its keymap, so the syscall filter lets `@setuid` through, which without capabilities changes nothing. A `+` command would run inside that root too, so `jobops-data` hands `/srv/jobops` to the user from a unit of its own.
 
 People sign in through Authelia as a public OIDC client with PKCE, so it holds no client secret.
-JobOps creates no account on a first SSO sign-in: make the account in its onboarding wizard, sign
-in with its password, and connect Authelia under Settings → Environment & Workspaces → Security →
-Connected accounts; the password stays as a fallback on the LAN and the tailnet, and Hermes signs in
-with it to drive the API ([guests: hermes](../guests/hermes.md#tools)), so changing it means storing it for
-Hermes again. Until that first
+JobOps creates no account on a first SSO sign-in: make the account in its onboarding wizard, which
+signs in, and in that same session connect Authelia under Settings → Environment & Workspaces → Security →
+Connected accounts. The account's password then serves Hermes alone, which drives the API with it
+([guests: hermes](../guests/hermes.md#tools)), so changing it means storing it for
+Hermes again: the LAN proxy answers the password route with 404 to everyone else, and the package hides the form.
+Should Authelia be unlinked with no session left, deploy once without the module's `blocked` entry and the form's substitutions. Until that first
 account exists, its setup endpoint makes the owner of whoever calls it, from the LAN, the tailnet
 or the arr namespace, so after a deploy onto an empty `/srv/jobops` finish the wizard as soon as
 the unit is active and check that its user list holds only that account. Seeding the owner from

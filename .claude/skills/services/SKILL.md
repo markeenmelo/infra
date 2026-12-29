@@ -44,8 +44,8 @@ The rules apps share live elsewhere: reach through the proxies in the
 datasets in [data.nix](../../../modules/hosts/bastion/data.nix), uids pinned by each module ([nix skill](../nix/SKILL.md)), backup roots in the
 [backups skill](../backups/SKILL.md), and how a unit reads a secret in the
 [operating: secrets](../operating/secrets.md). Not every app follows them:
-oPodSync, Invidious and JobOps keep their own logins (JobOps as a fallback), lldap asks for its own password behind Authelia,
-Home Assistant lets the tablet in by its address, Jellyfin (which Seerr signs in with) takes
-[lldap](lldap.md) passwords beside it,
+oPodSync and Invidious keep their own logins, JobOps keeps its own for Hermes alone, lldap asks for its own password behind Authelia,
+Home Assistant lets the tablet in by its address, Jellyfin takes
+[lldap](lldap.md) passwords from Seerr alone,
 SearXNG and the ntfy `alerts` topic have none, Radicale is reached with OpenCloud app tokens, the Minecraft servers trust the tailnet alone, Dorian serves
 nothing, OpenCloud keeps its own secrets in a generated config. Each file says where its app differs.

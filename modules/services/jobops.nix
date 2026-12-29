@@ -161,6 +161,9 @@ in
         web.apps.jobops = {
           inherit port;
           address = namespaceAddress;
+          blocked = [
+            "path /api/auth/login /api/auth/login/\n  not remote_ip ${toString config.fleet.web.clients.hermes-guest.addresses}"
+          ];
         };
         oidc.clients.jobops = {
           public = true;
