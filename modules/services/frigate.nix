@@ -1,6 +1,6 @@
 { config, inputs, ... }:
 let
-  inherit (config.fleet) domain;
+  inherit (config.fleet) domain phoneAddresses;
   port = 8971;
   rtspPort = 8554;
   go2rtcPort = 1984;
@@ -182,6 +182,11 @@ in
         forwardAuth = true;
       };
       services.authelia.instances.main.settings.access_control.rules = [
+        {
+          domain = [ config.services.frigate.hostname ];
+          networks = [ "${lib.head phoneAddresses}/32" ];
+          policy = "bypass";
+        }
         {
           domain = [ config.services.frigate.hostname ];
           subject = [ "user:marcos" ];

@@ -1,7 +1,7 @@
 # Frigate
 
 [frigate.nix](../../../modules/services/frigate.nix) serves the NVR at `frigate.` through the LAN proxy
-only ([proxy skill](../proxy/SKILL.md)); it is not public. Frigate's own login is off: Authelia admits `marcos` alone (`forwardAuth`), and `role_map` makes
+only ([proxy skill](../proxy/SKILL.md)); it is not public. Frigate's own login is off: Authelia admits `marcos` (`forwardAuth`) and, as a viewer without a sign-in, the operator's phone (below); `role_map` makes
 whoever it names in `people` Frigate's admin.
 The empty `appendConfig` drops the RTMP listener the upstream nginx config adds. The loopback ports behind
 nginx's 8971 (nginx's unauthenticated 5000, Frigate's API, go2rtc's API and RTSP) refuse every local
@@ -26,7 +26,8 @@ its input size there, not from the detector. False positives are held back by th
 default scores until real ones from the debug view justify raising `min_score` and `threshold`, and the next knobs
 after those are `min_area`, `min_ratio`/`max_ratio` and masks drawn in the UI.
 
-Phylax on the phone cannot pass Authelia, so it gets no alerts.
+Phylax on the phone cannot pass a sign-in page, so Authelia lets the phone's tailnet address in without one, as a viewer. Leave its Frigate Account empty:
+it sends what is there with every request, and Authelia bans the phone for a wrong password. The phone needs Tailscale on, at home too; whoever signs in to Authelia there and is in `people` is admin with the password alone, since that rule asks for no second factor.
 
 Frigate's Logs page reads a file s6 writes in upstream's container; the module has no s6, so `frigate-log` copies
 Frigate's journal there in that format. go2rtc's and nginx's tabs stay empty (their logs are in the journal and
