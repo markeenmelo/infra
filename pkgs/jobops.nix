@@ -1,3 +1,4 @@
+# shortcut: nixpkgs has no JobOps, so this builds it from its pin; use nixpkgs' package, overridden with the substitutions below still needed, once it ships one, and drop the pin once homepage.nix takes its icon from there
 {
   src,
   buildNpmPackage,

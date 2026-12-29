@@ -184,7 +184,7 @@ in
             ];
           };
         };
-        # shortcut: devenv is off while nixpkgs' build fails against libgit2 2.0 and its own flake builds part of itself during evaluation, which the checks refuse; set devenv.enable = true once cache.nixos.org has it
+        devenv.enable = true;
         direnv = {
           enable = true;
           silent = true;

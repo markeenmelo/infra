@@ -11,6 +11,7 @@ let
   uid = 368;
   followsRoot = "/srv/podcast-follows";
   followsUid = 369;
+  # shortcut: nixpkgs has no oPodSync package or module, so this runs the pin's source; use nixpkgs' once it ships them, and drop the pin once the check's schema and homepage.nix's icon come from there
   server = "${inputs.opodsync}/server";
   follows = ../../assets/podcast-follows.py;
 in

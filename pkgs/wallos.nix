@@ -1,3 +1,4 @@
+# shortcut: nixpkgs has no Wallos package or module, so this and wallos.nix are ours; use nixpkgs' and drop this file and the pin once it ships them
 {
   src,
   dataDir,

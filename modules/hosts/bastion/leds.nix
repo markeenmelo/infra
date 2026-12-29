@@ -9,6 +9,7 @@
     }:
     let
       inherit (pkgs.ugreen-leds-cli) src version;
+      # shortcut: nixpkgs ships ugreen-leds-cli without its kernel module, so this builds that from the same source; use nixpkgs' module once it ships one
       driver = config.boot.kernelPackages.callPackage (
         {
           stdenv,

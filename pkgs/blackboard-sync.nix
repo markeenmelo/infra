@@ -1,3 +1,4 @@
+# shortcut: nixpkgs has neither Blackboard Sync nor its libraries, so this builds it from the blackboard-sync group's pins; use nixpkgs' package and drop this file and the pins once it ships them
 {
   lib,
   inputs,

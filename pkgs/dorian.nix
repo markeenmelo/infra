@@ -7,6 +7,7 @@
   writeShellApplication,
 }:
 let
+  # shortcut: nixpkgs has no py-cord, so this builds it from its pin; use nixpkgs' package and drop the pin once it ships one
   py-cord = python3.pkgs.buildPythonPackage {
     pname = "py-cord";
     version = py-cord-version;

@@ -1,3 +1,4 @@
+# shortcut: nixpkgs has neither Linux Voice Assistant nor the two pymicro libraries, so this builds it from the home-assistant group's pins; use nixpkgs' package and drop this file and the pins once it ships them
 {
   lib,
   python3Packages,

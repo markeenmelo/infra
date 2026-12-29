@@ -1,3 +1,4 @@
+# shortcut: nixpkgs has no Helium browser, so this wraps its release's AppImage; use nixpkgs' package and drop this file and the pin once it ships one
 {
   src,
   version,

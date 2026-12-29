@@ -1,3 +1,4 @@
+# shortcut: nixpkgs has no Camoufox, so this repackages its release's binary; use nixpkgs' package and drop this file and the pin once it ships a build JobOps' Playwright can drive
 {
   src,
   lib,

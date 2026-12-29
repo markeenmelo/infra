@@ -20,6 +20,7 @@ in
       cfg = config.services.sparkyfitness;
       backend = "127.0.0.1:${toString port}";
       pnpm = pkgs.pnpm_10;
+      # shortcut: nixpkgs has no SparkyFitness package or module, so both come from upstream's tree; use nixpkgs' and drop the pin once it ships them
       build =
         file:
         (pkgs.callPackage "${inputs.sparkyfitness}/nix/${file}" {

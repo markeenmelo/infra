@@ -1,3 +1,4 @@
+# shortcut: nixpkgs has no Mealie MCP server, so this builds it from its pin; use nixpkgs' package and drop this file and the pin once it ships one
 {
   src,
   lib,
