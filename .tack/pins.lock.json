@@ -180,12 +180,12 @@
     "type": "github",
     "owner": "crowdsecurity",
     "repo": "hub",
-    "rev": "a84cc3d9012d412f48597a670f3735f1e151984e",
-    "narHash": "sha256-KNUxq5A8qBTL1N3gERraskmmsRMkRI7yQDEMj+TboTw=",
-    "lastModified": 1798481095,
+    "rev": "a9869b70d510fbf3b1421f05c8033cd98ee3efb2",
+    "narHash": "sha256-RovINeG5Xb85pp3zcy8wXlcS+dK/TSYro1EARA6URtA=",
+    "lastModified": 1798524121,
     "archive": {
-      "hash": "sha256-PcpuUxDpS+yxkFdMLD+DcRM2bN5tlosgAOVsAUKHpgg=",
-      "outHash": "sha256-PMkcnBgFTF/lav81GRyk1Myz9V5vCYlJ2RBfuM7z1Ec="
+      "hash": "sha256-By9JqOdAL1lnupZjQ40+Rztccn/L9TRHQcRbHHe9JsQ=",
+      "outHash": "sha256-w00ufvNH/HdjXJuKcdhLd4eOeqQSxd20bkW3Zt1D+/0="
     },
     "public": true
   },
@@ -390,9 +390,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "3162f22b2dec3fb49ae04d8b03f50a3cc251f086",
-    "narHash": "sha256-Fq6dx5k1qIfEomYQ8AI6b6bGb654LTu9h2vHEw7RZeE=",
-    "lastModified": 1798411770,
+    "rev": "eb92f53d53ba13dfb5066c8441e845a808005fd5",
+    "narHash": "sha256-3JEi7V0iguDOFAt252uRymEme2RdtOt9zOkLywt3ktw=",
+    "lastModified": 1798514847,
     "public": true
   },
   "immersive-aircraft": {
@@ -495,9 +495,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "4c663a30ff5d5b44be3fe78b9b73054f078a3db1",
-    "narHash": "sha256-p5II5iK0ZJWFVazLHG/fEnJfARDxyOoCJ7Resxu32RQ=",
-    "lastModified": 1798505675,
+    "rev": "22ff4c1823e70eab4fa84be7f6c0ad61d11d38ee",
+    "narHash": "sha256-lQQpjU4GsiFj+jsCiTn3hmOQe3ViYuB/1702+7zBO0g=",
+    "lastModified": 1798526466,
     "public": true
   },
   "luciole": {
@@ -551,16 +551,16 @@
     "type": "github",
     "owner": "ttlequals0",
     "repo": "MinusPod",
-    "rev": "88b01f78d0f9acaca55b49612a42c6aeec34c2bd",
-    "narHash": "sha256-BLStK1gT6MoI5+T7cWjQaMRHfHocQdP/SEeDi651Pfc=",
-    "lastModified": 1798400399,
+    "rev": "e84bf76a1b4cc5208dfadaba30a68983b29b4a08",
+    "narHash": "sha256-FTejzjao2UniBDop2ohFnbRkTQJ9GrwqnQ7JSxdAPa4=",
+    "lastModified": 1798525979,
     "archive": {
-      "hash": "sha256-MljInswt7nZzItEkXq+fCm3T8YexrBBqB2pKrq8RP8A=",
-      "outHash": "sha256-mz8trHdJeCDwWE3DJtCWLx+dAOLTHoHsDKPxOG9vgf4="
+      "hash": "sha256-mUZuVSVXeD2+iXeOXKymZ5TnLK55WNwkaJCPIXqeSa4=",
+      "outHash": "sha256-62C9HHHspV6QfT7lJse2AmM3E1X65DR9WkaTdgjWTXA="
     },
     "public": true,
-    "tag": "v2.107.1",
-    "version": "2.107.1"
+    "tag": "v2.107.3",
+    "version": "2.107.3"
   },
   "more-hitboxes": {
     "type": "fixed",
@@ -1025,9 +1025,9 @@
     "type": "git",
     "url": "https://git.marcosmelo.dev/marcos/xuxulo.git",
     "ref": "refs/heads/master",
-    "rev": "b4b335f54e8564434ad118272f833b201408e529",
-    "narHash": "sha256-Ce33aijDjeNw57z8PsLVJmqPehTy5gRLD4XMu/GN1iA=",
-    "lastModified": 1798466953
+    "rev": "1d9d3623b7ad2edcf14642f04aeb19020c83fb73",
+    "narHash": "sha256-IZHstEOYQqtws7Oxy+NuY9kzhjSIbCsbHFK2vKcDIlw=",
+    "lastModified": 1798515492
   },
   "yolov9": {
     "type": "github",
