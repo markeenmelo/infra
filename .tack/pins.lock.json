@@ -180,12 +180,12 @@
     "type": "github",
     "owner": "crowdsecurity",
     "repo": "hub",
-    "rev": "2f89150f380b727a6fe97d5f6b1b8610624a740b",
-    "narHash": "sha256-r0IdAj2zc98C3EbXTVUpWo9pdzo6IydClg/p/sHbmx8=",
-    "lastModified": 1798581753,
+    "rev": "629ad03cb9d1203e0dba41ea32946473f724075a",
+    "narHash": "sha256-ddXaa3y2x/YhHe+gTVsOU2aUXEmUUyZ3rQ/W812Nz9o=",
+    "lastModified": 1798610527,
     "archive": {
-      "hash": "sha256-1l2n7bbNyFKhlFJf7IhFoz3P5MFTM+TzU8nCT845w1M=",
-      "outHash": "sha256-xXbXVCNas9yEchjbpGRFxsqVdMAjQHgjWqyDn8YGEI8="
+      "hash": "sha256-/PYJLNfjR7Xu+iGtIoSbfl8ATKj9ojWPHt3kN9S8WQ0=",
+      "outHash": "sha256-jI+m7FWbAvuBuMaEfn68Lh34Y7VjMwEXwZcvhWzdGMY="
     },
     "public": true
   },
@@ -382,9 +382,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "8f0de8fd48aba2406b21f8b00e989374415726c8",
-    "narHash": "sha256-vrKkGYfUm3oPQJMbPNaSaJgMY5vc8FnmfkAmEY7L2Bc=",
-    "lastModified": 1798600324,
+    "rev": "aaa657384d20b27b73f9303f87eebc898d41034c",
+    "narHash": "sha256-IizZdE5OPn1KCzyF2jpaGKqyQOIrEnoJJxgxK4JD1X0=",
+    "lastModified": 1798619891,
     "public": true
   },
   "immersive-aircraft": {
@@ -1059,9 +1059,9 @@
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "ab3b9154613f16249f62cd976f18da54107cdad6",
-    "narHash": "sha256-MqTXQ0rRh9R+JGHTZ9pncm7l1NnYh0gVIaKrpAuguLY=",
-    "lastModified": 1798587176,
+    "rev": "0bc97d1ec31598634408af5851eb78158e146799",
+    "narHash": "sha256-XcTBkv2VI4L+qmMqvVLLXIBwFjWL0MKK7fzDYXGXEbs=",
+    "lastModified": 1798616813,
     "public": true
   },
   "zen-theme-store": {
