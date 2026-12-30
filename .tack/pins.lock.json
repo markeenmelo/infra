@@ -116,16 +116,16 @@
     "type": "github",
     "owner": "RoundRedDot",
     "repo": "better-paseo",
-    "rev": "b60318aa5ea42ea1aba217c3b61bd06d20f2df7b",
-    "narHash": "sha256-YqV7UPL2fqgDgNNG2BVdY7Qi/NkyK+BOPX7h7rgc8ec=",
-    "lastModified": 1798367861,
+    "rev": "85f2cca528d281c00c7e39e11c1b0c07668a0817",
+    "narHash": "sha256-z43YwbvHqxxGL6NzYcHP5J6nDkm8ib0McAZr1fDL7xE=",
+    "lastModified": 1798638296,
     "archive": {
-      "hash": "sha256-GUbEzELrNoeLjxaMDSd2MSY9x5eehrzA6YR0KsKoUSQ=",
-      "outHash": "sha256-YTP2JdJKgm9Dk+QKg0E7lcLFDVBtzavkqhCrp1y9kro="
+      "hash": "sha256-MhseqS5yCU+vW0Ci32mdehxJF/lB3dUi0+wTrfnh35E=",
+      "outHash": "sha256-dwOhg51zOA8NKIK31I0g7jDeQviw+vh3iYAUq3neuTE="
     },
     "public": true,
-    "tag": "1.11.0",
-    "version": "1.11.0"
+    "tag": "1.12.0",
+    "version": "1.12.0"
   },
   "blackboardsync": {
     "type": "github",
@@ -382,9 +382,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "aaa657384d20b27b73f9303f87eebc898d41034c",
-    "narHash": "sha256-IizZdE5OPn1KCzyF2jpaGKqyQOIrEnoJJxgxK4JD1X0=",
-    "lastModified": 1798619891,
+    "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
+    "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
+    "lastModified": 1798625128,
     "public": true
   },
   "immersive-aircraft": {
@@ -621,9 +621,9 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
-    "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
-    "lastModified": 1798465808,
+    "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+    "narHash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs=",
+    "lastModified": 1798585937,
     "public": true
   },
   "noctalia-palettes": {
