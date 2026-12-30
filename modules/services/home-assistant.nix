@@ -85,6 +85,7 @@ in
           (pkgs.callPackage ../../pkgs/ecovacs-login.nix { })
           pkgs.home-assistant-custom-components.auth_oidc
           pkgs.home-assistant-custom-components.frigate
+          pkgs.home-assistant-custom-components.waste_collection_schedule
         ];
         customLovelaceModules = lib.attrValues {
           inherit (pkgs.home-assistant-custom-lovelace-modules) atomic-calendar-revive kiosk-mode;
@@ -143,6 +144,14 @@ in
                     showNoEventDays = true;
                     showMultiDay = true;
                     grid_options.columns = 12;
+                  }
+                  {
+                    type = "custom:atomic-calendar-revive";
+                    name = "Garbage";
+                    entities = [ { entity = "calendar.garbage"; } ];
+                    maxDaysToShow = 14;
+                    showHours = false;
+                    grid_options.columns = "full";
                   }
                 ];
               }

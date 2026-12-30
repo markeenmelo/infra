@@ -13,6 +13,10 @@ without a login to anyone who has its id, so turn it off. The module lists
 which polls alerts.home-assistant.io, and `go2rtc`, which needs a server of its own: the camera plays over HLS. A release that adds a part to `default_config` needs it added here.
 nixpkgs would also grant the unit network administration and start BlueZ, for Bluetooth, whose driver [server.nix](../../../modules/operating/server.nix) blocks; the module takes both back and keeps only the raw sockets that DHCP discovery reads.
 
+Garbage pickups come from the City of Toronto through nixpkgs' `waste_collection_schedule`, set up in the UI because the repository is
+public and it asks for the street address: add Waste Collection Schedule, pick Canada, then Toronto (ON) with the `toronto_ca` source, not the
+Circular Materials one, and title the calendar `Garbage`, since the dashboard reads `calendar.garbage`. It sends the address to the City's geocoder at each fetch.
+
 Ecovacs refuses the login Home Assistant ships, so [ecovacs-login.nix](../../../pkgs/ecovacs-login.nix) replaces
 that integration with a copy of itself carrying an unmerged upstream fix, which signs in as the current app does.
 An update that touches the patched files, or brings the fix, fails the build: drop the package if the release can
@@ -28,7 +32,7 @@ The Family dashboard is `lovelaceConfig`, so the UI cannot edit it; others made 
 entities as the UI does, so renaming one there breaks its card here. Its room buttons name Home Assistant areas, which the
 vacuum's rooms are matched to in its entity's settings, Map vacuum segments to areas; a room not matched there is not cleaned. A card Home Assistant lacks comes from
 `customLovelaceModules`, which moves the card list into Nix, so one added under Settings > Dashboards > Resources is
-ignored: `atomic-calendar-revive` shows today and tomorrow, which the built-in calendar card cannot. `advanced-camera-card`
+ignored: `atomic-calendar-revive` shows today and tomorrow, which the built-in calendar card cannot. A second one shows two weeks of garbage pickups. `advanced-camera-card`
 plays the camera live and opens what Frigate recorded, from its gallery and timeline buttons, through the Frigate integration. The timers set by voice on the tablet show under the clock. The volume slider and the restart button act on the [tablet](../hosts/surface.md#dashboard). `kiosk-mode` hides the
 sidebar and header where the address ends in `?kiosk`, as on [surface](../hosts/surface.md#dashboard), which `web.clients` keeps to this app.
 
