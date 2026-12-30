@@ -452,6 +452,11 @@ frozen = true
 type = "fetch"
 tag = "v{version}"
 
+[inputs.home-assistant.blink-instant-events]
+url = "github:rohanjariwala03/ha-local-camera-vision"
+tag = "{version}"
+frozen = "12ff56c4ddff0ee2e10022305351887154f10916"
+
 [inputs.home-assistant.linux-voice-assistant]
 url = "github:OHF-Voice/linux-voice-assistant"
 frozen = "a9363adc83906b06fe9829e9a89f37b4922293fb"

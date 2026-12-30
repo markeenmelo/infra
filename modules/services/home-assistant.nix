@@ -83,6 +83,7 @@ in
         ];
         customComponents = [
           (pkgs.callPackage ../../pkgs/ecovacs-login.nix { })
+          (pkgs.callPackage ../../pkgs/blink-instant-events.nix { src = inputs.blink-instant-events; })
           pkgs.home-assistant-custom-components.auth_oidc
           pkgs.home-assistant-custom-components.frigate
           pkgs.home-assistant-custom-components.waste_collection_schedule

@@ -17,6 +17,13 @@ Garbage pickups come from the City of Toronto through nixpkgs' `waste_collection
 public and it asks for the street address: add Waste Collection Schedule, pick Canada, then Toronto (ON) with the `toronto_ca` source, not the
 Circular Materials one, and title the calendar `Garbage`, since the dashboard reads `calendar.garbage`. It sends the address to the City's geocoder at each fetch.
 
+The Blink doorbell comes through [blink-instant-events.nix](../../../pkgs/blink-instant-events.nix), upstream's Local Camera Vision, since Home
+Assistant's own Blink integration has neither the button press nor live view. In the UI, add Local Camera Vision, pick Blink account and sign in, then
+its Configure, Sign in for instant events: that second sign-in is what makes Blink push. A press is the event `doorbell_press` on the doorbell's
+`blink_event` entity, and clips play from Media, Blink clips. Blink records clips only with a subscription or a Sync Module holding a USB
+drive, and everything passes through its cloud. Its password is not kept, but the tokens in `.storage` open the account. It is unofficial, so Blink can break it. Its face and package
+detection needs a separate server that is not run here.
+
 Ecovacs refuses the login Home Assistant ships, so [ecovacs-login.nix](../../../pkgs/ecovacs-login.nix) replaces
 that integration with a copy of itself carrying an unmerged upstream fix, which signs in as the current app does.
 An update that touches the patched files, or brings the fix, fails the build: drop the package if the release can

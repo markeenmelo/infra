@@ -4,6 +4,7 @@
     "bblearn": "github:sanjacob/bblearn",
     "better-paseo": "github:RoundRedDot/better-paseo",
     "blackboardsync": "github:sanjacob/BlackboardSync",
+    "blink-instant-events": "github:rohanjariwala03/ha-local-camera-vision",
     "bwfilters": "github:sanjacob/bwfilters",
     "camofox-browser": "github:jo-inc/camofox-browser",
     "camoufox": "https://github.com/daijro/camoufox/releases/download/v159.0-beta.43/camoufox-159.0-beta.43-lin.x86_64.zip",
@@ -142,6 +143,21 @@
     "public": true,
     "tag": "0.19.0",
     "version": "0.19.0"
+  },
+  "blink-instant-events": {
+    "type": "github",
+    "owner": "rohanjariwala03",
+    "repo": "ha-local-camera-vision",
+    "rev": "12ff56c4ddff0ee2e10022305351887154f10916",
+    "narHash": "sha256-Nv5XnYvzIwKeYmdY6Q1H+Qyh9f9xMuGErStJHZ03GLE=",
+    "lastModified": 1798589462,
+    "archive": {
+      "hash": "sha256-RInp0Z0NSjMgWIy4HxOec3hzeAjvplln05Cr0MRDk00=",
+      "outHash": "sha256-o4vMBQ8dhCOoZsa805OeI54De2jvtbdMnGXYgrFrKz0="
+    },
+    "public": true,
+    "tag": "0.14.1",
+    "version": "0.14.1"
   },
   "bwfilters": {
     "type": "github",

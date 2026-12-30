@@ -219,7 +219,7 @@ Before moving a frozen pin, read `look -v` and the reason it is held:
 | `noctalia-plugins`, `noctalia-templates`, `easynews-indexer`, `zen-theme-store` | No tags, and the code runs beside credentials or in the browser: read the diff. |
 | `shelltint` | The helper and the extension must be the same version, and both see every page: read the diff, and set the add-on site's file id of that version in [shelltint.nix](../../../modules/desktop/shelltint.nix). |
 | `paseo-kit` | No tags, and the code runs beside the agents guest's credentials: read the diff, and check that `plugins/host-monitor` still holds a `paseo-plugin.json`, since no check does. |
-| `home-assistant` group | The tablet's voice satellite runs on surface as `kiosk`, with the microphone and the dashboard's Home Assistant session: read the diff. `pymicro-wakeword`'s release carries a prebuilt library no diff shows. |
+| `home-assistant` group | The tablet's voice satellite runs on surface as `kiosk`, with the microphone and the dashboard's Home Assistant session: read the diff. `pymicro-wakeword`'s release carries a prebuilt library no diff shows. `blink-instant-events` runs inside Home Assistant and holds the Blink account's tokens: read the diff. |
 | `voice` group | Upstream does not tag by version, so a better model or voice is a new URL. The two `piper-voice` pins move together. |
 | `minecraft` group | The mods match the pack's Minecraft version, through `tag` and `tags_from`. |
 | `nix-minecraft` | The pack's `packHash` depends on its fetcher, and bastion runs its module and Fabric server. |
