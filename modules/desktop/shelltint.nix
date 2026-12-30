@@ -22,6 +22,15 @@ let
         jellyfin = "jellyfin.${domain}";
         grafana = "grafana.${domain}";
         invidious = "youtube.${domain}";
+        sonarr = "sonarr.${domain}";
+        radarr = "radarr.${domain}";
+        prowlarr = "prowlarr.${domain}";
+        actual = "budget.${domain}";
+        homeassistant = "home.${domain}";
+        authelia = "auth.${domain}";
+        opencloud = "cloud.${domain}";
+        mealie = "recipes.${domain}";
+        start = "start.${domain}";
         paseo = lib.head (builtins.match "https://([^:/]+).*" paseoUrl);
       };
     };
@@ -84,17 +93,21 @@ in
           settings."zen.theme.disable-lightweight" = false;
           userChrome = lib.mkAfter ''
             :root[lwtheme] {
-              --base: var(--newtab-background-color);
-              --surface: color-mix(in srgb, var(--newtab-background-color), var(--tab-background-color-selected));
-              --overlay: var(--tab-background-color-selected);
+              --base: var(--toolbar-background-color);
+              --surface: color-mix(in srgb, var(--toolbar-background-color), var(--panel-background-color));
+              --overlay: var(--panel-background-color);
               --hl_low: var(--toolbar-field-border-color);
               --hl_med: var(--toolbar-field-background-color-focus);
               --hl_high: var(--toolbar-field-background-color-focus);
               --outline: var(--sidebar-border-color);
-              --subtle: color-mix(in srgb, var(--tab-text-color-selected) 75%, var(--newtab-background-color));
+              --subtle: color-mix(in srgb, var(--tab-text-color-selected) 75%, var(--toolbar-background-color));
               --text: var(--tab-text-color-selected);
               --primary: var(--lwt-tab-line-color);
               --secondary: color-mix(in srgb, var(--lwt-tab-line-color) 70%, var(--tab-text-color-selected));
+            }
+            :root[lwtheme] :is(panel, menupopup, dialog) {
+              --subtle: color-mix(in srgb, var(--panel-text-color) 75%, var(--panel-background-color));
+              --text: var(--panel-text-color);
             }
           '';
         };
@@ -117,6 +130,7 @@ in
             builtins.toJSON {
               version = 1;
               paletteSource = "noctalia";
+              toolbarStyle = "vivid";
               siteInstances = {
                 searxng = [ "search.${domain}" ];
                 homepage = [ "start.${domain}" ];

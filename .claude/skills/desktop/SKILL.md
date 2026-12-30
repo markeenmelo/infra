@@ -44,11 +44,13 @@ community template's `apply.sh` runs.
   every site they cover is on. An app they lack gets its CSS variables mapped to palette roles in
   [shelltint-sites.mjs](../../../assets/shelltint-sites.mjs) and its address in shelltint.nix. Grafana
   has no variables, so its map is selectors: its charts, primary buttons and accents keep their own
-  colors. Invidious uses Catppuccin's style, which pkgs/shelltint.nix points at our address. Any
+  colors. Invidious uses Catppuccin's style, which pkgs/shelltint.nix points at our address. A map
+  whose id Catppuccin also uses is skipped, so Homepage's extra, upstream's own sheet for its
+  background, is `start`. Any
   other site follows only Noctalia's mode, if it has a dark mode of its own. Zen's policy blocks Dark
   Reader, since Firefox keeps an extension that merely leaves the policy.
 - ShellTint's settings are seeded once: a profile that has run it keeps its own, so an address
-  changed in shelltint.nix is also changed by hand in the extension's options.
+  or the toolbar style (vivid) changed in shelltint.nix is also changed by hand in the extension's options.
 - Zen's own interface recolors live too: ShellTint sends the palette as a Firefox theme, which
   needs `zen.theme.disable-lightweight` off, and shelltint.nix maps it onto the variables of the Zen
   sheet, reading only theme variables that neither Zen nor the sheet overrides. zen.nix moves the

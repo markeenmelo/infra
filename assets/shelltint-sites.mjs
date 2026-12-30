@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import hosts from "./hosts.mjs";
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ");
@@ -364,6 +365,195 @@ h1, h2, h3, h4, h5, h6 { color: ${c.on_surface} !important; }
 :focus-visible { outline-color: ${c.primary} !important; }
 * { scrollbar-color: ${c.outline_variant} transparent; }`;
 
+const named = (prefix, groups) =>
+  Object.fromEntries(
+    groups.flatMap(([colour, names]) => names.split(" ").map((name) => [`${prefix}${name}`, colour])),
+  );
+
+const arr = (c) =>
+  named("--", [
+    [c.surface, "pageBackground paper modalBackgroundColor popoverBodyBackgroundColor chartBackgroundColor"],
+    [
+      c.surface_container_low,
+      "paperWarm sidebarBackgroundColor pageHeaderBackgroundColor pageHeaderAccentColor toolbarBackgroundColor pageFooterBackground pageFooterBackgroud movieBackgroundColor addMovieBackgroundColor seriesBackgroundColor addSeriesBackgroundColor seasonBackgroundColor episodesBackgroundColor logEventsBackgroundColor calendarBackgroundColor popoverArrowBorderColor",
+    ],
+    [
+      c.surface_container,
+      "paperCard cardBackgroundColor cardAlternateBackgroundColor cardCenterBackgroundColor inputBackgroundColor inputReadOnlyBackgroundColor searchInputBackgroundColor searchInputFocusBackgroundColor pageHeaderSearchBackgroundColor pageHeaderSearchFocusBackgroundColor defaultBackgroundColor searchIconContainerBackgroundColor collapseButtonBackgroundColor calendarTodayBackgroundColor",
+    ],
+    [
+      c.surface_container_high,
+      "sidebarActiveBackgroundColor toolbarMenuItemBackgroundColor popoverTitleBackgroundColor defaultButtonBackgroundColor inputHoverBackgroundColor inputSelectedBackgroundColor tableRowHoverBackgroundColor progressBarBackgroundColor pageHeaderHoverBackgroundColor pageHeaderSearchHoverBackgroundColor",
+    ],
+    [
+      c.surface_container_highest,
+      "toolbarMenuItemHoverBackgroundColor menuItemHoverBackgroundColor defaultHoverBackgroundColor scrollbarBackgroundColor",
+    ],
+    [
+      c.on_surface,
+      "textColor defaultColor ink inkSoft sidebarColor toolbarColor menuItemColor defaultButtonTextColor pageHeaderColor pageHeaderBrandColor alertDangerColor alertInfoColor alertSuccessColor alertWarningColor iconButtonHoverColor iconButtonHoverLightColor defaultLinkHoverColor progressBarBackTextColor",
+    ],
+    [
+      c.on_surface_variant,
+      "inkMuted inkFaint dimColor helpTextColor disabledColor toolbarLabelColor pageHeaderMutedColor pageHeaderSearchFocusPlaceholderColor calendarTextDim calendarTextDimAlternate modalCloseButtonHoverColor scrollbarHoverBackgroundColor disabledInputColor",
+    ],
+    [
+      c.outline_variant,
+      "hairline borderColor inputBorderColor defaultBorderColor popoverTitleBorderColor pageHeaderBorderColor calendarBorderColor cardShadowColor",
+    ],
+    [c.outline, "hairlineStrong defaultHoverBorderColor"],
+    [
+      c.primary,
+      "accent accentDeep accentGlow selectedColor themeBlue themeAlternateBlue sonarrBlue linkColor linkHoverColor menuItemHoverColor toobarButtonHoverColor toobarButtonSelectedColor toolbarButtonHoverColor inputFocusBorderColor primaryBackgroundColor primaryBorderColor sliderAccentColor infoColor",
+    ],
+    [mix(c.primary, 85, c.on_surface), "primaryHoverBackgroundColor primaryHoverBorderColor"],
+    [mix(c.primary, 40, "transparent"), "inputFocusBoxShadowColor"],
+    [c.on_primary, "primaryButtonColor"],
+  ]);
+
+const servarr = (c) => ({ ...arr(c), "--primaryColor": c.primary });
+
+const arrRules = (c) => `
+[class*="PageHeader-header"] { --white: ${c.on_surface} !important; }`;
+
+const actual = (c) =>
+  named("--color-", [
+    [
+      c.surface,
+      "pageBackground pageBackgroundTopLeft pageBackgroundBottomRight pageBackgroundLineTop pageBackgroundLineMid pageBackgroundLineBottom mobilePageBackground budgetOtherMonth",
+    ],
+    [c.surface_container_low, "tableBackground sidebarBackground mobileNavBackground calendarBackground pillBackgroundLight"],
+    [
+      c.surface_container,
+      "cardBackground modalBackground menuBackground menuAutoCompleteBackground formInputBackground buttonNormalBackground calendarItemBackground pillBackground",
+    ],
+    [
+      c.surface_container_high,
+      "tableHeaderBackground tableRowHeaderBackground tableRowBackgroundHover sidebarItemBackgroundHover formInputBackgroundSelected",
+    ],
+    [c.surface_container_highest, "menuItemBackgroundHover menuAutoCompleteBackgroundHover checkboxToggleBackground"],
+    [
+      c.on_surface,
+      "pageText pageTextDark tableText tableRowHeaderText menuItemText menuAutoCompleteText sidebarItemText sidebarBudgetName sidebarHeaderText formInputText buttonNormalText calendarText pillText reportsLabel",
+    ],
+    [
+      c.on_surface_variant,
+      "pageTextLight pageTextSubdued tableTextLight tableTextSubdued tableTextInactive tableHeaderText numberNeutral sidebarTextSubdued sidebarTextMuted settingsCardTextSubdued formInputTextPlaceholder formInputTextPlaceholderSelected mobileNavItem buttonNormalDisabledText",
+    ],
+    [
+      c.outline_variant,
+      "tableBorder tableBorderSeparator modalBorder menuBorder formInputBorder buttonNormalBorder pillBorder pillBorderDark cardShadow",
+    ],
+    [
+      c.primary,
+      "accent pageTextLink pageTextLinkLight sidebarItemTextSelected sidebarItemAccentSelected buttonPrimaryBackground buttonPrimaryBorder formInputBorderSelected checkboxBackgroundSelected checkboxBorderSelected menuAutoCompleteTextHover mobileNavItemSelected",
+    ],
+    [mix(c.primary, 85, c.on_surface), "buttonPrimaryBackgroundHover"],
+    [c.on_primary, "buttonPrimaryText buttonPrimaryTextHover"],
+  ]);
+
+const homeAssistant = (c) => ({
+  ...Object.fromEntries(
+    ["05", 10, 20, 30, 40, 50, 60, 70, 80, 90, 95].map((n) => [
+      `--ha-color-primary-${n}`,
+      n <= 40 ? mix(c.primary, n * 2.5, "black") : mix(c.primary, Math.round((100 - n) / 0.6), "white"),
+    ]),
+  ),
+  ...named("--", [
+    [
+      c.surface,
+      "primary-background-color lovelace-background ha-color-surface-lower app-header-background-color",
+    ],
+    [
+      c.surface_container_low,
+      "sidebar-background-color ha-color-surface-low table-row-alternative-background-color",
+    ],
+    [
+      c.surface_container,
+      "card-background-color ha-card-background ha-color-surface-default ha-dialog-surface-background input-fill-color ha-color-form-background",
+    ],
+    [
+      c.surface_container_high,
+      "secondary-background-color ha-color-form-background-hover ha-color-fill-neutral-quiet-resting ha-color-fill-neutral-quiet-hover",
+    ],
+    [c.surface_container_highest, "ha-color-fill-neutral-normal-resting ha-color-fill-neutral-normal-hover"],
+    [
+      c.on_surface,
+      "primary-text-color ha-color-text-primary ha-color-on-surface-default sidebar-text-color app-header-text-color input-ink-color",
+    ],
+    [
+      c.on_surface_variant,
+      "secondary-text-color ha-color-text-secondary sidebar-icon-color input-label-ink-color state-icon-color ha-color-on-neutral-quiet ha-color-on-neutral-normal",
+    ],
+    [
+      c.outline_variant,
+      "divider-color ha-card-border-color outline-color input-idle-line-color ha-color-border-neutral-quiet ha-color-border-neutral-normal scrollbar-thumb-color",
+    ],
+    [
+      c.primary,
+      "primary-color accent-color light-primary-color sidebar-selected-text-color sidebar-selected-icon-color ha-color-text-link ha-color-fill-primary-loud-resting ha-color-focus",
+    ],
+    [c.on_primary, "text-primary-color ha-color-on-primary-loud"],
+    [rgb(c.primary), "rgb-primary-color rgb-accent-color"],
+    [rgb(c.on_surface), "rgb-primary-text-color"],
+    [rgb(c.on_surface_variant), "rgb-secondary-text-color"],
+    [rgb(c.surface_container), "rgb-card-background-color"],
+  ]),
+});
+
+const authelia = (c) =>
+  named("--", [
+    [c.surface, "background"],
+    [c.surface_container, "card popover"],
+    [c.surface_container_high, "accent muted"],
+    [
+      c.on_surface,
+      "foreground card-foreground popover-foreground accent-foreground custom-icon custom-loading-bar",
+    ],
+    [c.on_surface_variant, "muted-foreground"],
+    [c.outline_variant, "border input divider"],
+    [c.primary, "primary ring"],
+    [c.on_primary, "primary-foreground"],
+    [c.error, "destructive"],
+    [c.on_error, "destructive-foreground"],
+  ]);
+
+const opencloud = (c) =>
+  Object.fromEntries([
+    ...Object.entries(c).map(([role, colour]) => [
+      `--oc-role-${role.replaceAll("_", "-")}`,
+      colour,
+    ]),
+    ["--oc-role-chrome", c.surface_container_low],
+    ["--oc-role-on-chrome", c.on_surface],
+    ["--oc-role-surface-tint", c.primary],
+  ]);
+
+const mealie = (c) =>
+  named("--v-theme-", [
+    [rgb(c.surface), "background"],
+    [rgb(c.surface_container), "surface"],
+    [rgb(c.surface_container_high), "surface-light surface-bright"],
+    [rgb(c.on_surface_variant), "surface-variant"],
+    [rgb(c.surface), "on-surface-variant"],
+    [rgb(c.on_surface), "on-background on-surface on-surface-light on-surface-bright"],
+    [rgb(c.primary), "primary accent"],
+    [rgb(c.on_primary), "on-primary on-accent"],
+    [rgb(c.primary_container), "primary-darken-1"],
+    [rgb(c.on_primary_container), "on-primary-darken-1"],
+    [rgb(c.secondary), "secondary"],
+    [rgb(c.on_secondary), "on-secondary"],
+    [rgb(c.error), "error"],
+    [rgb(c.on_error), "on-error"],
+  ]);
+
+const homepageRules = (c) =>
+  "#__next { background-color: transparent !important; }" +
+  readFileSync(new URL("./homepage.css", import.meta.url), "utf8").replace(
+    /var\(--shelltint-([a-z-]+)\)/g,
+    (_, role) => c[role.replaceAll("-", "_")],
+  );
+
 const variables = {
   telegram,
   discord,
@@ -374,8 +564,18 @@ const variables = {
   miniflux,
   jellyfin,
   grafana: () => ({}),
+  sonarr: arr,
+  radarr: servarr,
+  prowlarr: servarr,
+  actual,
+  homeassistant: homeAssistant,
+  authelia,
+  opencloud,
+  mealie,
+  start: () => ({}),
 };
-const rules = { jellyfin: jellyfinRules, grafana: grafanaRules };
+const rules = { jellyfin: jellyfinRules, grafana: grafanaRules, start: homepageRules, sonarr: arrRules, radarr: arrRules, prowlarr: arrRules };
+const selectors = { mealie: ', [class*="v-theme--"]' };
 
 export const siteStyles = (colours) =>
   Object.entries(variables).map(([id, of]) => ({
@@ -384,7 +584,7 @@ export const siteStyles = (colours) =>
     blocks: [
       {
         matchers: [{ t: "domain", v: hosts[id] }],
-        css: `:root, :root body {\n${Object.entries(of(colours))
+        css: `:root, :root body${selectors[id] ?? ""} {\n${Object.entries(of(colours))
           .map(([name, value]) => `  ${name}: ${value} !important;`)
           .join("\n")}\n}${rules[id]?.(colours) ?? ""}`,
       },

@@ -46,6 +46,7 @@ stdenvNoCC.mkDerivation {
     import hosts from './hosts.mjs';"
     cp ${../assets/shelltint-sites.mjs} builder/site-styles.mjs
     cp ${hosts} builder/hosts.mjs
+    cp docs/styles/homepage.css builder/homepage.css
     ln -s ${
       importNpmLock.buildNodeModules {
         npmRoot = "${src}/builder";
@@ -64,8 +65,8 @@ stdenvNoCC.mkDerivation {
     node --input-type=module -e '
       import { buildLocalStyles } from "./builder/local-styles.mjs";
       const styles = buildLocalStyles({ roles: { primary: "#112233", surface: "#000000", on_surface: "#ffffff" } });
-      const bad = styles.filter(({ blocks: [{ css, matchers }] }) => !css.includes("#112233") || /undefined/.test(css + JSON.stringify(matchers)));
-      if (styles.length !== 10 || bad.length) throw new Error(JSON.stringify(bad));
+      const bad = styles.filter(({ blocks: [{ css, matchers }] }) => !/#112233|17, 34, 51/.test(css) || /undefined/.test(css + JSON.stringify(matchers)));
+      if (styles.length !== 19 || bad.length) throw new Error(JSON.stringify(bad));
     '
     export SHELLTINT_CACHE="$TMPDIR/cache"
     mkdir -p "$SHELLTINT_CACHE"
