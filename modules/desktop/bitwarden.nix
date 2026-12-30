@@ -1,7 +1,6 @@
 let
   server = "https://vault.disroot.org";
   extension = "{446900e4-71c2-419f-a6a7-df9c091e268b}";
-  chromeExtension = "nngceckbapebfimnlniiiahkandclblb";
   zen = {
     ExtensionSettings.${extension} = {
       installation_mode = "force_installed";
@@ -13,13 +12,7 @@ let
   };
 in
 {
-  flake.modules.nixos.desktop = {
-    services.gnome.gcr-ssh-agent.enable = false;
-    programs.chromium = {
-      extensions = [ chromeExtension ];
-      extraOpts."3rdparty".extensions.${chromeExtension}.environment.base = "${server}/";
-    };
-  };
+  flake.modules.nixos.desktop.services.gnome.gcr-ssh-agent.enable = false;
 
   flake.modules.homeManager.desktop =
     { config, pkgs, ... }:

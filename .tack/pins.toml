@@ -93,12 +93,11 @@ url = "github:KennyPorto/handset"
 type = "fetch"
 tag = "v{version}"
 
-[inputs.desktop.helium]
-url = "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage"
-type = "fixed"
-unpack = "file"
-tag = "{version}"
-tags_from = "github:imputnet/helium-linux"
+[inputs.desktop.shelltint]
+url = "github:Jazzmedo/ShellTint"
+type = "fetch"
+tag = "v{version}"
+frozen = true
 
 [inputs.desktop.offprism]
 url = "github:offprism/launcher"

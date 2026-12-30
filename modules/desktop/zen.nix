@@ -173,7 +173,10 @@ in
       programs.noctalia.settings.theme.templates.user = lib.genAttrs' [ "userChrome" "userContent" ] (
         sheet:
         lib.nameValuePair "zen-${sheet}" {
-          input_path = "${inputs.noctalia-templates}/zen-browser/zen-${sheet}.css";
+          input_path = pkgs.runCommand "zen-${sheet}.css" { } ''
+            substitute ${inputs.noctalia-templates}/zen-browser/zen-${sheet}.css "$out" \
+              --replace-fail '  * {' '  :root {'
+          '';
           output_path = "${config.xdg.cacheHome}/noctalia/zen-browser/${sheet}.css";
         }
       );

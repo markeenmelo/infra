@@ -117,7 +117,7 @@ Answer each before the module is done; a reviewer will ask otherwise.
    and `lazymc` ([minecraft.nix](../../../modules/services/minecraft.nix)), whose pins replace the source of
    nixpkgs' package, and `offprism` ([minecraft.nix](../../../modules/desktop/minecraft.nix)), a fork built with nixpkgs'
    Prism Launcher expression.
-2. **It is a coding agent:** Claude Code, its ACP adapter, Orca and Hermes
+2. **It is a coding agent:** Claude Code, its ACP adapter and Hermes
    come from `llm-agents`, which nixpkgs trails by days on a model release. Paseo comes whole
    from its own flake, the `paseo` pin; `hermes-agent` supplies Hermes's module and plugin catalog.
 3. **nixpkgs lacks it:** use a pin built against our nixpkgs. The exceptions are a build too large
@@ -217,6 +217,7 @@ Before moving a frozen pin, read `look -v` and the reason it is held:
 |---|---|
 | `umbriel` | The pin's minor release must match its package's in nixpkgs, which umbriel.nix asserts. When the package moves to a new minor, the update pull request fails evaluation until the pin is updated in that same pull request. |
 | `noctalia-plugins`, `noctalia-templates`, `easynews-indexer`, `zen-theme-store` | No tags, and the code runs beside credentials or in the browser: read the diff. |
+| `shelltint` | The helper and the extension must be the same version, and both see every page: read the diff, and set the add-on site's file id of that version in [shelltint.nix](../../../modules/desktop/shelltint.nix). |
 | `paseo-kit` | No tags, and the code runs beside the agents guest's credentials: read the diff, and check that `plugins/host-monitor` still holds a `paseo-plugin.json`, since no check does. |
 | `home-assistant` group | The tablet's voice satellite runs on surface as `kiosk`, with the microphone and the dashboard's Home Assistant session: read the diff. `pymicro-wakeword`'s release carries a prebuilt library no diff shows. |
 | `voice` group | Upstream does not tag by version, so a better model or voice is a new URL. The two `piper-voice` pins move together. |
@@ -251,7 +252,7 @@ because their code runs beside credentials:
 
 | Pin | Runs |
 |---|---|
-| `llm-agents` | Claude Code in the agents guest, in Hermes and in the review job with its tokens; Orca in the agents guest; Hermes itself |
+| `llm-agents` | Claude Code in the agents guest, in Hermes and in the review job with its tokens; Hermes itself |
 | `claude-plugins-official`, `ponytail`, `typesafe-skills` | as `marcos` in the agents guest |
 | `paseo` | the guest's Paseo daemon, with every credential it holds ([agents](../guests/agents.md)), and its NixOS module |
 | `paseo-kit`, `better-paseo` | in the guest's Paseo daemon, with the same credentials ([agents](../guests/agents.md)) |
@@ -262,6 +263,7 @@ because their code runs beside credentials:
 | `invidious-companion` | sandboxed on bastion, with only the key it shares with Invidious |
 | `offprism` | unsandboxed as `marcos` and `ian` on the gaming hosts and inspiron, holding their Microsoft sign-ins |
 | `handset` | unsandboxed as `marcos` on the workstation that takes calls, with the phone's calls, contacts and call history |
+| `shelltint` | as `marcos` on the workstations, its extension reading every page in Zen; only its compiler is sandboxed, since the styles it downloads can run code in it ([shelltint.nix](../../../pkgs/shelltint.nix)) |
 | `blackboard-sync` group | unsandboxed as `marcos` on the workstations, beside the college session |
 
 The sandbox is [_sandboxed-service.nix](../../../modules/services/_sandboxed-service.nix), or

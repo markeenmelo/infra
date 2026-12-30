@@ -11,7 +11,7 @@ in
 {
   options.fleet.operators = lib.mkOption {
     type = lib.types.listOf lib.types.str;
-    description = "Hosts the operator works and deploys from, by name: the `tofu` app hands them to `opentofu/tailscale` as `fleet.operators`, bastion lets them reach the state database and open the start page without a sign-in, their Zen and Helium open that page as their home, and the Server login alert accepts `deploy` logins from them.";
+    description = "Hosts the operator works and deploys from, by name: the `tofu` app hands them to `opentofu/tailscale` as `fleet.operators`, bastion lets them reach the state database and open the start page without a sign-in, their Zen opens that page as its home, and the Server login alert accepts `deploy` logins from them.";
   };
 
   options.fleet.phoneAddresses = lib.mkOption {

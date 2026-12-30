@@ -25,7 +25,7 @@ in its wallpaper panel (`Mod + Shift + Space`) lasts until the next pick, kept i
 also sets the system color scheme. Its templates reach Umbriel
 ([umbriel.nix](../../../modules/desktop/umbriel.nix)), GTK, Qt and Luciole (noctalia.nix), Ghostty ([ghostty.nix](../../../modules/desktop/ghostty.nix)), Zellij
 ([zellij.nix](../../../modules/desktop/zellij.nix)), Zed ([zed.nix](../../../modules/desktop/zed.nix)), Neovim
-([neovim.nix](../../../modules/desktop/neovim.nix)), Zen ([zen.nix](../../../modules/desktop/zen.nix)), Helium ([desktop.nix](../../../modules/desktop/desktop.nix)) and MangoHud ([gaming.nix](../../../modules/desktop/gaming.nix)).
+([neovim.nix](../../../modules/desktop/neovim.nix)), Zen ([zen.nix](../../../modules/desktop/zen.nix)) and MangoHud ([gaming.nix](../../../modules/desktop/gaming.nix)).
 Each template writes its own file, which the app's Nix-managed config includes, so no template
 script edits an app's config; MangoHud has no include, so its template writes the whole file. No
 community template's `apply.sh` runs.
@@ -39,27 +39,27 @@ community template's `apply.sh` runs.
   appends to Ghostty's config.
 - The command-line tools in [shell.nix](../../../modules/desktop/shell.nix) take the terminal's ANSI
   colors, and a tool added later does too, never a fixed palette.
-- Websites follow only Noctalia's mode: the browsers pass the system color scheme to sites with
-  their own dark mode, and the rest stay light. Zen's policy blocks Dark Reader, since Firefox keeps
-  an extension that merely leaves the policy. Nothing recolors pages from the palette: Pywalfox needs Zen's Firefox themes, which the
-  Zen sheets override, and zen-wabi needs chrome JavaScript and a Zen Boost per domain.
+- Websites follow the palette through ShellTint ([shelltint.nix](../../../modules/desktop/shelltint.nix)),
+  live: its helper recolors the Catppuccin userstyles, which it downloads itself, as CSS only, and
+  every site they cover is on. An app they lack gets its CSS variables mapped to palette roles in
+  [shelltint-sites.mjs](../../../assets/shelltint-sites.mjs) and its address in shelltint.nix. Grafana
+  has no variables, so its map is selectors: its charts, primary buttons and accents keep their own
+  colors. Invidious uses Catppuccin's style, which pkgs/shelltint.nix points at our address. Any
+  other site follows only Noctalia's mode, if it has a dark mode of its own. Zen's policy blocks Dark
+  Reader, since Firefox keeps an extension that merely leaves the policy.
+- ShellTint's settings are seeded once: a profile that has run it keeps its own, so an address
+  changed in shelltint.nix is also changed by hand in the extension's options.
+- Zen's own interface recolors live too: ShellTint sends the palette as a Firefox theme, which
+  needs `zen.theme.disable-lightweight` off, and shelltint.nix maps it onto the variables of the Zen
+  sheet, reading only theme variables that neither Zen nor the sheet overrides. zen.nix moves the
+  sheets' colors from `*` to `:root`, as a `*` rule also matches inside shadow trees and would pin the
+  tabs to the palette Zen started with. Zen's `about:` pages change on its next start.
 
-Helium ([helium.nix](../../../pkgs/helium.nix)) takes one color of the palette, the surface, as Chromium's
-`BrowserThemeColor` policy, and builds its own theme from it. The policy file links to one the desktop
-session writes, so any process of `marcos` can set Helium policies there; its `00-` name sorts first, so it
-cannot override ours. Its extensions and settings are
-Zen's where Chromium has them, as policies (HTTPS-only is forced in Helium, since Chromium's
-policy has no setting that turns it on yet leaves the toggle, and only enabled in Zen) (`programs.chromium` in
-[desktop.nix](../../../modules/desktop/desktop.nix), the search engine in
-[searxng.nix](../../../modules/services/searxng.nix)); LibRedirect is not in the Chrome Web Store and stays
-out. An activation step merges Helium's layout, Zen's split view key, Bitwarden's autofill key (its default, which
-Helium's own use of the key keeps Chromium from assigning) and `helium.services.ext_proxy` (without which it
-skips every force-installed Web Store extension) and the pinned tabs into `Preferences`, skipping while Helium runs,
-since it writes that file back on exit. The apps used in the browser instead of a desktop app are the
-list in [web-apps.nix](../../../modules/desktop/web-apps.nix): each is an essential in Zen
-and a pinned tab in Helium, and one with a `key` also opens in a new Zen tab on it. Both browsers take pins only while closed, on an activation, and keep the
-operator's own; one unpinned by hand returns at the next activation, and one dropped from the list stays until unpinned. Bookmarks sync through Floccus, force-installed in both
-browsers and set up by hand in each profile (its account holds a credential): "XBEL in WebDAV" on
+The apps used in the browser instead of a desktop app are the
+list in [web-apps.nix](../../../modules/desktop/web-apps.nix): each is an essential in Zen,
+and one with a `key` also opens in a new tab on it. Zen takes pins only while closed, on an activation, and keeps the
+operator's own; one unpinned by hand returns at the next activation, and one dropped from the list stays until unpinned. Bookmarks sync through Floccus, force-installed in
+Zen and set up by hand in each profile (its account holds a credential): "XBEL in WebDAV" on
 OpenCloud (`https://cloud.DOMAIN/remote.php/webdav/`, the OpenCloud user and an app token, one
 `bookmarks.xbel` shared by every profile). Vanadium has no sync or extensions; on the phone the
 Floccus app reads the same file and opens links in it. Rexia ([rexia.nix](../../../modules/desktop/rexia.nix)) follows
@@ -124,9 +124,9 @@ names the machine it is on.
   window rule's opacity fades the text too, so a focused Ghostty or Luciole makes only its background translucent
   ([ghostty.nix](../../../modules/desktop/ghostty.nix), [desktop.nix](../../../modules/desktop/desktop.nix)); unfocused, a light rule fades its text a little as well. Floating
   windows and Noctalia's popups and panels cast the stock drop shadow.
-- Floating: only Bitwarden, its Zen extension's popped-out window and the browsers' picture-in-picture
+- Floating: only Bitwarden, its Zen extension's popped-out window and Zen's picture-in-picture
   float; every other window tiles ([umbriel.nix](../../../modules/desktop/umbriel.nix)). Picture-in-picture
-  opens without taking focus from the browser, and its rule matches the title alone, since Chromium gives that window no app id. Both Bitwarden
+  opens without taking focus from Zen. Both Bitwarden
   windows stay out of screenshots and screen sharing. Sizes are pixels,
   not fractions, because the outputs run from 1920 to 5120 wide.
 - Screen sharing: an output darkens towards its corners while something captures it whole, a
@@ -276,9 +276,10 @@ Glyph icons come from the Nerd Font, never from a second icon font.
 
 - GTK and Qt: both take Noctalia's colors and mode ([noctalia.nix](../../../modules/desktop/noctalia.nix)),
   never a second theme engine such as Kvantum. Only Noctalia writes the system color scheme, so an
-  activation never resets it. qt5ct and qt6ct stay installed for the platform plugin that applies the
-  colors; the template rewrites the config their settings apps edit.
-- Hidden from the launcher: those settings apps, the terminal tools, CUPS' Manage Printing, KDE Connect's tray indicator and
+  activation never resets it. qt6ct stays installed for the platform plugin that applies the
+  colors; the template rewrites the config its settings app edits. Nothing installed uses Qt 5, so a Qt 5 app added
+  later needs qt5ct beside it to follow the palette.
+- Hidden from the launcher: that settings app, the terminal tools, CUPS' Manage Printing, KDE Connect's tray indicator and
   Noctalia's own entry
   ([noctalia.nix](../../../modules/desktop/noctalia.nix)), and GP Connect
   ([network.nix](../../../modules/hosts/thinkpad/network.nix)). They take `NoDisplay`, not `Hidden`,
@@ -306,7 +307,8 @@ the agent registry from adding one; its own agent still runs on any provider sig
 keychain, so none stays signed in there.
 
 - Keychron keyboards and mice open to the logged-in user through nixpkgs' QMK and Keychron udev
-  rules, so the Keychron Launcher and VIA reach them over WebHID in Helium.
+  rules, so the Keychron Launcher and VIA reach them over WebHID, which Zen lacks: run a Chromium for it with
+  `nix run nixpkgs#ungoogled-chromium -- --user-data-dir="$(mktemp -d)" https://launcher.keychron.com`.
 - PipeWire's Bluetooth outputs never suspend when idle: waking one drops the first seconds of sound.
 - `programs.umbriel.settings` is layered over the pin's stock `config.toml` without its keybinds
   (tables merge by key, the last file wins), so only changes to stock are written. The keybinds are

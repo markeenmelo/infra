@@ -545,20 +545,6 @@ in
       ];
     };
 
-  flake.modules.nixos.desktop =
-    { config, lib, ... }:
-    {
-      programs.chromium = lib.mkIf (lib.elem config.networking.hostName operators) {
-        homepageLocation = "https://${hostname}";
-        extraOpts = {
-          HomepageIsNewTabPage = false;
-          # 4: RestoreOnStartupIsURLs
-          RestoreOnStartup = 4;
-          RestoreOnStartupURLs = [ "https://${hostname}" ];
-        };
-      };
-    };
-
   flake.modules.homeManager.desktop =
     { lib, osConfig, ... }:
     {

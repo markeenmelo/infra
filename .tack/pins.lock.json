@@ -24,7 +24,6 @@
     "geckolib": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/{build}/geckolib-forge-1.20.1-{version}.jar",
     "greborn": "https://cdn.modrinth.com/data/c0psytNm/versions/{build}/greborn-{version}-forge-1.20.1.jar",
     "handset": "github:KennyPorto/handset",
-    "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64.AppImage",
     "hermes-agent": "github:NousResearch/hermes-agent",
     "hermes-baikal": "github:tedlefter/hermes-baikal",
     "hermes-official-plugins": "github:NousResearch/hermes-official-plugins?rev=1e834f0eec1106d19354d5f58a0e564854ecd73f",
@@ -71,6 +70,7 @@
     "r4chl-wallpapers": "github:r4chl/Wallpapers",
     "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
     "rexia": "github:hackrdotsh/rexia",
+    "shelltint": "github:Jazzmedo/ShellTint",
     "sops-nix": "github:Mic92/sops-nix",
     "sparkyfitness": "github:CodeWithCJ/SparkyFitness",
     "terrablender": "https://cdn.modrinth.com/data/kkmrDlKT/versions/{build}/TerraBlender-forge-1.20.1-{version}.jar",
@@ -339,14 +339,6 @@
     "tag": "v0.1.5",
     "version": "0.1.5"
   },
-  "helium": {
-    "type": "fixed",
-    "url": "https://github.com/imputnet/helium-linux/releases/download/0.23.4.1/helium-0.23.4.1-x86_64.AppImage",
-    "sha256": "sha256-6ZR36v3U5pecXNxpZRzKapBGi9h7g8PgeKO6KVoDaZs=",
-    "unpack": "file",
-    "tag": "0.23.4.1",
-    "version": "0.23.4.1"
-  },
   "hermes-agent": {
     "type": "github",
     "owner": "NousResearch",
@@ -390,9 +382,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "20766afc95ef131102f8711d0f8f3b36afcb716d",
-    "narHash": "sha256-+akzL40jdH0rJhOE1eeWabsnyaHXvb7yHxktn0v2xb4=",
-    "lastModified": 1798573129,
+    "rev": "8f0de8fd48aba2406b21f8b00e989374415726c8",
+    "narHash": "sha256-vrKkGYfUm3oPQJMbPNaSaJgMY5vc8FnmfkAmEY7L2Bc=",
+    "lastModified": 1798600324,
     "public": true
   },
   "immersive-aircraft": {
@@ -739,12 +731,12 @@
     "type": "github",
     "owner": "getpaseo",
     "repo": "paseo",
-    "rev": "3f6ccb69c10675b5b45b2ab3b954a612b2707d49",
-    "narHash": "sha256-EmZmDRxIuFrSn/+eJb+dzBt0evUczqDc/kesqumJjds=",
-    "lastModified": 1798575856,
+    "rev": "c5fe6c9d1b3555a069217630cb24a47bd1f29877",
+    "narHash": "sha256-zWVibxqoNFmB2qrE+LRzcb/JHlO5qkfyBDjbjTF4AQw=",
+    "lastModified": 1798593824,
     "public": true,
-    "tag": "v0.23.1",
-    "version": "0.23.1"
+    "tag": "v0.23.2",
+    "version": "0.23.2"
   },
   "paseo-kit": {
     "type": "github",
@@ -870,6 +862,21 @@
     "public": true,
     "tag": "v0.14.2",
     "version": "0.14.2"
+  },
+  "shelltint": {
+    "type": "github",
+    "owner": "Jazzmedo",
+    "repo": "ShellTint",
+    "rev": "e3213d08c4cee94b2cc053ae3080caef3177c2ba",
+    "narHash": "sha256-t576251WKthdqVyzszPvBP1nq9nlEdJ49Mps2RAo0Lc=",
+    "lastModified": 1798308671,
+    "archive": {
+      "hash": "sha256-RiOAI5n+mGxWV3WGdEfgYLyLj9sRUVpqXwdFgFdym4o=",
+      "outHash": "sha256-spfI1hOFOifTTJyWEAi3lcRLJ1vKW0VwVdzlWw7mOOI="
+    },
+    "public": true,
+    "tag": "v1.6.0",
+    "version": "1.6.0"
   },
   "sops-nix": {
     "type": "github",

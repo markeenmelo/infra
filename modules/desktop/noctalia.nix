@@ -80,6 +80,7 @@ in
     {
       config,
       lib,
+      pkgs,
       ...
     }:
     let
@@ -92,9 +93,10 @@ in
         lib.concatStringsSep "; " (lib.mapAttrsToList (name: output: "${name}:${f output}") attrs);
     in
     {
-      qt = {
-        enable = true;
-        platformTheme = "qt5ct";
+      qt.enable = true;
+      environment = {
+        systemPackages = [ pkgs.qt6Packages.qt6ct ];
+        variables.QT_QPA_PLATFORMTHEME = "qt6ct";
       };
       services = {
         displayManager.noctalia-greeter = {
@@ -627,7 +629,6 @@ in
         source = pkgs.runCommand "hidden-launcher-entries" { } ''
           mkdir "$out"
           for entry in \
-            ${pkgs.libsForQt5.qt5ct}/share/applications/qt5ct.desktop \
             ${pkgs.qt6Packages.qt6ct}/share/applications/qt6ct.desktop \
             ${osConfig.services.printing.package}/share/applications/cups.desktop \
             ${config.programs.noctalia.package}/share/applications/dev.noctalia.Noctalia.desktop \
@@ -668,34 +669,32 @@ in
           "qt"
         ];
         enable_community_templates = false;
-        user = lib.mkMerge [
-          {
-            icon-theme = {
-              inherit compare_to colors_to_compare;
-              input_path_modes = lib.mapAttrs (mode: pkgs.writeText "icon-theme-${mode}") icons;
-              output_path = iconFile;
-              post_hook = ''${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/icon-theme "'$(cat ${iconFile})'"'';
-            };
-          }
-          (lib.genAttrs [ "qt5ct" "qt6ct" ] (ct: {
+        user = {
+          icon-theme = {
+            inherit compare_to colors_to_compare;
+            input_path_modes = lib.mapAttrs (mode: pkgs.writeText "icon-theme-${mode}") icons;
+            output_path = iconFile;
+            post_hook = ''${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/icon-theme "'$(cat ${iconFile})'"'';
+          };
+          qt6ct = {
             inherit compare_to colors_to_compare;
             input_path_modes = lib.mapAttrs (
               mode: icon:
-              pkgs.writeText "${ct}-${mode}.conf" (
+              pkgs.writeText "qt6ct-${mode}.conf" (
                 lib.generators.toINI { } {
                   Appearance = {
                     style = "Fusion";
                     custom_palette = true;
-                    color_scheme_path = "${config.xdg.configHome}/${ct}/colors/noctalia.conf";
+                    color_scheme_path = "${config.xdg.configHome}/qt6ct/colors/noctalia.conf";
                     icon_theme = icon;
                     standard_dialogs = "default";
                   };
                 }
               )
             ) icons;
-            output_path = "${config.xdg.configHome}/${ct}/${ct}.conf";
-          }))
-        ];
+            output_path = "${config.xdg.configHome}/qt6ct/qt6ct.conf";
+          };
+        };
       };
       gtk.enable = true;
       gtk.theme = {
