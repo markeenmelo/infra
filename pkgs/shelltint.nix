@@ -44,6 +44,8 @@ stdenvNoCC.mkDerivation {
         entry.sourceCode = entry.sourceCode.replace('domain(\"yewtu.be\")', (known) => known + ', domain(\"' + hosts.invidious + '\")');" \
       --replace-fail "import fs from 'node:fs';" "import fs from 'node:fs';
     import hosts from './hosts.mjs';"
+    substituteInPlace host/shelltint/host.py \
+      --replace-fail 'self.palette = palette.load()' 'self.palette = None'
     cp ${../assets/shelltint-sites.mjs} builder/site-styles.mjs
     cp ${hosts} builder/hosts.mjs
     cp docs/styles/homepage.css builder/homepage.css
