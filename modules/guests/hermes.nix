@@ -38,6 +38,8 @@ let
   hostSecrets = "/run/hermes-secrets";
   guestSecrets = "/run/host-secrets";
   uiPort = 9120;
+  camofoxPort = 9377;
+  camofoxUrl = "http://127.0.0.1:${toString camofoxPort}";
   hermesId = 1100;
   operatorKey = import ../operating/_operator-key.nix;
   bots = [
@@ -68,6 +70,12 @@ let
     lib.genAttrs [ "instacart-ca-mcp" "mealie-mcp" "walmart-ca-mcp" ] (
       name: pkgs.callPackage (../../pkgs + "/${name}.nix") { src = inputs.${name}; }
     );
+  camofoxBrowser =
+    pkgs:
+    pkgs.callPackage ../../pkgs/camofox-browser.nix {
+      src = inputs.camofox-browser;
+      camoufox = pkgs.callPackage ../../pkgs/camoufox.nix { src = inputs.camoufox; };
+    };
 
   guest =
     {
@@ -88,6 +96,10 @@ let
       connectorPlugin =
         pkgs.runCommand connector { }
           "cp -r ${inputs.hermes-official-plugins}/${connector} $out";
+      camofox = "camofox";
+      camofoxPlugin =
+        pkgs.runCommand camofox { }
+          "cp -r ${inputs.hermes-official-plugins}/${camofox} $out";
       baikal = "hermes-baikal";
       baikalPlugin = pkgs.runCommand baikal { } "cp -r ${inputs.hermes-baikal} $out";
       claudeProvider = "claude-subscription-directsdk";
@@ -126,7 +138,7 @@ let
               agent = {
                 reasoning_effort = effort;
                 bot_mode_protocol = messages;
-                disabled_toolsets =
+                disabled_toolsets = lib.subtractLists toolsets (
                   disabledToolsets
                   ++ [
                     "browser"
@@ -135,7 +147,8 @@ let
                     "connections"
                     "file"
                   ]
-                  ++ disabled;
+                  ++ disabled
+                );
               };
               platform_toolsets = lib.genAttrs [ "cli" "cron" ] (
                 _:
@@ -166,14 +179,28 @@ let
       botConfigs.calendar = botConfig {
         model = "sonnet";
         effort = "low";
-        toolsets = [ "baikal" ];
+        toolsets = [
+          "baikal"
+          "connections"
+        ];
         disabled = [
           "cronjob"
           "skills"
           "terminal"
         ];
         settings = {
-          approvals.tools."baikal_delete_*" = "ask";
+          approvals.tools = {
+            "baikal_delete_*" = "ask";
+            "connectors__googlecalendar__*(status=cancelled)" = "ask";
+            "connectors__googlecalendar__*acl*" = "ask";
+            "connectors__googlecalendar__*batch*" = "ask";
+            "connectors__googlecalendar__*clear*" = "ask";
+            "connectors__googlecalendar__*delete*" = "ask";
+            "connectors__googlecalendar__*permission*" = "ask";
+            "connectors__googlecalendar__*remove*" = "ask";
+            "connectors__googlecalendar__*shar*" = "ask";
+            "manage_connections(action=install)" = "deny";
+          };
           mcp_servers.searxng = searchOnly;
           plugins = {
             enabled = [
@@ -188,11 +215,17 @@ let
         model = "sonnet";
         effort = "medium";
         toolsets = [
+          camofox
           "cronjob"
           "skills"
           "terminal"
         ];
         settings = {
+          browser.cloud_provider = "local";
+          plugins.enabled = [
+            camofox
+            connector
+          ];
           terminal.env_passthrough = [
             "JOBOPS_URL"
             "JOBOPS_USERNAME"
@@ -307,7 +340,7 @@ let
       assertions = [
         {
           assertion = (lib.importJSON ../../.tack/pins.lock.json).hermes-official-plugins.rev == catalogSha;
-          message = "the hermes-agent pin's catalog moved ${claudeProvider} to ${catalogSha}: read its code and ${connector}'s at that commit as .claude/skills/guests/hermes.md asks, then set ?rev=${catalogSha} on hermes-official-plugins in .tack/pins.toml and run `nix run .#tack -- update hermes-official-plugins`";
+          message = "the hermes-agent pin's catalog moved ${claudeProvider} to ${catalogSha}: read its code, ${connector}'s and ${camofox}'s at that commit as .claude/skills/guests/hermes.md asks, then set ?rev=${catalogSha} on hermes-official-plugins in .tack/pins.toml and run `nix run .#tack -- update hermes-official-plugins`";
         }
       ];
       time.timeZone = "America/Toronto";
@@ -365,7 +398,10 @@ let
           pkgs.xset
           pkgs.setxkbmap
         ];
-        extraPlugins = [ connectorPlugin ];
+        extraPlugins = [
+          camofoxPlugin
+          connectorPlugin
+        ];
         settings = {
           model = {
             inherit provider;
@@ -380,6 +416,7 @@ let
             public_url = "https://${hostname}";
           };
           browser = {
+            cloud_provider = "local";
             executable_path = lib.getExe pkgs.chromium;
             user_data_dir = "${config.services.hermes-agent.stateDir}/browser";
             # shortcut: only the HTTP cache is kept off state.img; site storage still grows there, move the profile to its own volume if `df /var/lib` shows it filling
@@ -394,7 +431,11 @@ let
             disabled_toolsets = disabledToolsets;
           };
           stt.enabled = false;
-          plugins.enabled = [ connector ];
+          tools.connectors.disabled_connectors = [ "googlecalendar" ];
+          plugins.enabled = [
+            camofox
+            connector
+          ];
           dashboard = {
             trusted_proxies = [ hostAddress ];
             oauth = {
@@ -408,6 +449,33 @@ let
           };
         };
       };
+      systemd.services.camofox-browser = {
+        description = "Camoufox browser for Hermes";
+        wantedBy = [ "multi-user.target" ];
+        wants = [ "network-online.target" ];
+        after = [ "network-online.target" ];
+        environment = {
+          HOME = "/var/lib/camofox-browser";
+          CAMOFOX_BIND_HOST = "127.0.0.1";
+          CAMOFOX_PORT = toString camofoxPort;
+          CAMOFOX_PROFILE_DIR = "/tmp/profiles";
+        };
+        serviceConfig = lib.mkMerge [
+          (import ../services/_sandboxed-service.nix)
+          {
+            ExecStart = lib.getExe (camofoxBrowser pkgs);
+            DynamicUser = true;
+            StateDirectory = "camofox-browser";
+            StateDirectoryMode = "0700";
+            IPAddressAllow = "localhost";
+            IPAddressDeny = import ../operating/_private-ranges.nix ++ [ "::/0" ];
+            MemoryMax = "3G";
+            SystemCallFilter = lib.mkAfter [ "@setuid" ];
+            SystemCallErrorNumber = "EPERM";
+            Restart = "on-failure";
+          }
+        ];
+      };
       systemd.services.hermes-agent = {
         wants = [ "network-online.target" ];
         after = [ "network-online.target" ];
@@ -415,6 +483,7 @@ let
         environment = lib.mergeAttrsList [
           (import ./_claude-privacy.nix)
           {
+            CAMOFOX_URL = camofoxUrl;
             DISABLE_UPDATES = "1";
             DISABLE_AUTOUPDATER = "1";
             CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND =
@@ -456,14 +525,17 @@ let
             ''}
           '') (lib.attrNames botConfigs)}
           ln -sfn ${baikalPlugin} "$home/profiles/calendar/plugins/${baikal}"
+          ln -sfn ${camofoxPlugin} "$home/profiles/jobs/plugins/${camofox}"
           install -D -m 0600 ${../../assets/hermes-jobops-skill.md} "$home/profiles/jobs/skills/productivity/jobops/SKILL.md"
         '';
       };
     };
 in
 {
-  config.flake.checks.${config.fleet.hosts.bastion.system} =
-    mcpPackages config.flake.nixosConfigurations.bastion.pkgs;
+  config.flake.checks.${config.fleet.hosts.bastion.system} = lib.mkMerge [
+    (mcpPackages config.flake.nixosConfigurations.bastion.pkgs)
+    { camofox-browser = camofoxBrowser config.flake.nixosConfigurations.bastion.pkgs; }
+  ];
 
   config.flake.modules.nixos.hermes =
     {
@@ -531,6 +603,7 @@ in
         };
         templates.hermes-jobs-env = {
           content = ''
+            CAMOFOX_URL=${camofoxUrl}
             JOBOPS_URL=https://jobops.${domain}
             JOBOPS_USERNAME=marcos
             JOBOPS_PASSWORD_BASE64=${config.sops.placeholder.hermes-jobops-password}

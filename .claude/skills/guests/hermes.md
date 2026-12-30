@@ -55,6 +55,15 @@ app of the operator's. Hermes still lists it as `hermes` among the bots Atlas ca
 [hermes-calendar-soul.md](../../../assets/hermes-calendar-soul.md) and a web search that opens no page. It is built like the health bot
 below, with no shell, files, browser or scheduling. An event's text can steer it into changing the calendar or sending details out in a search.
 
+It also edits the operator's Google calendars, the family's included, through Hermes's hosted `googlecalendar` connector, the operator's choice over a
+self-hosted server: Nous holds the Google sign-in, and every call and event passes through its gateway. The bot needs the `connections` toolset for it, which
+the other bots lack; its `manage_connections` could also install an MCP server, a command run as the gateway's user, so a rule denies that action. Any other app
+connected to the same Nous identity is within its reach too. hermes.nix turns the connector off for the main agent, which reads web pages, though its shell
+could turn it back on. Google Calendar can hold invitations from strangers, and Google emails whoever is added to an event, so an instruction hidden in one could have the bot send
+calendar details to an outsider. Only its instructions stand against that: inviting does not ask, by the operator's choice below. To connect it, ask Tempo in its chat and open the link it returns; the free Nous identity this creates and its token live on `state.img`. Revoking it
+means removing Hermes in the Google account's security settings. The connector's tool names come from the gateway and are in no pin, so the approval patterns for its deletes, clears and
+sharing changes, and for the batches and `cancelled` status that also delete, are checked against the names and arguments `tool_search` lists in Tempo's chat.
+
 ## The health bot
 
 `health` is a second Hermes agent, a profile under `HERMES_HOME/profiles/health`, served by the same gateway
@@ -86,6 +95,7 @@ upstream turns off, since the gateway's user can read every token. Neither upstr
 has no MCP server for its own data and the `jobops` skill calls its API with `curl`, so a posting that steers it can run commands as the gateway's user,
 which reaches everything the main agent does. `terminal.env_passthrough` hands its shell the three `JOBOPS_*` values of `hermes-jobs-env`: a
 profile's `.env` never enters the process environment, and Hermes passes on only the names listed there. It also has the `cronjob` toolset, so it can run a saved search on a schedule asked for in its chat, and Hermes shows a card before it saves or changes one. The schedule lives in the bot's profile on `state.img`, not in Nix, and its hours are the guest's `time.timeZone`. Hermes withholds the tool from a scheduled run, though the bot's shell can still leave cron jobs or user units behind.
+It opens postings in [Camoufox](#camoufox), signed out; only its instructions stop it from signing in or submitting a form.
 
 ## Tools
 
@@ -109,7 +119,7 @@ provider at another address makes JobOps send it there, wherever the key is stor
 update is checked against it.
 
 The bots work without asking, by the operator's choice. `approvals.tools` in hermes.nix keeps a card only for what cannot be entered again in a moment: deleting
-an event or to-do, a recipe or a shopping list, and SparkyFitness's deletes and merges of foods, plans, photos, medications and definitions; deleting one diary entry
+an event or to-do, a recipe or a shopping list, clearing or sharing a Google calendar, and SparkyFitness's deletes and merges of foods, plans, photos, medications and definitions; deleting one diary entry
 does not ask. SparkyFitness's rules match the `action` argument, and it also takes a call with no `action`, guessing one from the fields or from a nested one's name, which no rule
 matches: they catch a mistake, not an attack. Where nobody can
 answer, as in a cron job, the call is blocked; a card raised by work Atlas passed on waits in the other bot's own chat. It covers tool calls alone: the agent's shell runs as the gateway's
@@ -167,6 +177,21 @@ reaches what the guest does: the internet and bastion's LAN proxy, not the LANs.
 capped by `chromium_args`; cookies and site storage stay in the profile on `state.img` (`df -h /var/lib`). Kijiji has no API and its terms forbid automated use, so posting through the browser risks the
 account.
 
+### Camoufox
+
+For sites that turn Chromium away, `camofox-browser` ([camofox-browser.nix](../../../pkgs/camofox-browser.nix)) serves JobOps' Camoufox ([jobops](../services/jobops.md)) on the guest's
+loopback, and the `camofox` plugin from the `hermes-official-plugins` pin gives an agent its `browser_*` tools. It runs as its own user, away from the gateway's tokens, and
+`IPAddressDeny` keeps it off bastion, the tailnet and the LANs, which the main agent's Chromium can reach. The guest's loopback stays open to it, since the server answers the plugin there: that API takes no key and checks no `Host`, so a hostile page
+could reach it by DNS rebinding and drive the other open sessions, all signed out, while the Claude relay below wants a random path made for each turn. Each session starts signed out and its profile sits on `/tmp`, so a site that needs a
+sign-in belongs in the main agent's Chromium. It leaves from the home address, unlike JobOps' own scraping. At its first start the server downloads its fingerprint model, kept under `/var/lib/camofox-browser`, and its crash reports are off.
+
+The main agent and the jobs bot have it: both already have a shell, so it opens no new way out, and boards and company sites are what the jobs bot reads. The health, calendar and orchestrator bots do
+without, since none can open a page today and a page address is a way to send out the health, calendar and chat details they hold; the health bot's shops have servers of their own.
+
+`browser.cloud_provider = "local"` is set for both because Hermes otherwise takes a `CAMOFOX_URL` in an unversioned config for a setup from before the plugin, and turns off Chromium for the main agent
+and Camoufox for the jobs bot. The plugin runs in the gateway, so it is read before each pin move like the connector above: at the pinned revision it reads its own `CAMOFOX_*` variables
+and the config, connects only to `CAMOFOX_URL`, keeps long pages and screenshots under the profile's `cache/`, and has the model describe a screenshot. The package's check opens a page through the server's own Playwright, so a server release that cannot drive the pinned Camoufox fails there.
+
 ## Credentials
 
 Bastion renders `hermes-env` from the Claude token (as
@@ -207,6 +232,6 @@ steer it into leaking the token. Revoking it cuts off its other holders too; the
 imports a provider plugin from `plugins/model-providers/` without `plugins.enabled`, through a copy it moves into
 place, which fails on a read-only store tree, so the gateway's `preStart` copies this one there writable at each start
 rather than `extraPlugins` linking it. It is
-read before each pin move like the connector above. The assertion that stops a pin move names both plugins, but it
-compares the pin with this plugin's catalog commit alone, since its table is the models' fallback: a move of the connector's
+read before each pin move like the connector above. The assertion that stops a pin move names all three plugins, but it
+compares the pin with this plugin's catalog commit alone, since its table is the models' fallback: a move of the connector's or `camofox`'s
 commit in the catalog goes unnoticed until then.

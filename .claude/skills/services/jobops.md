@@ -13,7 +13,7 @@ Hiring Cafe, Gradcracker, Naukri and UK Visa Jobs with. Upstream's image also ca
 [pkgs/camoufox.nix](../../../pkgs/camoufox.nix) patches Camoufox's own release, over a gigabyte, for NixOS. Its pin is frozen, since JobOps' `@camoufox/camoufox` and Playwright drive only
 the builds they know: the package's check opens a page in it through JobOps' own Playwright, so a release whose Playwright no longer
 speaks to it fails there. Then move the version in the pin's URL by hand to the newest stable release and run
-`nix run .#tack -- update camoufox`; from beta.45 upstream names its files `camoucat`. At its first start the launcher downloads two things
+`nix run .#tack -- update camoufox`; from beta.45 upstream names its files `camoucat`. Hermes uses the same build ([hermes](../guests/hermes.md#camoufox)), whose check must pass too. At its first start the launcher downloads two things
 into the cache directory: its fingerprint model from GitHub, by checksum, and uBlock Origin's newest version from Mozilla.
 
 The unit runs in the arr apps' PIA namespace ([arr](arr.md)), so its scraping leaves only

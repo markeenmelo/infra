@@ -5,6 +5,7 @@
     "better-paseo": "github:RoundRedDot/better-paseo",
     "blackboardsync": "github:sanjacob/BlackboardSync",
     "bwfilters": "github:sanjacob/bwfilters",
+    "camofox-browser": "github:jo-inc/camofox-browser",
     "camoufox": "https://github.com/daijro/camoufox/releases/download/v159.0-beta.43/camoufox-159.0-beta.43-lin.x86_64.zip",
     "claude-plugins-official": "github:anthropics/claude-plugins-official",
     "crowdsec-hub": "github:crowdsecurity/hub",
@@ -156,6 +157,21 @@
     "public": true,
     "tag": "v0.1.0",
     "version": "0.1.0"
+  },
+  "camofox-browser": {
+    "type": "github",
+    "owner": "jo-inc",
+    "repo": "camofox-browser",
+    "rev": "451114d42ec1677c550a74ece8591c1815ff8616",
+    "narHash": "sha256-bfr2BH5zT9IvasDwwm20GQtSG0mldtFiVxLVfSRaO+U=",
+    "lastModified": 1798327782,
+    "archive": {
+      "hash": "sha256-s3f+h11gSTLNmUi2nvdWLBMRNaTDY+A8rz7BRhsrQqg=",
+      "outHash": "sha256-F8WyzY1BKAs/iVeI/dvN2dhpDGvkKg7oJ8R5ZAVfI+Q="
+    },
+    "public": true,
+    "tag": "v1.20.0",
+    "version": "1.20.0"
   },
   "camoufox": {
     "type": "fixed",

@@ -257,6 +257,7 @@ because their code runs beside credentials:
 | `paseo` | the guest's Paseo daemon, with every credential it holds ([agents](../guests/agents.md)), and its NixOS module |
 | `paseo-kit`, `better-paseo` | in the guest's Paseo daemon, with the same credentials ([agents](../guests/agents.md)) |
 | `hermes-agent` | Hermes's NixOS module in the hermes guest |
+| `camofox-browser` | sandboxed in the hermes guest as its own user, opening any page the main agent or the jobs bot asks for ([hermes](../guests/hermes.md#camoufox)) |
 | `hermes-baikal`, `mealie-mcp`, `walmart-ca-mcp`, `instacart-ca-mcp` | in the hermes guest: the first beside every token the gateway holds, the second with Mealie's, the last two as the gateway's user, each driving a browser ([hermes](../guests/hermes.md), which also says to check their tools against `approvals.tools`, or the price servers' against `tools.include`) |
 | `job-ops`, `minuspod` | sandboxed on bastion, each with its own Anthropic API key |
 | `py-cord` | sandboxed on bastion in Dorian, with the Discord token |

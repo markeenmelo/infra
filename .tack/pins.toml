@@ -275,13 +275,18 @@ url = "github:typesafe-ai/skills"
 type = "fetch"
 tag = "v{version}"
 
-# shortcut: upstream's patchelfFixed patches nixpkgs' patchelf 0.19.2, which our nixpkgs took back to 0.15.2, so this keeps upstream's nixpkgs; follow ours once upstream drops the override
+# shortcut: upstream's patchelfFixed adds a patch that our nixpkgs' patchelf 0.19.3 already contains, so this keeps upstream's nixpkgs; follow ours once upstream drops the override
 # shortcut: upstream's calendar tags (v2026.x) sort above its versions, so this names v1, and a release can land here days before llm-agents packages it; name v2 once llm-agents packages it, and freeze this at llm-agents' release if a newer module ever breaks the older agent
 [inputs.hermes.hermes-agent]
 url = "github:NousResearch/hermes-agent"
 tag = "v1.{version}"
 exclude_follow = ["nixpkgs"]
 omit_inputs = ["home-manager"]
+
+[inputs.hermes.camofox-browser]
+url = "github:jo-inc/camofox-browser"
+type = "fetch"
+tag = "v{version}"
 
 # shortcut: upstream has no tags, so this is a fixed rev that hermes.nix asserts equals the hermes-agent catalog's; follow a tag if upstream starts tagging
 [inputs.hermes.hermes-official-plugins]

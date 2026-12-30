@@ -1,4 +1,4 @@
-# shortcut: nixpkgs has no Camoufox, so this repackages its release's binary; use nixpkgs' package and drop this file and the pin once it ships a build JobOps' Playwright can drive
+# shortcut: nixpkgs has no Camoufox, so this repackages its release's binary; use nixpkgs' package and drop this file and the pin once it ships a build the Playwright of JobOps and of camofox-browser can drive
 {
   src,
   lib,
@@ -50,6 +50,8 @@ stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
     chmod -R u+w $out
+    release=$(sed -n 's/^Version=//p' $out/lib/camoufox/application.ini)
+    printf '{"version":"%s","build":"%s"}' "''${release%%-*}" "''${release#*-}" > $out/lib/camoufox/version.json
     runHook postInstall
   '';
   meta = {
