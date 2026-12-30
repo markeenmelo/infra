@@ -199,13 +199,13 @@ in
         data="${heliumData}"
         prefs="$data/Default/Preferences"
         if [[ -v DRY_RUN ]]; then
-          echo "Would set Helium's layout, split view key and extension proxy in $prefs"
+          echo "Would set Helium's layout, split view key, Bitwarden autofill key and extension proxy in $prefs"
         elif [[ ! -f $prefs ]]; then
           :
         elif [[ -L $data/SingletonLock ]]; then
           echo "Helium is running: its preferences are set on the next activation" >&2
         # layout 2: HeliumLayoutType::kVertical, 34057: IDC_NEW_SPLIT_TAB
-        elif (umask 077; ${lib.getExe pkgs.jq} --argjson pins ${lib.escapeShellArg (builtins.toJSON pins)} --arg signIn https://auth.${domain}/ 'def origin: split("/")[:3] | join("/"); .helium.browser += {layout: 2, zen_mode: true, zen_mode_sidebar_pinned: false, zen_mode_top_chrome_pinned: false} | .helium.browser.custom_accelerators."34057".added |= (. // [] | . + ["Control+Alt+KeyV"] | unique) | .helium.services.ext_proxy = true | [.pinned_tabs[]? | select(.url | startswith($signIn) | not)] as $tabs | .pinned_tabs = $tabs + [$pins[] | . as $pin | select(any($tabs[]; (.url | origin) == ($pin | origin)) | not) | {url: .}]' "$prefs" > "$prefs.nix-tmp"); then
+        elif (umask 077; ${lib.getExe pkgs.jq} --argjson pins ${lib.escapeShellArg (builtins.toJSON pins)} --arg signIn https://auth.${domain}/ --arg bitwarden nngceckbapebfimnlniiiahkandclblb 'def origin: split("/")[:3] | join("/"); .helium.browser += {layout: 2, zen_mode: true, zen_mode_sidebar_pinned: false, zen_mode_top_chrome_pinned: false} | .helium.browser.custom_accelerators."34057".added |= (. // [] | . + ["Control+Alt+KeyV"] | unique) | .extensions.commands |= ((. // {} | with_entries(select(.value.extension != $bitwarden or .value.command_name != "autofill_login"))) + {"linux:Ctrl+Shift+L": {extension: $bitwarden, command_name: "autofill_login", global: false}}) | .helium.services.ext_proxy = true | [.pinned_tabs[]? | select(.url | startswith($signIn) | not)] as $tabs | .pinned_tabs = $tabs + [$pins[] | . as $pin | select(any($tabs[]; (.url | origin) == ($pin | origin)) | not) | {url: .}]' "$prefs" > "$prefs.nix-tmp"); then
           mv "$prefs.nix-tmp" "$prefs"
         else
           rm -f "$prefs.nix-tmp"

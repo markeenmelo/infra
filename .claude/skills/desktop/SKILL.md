@@ -52,7 +52,8 @@ Zen's where Chromium has them, as policies (HTTPS-only is forced in Helium, sinc
 policy has no setting that turns it on yet leaves the toggle, and only enabled in Zen) (`programs.chromium` in
 [desktop.nix](../../../modules/desktop/desktop.nix), the search engine in
 [searxng.nix](../../../modules/services/searxng.nix)); LibRedirect is not in the Chrome Web Store and stays
-out. An activation step merges Helium's layout, Zen's split view key and `helium.services.ext_proxy` (without which it
+out. An activation step merges Helium's layout, Zen's split view key, Bitwarden's autofill key (its default, which
+Helium's own use of the key keeps Chromium from assigning) and `helium.services.ext_proxy` (without which it
 skips every force-installed Web Store extension) and the pinned tabs into `Preferences`, skipping while Helium runs,
 since it writes that file back on exit. The apps used in the browser instead of a desktop app are the
 list in [web-apps.nix](../../../modules/desktop/web-apps.nix): each is an essential in Zen
