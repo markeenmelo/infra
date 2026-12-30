@@ -23,8 +23,7 @@ Noctalia holds the palette at runtime ([noctalia.nix](../../../modules/desktop/n
 in its wallpaper panel (`Mod + Shift + Space`) lasts until the next pick, kept in
 `~/.local/state/noctalia/settings.toml`. Its mode (`noctalia msg theme-mode-set dark|light|auto`)
 also sets the system color scheme. Its templates reach Umbriel
-([umbriel.nix](../../../modules/desktop/umbriel.nix)), GTK, Qt and Luciole (noctalia.nix), Ghostty ([ghostty.nix](../../../modules/desktop/ghostty.nix)), Zellij
-([zellij.nix](../../../modules/desktop/zellij.nix)), Zed ([zed.nix](../../../modules/desktop/zed.nix)), Neovim
+([umbriel.nix](../../../modules/desktop/umbriel.nix)), GTK, Qt and Luciole (noctalia.nix), Zed ([zed.nix](../../../modules/desktop/zed.nix)), Neovim
 ([neovim.nix](../../../modules/desktop/neovim.nix)), Zen ([zen.nix](../../../modules/desktop/zen.nix)) and MangoHud ([gaming.nix](../../../modules/desktop/gaming.nix)).
 Each template writes its own file, which the app's Nix-managed config includes, so no template
 script edits an app's config; MangoHud has no include, so its template writes the whole file. No
@@ -34,9 +33,6 @@ community template's `apply.sh` runs.
   neovim.nix's own.
 - Noctalia's own community downloads are off, since they are unpinned and may run scripts: a
   community template is read from the `noctalia-templates` pin as a user template.
-- Ghostty's colors are an optional `config-file`, so a missing file before the first pick fails
-  neither `+validate-config` nor its start; the template is ours since Noctalia's built-in one
-  appends to Ghostty's config.
 - The command-line tools in [shell.nix](../../../modules/desktop/shell.nix) take the terminal's ANSI
   colors, and a tool added later does too, never a fixed palette.
 - Websites follow the palette through ShellTint ([shelltint.nix](../../../modules/desktop/shelltint.nix)),
@@ -46,8 +42,9 @@ community template's `apply.sh` runs.
   has no variables, so its map is selectors: its charts, primary buttons and accents keep their own
   colors. Invidious uses Catppuccin's style, which pkgs/shelltint.nix points at our address. A map
   whose id Catppuccin also uses is skipped, so Homepage's extra, upstream's own sheet for its
-  background, is `start`. Any
-  other site follows only Noctalia's mode, if it has a dark mode of its own. Zen's policy blocks Dark
+  background, is `start`. Blackboard
+  builds its styles in script, with fixed colors under class names several components share, so its
+  rules invert (in dark mode) and tint the whole page instead of naming elements. Any other site follows only Noctalia's mode, if it has a dark mode of its own. Zen's policy blocks Dark
   Reader, since Firefox keeps an extension that merely leaves the policy.
 - ShellTint's settings are seeded once: a profile that has run it keeps its own, so an address
   or the toolbar style (vivid) changed in shelltint.nix is also changed by hand in the extension's options.
@@ -68,14 +65,9 @@ Floccus app reads the same file and opens links in it. Rexia ([rexia.nix](../../
 Noctalia live; its `rexia-bind-port` polkit action is never read from the Home Manager profile, so binding a
 privileged port is unavailable.
 
-Ghostty runs Zellij as its command; no shell starts it. Luciole opens Ghostty with zsh instead, since Zellij
-reattaches to its one session and would ignore the folder. Zellij's `compact-bar` is nixpkgs' zjstatus,
-styled after the desktop bar in the terminal's ANSI colors: tab numbers, the current one in the
-accent, and the mode only outside normal. Its path stays the same across updates because Zellij
-remembers the plugin's permission by path; the first start asks once, with `y` on the bar's row. Zellij and Rex share one tmux-style keymap
-behind `Ctrl a` ([zellij.nix](../../../modules/desktop/zellij.nix), and for
-Rex the `init.lua` of every host's server in [rex.nix](../../../modules/desktop/rex.nix), since Rexia's own
-shortcuts take no arguments, so the keys follow whichever server Rexia attaches to). A running Rex
+Rexia is the only terminal. It takes no folder to start in, so Luciole has no terminal set. Rex has a
+tmux-style keymap behind `Ctrl a`, set in the `init.lua` of every host's server in [rex.nix](../../../modules/desktop/rex.nix), since Rexia's own
+shortcuts take no arguments, so the keys follow whichever server Rexia attaches to. A running Rex
 server reads a changed `init.lua` on `rex config reload`.
 
 Every host the operator logs in to, and the agents guest, lingers `marcos` and runs its Rex server
@@ -123,8 +115,8 @@ names the machine it is on.
 - Surfaces: app windows are solid; the border color marks focus. Terminals, the file manager,
   the bar, notifications and Noctalia's panels are translucent and blurred, more so unfocused
   ([umbriel.nix](../../../modules/desktop/umbriel.nix), [noctalia.nix](../../../modules/desktop/noctalia.nix)). A
-  window rule's opacity fades the text too, so a focused Ghostty or Luciole makes only its background translucent
-  ([ghostty.nix](../../../modules/desktop/ghostty.nix), [desktop.nix](../../../modules/desktop/desktop.nix)); unfocused, a light rule fades its text a little as well. Floating
+  window rule's opacity fades the text too, so a focused Luciole makes only its background translucent
+  ([desktop.nix](../../../modules/desktop/desktop.nix)); unfocused, a light rule fades its text a little as well. Floating
   windows and Noctalia's popups and panels cast the stock drop shadow.
 - Floating: only Bitwarden, its Zen extension's popped-out window and Zen's picture-in-picture
   float; every other window tiles ([umbriel.nix](../../../modules/desktop/umbriel.nix)). Picture-in-picture

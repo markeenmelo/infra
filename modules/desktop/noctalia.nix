@@ -632,7 +632,6 @@ in
             ${pkgs.qt6Packages.qt6ct}/share/applications/qt6ct.desktop \
             ${osConfig.services.printing.package}/share/applications/cups.desktop \
             ${config.programs.noctalia.package}/share/applications/dev.noctalia.Noctalia.desktop \
-            ${config.programs.zellij.package}/share/applications/dev.zellij.Zellij.desktop \
             ${config.services.kdeconnect.package}/share/applications/org.kde.kdeconnect.nonplasma.desktop \
             ${config.programs.btop.package}/share/applications/btop.desktop \
             ${pkgs.neovim-unwrapped}/share/applications/org.neovim.nvim.desktop; do

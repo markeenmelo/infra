@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import hosts from "./hosts.mjs";
 
-const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ");
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const rgb = (hex) => channels(hex).join(", ");
 const mix = (a, percent, b) => `color-mix(in srgb, ${a} ${percent}%, ${b})`;
 
 const telegram = (c) => ({
@@ -554,6 +555,48 @@ const homepageRules = (c) =>
     (_, role) => c[role.replaceAll("-", "_")],
   );
 
+const isDark = (c) => Math.max(...channels(c.surface)) < 128;
+const beforeInvert = (hex) => {
+  const [r, g, b] = channels(hex);
+  const luma = 2 * (0.213 * r + 0.715 * g + 0.072 * b);
+  return `rgb(${[r, g, b].map((v) => Math.round(Math.min(255, Math.max(0, 255 - luma + v)))).join(", ")})`;
+};
+
+const blackboard = (c) => ({
+  "--bb-theme-primary-color": isDark(c) ? beforeInvert(c.primary) : c.primary,
+});
+
+const blackboardChrome =
+  'header[class*="makeStylesheader-"], [class*="makeStylestoolbar-"], [class*="makeStylescourseBanner-"]';
+const blackboardRules = (c) => `
+@media screen {
+  :root { background-color: #fff !important; }
+  :root::after {
+    content: "" !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483647 !important;
+    pointer-events: none !important;
+    mix-blend-mode: multiply !important;
+    background-color: ${isDark(c) ? beforeInvert(c.surface) : c.surface} !important;
+  }${
+    isDark(c)
+      ? `
+  :root,
+  :is(img, video, canvas, iframe, .MuiBackdrop-root, ${blackboardChrome}, [style*="background-image"]) {
+    filter: invert(1) hue-rotate(180deg) !important;
+  }
+  :is(${blackboardChrome}, [style*="background-image"]) :is(img, video, canvas, iframe, ${blackboardChrome}, [style*="background-image"]) {
+    filter: none !important;
+  }
+  :is(${blackboardChrome}) {
+    --bb-theme-primary-color: ${c.primary} !important;
+  }
+  :is(${blackboardChrome}) .themed-background-primary-fill { color: ${c.on_primary} !important; }`
+      : ""
+  }
+}`;
+
 const variables = {
   telegram,
   discord,
@@ -573,8 +616,9 @@ const variables = {
   opencloud,
   mealie,
   start: () => ({}),
+  blackboard,
 };
-const rules = { jellyfin: jellyfinRules, grafana: grafanaRules, start: homepageRules, sonarr: arrRules, radarr: arrRules, prowlarr: arrRules };
+const rules = { jellyfin: jellyfinRules, grafana: grafanaRules, start: homepageRules, blackboard: blackboardRules, sonarr: arrRules, radarr: arrRules, prowlarr: arrRules };
 const selectors = { mealie: ', [class*="v-theme--"]' };
 
 export const siteStyles = (colours) =>

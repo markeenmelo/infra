@@ -66,7 +66,7 @@ stdenvNoCC.mkDerivation {
       import { buildLocalStyles } from "./builder/local-styles.mjs";
       const styles = buildLocalStyles({ roles: { primary: "#112233", surface: "#000000", on_surface: "#ffffff" } });
       const bad = styles.filter(({ blocks: [{ css, matchers }] }) => !/#112233|17, 34, 51/.test(css) || /undefined/.test(css + JSON.stringify(matchers)));
-      if (styles.length !== 19 || bad.length) throw new Error(JSON.stringify(bad));
+      if (styles.length !== 20 || bad.length) throw new Error(JSON.stringify(bad));
     '
     export SHELLTINT_CACHE="$TMPDIR/cache"
     mkdir -p "$SHELLTINT_CACHE"

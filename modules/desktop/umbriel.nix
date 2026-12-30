@@ -57,10 +57,7 @@
       noctalia = args: "${spawn config.programs.noctalia.package} msg ${args}";
       panel = action: "${lib.getExe osConfig.programs.umbriel.package} msg output-${action} eDP-1";
       translucent = "^dev\\.hackr\\.rexia$";
-      translucentBackground = [
-        "^com\\.mitchellh\\.ghostty$"
-        "^dev\\.noctalia\\.luciole$"
-      ];
+      translucentBackground = "^dev\\.noctalia\\.luciole$";
       stock = lib.importTOML "${inputs.umbriel}/examples/config.toml";
     in
     {
@@ -165,7 +162,10 @@
                 border_width = 0;
               }
               {
-                match.app_id = [ translucent ] ++ translucentBackground;
+                match.app_id = [
+                  translucent
+                  translucentBackground
+                ];
                 blur_client_requests = false;
               }
               {

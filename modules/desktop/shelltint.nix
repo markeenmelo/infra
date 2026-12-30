@@ -31,6 +31,7 @@ let
         opencloud = "cloud.${domain}";
         mealie = "recipes.${domain}";
         start = "start.${domain}";
+        blackboard = "learn.senecapolytechnic.ca";
         paseo = lib.head (builtins.match "https://([^:/]+).*" paseoUrl);
       };
     };
