@@ -214,12 +214,12 @@
     "type": "github",
     "owner": "crowdsecurity",
     "repo": "hub",
-    "rev": "629ad03cb9d1203e0dba41ea32946473f724075a",
-    "narHash": "sha256-ddXaa3y2x/YhHe+gTVsOU2aUXEmUUyZ3rQ/W812Nz9o=",
-    "lastModified": 1798610527,
+    "rev": "5676e9bc15a609aeeef0a72bdfc4fabb28ded2a2",
+    "narHash": "sha256-BQUOjMgC0fnzUGLm3apdKQQ02HBBA0/aLWN5vDLnM+4=",
+    "lastModified": 1798653912,
     "archive": {
-      "hash": "sha256-/PYJLNfjR7Xu+iGtIoSbfl8ATKj9ojWPHt3kN9S8WQ0=",
-      "outHash": "sha256-jI+m7FWbAvuBuMaEfn68Lh34Y7VjMwEXwZcvhWzdGMY="
+      "hash": "sha256-VAXMMjroJmDjZmLji/xqh2b45nCX+GaW18lH3qJHVyE=",
+      "outHash": "sha256-dlZgUY6NElpFOqDdyavEKUYyPMKhiDG8rX7vJ1d3A7k="
     },
     "public": true
   },
@@ -521,9 +521,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "d4e4fd67b8c300be9b78c478fc98297132bc0f2f",
-    "narHash": "sha256-uYNxu3HWOX0GzMJNvDzgvmCrnIJzj2/y29p1T5or6q0=",
-    "lastModified": 1798603979,
+    "rev": "18820985cc933b74206f92dd6ab37dd4a9e8102d",
+    "narHash": "sha256-O2VZZE6rLhCEV3zq4XE05rw4VYOo8jJ1pwSi5+u1oTw=",
+    "lastModified": 1798679952,
     "public": true
   },
   "luciole": {
@@ -918,12 +918,12 @@
     "type": "github",
     "owner": "hackrdotsh",
     "repo": "rexia",
-    "rev": "0cf04a6b8438c9d544cde6d604899f6a110cdb6c",
-    "narHash": "sha256-xyoxPskNfq2CieiP165FbPGJX8gnF2AmVrtVqz/a0NY=",
-    "lastModified": 1798570252,
+    "rev": "0fd339d7875f04320044e792c7ef02b05984d976",
+    "narHash": "sha256-z5HyKRIkPGc91R9IRSDfjgmR+NDZnlRHAV0X1cN1pk0=",
+    "lastModified": 1798672226,
     "public": true,
-    "tag": "v0.14.2",
-    "version": "0.14.2"
+    "tag": "v0.14.3",
+    "version": "0.14.3"
   },
   "shelltint": {
     "type": "github",
