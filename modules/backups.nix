@@ -32,7 +32,6 @@
         "/srv/nixflix-state"
         "/srv/forgejo"
         "/srv/forgejo/repositories"
-        "/srv/minecraft"
         config.microvm.stateDir
       ];
       datasets = map (root: config.fileSystems.${root}.device) roots;

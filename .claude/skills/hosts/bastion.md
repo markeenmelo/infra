@@ -8,7 +8,7 @@ change needs [approval](../../../CLAUDE.md#autonomy); **never** touch `tank`, `a
 
 ## Pools
 
-`tank` (Immich, OpenCloud, media (outside the backups by design), Forgejo's repositories, and the game download cache, rebuildable and outside the backups), `apps` (`/srv`, PostgreSQL, Forgejo, nixflix state, the Minecraft worlds,
+`tank` (Immich, OpenCloud, media (outside the backups by design), Forgejo's repositories, and the game download cache, rebuildable and outside the backups), `apps` (`/srv`, PostgreSQL, Forgejo, nixflix state,
 the agent guest's disks, Garage's metadata, Immich's thumbnails) and `scratch` (Frigate and Garage's cache data, both rebuildable, on one SSD without a mirror) are encrypted with key files under `/persist/zfs`,
 which the install carries and backups exclude; the password-manager copy beside the LUKS
 passphrase is the only other one. Topology, quotas and key locations are not declared: the

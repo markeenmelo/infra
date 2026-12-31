@@ -197,6 +197,12 @@ tag = "versions/{build}/immersive_aircraft-fabric-{version}%2B26.3.jar"
 tags_from = "https://api.modrinth.com/v2/project/x3HZvrj6/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
 frozen = true
 
+[inputs.minecraft.kubejs]
+url = "https://cdn.modrinth.com/data/umyGl7zF/versions/{build}/kubejs-forge-2001.6.5-build.{version}.jar"
+tag = "versions/{build}/kubejs-forge-2001.6.5-build.{version}.jar"
+tags_from = "https://api.modrinth.com/v2/project/umyGl7zF/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22forge%22%5D"
+frozen = true
+
 [inputs.minecraft.macaws-furniture]
 url = "https://cdn.modrinth.com/data/dtWC90iB/versions/{build}/mcw-furniture-{version}-mc26.3fabric.jar"
 tag = "versions/{build}/mcw-furniture-{version}-mc26.3fabric.jar"
@@ -225,6 +231,12 @@ frozen = true
 url = "https://cdn.modrinth.com/data/QAGBst4M/versions/{build}/puzzleslib-v{version}-mc26.3.x%2Bfabric.jar"
 tag = "versions/{build}/puzzleslib-v{version}-mc26.3.x%2Bfabric.jar"
 tags_from = "https://api.modrinth.com/v2/project/QAGBst4M/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D"
+frozen = true
+
+[inputs.minecraft.rhino]
+url = "https://cdn.modrinth.com/data/sk9knFPE/versions/{build}/rhino-forge-2001.2.3-build.{version}.jar"
+tag = "versions/{build}/rhino-forge-2001.2.3-build.{version}.jar"
+tags_from = "https://api.modrinth.com/v2/project/sk9knFPE/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22forge%22%5D"
 frozen = true
 
 [inputs.minecraft.terrablender]
@@ -371,12 +383,6 @@ fetch_mode = "build"
 
 [inputs.services.dorian]
 url = "github:markeenmelo/Cthulu-Dice-Roller"
-type = "fetch"
-frozen = true
-
-# shortcut: v0.2.11 reads no status from a server older than 1.20.3, so this holds a later commit, whose cargoHash minecraft.nix sets; go back to nixpkgs' lazymc once it ships a newer release
-[inputs.services.lazymc]
-url = "github:timvisee/lazymc"
 type = "fetch"
 frozen = true
 

@@ -72,9 +72,7 @@ let
       phone_link = config.fleet.phoneLinkPorts;
       forgejo_ssh =
         config.flake.nixosConfigurations.bastion.config.services.forgejo.settings.server.SSH_PORT;
-      minecraft = lib.mapAttrsToList (
-        _: server: server.serverProperties.server-port
-      ) config.flake.nixosConfigurations.bastion.config.services.minecraft-servers.servers;
+      minecraft = lib.attrValues config.fleet.minecraftPorts;
       tailscale = tailscalePort;
       livekit = edgeLivekit.port;
       livekit_tcp = edgeLivekit.rtc.tcp_port;

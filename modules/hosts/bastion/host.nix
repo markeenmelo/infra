@@ -57,7 +57,6 @@
       secure-boot
       fan2go
       lancache
-      minecraft
     ];
     system.stateVersion = "26.05";
   };

@@ -13,7 +13,6 @@
         "/srv/postgresql" = "apps/postgresql";
         "/srv/forgejo" = "apps/forgejo";
         "/srv/forgejo/repositories" = "tank/forgejo";
-        "/srv/minecraft" = "apps/minecraft";
         "/srv/nixflix-state" = "apps/nixflix";
         "/srv/immich" = "tank/immich";
         "/srv/immich/library/thumbs" = "apps/immich-thumbs";
@@ -151,7 +150,6 @@
               "apps/postgresql"
               "apps/nixflix"
               "apps/forgejo"
-              "apps/minecraft"
             ] (_: snapshots 24 3))
             (lib.genAttrs [ "tank/immich" "tank/opencloud" "tank/forgejo" ] (_: snapshots 0 3))
           ];

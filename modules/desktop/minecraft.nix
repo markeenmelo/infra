@@ -1,12 +1,27 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 let
-  inherit (config.fleet.hosts) bastion;
+  inherit (config.fleet) hosts minecraftPorts operators;
 in
 {
-  flake.modules.homeManager.minecraft =
+  options.fleet.minecraftPorts = lib.mkOption {
+    type = lib.types.attrsOf lib.types.port;
+    description = "Port each OffPrism instance opens its worlds on: inspiron admits them on the tailnet and the `tofu` app hands them to `opentofu/tailscale`, which lets only the operator's workstations use them.";
+  };
+  config.fleet.minecraftPorts = {
+    fo = 25565;
+    godzilla = 25566;
+  };
+
+  config.flake.modules.homeManager.minecraft =
     {
       config,
       lib,
+      osConfig,
       pkgs,
       ...
     }:
@@ -32,7 +47,7 @@ in
       };
       instances = {
         fo = {
-          inherit (minecraft.fo) java minecraft port;
+          inherit (minecraft.fo) java minecraft;
           name = "Fabulously Optimized";
           title = "Minecraft";
           icon =
@@ -43,6 +58,13 @@ in
             paths = [
               "${pack}/mods"
               minecraft.fo.mods
+              (pkgs.linkFarm "open-to-lan" {
+                "open-to-lan.jar" = pkgs.callPackage ../../pkgs/open-to-lan.nix {
+                  inherit (minecraft.fo) loader minecraft;
+                  fabricApi = "${pack}/mods/fabric-api-*.jar";
+                  port = minecraftPorts.fo;
+                };
+              })
             ];
           };
           jvmArgs = "-XX:+UseZGC -XX:+AlwaysPreTouch -XX:+UseTransparentHugePages -XX:+UseStringDeduplication";
@@ -56,7 +78,6 @@ in
             java
             minecraft
             mods
-            port
             ;
           name = "Godzilla";
           title = "Godzilla";
@@ -133,13 +154,17 @@ in
                 exec = launch;
               }
             ];
-            "${lib.toLower instance.title}-online" = lib.mkMerge [
-              entry
-              {
-                name = "${instance.title} Online";
-                exec = "${launch} --server ${bastion.tailnetAddress}:${toString instance.port}";
-              }
-            ];
+            "${lib.toLower instance.title}-online" =
+              lib.mkIf (lib.elem osConfig.networking.hostName operators)
+                (
+                  lib.mkMerge [
+                    entry
+                    {
+                      name = "${instance.title} Online";
+                      exec = "${launch} --server ${hosts.inspiron.tailnetAddress}:${toString minecraftPorts.${id}}";
+                    }
+                  ]
+                );
           }
         ) instances
       );
@@ -147,7 +172,17 @@ in
         (lib.mapAttrs' (
           id: instance: lib.nameValuePair "${relative id}/.minecraft/mods" { source = instance.mods; }
         ) instances)
-        { "${relative "fo"}/.minecraft/resourcepacks".source = "${pack}/resourcepacks"; }
+        {
+          "${relative "fo"}/.minecraft/resourcepacks".source = "${pack}/resourcepacks";
+          "${relative "godzilla"}/.minecraft/kubejs/client_scripts/open-to-lan.js".text = ''
+            ClientEvents.loggedIn(() => {
+              const world = Client.getSingleplayerServer()
+              if (!world) return
+              world.setUsesAuthentication(false)
+              world.publishServer(world.getDefaultGameType(), true, ${toString minecraftPorts.godzilla})
+            })
+          '';
+        }
       ];
       home.activation.minecraftInstance =
         lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ]

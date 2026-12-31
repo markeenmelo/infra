@@ -113,9 +113,8 @@ Answer each before the module is done; a reviewer will ask otherwise.
 
 1. **nixpkgs ships it:** use nixpkgs, for cache.nixos.org's build, even when the upstream flake is
    ahead. A pin then supplies only what nixpkgs lacks, usually the module (Umbriel, Luciole,
-   niks3). The exceptions are `vulnix` ([vulnerabilities.nix](../../../modules/nix/vulnerabilities.nix))
-   and `lazymc` ([minecraft.nix](../../../modules/services/minecraft.nix)), whose pins replace the source of
-   nixpkgs' package, and `offprism` ([minecraft.nix](../../../modules/desktop/minecraft.nix)), a fork built with nixpkgs'
+   niks3). The exceptions are `vulnix` ([vulnerabilities.nix](../../../modules/nix/vulnerabilities.nix)),
+   whose pin replaces the source of nixpkgs' package, and `offprism` ([minecraft.nix](../../../modules/desktop/minecraft.nix)), a fork built with nixpkgs'
    Prism Launcher expression.
 2. **It is a coding agent:** Claude Code, its ACP adapter and Hermes
    come from `llm-agents`, which nixpkgs trails by days on a model release. Paseo comes whole
@@ -222,9 +221,8 @@ Before moving a frozen pin, read `look -v` and the reason it is held:
 | `home-assistant` group | The tablet's voice satellite runs on surface as `kiosk`, with the microphone and the dashboard's Home Assistant session: read the diff. `pymicro-wakeword`'s release carries a prebuilt library no diff shows. `blink-instant-events` runs inside Home Assistant and holds the Blink account's tokens: read the diff. `parcels` runs there too and reads the delivery mailbox: read the diff, and hold a commit until its tags catch up with its manifest. `pipup` runs there too and can install apps on a TV that allows its ADB key: read the diff. |
 | `voice` group | Upstream does not tag by version, so a better model or voice is a new URL. The two `piper-voice` pins move together. |
 | `minecraft` group | The mods match the pack's Minecraft version, through `tag` and `tags_from`. |
-| `nix-minecraft` | The pack's `packHash` depends on its fetcher, and bastion runs its module and Fabric server. |
+| `nix-minecraft` | The pack's `packHash` depends on its fetcher. |
 | `wallpapers` group | A favourite's file must not vanish: check the list. |
-| `lazymc` | A commit past the last release, whose `cargoHash` [minecraft.nix](../../../modules/services/minecraft.nix) sets: see its `shortcut:`. |
 | `dorian` | The bot is finished upstream and runs with the Discord token: read the diff. |
 | `grafana` group | Dashboards are downloaded files, not Git trees: compare the JSON and check the panels after the deploy. |
 | `vulnix`, `camoufox`, `yolov9`, `yolov9-s` | See its `shortcut:` in pins.toml, [jobops](../services/jobops.md) and [frigate](../services/frigate.md). |

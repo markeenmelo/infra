@@ -1,6 +1,7 @@
 { config, inputs, ... }:
 let
   inherit (config.flake.modules) homeManager;
+  inherit (config.fleet) minecraftPorts;
   inherit (config.flake.modules.nixos)
     gamemode
     operator-login
@@ -133,8 +134,8 @@ in
               pinned = [
                 "brave-origin"
                 "steam"
-                "minecraft-online"
-                "godzilla-online"
+                "minecraft"
+                "godzilla"
                 "dev.noctalia.luciole"
               ];
             };
@@ -173,6 +174,8 @@ in
         criticalPowerAction = "PowerOff";
       };
       services.gvfs.enable = true;
+      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
+        lib.attrValues minecraftPorts;
       services.speechd.enable = false;
       security.polkit.extraConfig = lib.mkBefore ''
         polkit.addRule(function (action, subject) {
@@ -190,14 +193,6 @@ in
         enable = true;
         alsa.enable = true;
         pulse.enable = true;
-      };
-      systemd.services.bedtime = {
-        description = "Power off for the night";
-        serviceConfig.ExecStart = "${config.systemd.package}/bin/systemctl poweroff --check-inhibitors=no";
-        startAt = [
-          "*-*-* 13:00:00"
-          "*-*-* 20:00:00"
-        ];
       };
       nix.settings = {
         max-jobs = 0;

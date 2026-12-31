@@ -36,7 +36,7 @@
     "invidious-companion": "github:iv-org/invidious-companion",
     "jellyfin-sso": "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v{version}/sso-authentication_{version}.zip",
     "job-ops": "github:DaKheera47/job-ops",
-    "lazymc": "github:timvisee/lazymc",
+    "kubejs": "https://cdn.modrinth.com/data/umyGl7zF/versions/{build}/kubejs-forge-2001.6.5-build.{version}.jar",
     "linux-voice-assistant": "github:OHF-Voice/linux-voice-assistant",
     "llm-agents": "github:numtide/llm-agents.nix",
     "luciole": "github:noctalia-dev/luciole",
@@ -74,6 +74,7 @@
     "r4chl-wallpapers": "github:r4chl/Wallpapers",
     "rex": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
     "rexia": "github:hackrdotsh/rexia",
+    "rhino": "https://cdn.modrinth.com/data/sk9knFPE/versions/{build}/rhino-forge-2001.2.3-build.{version}.jar",
     "shelltint": "github:Jazzmedo/ShellTint",
     "sops-nix": "github:Mic92/sops-nix",
     "sparkyfitness": "github:CodeWithCJ/SparkyFitness",
@@ -489,18 +490,13 @@
     "tag": "v0.15.0",
     "version": "0.15.0"
   },
-  "lazymc": {
-    "type": "github",
-    "owner": "timvisee",
-    "repo": "lazymc",
-    "rev": "2e37ba227d3b1a926e090322df4f991e7177ffdf",
-    "narHash": "sha256-D7HOdGGBgnq1oQ7TELiiBbM9w5xMk6kMt8gterGN32o=",
-    "lastModified": 1797197459,
-    "archive": {
-      "hash": "sha256-FxRCtxEYZav1a39RbCHG5wTjjuDLaog8Wr1JwcXt1Cs=",
-      "outHash": "sha256-eD3/nxkSahK6Abbu0Oxm3XfqsMPhApNyargsuy8RrdE="
-    },
-    "public": true
+  "kubejs": {
+    "type": "fixed",
+    "url": "https://cdn.modrinth.com/data/umyGl7zF/versions/hVR2xUSr/kubejs-forge-2001.6.5-build.26.jar",
+    "sha256": "sha256-F2kxIZL7+dcvRQVLphEwUjv7RxtfSApL/4whDsCUALs=",
+    "unpack": "file",
+    "tag": "versions/hVR2xUSr/kubejs-forge-2001.6.5-build.26.jar",
+    "version": "26"
   },
   "linux-voice-assistant": {
     "type": "github",
@@ -924,6 +920,14 @@
     "public": true,
     "tag": "v0.14.3",
     "version": "0.14.3"
+  },
+  "rhino": {
+    "type": "fixed",
+    "url": "https://cdn.modrinth.com/data/sk9knFPE/versions/uNALdylI/rhino-forge-2001.2.3-build.10.jar",
+    "sha256": "sha256-/tIhFCkwG/BDhkGDyrmrjpLUzE27nkiM5sdSF8VFhKY=",
+    "unpack": "file",
+    "tag": "versions/uNALdylI/rhino-forge-2001.2.3-build.10.jar",
+    "version": "10"
   },
   "shelltint": {
     "type": "github",

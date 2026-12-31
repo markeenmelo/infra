@@ -13,7 +13,6 @@ rec {
     java = pkgs.temurin-jre-bin-25;
     minecraft = "26.3";
     loader = "0.20.1";
-    port = 25565;
     mods = pkgs.linkFarm "fabric-mods" {
       "effortless-building.jar" = inputs.effortless-building;
       "friends-and-foes.jar" = inputs.friends-and-foes;
@@ -29,13 +28,14 @@ rec {
     java = pkgs.temurin-jre-bin-17;
     minecraft = "1.20.1";
     loader = "47.4.32";
-    port = 25566;
     mods = pkgs.linkFarm "godzilla-mods" {
       "architectury.jar" = inputs.architectury;
       "fossils-and-archeology.jar" = inputs.fossils-and-archeology;
       "geckolib.jar" = inputs.geckolib;
       "greborn.jar" = inputs.greborn;
+      "kubejs.jar" = inputs.kubejs;
       "more-hitboxes.jar" = inputs.more-hitboxes;
+      "rhino.jar" = inputs.rhino;
       "terrablender.jar" = inputs.terrablender;
     };
   };
