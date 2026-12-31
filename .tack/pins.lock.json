@@ -215,12 +215,12 @@
     "type": "github",
     "owner": "crowdsecurity",
     "repo": "hub",
-    "rev": "130d70b59310e429ef5c5451a9f765431255720b",
-    "narHash": "sha256-COJbcXV1qO+biYN0MOBsKvSpfUeNFJ1oE/CR0hHjuZ0=",
-    "lastModified": 1798696926,
+    "rev": "1c23ebd1b41330f112d9b38df31bc5ebb7212c3c",
+    "narHash": "sha256-/aC1S5DkeioKwGENSlYsRsX3oLITVFgk+VNAYwP/s1E=",
+    "lastModified": 1798740293,
     "archive": {
-      "hash": "sha256-SCGkxe2OqkMyVmc4bcj3VDUqdMeGfKpphum2L0AcgvU=",
-      "outHash": "sha256-jG1LBa5CC4/D8WZIJrNAvvp48NYtB5gyY1GT/UDuJeo="
+      "hash": "sha256-IXvoaTYdtivNko7Ala74DuriRnHAa1Puwodti/ucGYE=",
+      "outHash": "sha256-N7RTcD6hDGniJpvED0CYCmwrgobyEZtCZRxTdF0sFIc="
     },
     "public": true
   },
@@ -417,9 +417,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
-    "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
-    "lastModified": 1798625128,
+    "rev": "74d075d0d6b249101f52b7c9c2ad9f3967442931",
+    "narHash": "sha256-EBfOTNraBMMW7TN1BMB571D4r5aC3E7eRLOfl+CaSck=",
+    "lastModified": 1798734104,
     "public": true
   },
   "immersive-aircraft": {
@@ -517,9 +517,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "8d72f8317b87ba0ff335197333dd39fd0b31ab38",
-    "narHash": "sha256-mhHMkjFY5zemqBQaomMkEaT4Gg1xAOop4/ZLpFvKas0=",
-    "lastModified": 1798711159,
+    "rev": "5cab84837bbe27d9b88f10c19511ba8479690e66",
+    "narHash": "sha256-pUZrRu5XXlzrbaMy7pj47J10VEsgbP374POQPfXY8wo=",
+    "lastModified": 1798744791,
     "public": true
   },
   "luciole": {
