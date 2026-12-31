@@ -250,7 +250,7 @@ because their code runs beside credentials:
 
 | Pin | Runs |
 |---|---|
-| `llm-agents` | Claude Code in the agents guest, in Hermes and in the review job with its tokens; Hermes itself |
+| `llm-agents` | Claude Code in the agents guest, as `claude-local` on the workstations with its own sign-in and what it reaches there ([desktop](../desktop/SKILL.md#the-linux-desktop-role)), in Hermes and in the review job with its tokens; Hermes itself |
 | `claude-plugins-official`, `ponytail`, `typesafe-skills` | as `marcos` in the agents guest |
 | `paseo` | the guest's Paseo daemon, with every credential it holds ([agents](../guests/agents.md)), and its NixOS module |
 | `paseo-kit`, `better-paseo` | in the guest's Paseo daemon, with the same credentials ([agents](../guests/agents.md)) |

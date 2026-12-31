@@ -48,8 +48,7 @@ firewall that fails to load keeps the guest down, and one that is stopped or res
 along. A switch reloads the ruleset and leaves the guest alone.
 
 The guest joins the tailnet as `tag:agent` ([main.tf](../../../opentofu/tailscale/main.tf)): admin
-clients reach its port 22, the Paseo port, and the operator alone Rex's login port (7297, served by
-Tailscale Serve, which opens a shell holding every token), and the tag's one grant is bastion's port 443, the LAN
+clients reach its port 22 and the Paseo port, and the tag's one grant is bastion's port 443, the LAN
 proxy. The guest resolves the names `reaches` lists in agents.nix (Grafana, the forge, SearXNG) to
 bastion through its hosts file, and the proxy aborts every other name from the guest's tailnet
 addresses, which agents.nix pins. A guest that rejoins the tailnet with new addresses (its

@@ -1,6 +1,6 @@
 ---
 name: desktop
-description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent, the phone link and calls) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: the rounded, floating design, the palette Noctalia holds at runtime, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/desktop/, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
+description: "The Linux desktop role and the workstations' look: the role's modules (Home Manager, NetworkManager, PipeWire, Umbriel, Noctalia, printing, the desk monitor, Bitwarden as SSH agent, the phone link and calls, the confined Claude Code) and the Wi-Fi module a host imports beside it, idle, lid and power behaviour, and the rules every theme follows: the rounded, floating design, the palette Noctalia holds at runtime, fonts, spacing, borders, color roles, bars, notifications, and how an app is themed or hand-tuned. Use before touching modules/desktop/, a window manager, bar, terminal, editor or any app's appearance, or adding a desktop app."
 ---
 
 # Desktop
@@ -72,10 +72,9 @@ server reads a changed `init.lua` on `rex config reload`.
 
 Every host the operator logs in to, and the agents guest, lingers `marcos` and runs its Rex server
 ([rex.nix](../../../modules/desktop/rex.nix)) from boot. Its unit unsets `__NIXOS_SET_ENVIRONMENT_DONE` and
-`__HM_SESS_VARS_SOURCED`, which would keep Rex shells from adding the Home Manager profile to `PATH`; the NixOS `sshGuard` covers
-SSH, so the Home Manager one is off. A server keeps only `~/.local/state/rex` of `marcos`'s home
-across the rollback, a desktop the whole home. The Rex login server hands that same server to the
-operator's untagged tailnet devices through Tailscale Serve on `rexPort` ([rex.nix](../../../modules/desktop/rex.nix)).
+`__HM_SESS_VARS_SOURCED`, which would keep Rex shells from adding the Home Manager profile to `PATH`; rex.nix puts Rex's SSH guard
+in the system's SSH config, so the Home Manager one is off. A server keeps only `~/.local/state/rex` of `marcos`'s home
+across the rollback, a desktop the whole home.
 
 Neovim ([neovim.nix](../../../modules/desktop/neovim.nix)) formats on save only through conform
 with the formatter treefmt uses, never a language server's, and `mkForce` resets nixfmt's and
@@ -291,10 +290,25 @@ monitor), [phone.nix](../../../modules/desktop/phone.nix) (the phone) and [bitwa
 [wifi.nix](../../../modules/desktop/wifi.nix) beside the role, so a host without it holds no Wi-Fi secrets (`school-wifi`, in the same file, is the thinkpad's alone),
 and [gaming.nix](../../../modules/desktop/gaming.nix), which also gives `marcos` the Minecraft client
 ([minecraft.nix](../../../modules/desktop/minecraft.nix), described with [inspiron](../hosts/inspiron.md#minecraft)); the `kid-desktop` module (inspiron) imports only its
-`steam` and `gamemode` modules, that client for `ian`, `umbriel` and `operator-login`, which brings Rex's login server and `marcos`'s
+`steam` and `gamemode` modules, that client for `ian`, `umbriel` and `operator-login`, which brings `marcos`'s Rex server and
 shell onto Ian's laptop.
 
-No coding agent is installed on a workstation: Zed's agent panel serves the agents guest's agents,
+The one coding agent on a workstation is `claude-local` ([claude-local.nix](../../../modules/desktop/claude-local.nix)), for what the
+agents guest cannot reach: a phone on USB, the TVs over ADB, the UniFi gateway. Repository work stays in the guest. It asks for the
+sudo password and runs Claude Code as its own account in a transient unit, so nothing it started outlives the session. That account
+sees no home, and its firewall table admits the internet, the gateway's HTTPS and ADB on the IoT VLAN, nothing else private; the unit
+requires `nftables.service`, so it does not run without that table.
+
+- The unit hides `/run/tailscale`: tailscaled dials the tailnet for any local user who opens its socket, past the table, and
+  `RuntimeDirectoryPreserve` keeps the directory, and so the mask, across a tailscaled restart. CUPS and the system bus are
+  hidden for the same reason. A service added to the role that connects for whoever opens its socket joins them.
+- Its ADB server runs as that account on a socket in its home. Never point it at one `marcos` runs: an ADB client can have the
+  server open any connection (`adb reverse`), which would reach Bitwarden's SSH agent and the OpenTofu state.
+- Its home goes at every reboot, with the ADB key, so each phone or TV asks again; only the Claude sign-in is kept.
+- A phone that allows debugging hands over what its shell reaches, the tailnet through the phone included, which no rule here
+  stops: turn USB debugging off afterwards.
+
+Zed's agent panel serves the agents guest's agents,
 opened as a remote project ([guests: agents](../guests/agents.md#access)). Zed lists only the
 external agents `agent_servers` declares, none on the workstations, and its immutable settings keep
 the agent registry from adding one; its own agent still runs on any provider signed in through its

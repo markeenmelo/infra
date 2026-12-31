@@ -26,6 +26,10 @@ let
       "[^#]+ meta nfproto ipv6 ip6 daddr != ::1 reject"
       ''[^#]+ oifname "lo" reject''
     ];
+    claude-local = blocks "meta skuid [0-9]+" "reject" ++ [
+      "meta skuid [0-9]+ meta nfproto ipv6 reject"
+      ''meta skuid [0-9]+ oifname "lo" reject''
+    ];
     runner-loopback = [ ''[^#]+ oifname "lo" reject'' ];
     minuspod = [ ''meta skuid [0-9]+ oifname "lo" reject'' ];
     vpn-exit = blocks ''ip saddr \{ [^}]+ \}'' "drop";
@@ -41,6 +45,7 @@ let
       arr = config.fleet.web.clients or { } ? arr-namespace;
       build-egress = config.services.forgejo-runner.instances or { } != { };
       runner-loopback = config.services.forgejo-runner.instances or { } != { };
+      claude-local = config.users.users ? claude-local;
       minuspod = config.systemd.services ? minuspod;
       vpn-exit = config.vpnNamespaces or { } ? pvca;
     };

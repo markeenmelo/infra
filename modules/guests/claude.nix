@@ -120,7 +120,9 @@ in
 {
   flake.modules = {
     nixos.desktop.environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
+      disableClaudeAiConnectors = true;
       env = import ./_claude-privacy.nix;
+      permissions.disableBypassPermissionsMode = "disable";
     };
     nixos.claude-agent =
       { config, pkgs, ... }:

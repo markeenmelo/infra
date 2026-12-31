@@ -3,30 +3,21 @@
   inputs,
   ...
 }:
-let
-  operator = "tailscale:markeenmelo@github";
-  rexPort = 7297;
-in
 {
-  config.flake.modules.nixos.rex = {
-    imports = [ inputs.rex.nixosModules.default ];
-    users.users.marcos.linger = true;
-    services.rex.loginServer = {
-      enable = true;
-      accounts.marcos.principals = [ operator ];
-      defaults.${operator} = "marcos";
-      tailscaleServe = {
-        enable = true;
-        httpsPort = rexPort;
-      };
+  config.flake.modules.nixos.rex =
+    { config, lib, ... }:
+    {
+      users.users.marcos.linger = true;
+      programs.ssh.extraConfig = lib.mkBefore ''
+        Include ${config.home-manager.users.marcos.programs.rex.package}/share/rex/ssh_config.d/50-rex.conf
+      '';
+      services.openssh.extraConfig = ''
+        Match User marcos
+          AllowStreamLocalForwarding local
+          AllowTcpForwarding local
+        Match all
+      '';
     };
-    services.openssh.extraConfig = ''
-      Match User marcos
-        AllowStreamLocalForwarding local
-        AllowTcpForwarding local
-      Match all
-    '';
-  };
 
   config.flake.modules.nixos.operator-login.imports = [ config.flake.modules.nixos.rex ];
 
