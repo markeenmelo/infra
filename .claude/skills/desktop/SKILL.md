@@ -73,7 +73,9 @@ server reads a changed `init.lua` on `rex config reload`.
 Every host the operator logs in to, and the agents guest, lingers `marcos` and runs its Rex server
 ([rex.nix](../../../modules/desktop/rex.nix)) from boot. Its unit unsets `__NIXOS_SET_ENVIRONMENT_DONE` and
 `__HM_SESS_VARS_SOURCED`, which would keep Rex shells from adding the Home Manager profile to `PATH`; rex.nix puts Rex's SSH guard
-in the system's SSH config, so the Home Manager one is off. A server keeps only `~/.local/state/rex` of `marcos`'s home
+in the system's SSH config, so the Home Manager one is off, and Rex in the system profile, whose terminal description
+accounts without `marcos`'s profile, `claude-local` among them, need inside Rexia. Rexia on the workstations and Retty on the phone
+reach another host's server over SSH alone, running `rex __internal dial-stdio` there as `marcos`. A server keeps only `~/.local/state/rex` of `marcos`'s home
 across the rollback, a desktop the whole home.
 
 Neovim ([neovim.nix](../../../modules/desktop/neovim.nix)) formats on save only through conform

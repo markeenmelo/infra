@@ -6,10 +6,14 @@
 {
   config.flake.modules.nixos.rex =
     { config, lib, ... }:
+    let
+      inherit (config.home-manager.users.marcos.programs.rex) package;
+    in
     {
       users.users.marcos.linger = true;
+      environment.systemPackages = [ package ];
       programs.ssh.extraConfig = lib.mkBefore ''
-        Include ${config.home-manager.users.marcos.programs.rex.package}/share/rex/ssh_config.d/50-rex.conf
+        Include ${package}/share/rex/ssh_config.d/50-rex.conf
       '';
       services.openssh.extraConfig = ''
         Match User marcos
