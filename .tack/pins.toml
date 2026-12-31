@@ -450,7 +450,6 @@ frozen = true
 
 [groups.home-assistant]
 type = "fetch"
-tag = "v{version}"
 
 [inputs.home-assistant.blink-instant-events]
 url = "github:rohanjariwala03/ha-local-camera-vision"
@@ -459,14 +458,26 @@ frozen = "12ff56c4ddff0ee2e10022305351887154f10916"
 
 [inputs.home-assistant.linux-voice-assistant]
 url = "github:OHF-Voice/linux-voice-assistant"
+tag = "v{version}"
 frozen = "a9363adc83906b06fe9829e9a89f37b4922293fb"
+
+# shortcut: upstream's newest tag, v1.3.1, is older than the 1.6.3 its manifest names and the code reads a mailbox, so this is a fixed rev, read before each move; follow tag = "v{version}" once its tags catch up
+[inputs.home-assistant.parcels]
+url = "github:debarrylt/ha-parcels?rev=f12985aff9f8de1e4b6c987bc4fcc0a71d78540f"
+
+[inputs.home-assistant.pipup]
+url = "github:mhoogenbosch/ha-pipup"
+tag = "v{version}"
+frozen = true
 
 [inputs.home-assistant.pymicro-features]
 url = "github:rhasspy/pymicro-features"
+tag = "v{version}"
 frozen = "96bd69cfad79aa67697e176570d3dd87052c3def"
 
 [inputs.home-assistant.pymicro-wakeword]
 url = "github:OHF-Voice/pymicro-wakeword"
+tag = "v{version}"
 frozen = "333da550c54b95192af472cfe37d98dab2f2086e"
 
 # shortcut: upstream's one tag, v0.1, predates its later fixes, so this holds one commit until an update names it; add tag = "v{version}" once it tags a newer release

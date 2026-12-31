@@ -59,10 +59,12 @@
     "onnx-asr": "github:istupakov/onnx-asr",
     "opodsync": "github:kd2org/opodsync",
     "parakeet": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
+    "parcels": "github:debarrylt/ha-parcels?rev=f12985aff9f8de1e4b6c987bc4fcc0a71d78540f",
     "paseo": "github:getpaseo/paseo",
     "paseo-kit": "github:a31521424/paseo-kit",
     "piper-voice": "https://huggingface.co/rhasspy/piper-voices/resolve/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
     "piper-voice-config": "https://huggingface.co/rhasspy/piper-voices/raw/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+    "pipup": "github:mhoogenbosch/ha-pipup",
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
     "puzzles-lib": "https://cdn.modrinth.com/data/QAGBst4M/versions/{build}/puzzleslib-v{version}-mc26.3.x%2Bfabric.jar",
@@ -759,6 +761,19 @@
     "sha256": "sha256-RYlDJrA5SoC5KL5/gNrZN+lCdazQ672N41bJX01Tn50=",
     "unpack": "tarball"
   },
+  "parcels": {
+    "type": "github",
+    "owner": "debarrylt",
+    "repo": "ha-parcels",
+    "rev": "f12985aff9f8de1e4b6c987bc4fcc0a71d78540f",
+    "narHash": "sha256-h0Gx5Ou0wyG15Vtr+MPcuLQOK5hDja5wVakV4rLYlTo=",
+    "lastModified": 1798365673,
+    "archive": {
+      "hash": "sha256-qJ4+Bm/UYLoMlYLjiv/T00nTBX6Tcf3N+6mD+Ckyeog=",
+      "outHash": "sha256-snnZHEL4qcjQpm0X/COH+24o7gtkM0BHtBqEpl5YrV8="
+    },
+    "public": true
+  },
   "paseo": {
     "type": "github",
     "owner": "getpaseo",
@@ -794,6 +809,21 @@
     "url": "https://huggingface.co/rhasspy/piper-voices/raw/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
     "sha256": "sha256-7+GcQXvtBV8taZCCSMa6ZQ+hNbyGiw5quz2hgdq2kKA=",
     "unpack": "file"
+  },
+  "pipup": {
+    "type": "github",
+    "owner": "mhoogenbosch",
+    "repo": "ha-pipup",
+    "rev": "737caac8885bcfa5e1009533c2b2067dedb364bf",
+    "narHash": "sha256-J48znf4TjgDUZ28qxSTxheFVoKRnH+aUxxzYtAU+D3Y=",
+    "lastModified": 1797080567,
+    "archive": {
+      "hash": "sha256-IQ8q2ALVw6dY00cJNi+//OXxxPyblKrhix51jZAFIfU=",
+      "outHash": "sha256-vlyL+jmDBJZkyHXhuMqf4jAGFewlCRAl1dQi37esAr8="
+    },
+    "public": true,
+    "tag": "v2.2.0",
+    "version": "2.2.0"
   },
   "ponytail": {
     "type": "github",

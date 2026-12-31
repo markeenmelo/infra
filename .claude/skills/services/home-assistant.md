@@ -24,6 +24,19 @@ its Configure, Sign in for instant events: that second sign-in is what makes Bli
 drive, and everything passes through its cloud. Its password is not kept, but the tokens in `.storage` open the account. It is unofficial, so Blink can break it. Its face and package
 detection needs a separate server that is not run here.
 
+Deliveries come through [parcels.nix](../../../pkgs/parcels.nix), which reads shipping emails and shows them as `todo.parcels`. In the UI, add IMAP
+for a mailbox that receives only delivery mail, since its password opens the whole mailbox and Parcels marks what it reads as read, then add Parcels
+on top of it, with a 17TRACK account for live status and AI left at none. A parcel with no email is added by hand: add an item to the list, then
+put `tracking: NUMBER` in its description. Upstream's rules are British, so the module writes the Canadian ones to `parcels_rules.yaml` before every
+start; the carriers' sender domains there are their website domains, so check them against a real email with the action `parcels.test_email`.
+17TRACK sees the tracking numbers, and returns are read only from Amazon UK.
+
+Popups on the TVs come through [pipup.nix](../../../pkgs/pipup.nix). Each TV needs the PiPup app of that fork (not the Play Store's), installed
+over ADB, which also grants it the right to draw over other apps; then add PiPup in the UI once per TV, by its address and port 7979, since
+discovery does not cross the VLANs. A doorbell press or a Frigate alert shows the front yard camera for 30 seconds on every TV added; one that is asleep stays asleep. The TV
+must hold the `shared` and `player` roles in [main.tf](../../../opentofu/unifi/main.tf) to be reached and to fetch the picture from bastion. The app takes
+popups from any device that reaches the TV, without a login. Automations are `config.automation`: the UI's editor saves to a file that is not loaded.
+
 Ecovacs refuses the login Home Assistant ships, so [ecovacs-login.nix](../../../pkgs/ecovacs-login.nix) replaces
 that integration with a copy of itself carrying an unmerged upstream fix, which signs in as the current app does.
 An update that touches the patched files, or brings the fix, fails the build: drop the package if the release can
@@ -39,7 +52,9 @@ The Family dashboard is `lovelaceConfig`, so the UI cannot edit it; others made 
 entities as the UI does, so renaming one there breaks its card here. Its room buttons name Home Assistant areas, which the
 vacuum's rooms are matched to in its entity's settings, Map vacuum segments to areas; a room not matched there is not cleaned. A card Home Assistant lacks comes from
 `customLovelaceModules`, which moves the card list into Nix, so one added under Settings > Dashboards > Resources is
-ignored: `atomic-calendar-revive` shows today and tomorrow, which the built-in calendar card cannot. A second one shows two weeks of garbage pickups. `advanced-camera-card`
+ignored: `atomic-calendar-revive` shows today and tomorrow, which the built-in calendar card cannot. A second one shows two weeks of garbage pickups. The deliveries card is the built-in to-do list. Above the camera, a Markdown card
+shows what needs attention and hides when nothing does: a ring of the doorbell, a Frigate alert, and `sensor.family_reminders`, which
+names the bins to put out from the evening before and the family's events an hour ahead. `advanced-camera-card` goes to live on a Frigate alert and
 plays the camera live and opens what Frigate recorded, from its gallery and timeline buttons, through the Frigate integration. The timers set by voice on the tablet show under the clock. The volume slider and the restart button act on the [tablet](../hosts/surface.md#dashboard). `kiosk-mode` hides the
 sidebar and header where the address ends in `?kiosk`, as on [surface](../hosts/surface.md#dashboard), which `web.clients` keeps to this app.
 
