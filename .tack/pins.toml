@@ -445,12 +445,12 @@ unpack = "tarball"
 frozen = true
 
 [inputs.voice.piper-voice]
-url = "https://huggingface.co/rhasspy/piper-voices/resolve/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx"
+url = "https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx"
 unpack = "file"
 frozen = true
 
 [inputs.voice.piper-voice-config]
-url = "https://huggingface.co/rhasspy/piper-voices/raw/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json"
+url = "https://huggingface.co/rhasspy/piper-voices/raw/8d2c956a41f53fda9e69322732b123196795ab29/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx.json"
 unpack = "file"
 frozen = true
 

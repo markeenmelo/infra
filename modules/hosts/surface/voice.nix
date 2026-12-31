@@ -89,7 +89,7 @@ in
               "--wake-word-root-dir"
               "%S/voice/wakewords"
               "--wake-model"
-              "hey_jarvis"
+              "alexa"
               "--enable-encryption"
               "--enable-zeroconf"
               "0"

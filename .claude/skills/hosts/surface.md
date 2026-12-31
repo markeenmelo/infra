@@ -51,7 +51,7 @@ that same volume (`--enable-volume-hardware-sync`), so the keys and the dashboar
 ## Voice
 
 voice.nix runs [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) as a user service of `kiosk`, so
-sound belongs to the dashboard's session. It hears "Hey Jarvis" on the tablet and only then sends sound to Home Assistant, which
+sound belongs to the dashboard's session. It hears "Alexa" on the tablet and only then sends sound to Home Assistant, which
 does the rest ([Voice](../services/home-assistant.md#voice)). It starts before the microphone exists and exits until it does; systemd
 retries. `--wake-model` counts only on the first start: the wake word, volume and sensitivity are then set on its device in Home
 Assistant and kept in the preserved `~kiosk/.local/state/voice`.

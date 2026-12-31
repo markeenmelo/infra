@@ -62,8 +62,8 @@
     "parcels": "github:debarrylt/ha-parcels?rev=f12985aff9f8de1e4b6c987bc4fcc0a71d78540f",
     "paseo": "github:getpaseo/paseo",
     "paseo-kit": "github:a31521424/paseo-kit",
-    "piper-voice": "https://huggingface.co/rhasspy/piper-voices/resolve/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
-    "piper-voice-config": "https://huggingface.co/rhasspy/piper-voices/raw/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+    "piper-voice": "https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx",
+    "piper-voice-config": "https://huggingface.co/rhasspy/piper-voices/raw/8d2c956a41f53fda9e69322732b123196795ab29/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx.json",
     "pipup": "github:mhoogenbosch/ha-pipup",
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
@@ -796,14 +796,14 @@
   },
   "piper-voice": {
     "type": "fixed",
-    "url": "https://huggingface.co/rhasspy/piper-voices/resolve/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
-    "sha256": "sha256-Xv4J5pkCGHgnr2RuGm6dJp3udp+Yd9F7FrG0buqvAZ8=",
+    "url": "https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx",
+    "sha256": "sha256-Wz1uNqM6HrDlC1SQDCKRJ+MFlACIXrXo8Sj/BLMc1zw=",
     "unpack": "file"
   },
   "piper-voice-config": {
     "type": "fixed",
-    "url": "https://huggingface.co/rhasspy/piper-voices/raw/6f75de497640247e030d7607ac2a5fe335b6f8e9/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
-    "sha256": "sha256-7+GcQXvtBV8taZCCSMa6ZQ+hNbyGiw5quz2hgdq2kKA=",
+    "url": "https://huggingface.co/rhasspy/piper-voices/raw/8d2c956a41f53fda9e69322732b123196795ab29/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx.json",
+    "sha256": "sha256-jH7XQI56N2Aq1q/0eF9E7LaWFrAVPsaiPpIHE+ulH6w=",
     "unpack": "file"
   },
   "pipup": {
