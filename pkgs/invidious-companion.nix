@@ -34,7 +34,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       cp -r vendor node_modules "$out"
     '';
     outputHashMode = "recursive";
-    outputHash = "sha256-VXlDHbYvrV8CN7bY9wPKqtYe1CDzsw99VhTlTjR0tXM=";
+    outputHash = "sha256-M8ljDwhtRrpf2/AzoROAa233PqGSweJ7p1A76wJaUvE=";
   };
 
   nativeBuildInputs = [ deno ];

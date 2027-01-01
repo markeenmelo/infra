@@ -517,9 +517,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "0ba35a7cc90bde0fface5ade51b481387d23dcc6",
-    "narHash": "sha256-e4+iEKRHdc422ZxXpDYOyH3MiCwhgU0jB6FvkTGEX1o=",
-    "lastModified": 1798776771,
+    "rev": "2864f3490d3a95087301a86a1233e72ad16de02e",
+    "narHash": "sha256-b0exTcJ2hjAwwe9GG9c9rBRqc8ufHsKxpx9BFdAZDuA=",
+    "lastModified": 1798806643,
     "public": true
   },
   "luciole": {
