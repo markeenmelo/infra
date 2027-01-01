@@ -102,7 +102,7 @@ in
           route {
             import identity
             import session
-            @internal path_regexp (?i)(^/(\.|db/|includes/|migrations/)|^/images/uploads/logos/.*\.php|\.db$)
+            @internal path_regexp (?i)(^/(\.|db/|includes/|migrations/)|^/images/uploads/logos/.*\.php|\.(db|db-journal|db-wal|db-shm|sqlite|sqlite3)$)
             respond @internal 403
             root * ${wallos}
             php_fastcgi unix/${pool.socket}

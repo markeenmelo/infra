@@ -160,7 +160,7 @@ so after adding a bot, tap Repair there. Hermes posts them to the push relay the
 pairing names, with previews encrypted end to end, so the relay and Google see only that a notification went out.
 The same plugin would let Hermes ask the paired phone for its calendar, reminders, health, contacts, location and alarms;
 hermes.nix disables that `mobile_device` toolset, because a page the browser reads could steer it and send the results out. Like `hermes-baikal`, it runs inside the gateway with every token, so its code is read
-before each pin move, which hermes.nix forces when the `hermes-agent` pin's catalog moves the Claude provider below, the commit it asserts the pin matches: at the pinned revision it reads only its own `HERMES_MOBILE_PUSH_*` settings, its `push` block in `config.yaml` and the session context, posts
+before each pin move, which hermes.nix forces when the `hermes-agent` pin's catalog moves the Claude provider below, the commit it asserts the pin matches: at the pinned revision it reads only its own `HERMES_MOBILE_PUSH_*` settings, its `push` block in `config.yaml`, the session context and whether another bot's profile is paired, posts
 only to the paired relay URL (`/notify`, `/activity`, `/devices/ID/wake`, https required), and runs no
 subprocess, `exec` or socket of its own.
 
