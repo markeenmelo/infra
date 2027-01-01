@@ -51,6 +51,11 @@ let
         install_url = "https://addons.mozilla.org/firefox/downloads/latest/floccus/latest.xpi";
         default_area = "navbar";
       };
+      "i@diygod.me" = {
+        installation_mode = "force_installed";
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/rsshub-radar/latest.xpi";
+        default_area = "navbar";
+      };
     };
     AutofillAddressEnabled = false;
     AutofillCreditCardEnabled = false;

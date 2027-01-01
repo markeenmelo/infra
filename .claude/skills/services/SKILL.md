@@ -22,7 +22,7 @@ and the decisions taken against.
 | [minuspod.md](minuspod.md) | MinusPod podcast ad remover | `minuspod.nix`, `pkgs/minuspod.nix` |
 | [opodsync.md](opodsync.md) | oPodSync podcast sync: follows and listening history between AntennaPod and MinusPod | `opodsync.nix` |
 | [searxng.md](searxng.md) | SearXNG metasearch, Zen's default engine and the agents' web search | `searxng.nix` |
-| [miniflux.md](miniflux.md) | Miniflux feed reader, its declared feeds and the phone apps | `miniflux.nix` |
+| [miniflux.md](miniflux.md) | Miniflux feed reader, adding feeds and the phone apps | `miniflux.nix` |
 | [sparkyfitness.md](sparkyfitness.md) | SparkyFitness food, weight and exercise tracker, its MCP | `sparkyfitness.nix` |
 | [mealie.md](mealie.md) | Mealie recipes and meal plans | `mealie.nix` |
 | [wallos.md](wallos.md) | Wallos subscription tracker | `wallos.nix`, `pkgs/wallos.nix` |
