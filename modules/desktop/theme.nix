@@ -8,6 +8,7 @@
           pkgs.nerd-fonts.jetbrains-mono
           pkgs.nerd-fonts.noto
           pkgs.noto-fonts
+          pkgs.noto-fonts-cjk-sans
           pkgs.noto-fonts-color-emoji
         ];
         fontconfig.defaultFonts = {
