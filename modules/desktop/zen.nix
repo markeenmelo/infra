@@ -157,7 +157,14 @@ in
         inherit policies;
         profiles.default = {
           userChrome = ''@import "${config.xdg.cacheHome}/noctalia/zen-browser/userChrome.css";'';
-          userContent = ''@import "${config.xdg.cacheHome}/noctalia/zen-browser/userContent.css";'';
+          userContent = ''
+            @import "${config.xdg.cacheHome}/noctalia/zen-browser/userContent.css";
+            @-moz-document url-prefix("moz-extension://") {
+              .dark img[src^="/assets/miniflux-"] {
+                filter: invert(1);
+              }
+            }
+          '';
           settings = {
             "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
             "zen.glance.activation-modifiers" = "none";
