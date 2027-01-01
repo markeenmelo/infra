@@ -16,7 +16,18 @@ buildNpmPackage {
   inherit (package) version;
   inherit src;
   npmDeps = importNpmLock {
-    package = withoutDev package;
+    # shortcut: npm rejects the lock under swagger-jsdoc's nested override, so it moves to the top level and nothing is pruned; drop both once upstream drops the override or npm accepts it
+    package = lib.updateManyAttrsByPath [
+      {
+        path = [ "overrides" ];
+        update =
+          overrides:
+          lib.mergeAttrsList [
+            (removeAttrs overrides [ "swagger-jsdoc" ])
+            overrides.swagger-jsdoc
+          ];
+      }
+    ] (withoutDev package);
     packageLock = lib.mapAttrs (
       name: value:
       if name == "packages" then
@@ -28,6 +39,7 @@ buildNpmPackage {
   inherit (importNpmLock) npmConfigHook;
   npmRebuildFlags = [ "--ignore-scripts" ];
   dontBuild = true;
+  dontNpmPrune = true;
   npmPackFlags = [ "--ignore-scripts" ];
   makeWrapperArgs = [
     "--set CAMOUFOX_EXECUTABLE_PATH ${camoufox}/lib/camoufox/camoufox-bin"

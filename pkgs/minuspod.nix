@@ -18,7 +18,7 @@ let
     inherit src;
     sourceRoot = "source/frontend";
     nodejs = nodejs_26;
-    npmDepsHash = "sha256-36io2FbflvFz+EQ43mPQhMWj6pPYj/smqozqsqD8kFE=";
+    npmDepsHash = "sha256-lvHGsw+YW6AdQDOdC981V1MnFkzjDCPWjglVcw26wBk=";
     env.CYPRESS_INSTALL_BINARY = "0";
     postUnpack = "chmod -R u+w source";
     installPhase = ''

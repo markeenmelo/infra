@@ -181,16 +181,16 @@
     "type": "github",
     "owner": "jo-inc",
     "repo": "camofox-browser",
-    "rev": "451114d42ec1677c550a74ece8591c1815ff8616",
-    "narHash": "sha256-bfr2BH5zT9IvasDwwm20GQtSG0mldtFiVxLVfSRaO+U=",
-    "lastModified": 1798327782,
+    "rev": "fa0043a9e7e42f60e6d026241dedd49852389c22",
+    "narHash": "sha256-wnCLJTybtKeN8c8hdaCzQDA9FMDK04gMWMBMMdU+lUE=",
+    "lastModified": 1798785641,
     "archive": {
-      "hash": "sha256-s3f+h11gSTLNmUi2nvdWLBMRNaTDY+A8rz7BRhsrQqg=",
-      "outHash": "sha256-F8WyzY1BKAs/iVeI/dvN2dhpDGvkKg7oJ8R5ZAVfI+Q="
+      "hash": "sha256-Sd1iNYTM6no9xT5lmQpip/VtSb019c0ZoUdIF/ttUcE=",
+      "outHash": "sha256-itfTvRcepr4H92SXpw5q21639QHAO2eHoQGKPbGWaoI="
     },
     "public": true,
-    "tag": "v1.20.0",
-    "version": "1.20.0"
+    "tag": "v1.21.0",
+    "version": "1.21.0"
   },
   "camoufox": {
     "type": "fixed",
@@ -215,12 +215,12 @@
     "type": "github",
     "owner": "crowdsecurity",
     "repo": "hub",
-    "rev": "1c23ebd1b41330f112d9b38df31bc5ebb7212c3c",
-    "narHash": "sha256-/aC1S5DkeioKwGENSlYsRsX3oLITVFgk+VNAYwP/s1E=",
-    "lastModified": 1798740293,
+    "rev": "49a294dd9ccff3a79b07018b8ec56b4a7f0f74f8",
+    "narHash": "sha256-ADylqHxTd7KenM0XqhovjFnekf2htQxDEEqTzWR25iE=",
+    "lastModified": 1798783316,
     "archive": {
-      "hash": "sha256-IXvoaTYdtivNko7Ala74DuriRnHAa1Puwodti/ucGYE=",
-      "outHash": "sha256-N7RTcD6hDGniJpvED0CYCmwrgobyEZtCZRxTdF0sFIc="
+      "hash": "sha256-SVN4G4+5B1O3pC4hXhYtgI0LiyzuyYJQ5QDNpHxlAw8=",
+      "outHash": "sha256-mzY4kC7NnlKxx+X9WzT2Qe3NlR7/e5/JyldZWj8Hm08="
     },
     "public": true
   },
@@ -517,9 +517,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "5cab84837bbe27d9b88f10c19511ba8479690e66",
-    "narHash": "sha256-pUZrRu5XXlzrbaMy7pj47J10VEsgbP374POQPfXY8wo=",
-    "lastModified": 1798744791,
+    "rev": "0ba35a7cc90bde0fface5ade51b481387d23dcc6",
+    "narHash": "sha256-e4+iEKRHdc422ZxXpDYOyH3MiCwhgU0jB6FvkTGEX1o=",
+    "lastModified": 1798776771,
     "public": true
   },
   "luciole": {
@@ -573,16 +573,16 @@
     "type": "github",
     "owner": "ttlequals0",
     "repo": "MinusPod",
-    "rev": "f3c609a8948b11435eb632ce4dac02c7a744e93e",
-    "narHash": "sha256-9edn6+xVhojCFVjNTqk8JdM9zirpBaRPHyMYpJfIKf4=",
-    "lastModified": 1798686486,
+    "rev": "f32ce83cb78538fe993259eba94d785c6694aa8a",
+    "narHash": "sha256-lpnXblf4/bBVd76q17vP3d5No+Fbvm4VLrtX5bL9GwY=",
+    "lastModified": 1798756704,
     "archive": {
-      "hash": "sha256-d8Isigk3mRpeKqbc13CXvQnnrZ5l2aVohxgrqp6YEUM=",
-      "outHash": "sha256-Cx+UYftCtOXNJy3NckTFF/cYF5DaViuwsLGEcz0ETz4="
+      "hash": "sha256-57iIbl34bBkLGrEOY1L74WQ5eQYsdWqgVTEnMZe7yXM=",
+      "outHash": "sha256-dgb0iWKIaiF5QqRTOpR0iPdmnKQNVFF4J/+sEP4NvTo="
     },
     "public": true,
-    "tag": "v2.107.5",
-    "version": "2.107.5"
+    "tag": "v2.107.6",
+    "version": "2.107.6"
   },
   "more-hitboxes": {
     "type": "fixed",
@@ -774,12 +774,12 @@
     "type": "github",
     "owner": "getpaseo",
     "repo": "paseo",
-    "rev": "c5fe6c9d1b3555a069217630cb24a47bd1f29877",
-    "narHash": "sha256-zWVibxqoNFmB2qrE+LRzcb/JHlO5qkfyBDjbjTF4AQw=",
-    "lastModified": 1798593824,
+    "rev": "1fa35614e14b05f0b959873708618f52c7325dbe",
+    "narHash": "sha256-Mh2xPVSSajsQu/QZJwsBiZzV9h5RbjGcN2V1uZa81Rs=",
+    "lastModified": 1798790834,
     "public": true,
-    "tag": "v0.23.2",
-    "version": "0.23.2"
+    "tag": "v0.23.3",
+    "version": "0.23.3"
   },
   "paseo-kit": {
     "type": "github",
@@ -1047,16 +1047,16 @@
     "type": "github",
     "owner": "ellite",
     "repo": "Wallos",
-    "rev": "47165bac10647a073f979b7570c6b7b91d8ef395",
-    "narHash": "sha256-Q/e6hHXgIgj0OnN8yxrQsdSeELwonAN/+rJK/kfxPXc=",
-    "lastModified": 1798240830,
+    "rev": "9cf174e04cb033ac44e040470bb71f1ff7b55689",
+    "narHash": "sha256-8zx+W02iaxzPK7qW2SObKzfdP0gbW7NJ2TPmtDseIbg=",
+    "lastModified": 1798759515,
     "archive": {
-      "hash": "sha256-RwVuO8saL4S8r1pivPrhaWFsNpl0Cevrla2EdAhnrjE=",
-      "outHash": "sha256-G2FpRiibyA0p+2989cKTtxCYE78lnsk2FEjjWUBt/FQ="
+      "hash": "sha256-DiwJmmrTgG8vnQ18AH4/Sg+Z5e2iImW26RfCD3/JJNU=",
+      "outHash": "sha256-nrRMqJW2l32AOa8PLmpzSfePL+FlD8eor7FgZ0cIY3Y="
     },
     "public": true,
-    "tag": "v6.2.1",
-    "version": "6.2.1"
+    "tag": "v6.3.0",
+    "version": "6.3.0"
   },
   "walmart-ca-mcp": {
     "type": "github",
@@ -1125,9 +1125,9 @@
     "type": "github",
     "owner": "0xc000022070",
     "repo": "zen-browser-flake",
-    "rev": "0bc97d1ec31598634408af5851eb78158e146799",
-    "narHash": "sha256-XcTBkv2VI4L+qmMqvVLLXIBwFjWL0MKK7fzDYXGXEbs=",
-    "lastModified": 1798616813,
+    "rev": "5010e32623de48a08797e7d3f2993af0e61970f3",
+    "narHash": "sha256-nw4cMk33SaaZe7dyF2A/kwyNP9iNGBRfdK/o9Lsjd4U=",
+    "lastModified": 1798790159,
     "public": true
   },
   "zen-theme-store": {
