@@ -12,15 +12,17 @@ let
   };
 in
 {
-  flake.modules.nixos.desktop.services.gnome.gcr-ssh-agent.enable = false;
+  flake.modules.nixos.desktop =
+    { pkgs, ... }:
+    {
+      environment.systemPackages = [ pkgs.bitwarden-desktop ];
+      services.gnome.gcr-ssh-agent.enable = false;
+    };
 
   flake.modules.homeManager.desktop =
     { config, pkgs, ... }:
     {
-      home = {
-        packages = [ pkgs.bitwarden-desktop ];
-        sessionVariables.SSH_AUTH_SOCK = "${config.home.homeDirectory}/.bitwarden-ssh-agent.sock";
-      };
+      home.sessionVariables.SSH_AUTH_SOCK = "${config.home.homeDirectory}/.bitwarden-ssh-agent.sock";
       programs.zen-browser.policies = zen;
       xdg.autostart = {
         enable = true;

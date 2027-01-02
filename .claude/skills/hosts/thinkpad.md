@@ -34,3 +34,16 @@ the tailnet exit node, whose policy route outranks the tunnel's, and signs in th
 [hardware.nix](../../../modules/hosts/thinkpad/hardware.nix) drives the fan with
 `services.thinkfan` over thinkpad_acpi. `sudo systemctl stop thinkfan` hands the fan back to the
 firmware until the next boot.
+
+## Fingerprint
+
+The reader unlocks the lock screen and answers polkit, each set on its own in [hardware.nix](../../../modules/hosts/thinkpad/hardware.nix); `sudo`, the login screen and the disk stay
+password or PIN only, and the login password is what opens the oo7 keyring.
+
+- Lock screen: Pollen runs the `pollen-unlock-fingerprint` PAM service beside the password one and takes whichever succeeds first.
+- Polkit: Bitwarden unlocks through it, and it has one PAM service for every action, so a finger also approves `pkexec`, `run0` and
+  system service changes made without `sudo`. The prompt asks for the finger first and for the password after 10 s, or at once without a reader or an enrolled finger.
+  `bitwarden-desktop` is a system package because polkit reads no action from a Home Manager profile ([bitwarden.nix](../../../modules/desktop/bitwarden.nix)).
+- Zen's Bitwarden extension asks the desktop app, which must be running.
+- The reader drops off USB in sleep and a running fprintd keeps a dead session, so `powerDownCommands` stops it first; the next scan starts a fresh one.
+- Prints live in `/var/lib/fprint`, persisted: `fprintd-enroll` adds one, `fprintd-list marcos` shows them.

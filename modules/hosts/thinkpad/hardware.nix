@@ -29,6 +29,10 @@
         };
       };
       services = {
+        fprintd = {
+          enable = true;
+          enablePam = false;
+        };
         hardware.bolt.enable = true;
         thinkfan = {
           enable = true;
@@ -81,6 +85,16 @@
             ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1532", ATTR{idProduct}=="0083", ATTR{power/control}="auto"
             ACTION=="change", SUBSYSTEM=="power_supply", KERNEL=="AC", RUN+="${lib.getExe' config.systemd.package "systemctl"} restart --no-block power-profile-ac.service"
           '';
+        };
+      };
+      security.pam.services = {
+        pollen-unlock-fingerprint.text = ''
+          auth required ${config.services.fprintd.package}/lib/security/pam_fprintd.so timeout=60
+          account required ${config.security.pam.package}/lib/security/pam_unix.so
+        '';
+        polkit-1 = {
+          fprintAuth = true;
+          rules.auth.fprintd.settings.timeout = 10;
         };
       };
       systemd = {
@@ -137,6 +151,7 @@
       };
       powerManagement = {
         powerDownCommands = ''
+          ${lib.getExe' config.systemd.package "systemctl"} stop fprintd.service || true
           if ! ${lib.getExe' config.systemd.package "systemd-ac-power"}; then
             for device in /sys/bus/pci/drivers/xhci_hcd/0000:*; do echo disabled > "$device/power/wakeup"; done
           fi
@@ -147,6 +162,10 @@
       };
       preservation.preserveAt."/persist".directories = [
         "/var/lib/boltd"
+        {
+          directory = "/var/lib/fprint";
+          mode = "0700";
+        }
         "/var/lib/power-profile-ac"
       ];
       home-manager.users.marcos.programs.umbriel.settings.output =
