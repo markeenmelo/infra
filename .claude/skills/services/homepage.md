@@ -42,4 +42,4 @@ there alone. The colours on the health numbers are thresholds in the module, for
 rebuilding the package at every update; an app missing there has its logo copied from its pin into that same folder.
 
 Zen opens the page at every start on the `fleet.operators` hosts: the policy locks it, so "Open previous windows and tabs" cannot win over it, and the last session comes
-back from the history menu. A new tab stays Zen's own.
+back from the history menu. The same policy puts the home button on the toolbar, and `Alt + Home` opens the page too. A new tab stays Zen's own.

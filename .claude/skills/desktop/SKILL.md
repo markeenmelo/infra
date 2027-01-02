@@ -55,8 +55,8 @@ community template's `apply.sh` runs.
   tabs to the palette Zen started with. Zen's `about:` pages change on its next start.
 
 The apps used in the browser instead of a desktop app are the
-list in [web-apps.nix](../../../modules/desktop/web-apps.nix): each is an essential in Zen,
-and one with a `key` also opens in a new tab on it. Zen takes pins only while closed, on an activation, and keeps the
+two lists in [web-apps.nix](../../../modules/desktop/web-apps.nix): those with a key, which opens each in a new tab, and
+those the start page lacks, each an essential in Zen. Zen takes pins only while closed, on an activation, and keeps the
 operator's own; one unpinned by hand returns at the next activation, and one dropped from the list stays until unpinned. Bookmarks sync through Floccus, force-installed in
 Zen and set up by hand in each profile (its account holds a credential): "XBEL in WebDAV" on
 OpenCloud (`https://cloud.DOMAIN/remote.php/webdav/`, the OpenCloud user and an app token, one

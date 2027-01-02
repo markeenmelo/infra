@@ -554,6 +554,7 @@ in
           Locked = true;
           StartPage = "homepage-locked";
         };
+        ShowHomeButton = true;
       };
     };
 }

@@ -1,22 +1,21 @@
 { config, lib, ... }:
 let
   inherit (config.fleet) domain paseoUrl;
-  apps = [
+  keys = [
     {
-      name = "Paseo";
       key = "Mod+A";
       url = paseoUrl;
     }
     {
-      name = "Hermes";
       key = "Mod+H";
       url = "https://hermes.${domain}";
     }
     {
-      name = "Aurral";
       key = "Mod+S";
       url = "https://aurral.${domain}";
     }
+  ];
+  pins = [
     {
       name = "Telegram";
       url = "https://web.telegram.org";
@@ -42,7 +41,7 @@ in
             action = "spawn ${lib.getExe config.programs.zen-browser.package} ${app.url}";
             repeat = false;
           }
-        ) (lib.filter (app: app ? key) apps)
+        ) keys
       );
       programs.zen-browser.profiles.default.pins = lib.listToAttrs (
         lib.imap1 (
@@ -52,7 +51,7 @@ in
             inherit position;
             isEssential = true;
           }
-        ) apps
+        ) pins
       );
     };
 }
