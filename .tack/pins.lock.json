@@ -416,9 +416,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "4b19d9a87173599cbc6fe1b58d6ca4515d93fdd5",
-    "narHash": "sha256-tpjTkpqqz2Ycv+to7TDnCtRO4O4UtjpN5cqQ5/bnE6k=",
-    "lastModified": 1798822959,
+    "rev": "86e4c5e574927bbf1f3355718c720b2e6d722a6a",
+    "narHash": "sha256-AX4vn5rMy4MipHmAkZz9Y3eNPwiY9rtiqIqWpJbHh/w=",
+    "lastModified": 1798844895,
     "public": true
   },
   "immersive-aircraft": {
@@ -516,9 +516,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "ec22652cba5e1689a2d5c7f7d665af45da3757fe",
-    "narHash": "sha256-q0bRXTKk1syf/896VWD/CwEzgSgNetVcRABvFM2Fhus=",
-    "lastModified": 1798838819,
+    "rev": "b2738fc79b5b80f8f70f9a3eb1c1f1d64c72e136",
+    "narHash": "sha256-dXRMVTnQBDq1nD3BWdKcGQ1MZP/36+MBtMjqDu07ygc=",
+    "lastModified": 1798850791,
     "public": true
   },
   "macaws-furniture": {
@@ -809,9 +809,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "pollen",
-    "rev": "b361371079b2a0549edbe5f96c1d286685db706d",
-    "narHash": "sha256-p9tDVMz/iXeqiVPDInNAYQnmSlcbjfFbjCxBurGasko=",
-    "lastModified": 1798840374,
+    "rev": "88110a43c013b7ecfbd0af9b19cd27378c9fb0e4",
+    "narHash": "sha256-ylCtpYNrFhiZxyqV3nedT4KSnhoJhj3nswPaNx3SqGs=",
+    "lastModified": 1798851457,
     "public": true
   },
   "ponytail": {

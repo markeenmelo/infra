@@ -309,6 +309,7 @@ keychain, so none stays signed in there.
 - The login screen is Pollen's own manager, which upstream calls experimental and ships without a NixOS module
   ([login.nix](../../../modules/desktop/login.nix)). It runs as root on tty1 and starts the session on a second terminal. It refuses to start if a
   PAM policy or its settings file is missing or writable by others, and its settings file cannot be a symlink. Stopping the unit ends the session.
+  It offers Pollen alone: login.nix drops the entry of bare Umbriel, which starts without a bar or launcher.
   When it does not come up, log in on another terminal (`Ctrl + Alt + F3`) or over SSH and read `journalctl -b -u pollen-login`, or boot the previous generation.
 - A game's `performance` hold ends when it exits, and the thinkpad's power-saver hold on battery
   ([hardware.nix](../../../modules/hosts/thinkpad/hardware.nix)) outranks it. The player is in the

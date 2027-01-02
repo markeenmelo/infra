@@ -34,6 +34,7 @@ in
           ''
             test -x ${greeterFor pkgs}/bin/pollen-login
             test -x ${pollen.umbriel}/bin/start-umbriel-desktop
+            test -e ${pollen.umbriel}/share/wayland-sessions/umbriel.desktop
             touch "$out"
           '';
     };
@@ -54,6 +55,7 @@ in
       environment = {
         systemPackages = [ greeter ];
         pathsToLink = [ "/share/wayland-sessions" ];
+        extraSetup = "rm -f \"$out/share/wayland-sessions/umbriel.desktop\"";
         etc."pollen-greeter/config.toml" = {
           mode = "0644";
           source = (pkgs.formats.toml { }).generate "pollen-greeter.toml" {
