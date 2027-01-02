@@ -58,7 +58,7 @@ in
     in
     {
       programs.mangohud.enable = true;
-      programs.noctalia.settings.theme.templates.user.mangohud = {
+      programs.pollen.settings.theme.templates.user.mangohud = {
         input_path = pkgs.writeText "MangoHud.conf" (
           lib.generators.toKeyValue
             {

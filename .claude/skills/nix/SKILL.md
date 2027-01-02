@@ -112,8 +112,7 @@ Answer each before the module is done; a reviewer will ask otherwise.
 ### Where a package comes from
 
 1. **nixpkgs ships it:** use nixpkgs, for cache.nixos.org's build, even when the upstream flake is
-   ahead. A pin then supplies only what nixpkgs lacks, usually the module (Umbriel, Luciole,
-   niks3). The exceptions are `vulnix` ([vulnerabilities.nix](../../../modules/nix/vulnerabilities.nix)),
+   ahead. A pin then supplies only what nixpkgs lacks, usually the module (niks3). The exceptions are `pollen`, whose Umbriel and Luciole are newer than nixpkgs' and only work with the rest of it ([desktop](../desktop/SKILL.md#the-linux-desktop-role)), `vulnix` ([vulnerabilities.nix](../../../modules/nix/vulnerabilities.nix)),
    whose pin replaces the source of nixpkgs' package, and `offprism` ([minecraft.nix](../../../modules/desktop/minecraft.nix)), a fork built with nixpkgs'
    Prism Launcher expression.
 2. **It is a coding agent:** Claude Code, its ACP adapter and Hermes
@@ -132,8 +131,8 @@ Answer each before the module is done; a reviewer will ask otherwise.
   niks3 (`niks3-cache` in [niks3.nix](../../../modules/services/niks3.nix)), so trusting a cache on
   a workstation buys nothing. Edge builds only nixpkgs and needs none of them.
 - A trusted key signs any path, not only its project's, so a cache earns trust only by saving a
-  build bastion would repeat. Noctalia's is the operator's exception, kept for a move of its
-  packages to their flakes.
+  build bastion would repeat. Noctalia's is the operator's exception, kept in case its developers
+  publish Pollen there.
 - Deploy a new cache to bastion before the pull request that needs it, since CI builds there.
 - A cache on the tailnet is often asleep, so [base.nix](../../../modules/nix/base.nix) gives up on
   one early and falls back. Its `download-attempts` applies to every download, not only
@@ -214,7 +213,6 @@ Before moving a frozen pin, read `look -v` and the reason it is held:
 
 | Frozen | Why, and what to check |
 |---|---|
-| `umbriel` | The pin's minor release must match its package's in nixpkgs, which umbriel.nix asserts. When the package moves to a new minor, the update pull request fails evaluation until the pin is updated in that same pull request. |
 | `noctalia-plugins`, `noctalia-templates`, `easynews-indexer`, `zen-theme-store` | No tags, and the code runs beside credentials or in the browser: read the diff. |
 | `shelltint` | The helper and the extension must be the same version, and both see every page: read the diff, and set the add-on site's file id of that version in [shelltint.nix](../../../modules/desktop/shelltint.nix). |
 | `paseo-kit` | No tags, and the code runs beside the agents guest's credentials: read the diff, and check that `plugins/host-monitor` still holds a `paseo-plugin.json`, since no check does. |
@@ -222,7 +220,7 @@ Before moving a frozen pin, read `look -v` and the reason it is held:
 | `voice` group | Upstream does not tag by version, so a better model or voice is a new URL. The two `piper-voice` pins move together. |
 | `minecraft` group | The mods match the pack's Minecraft version, through `tag` and `tags_from`. |
 | `nix-minecraft` | The pack's `packHash` depends on its fetcher. |
-| `wallpapers` group | A favourite's file must not vanish: check the list. |
+| `wallpapers` group | A chosen file must not vanish: check the list. |
 | `dorian` | The bot is finished upstream and runs with the Discord token: read the diff. |
 | `grafana` group | Dashboards are downloaded files, not Git trees: compare the JSON and check the panels after the deploy. |
 | `vulnix`, `camoufox`, `yolov9`, `yolov9-s` | See its `shortcut:` in pins.toml, [jobops](../services/jobops.md) and [frigate](../services/frigate.md). |
@@ -262,6 +260,7 @@ because their code runs beside credentials:
 | `invidious-companion` | sandboxed on bastion, with only the key it shares with Invidious |
 | `offprism` | unsandboxed as `marcos` and `ian` on the gaming hosts and inspiron, holding their Microsoft sign-ins |
 | `handset` | unsandboxed as `marcos` on the workstation that takes calls, with the phone's calls, contacts and call history |
+| `pollen` | the whole desktop, unsandboxed as `marcos` on the workstations and `ian` on inspiron, and the workstations' login screen as root, taking the login password |
 | `shelltint` | as `marcos` on the workstations, its extension reading every page in Zen; only its compiler is sandboxed, since the styles it downloads can run code in it ([shelltint.nix](../../../pkgs/shelltint.nix)) |
 | `blackboard-sync` group | unsandboxed as `marcos` on the workstations, beside the college session |
 

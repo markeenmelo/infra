@@ -149,7 +149,6 @@
         "/var/lib/boltd"
         "/var/lib/power-profile-ac"
       ];
-      home-manager.users.marcos.fleet.outputWidths.eDP-1 = panel;
       home-manager.users.marcos.programs.umbriel.settings.output =
         let
           above = width: height: [

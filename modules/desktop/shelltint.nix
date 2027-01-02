@@ -113,7 +113,7 @@ in
           '';
         };
       };
-      programs.noctalia.settings.theme.templates.user.shelltint = {
+      programs.pollen.settings.theme.templates.user.shelltint = {
         input_path = pkgs.writeText "shelltint.json" (
           builtins.toJSON {
             mode = "{{ mode }}";

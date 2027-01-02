@@ -2,7 +2,7 @@
 local HORIZON_MS = 120 * 60000
 local TITLE_CHARS = 16
 
-noctalia.setUpdateInterval(60000)
+platform.setUpdateInterval(60000)
 
 local function shorten(title)
 	title = title:gsub("%c", " ")
@@ -11,9 +11,9 @@ local function shorten(title)
 end
 
 function update()
-	local now = noctalia.nowMs()
+	local now = platform.nowMs()
 	local upcoming, current
-	for _, event in ipairs(noctalia.calendarEvents() or {}) do
+	for _, event in ipairs(platform.calendarEvents() or {}) do
 		if not event.allDay and event.endMs > now and event.startMs <= now + HORIZON_MS then
 			if event.startMs > now then
 				if not upcoming or event.startMs < upcoming.startMs then
@@ -36,5 +36,5 @@ function update()
 end
 
 function onClick()
-	noctalia.runAsync({ "noctalia", "msg", "panel-open", "control-center", "calendar" })
+	platform.runAsync({ "pollen-msg", "panel-open", "control-center", "calendar" })
 end

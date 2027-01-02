@@ -156,9 +156,9 @@ in
         enable = true;
         inherit policies;
         profiles.default = {
-          userChrome = ''@import "${config.xdg.cacheHome}/noctalia/zen-browser/userChrome.css";'';
+          userChrome = ''@import "${config.xdg.cacheHome}/pollen/zen-browser/userChrome.css";'';
           userContent = ''
-            @import "${config.xdg.cacheHome}/noctalia/zen-browser/userContent.css";
+            @import "${config.xdg.cacheHome}/pollen/zen-browser/userContent.css";
             @-moz-document url-prefix("moz-extension://") {
               .dark img[src^="/assets/miniflux-"] {
                 filter: invert(1);
@@ -182,14 +182,14 @@ in
           };
         };
       };
-      programs.noctalia.settings.theme.templates.user = lib.genAttrs' [ "userChrome" "userContent" ] (
+      programs.pollen.settings.theme.templates.user = lib.genAttrs' [ "userChrome" "userContent" ] (
         sheet:
         lib.nameValuePair "zen-${sheet}" {
           input_path = pkgs.runCommand "zen-${sheet}.css" { } ''
             substitute ${inputs.noctalia-templates}/zen-browser/zen-${sheet}.css "$out" \
               --replace-fail '  * {' '  :root {'
           '';
-          output_path = "${config.xdg.cacheHome}/noctalia/zen-browser/${sheet}.css";
+          output_path = "${config.xdg.cacheHome}/pollen/zen-browser/${sheet}.css";
         }
       );
       home.activation.zenMods = lib.hm.dag.entryAfter [ "linkGeneration" ] (

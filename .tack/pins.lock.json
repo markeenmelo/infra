@@ -39,7 +39,6 @@
     "kubejs": "https://cdn.modrinth.com/data/umyGl7zF/versions/{build}/kubejs-forge-2001.6.5-build.{version}.jar",
     "linux-voice-assistant": "github:OHF-Voice/linux-voice-assistant",
     "llm-agents": "github:numtide/llm-agents.nix",
-    "luciole": "github:noctalia-dev/luciole",
     "macaws-furniture": "https://cdn.modrinth.com/data/dtWC90iB/versions/{build}/mcw-furniture-{version}-mc26.3fabric.jar",
     "mealie-mcp": "github:daften/mealie-mcp",
     "microvm": "github:microvm-nix/microvm.nix",
@@ -65,6 +64,7 @@
     "piper-voice": "https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx",
     "piper-voice-config": "https://huggingface.co/rhasspy/piper-voices/raw/8d2c956a41f53fda9e69322732b123196795ab29/en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx.json",
     "pipup": "github:mhoogenbosch/ha-pipup",
+    "pollen": "github:noctalia-dev/pollen",
     "ponytail": "github:DietrichGebert/ponytail",
     "preservation": "github:nix-community/preservation",
     "puzzles-lib": "https://cdn.modrinth.com/data/QAGBst4M/versions/{build}/puzzleslib-v{version}-mc26.3.x%2Bfabric.jar",
@@ -81,7 +81,6 @@
     "terrablender": "https://cdn.modrinth.com/data/kkmrDlKT/versions/{build}/TerraBlender-forge-1.20.1-{version}.jar",
     "tiny-api-client": "github:sanjacob/tiny-api-client",
     "typesafe-skills": "github:typesafe-ai/skills",
-    "umbriel": "github:noctalia-dev/umbriel",
     "vulnix": "github:nix-community/vulnix",
     "vyrx-wallpapers": "github:vyrx-dev/Wallpapers",
     "wallos": "github:ellite/Wallos",
@@ -522,21 +521,6 @@
     "lastModified": 1798838819,
     "public": true
   },
-  "luciole": {
-    "type": "github",
-    "owner": "noctalia-dev",
-    "repo": "luciole",
-    "rev": "36ce1a3913c47397f4da41cc68fe0b720d3ade15",
-    "narHash": "sha256-gYDbi+9Ljy+xsvdeybLBd1XZ0yYAG3+ZpbOVKqJK5lQ=",
-    "lastModified": 1797938808,
-    "archive": {
-      "hash": "sha256-kAJndyGys+Uqyf3nv+aiZ7E1xsmMugwHzr+ABCHi9W0=",
-      "outHash": "sha256-/60FHVTdva4auCvYi6Q8AiMjbvRXbJvMPwLc87IiVgU="
-    },
-    "public": true,
-    "tag": "v1.3.0",
-    "version": "1.3.0"
-  },
   "macaws-furniture": {
     "type": "fixed",
     "url": "https://cdn.modrinth.com/data/dtWC90iB/versions/8Z6HSCVW/mcw-furniture-3.4.2-mc26.3fabric.jar",
@@ -821,6 +805,15 @@
     "tag": "v2.2.0",
     "version": "2.2.0"
   },
+  "pollen": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "pollen",
+    "rev": "b361371079b2a0549edbe5f96c1d286685db706d",
+    "narHash": "sha256-p9tDVMz/iXeqiVPDInNAYQnmSlcbjfFbjCxBurGasko=",
+    "lastModified": 1798840374,
+    "public": true
+  },
   "ponytail": {
     "type": "github",
     "owner": "DietrichGebert",
@@ -1005,17 +998,6 @@
     "public": true,
     "tag": "v0.6.3",
     "version": "0.6.3"
-  },
-  "umbriel": {
-    "type": "github",
-    "owner": "noctalia-dev",
-    "repo": "umbriel",
-    "rev": "612abd99c7713c36c07567bd1126533b5c75dc48",
-    "narHash": "sha256-4lknZohnqxrnUgMvnxrdS9t2eUaJhp6aNgzhd8441Jo=",
-    "lastModified": 1797257263,
-    "public": true,
-    "tag": "v1.1.0",
-    "version": "1.1.0"
   },
   "vulnix": {
     "type": "github",

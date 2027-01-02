@@ -1,11 +1,11 @@
 id = "marcos/awake"
 name = "Awake"
 version = "0.1.0"
-plugin_api = 37
+plugin_api = 1
 author = "marcos"
 license = "MIT"
 icon = "coffee"
-description = "A cup in the bar, shown only while Noctalia's caffeine keeps the session awake. A click turns it off."
+description = "A cup in the bar, shown only while Pollen's caffeine keeps the session awake. A click turns it off."
 
 [[widget]]
 id = "bar"

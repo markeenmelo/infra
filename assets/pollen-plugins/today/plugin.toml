@@ -1,11 +1,11 @@
 id = "marcos/today"
 name = "Today"
 version = "0.1.0"
-plugin_api = 43
+plugin_api = 1
 author = "marcos"
 license = "MIT"
 icon = "calendar-time"
-description = "The time, today's weather from Noctalia's own forecast and the next calendar events, in one desktop widget."
+description = "The time, today's weather from Pollen's own forecast and the next calendar events, in one desktop widget."
 
 [[desktop_widget]]
 id = "today"

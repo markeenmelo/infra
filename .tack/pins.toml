@@ -63,15 +63,9 @@ url = "github:zen-browser/theme-store"
 type = "fetch"
 frozen = true
 
-[inputs.desktop.umbriel]
-url = "github:noctalia-dev/umbriel"
-tag = "v{version}"
-frozen = "612abd99c7713c36c07567bd1126533b5c75dc48"
-
-[inputs.desktop.luciole]
-url = "github:noctalia-dev/luciole"
-type = "fetch"
-tag = "v{version}"
+# shortcut: upstream has no release, so this follows its default branch; add tag = "v{version}" once it tags one
+[inputs.desktop.pollen]
+url = "github:noctalia-dev/pollen"
 
 # shortcut: noctalia's three asset repositories have no tags, so the palettes follow their default branch and the plugins and templates hold one commit; add tag = "v{version}" to each once it tags a release
 [inputs.desktop.noctalia-palettes]

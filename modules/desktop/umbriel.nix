@@ -10,6 +10,9 @@
       (nixos: nixos.config.programs.umbriel.enable)
       (
         host: nixos:
+        let
+          packages = inputs.pollen.packages.${nixos.pkgs.stdenv.hostPlatform.system};
+        in
         nixos.pkgs.runCommand "desktop-config-${host}" { } ''
           touch log
           ${lib.concatMapStrings
@@ -17,32 +20,25 @@
               ${lib.getExe nixos.config.programs.umbriel.package} config validate -c ${
                 home.xdg.configFile."umbriel/config.toml".source
               } 2>&1 | tee -a log
-              ${lib.getExe home.programs.noctalia.package} config validate ${
-                home.xdg.configFile."noctalia/config.toml".source
+              ${lib.getExe packages.pollen-desktop} config validate ${
+                home.xdg.configFile."pollen/config.toml".source
               } 2>&1 | tee -a log
-              ${lib.optionalString (home.programs ? luciole) ''
-                ${lib.getExe home.programs.luciole.package} config validate ${
+              ${lib.optionalString (home.xdg.configFile ? "luciole/config.toml") ''
+                ${lib.getExe packages.luciole} config validate ${
                   home.xdg.configFile."luciole/config.toml".source
                 } 2>&1 | tee -a log
               ''}
             '')
             (
-              lib.filter (home: home.programs.umbriel.enable or false) (
+              lib.filter (home: home.xdg.configFile ? "pollen/config.toml") (
                 lib.attrValues nixos.config.home-manager.users
               )
             )
           }
-          [ -z "$(grep WARN log)" ]
+          [ -z "$(grep -E "WARN|warning:" log)" ]
           touch $out
         ''
       );
-
-  flake.modules.nixos.umbriel = {
-    programs.umbriel.enable = true;
-    environment.sessionVariables.NIXOS_OZONE_WL = "1";
-  };
-
-  flake.modules.nixos.desktop.imports = [ config.flake.modules.nixos.umbriel ];
 
   flake.modules.homeManager.desktop =
     {
@@ -54,36 +50,15 @@
     }:
     let
       spawn = package: "spawn ${lib.getExe package}";
-      noctalia = args: "${spawn config.programs.noctalia.package} msg ${args}";
+      pollen = args: "spawn pollen-msg ${args}";
       panel = action: "${lib.getExe osConfig.programs.umbriel.package} msg output-${action} eDP-1";
       translucent = "^dev\\.hackr\\.rexia$";
       translucentBackground = "^dev\\.noctalia\\.luciole$";
-      stock = lib.importTOML "${inputs.umbriel}/examples/config.toml";
+      stock = lib.importTOML "${inputs.pollen}/umbriel/examples/config.toml";
+      session = lib.importTOML "${inputs.pollen}/session/umbriel.toml";
     in
     {
-      imports = [
-        inputs.umbriel.homeModules.default
-        {
-          options.fleet.outputWidths = lib.mkOption {
-            type = lib.types.attrsOf lib.types.int;
-            description = "Each Umbriel output's logical width in pixels, for what is placed from its right edge; an output with a `mode` fills it from that, any other sets it beside the output.";
-          };
-          config.fleet.outputWidths = lib.mapAttrs (
-            _: output: lib.toInt (lib.head (lib.splitString "x" output.mode))
-          ) (lib.filterAttrs (_: output: output ? mode) config.programs.umbriel.settings.output);
-        }
-      ];
-      assertions = [
-        {
-          assertion =
-            lib.versions.majorMinor osConfig.programs.umbriel.package.version
-            == lib.versions.majorMinor (lib.importJSON ../../.tack/pins.lock.json).umbriel.version;
-          message = "Umbriel's Home Manager module comes from the umbriel pin and its package from nixpkgs (${osConfig.programs.umbriel.package.version}): move the frozen pin only to nixpkgs' minor release";
-        }
-      ];
       programs.umbriel = {
-        enable = true;
-        package = null;
         settings = lib.mkMerge [
           {
             animation = {
@@ -147,11 +122,11 @@
             };
             layer_rule = [
               {
-                match.namespace = "^noctalia-panel$";
+                match.namespace = "^pollen-panel$";
                 dim_behind = 0.3;
               }
               {
-                match.namespace = "^noctalia-desktop-widget-marcos/today:today-";
+                match.namespace = "^pollen-desktop-widget-marcos/today:today-";
                 block_capture = true;
               }
             ];
@@ -230,6 +205,7 @@
             keybinds = removeAttrs stock.keybinds [
               "Mod"
               "Mod+Return"
+              "Mod+Ctrl+L"
               "Mod+Ctrl+Space"
               "Mod+Shift+T"
               "Mod+Alt+F"
@@ -262,13 +238,18 @@
             ];
           }
           {
+            keybinds = lib.mapAttrs (_: bind: { action = lib.mkForce bind.action; }) (
+              lib.filterAttrs (key: _: lib.hasPrefix "XF86" key) session.keybinds
+            );
+          }
+          {
             effects.screen_cast = "vignette";
             include.files = [
               "${osConfig.programs.umbriel.package}/share/umbriel/effects/animation/reveal/effect.toml"
               "${osConfig.programs.umbriel.package}/share/umbriel/effects/screen/vignette/effect.toml"
               "${(pkgs.formats.toml { }).generate "umbriel-stock.toml" (removeAttrs stock [ "keybinds" ])}"
             ];
-            include.optional.files = [ "noctalia.toml" ];
+            include.optional.files = [ "pollen-theme.toml" ];
             events = {
               lid_close = panel "disable";
               lid_open = panel "enable";
@@ -283,22 +264,22 @@
               "Mod+Shift+Up" = "window-move-or-output-up";
               "Mod+Shift+Down" = "window-move-or-output-down";
               "Mod+B" = spawn config.programs.zen-browser.package;
-              "Mod+E" = spawn pkgs.luciole;
+              "Mod+E" = "spawn luciole";
               "Mod+Z" = spawn config.programs.zed-editor.package;
-              "Mod+Space" = noctalia "panel-toggle launcher";
-              "Mod+Shift+Space" = noctalia "panel-toggle wallpaper";
-              "Mod+N" = noctalia "panel-toggle control-center";
-              "Mod+Escape" = noctalia "panel-toggle session";
+              "Mod+Space" = pollen "panel-toggle launcher";
+              "Mod+Shift+Space" = pollen "panel-toggle wallpaper";
+              "Mod+N" = pollen "panel-toggle control-center";
+              "Mod+Escape" = pollen "panel-toggle session";
               "Mod+L" = {
-                action = noctalia "session lock";
+                action = "session-lock";
                 repeat = false;
               };
               "Mod+D" = {
-                action = noctalia "notification-dnd-toggle";
+                action = pollen "notification-dnd-toggle";
                 repeat = false;
               };
               "Mod+C" = {
-                action = noctalia "caffeine-toggle";
+                action = pollen "caffeine-toggle";
                 repeat = false;
               };
               "Mod+Slash" = "cheatsheet-toggle";
@@ -306,13 +287,10 @@
                 action = "overview-toggle";
                 repeat = false;
               };
-              "Alt+Tab" = noctalia "window-switcher hold";
-              "Print" = noctalia "screenshot-region";
-              "Mod+Shift+S" = noctalia "panel-toggle alexander/screen-toolkit:panel";
+              "Mod+Shift+S" = pollen "screenshot-annotate";
             };
           }
         ];
       };
-      programs.noctalia.settings.theme.templates.builtin_ids = [ "umbriel" ];
     };
 }

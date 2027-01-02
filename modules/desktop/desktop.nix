@@ -135,11 +135,8 @@ in
   flake.modules.homeManager.desktop =
     { lib, pkgs, ... }:
     {
-      imports = [ "${inputs.luciole}/nix/home-module.nix" ];
-      programs.luciole = {
-        enable = true;
-        package = pkgs.luciole;
-        settings.browser = {
+      xdg.configFile."luciole/config.toml".source = (pkgs.formats.toml { }).generate "luciole.toml" {
+        browser = {
           background_opacity = 0.85;
           date_format = "friendly";
           thumbnail_policy = "all";

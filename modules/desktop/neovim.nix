@@ -90,8 +90,8 @@
             everforest = {
               package = pkgs.vimPlugins.everforest;
               setup = ''
-                local noctalia, palette = pcall(require, 'matugen')
-                if noctalia then
+                local themed, palette = pcall(require, 'matugen')
+                if themed then
                   palette.setup()
                 else
                   vim.g.everforest_background = 'medium'
@@ -107,8 +107,8 @@
   flake.modules.homeManager.desktop =
     { lib, pkgs, ... }:
     {
-      programs.noctalia.settings.theme.templates.user.neovim = {
-        input_path = pkgs.writeText "neovim-noctalia.lua" ''
+      programs.pollen.settings.theme.templates.user.neovim = {
+        input_path = pkgs.writeText "neovim-pollen.lua" ''
           local M = {}
           function M.setup()
             require('base16-colorscheme').setup({
@@ -135,11 +135,11 @@
             )
           }  })
           end
-          if _G.noctalia_signal then
-            _G.noctalia_signal:close()
+          if _G.palette_signal then
+            _G.palette_signal:close()
           end
-          _G.noctalia_signal = vim.uv.new_signal()
-          _G.noctalia_signal:start('sigusr1', vim.schedule_wrap(function()
+          _G.palette_signal = vim.uv.new_signal()
+          _G.palette_signal:start('sigusr1', vim.schedule_wrap(function()
             package.loaded.matugen = nil
             require('matugen').setup()
           end))

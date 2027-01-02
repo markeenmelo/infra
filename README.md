@@ -12,7 +12,7 @@ to be read; nothing here is meant to be reused as is.
 | `edge` | aarch64-linux | Public HTTPS edge (Oracle Cloud instance): passes TLS through to bastion unread; encrypted, unlocked over SSH | itself |
 | `thinkpad` | x86_64-linux | Operator laptop | bastion |
 | `beast` | x86_64-linux | Operator gaming desktop | bastion |
-| `inspiron` | x86_64-linux | Ian's laptop on the Kids VLAN: Umbriel and Noctalia, floating windows and a dock, with Steam and the Minecraft worlds the operator joins | bastion, through the deploying admin host |
+| `inspiron` | x86_64-linux | Ian's laptop on the Kids VLAN: Pollen, floating windows and a dock, with Steam and the Minecraft worlds the operator joins | bastion, through the deploying admin host |
 | `surface` | x86_64-linux | Surface 3 tablet on the IoT VLAN showing Home Assistant's family dashboard and listening as its voice satellite | bastion, through the deploying admin host |
 
 ## Quick start

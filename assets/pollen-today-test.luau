@@ -23,7 +23,7 @@ local calendar = {
 	{ title = "Past", startMs = NOW - 7200000, endMs = NOW - 3600000 },
 }
 
-noctalia = {
+platform = {
 	nowMs = function()
 		return NOW
 	end,
@@ -66,7 +66,7 @@ desktopWidget = {
 }
 ui = {
 	label = function(t)
-		return { kind = "label", text = t.text, color = t.color, font = t.fontFamily }
+		return { kind = "label", text = t.text, color = t.color, font = t.font.family }
 	end,
 	glyph = function(t)
 		return { kind = "glyph", name = t.name }

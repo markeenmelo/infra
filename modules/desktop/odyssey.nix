@@ -29,7 +29,7 @@
     in
     {
       home.packages = [ pkgs.ddcutil ];
-      programs.noctalia.settings.brightness.enable_ddcutil = true;
+      programs.pollen.settings.brightness.enable_ddcutil = true;
       programs.umbriel.settings = {
         output.${odyssey} = {
           mode = lib.mkDefault "5120x1440@120";

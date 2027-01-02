@@ -4,8 +4,8 @@ local HORIZON_MS = 36 * 3600000
 local TITLE_CHARS = 32
 local WEATHER_MAX_AGE_S = 3 * 3600
 local WIDTH = 760
-local DAY_FONT = noctalia.loadFont("fonts/fn-octahedron-v11.otf")
-local TEXT_FONT = noctalia.loadFont("fonts/Poppins.ttf")
+local DAY_FONT = platform.loadFont("fonts/fn-octahedron-v11.otf")
+local TEXT_FONT = platform.loadFont("fonts/Poppins.ttf")
 
 desktopWidget.setWantsSecondTicks(true)
 
@@ -46,8 +46,7 @@ end
 local function line(text, size, color, font)
 	return ui.label({
 		text = spaced(string.upper(text)),
-		fontFamily = font or TEXT_FONT,
-		fontSize = size,
+		font = { family = font or TEXT_FONT, size = size },
 		color = color or "on_surface",
 		textAlign = "center",
 		maxLines = 1,
@@ -61,7 +60,7 @@ end
 
 local function weather(now)
 	local ok, data = pcall(function()
-		return noctalia.json.decode(noctalia.readFile(noctalia.expandPath("~/.cache/noctalia/weather.json")))
+		return platform.json.decode(platform.readFile(platform.expandPath("~/.cache/pollen/weather.json")))
 	end)
 	local snapshot = ok and type(data) == "table" and data.snapshot
 	local current = type(snapshot) == "table" and snapshot.current
@@ -71,7 +70,7 @@ local function weather(now)
 		return nil
 	end
 	local text, range = degrees(temp), nil
-	local date = noctalia.formatTime("%Y-%m-%d")
+	local date = platform.formatTime("%Y-%m-%d")
 	for _, day in ipairs(type(snapshot.forecast_days) == "table" and snapshot.forecast_days or {}) do
 		if
 			type(day) == "table"
@@ -96,7 +95,7 @@ end
 
 local function events(now)
 	local list = {}
-	for _, event in ipairs(noctalia.calendarEvents() or {}) do
+	for _, event in ipairs(platform.calendarEvents() or {}) do
 		if event.endMs > now and event.startMs <= now + HORIZON_MS then
 			table.insert(list, event)
 		end
@@ -107,14 +106,14 @@ local function events(now)
 		end
 		return a.startMs < b.startMs
 	end)
-	local today = noctalia.formatTime("%Y-%m-%d")
+	local today = platform.formatTime("%Y-%m-%d")
 	local rows = {}
 	for i = 1, math.min(EVENTS, #list) do
 		local event = list[i]
 		local start = math.floor(event.startMs / 1000)
-		local when = event.allDay and "all day" or event.startMs <= now and "now" or noctalia.formatTime("%H:%M", start)
-		if noctalia.formatTime("%Y-%m-%d", start) ~= today and event.startMs > now then
-			when = noctalia.formatTime("%a ", start) .. when
+		local when = event.allDay and "all day" or event.startMs <= now and "now" or platform.formatTime("%H:%M", start)
+		if platform.formatTime("%Y-%m-%d", start) ~= today and event.startMs > now then
+			when = platform.formatTime("%a ", start) .. when
 		end
 		local under_way = event.startMs <= now and not event.allDay
 		table.insert(
@@ -128,16 +127,16 @@ end
 local shown = ""
 
 function update()
-	local minute = noctalia.formatTime("%Y-%m-%d %H:%M")
+	local minute = platform.formatTime("%Y-%m-%d %H:%M")
 	if minute == shown then
 		return
 	end
 	shown = minute
-	local now = noctalia.nowMs()
+	local now = platform.nowMs()
 	local items = {
-		line(noctalia.formatTime("%A"), 64, "on_surface", DAY_FONT),
-		line(noctalia.formatTime("%d %b %Y"), 19),
-		line("- " .. noctalia.formatTime("%H:%M") .. " -", 19),
+		line(platform.formatTime("%A"), 64, "on_surface", DAY_FONT),
+		line(platform.formatTime("%d %b %Y"), 19),
+		line("- " .. platform.formatTime("%H:%M") .. " -", 19),
 	}
 	local forecast = weather(now)
 	if forecast then

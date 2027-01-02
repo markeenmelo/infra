@@ -7,7 +7,7 @@
     in
     {
       home.packages = [ rexia ];
-      programs.noctalia.settings.theme.templates.user.rexia = {
+      programs.pollen.settings.theme.templates.user.rexia = {
         input_path = "${rexia}/share/rexia/noctalia/rexia.toml";
         output_path = "$XDG_CONFIG_HOME/rexia/noctalia.toml";
       };

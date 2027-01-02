@@ -104,7 +104,7 @@
           ];
         };
       };
-      programs.noctalia.settings.theme.templates.user.zed = {
+      programs.pollen.settings.theme.templates.user.zed = {
         input_path = "${inputs.noctalia-templates}/zed/zed.json";
         output_path = "$XDG_CONFIG_HOME/zed/themes/noctalia.json";
       };

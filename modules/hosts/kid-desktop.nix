@@ -5,8 +5,8 @@ let
   inherit (config.flake.modules.nixos)
     gamemode
     operator-login
+    pollen
     steam
-    umbriel
     ;
 in
 {
@@ -21,8 +21,8 @@ in
       imports = [
         gamemode
         operator-login
+        pollen
         steam
-        umbriel
       ];
       fonts = {
         enableDefaultPackages = false;
@@ -31,27 +31,23 @@ in
           pkgs.noto-fonts-color-emoji
         ];
       };
-      services.displayManager.noctalia-greeter = {
+      services.greetd = {
         enable = true;
         settings = {
-          session.default = "Umbriel";
-          user.default = "ian";
+          default_session.command = "${lib.getExe' pkgs.greetd "agreety"} --cmd ${lib.getExe pkgs.zsh}";
+          initial_session = {
+            user = "ian";
+            command = lib.getExe inputs.pollen.packages.${pkgs.stdenv.hostPlatform.system}.pollen-session;
+          };
         };
       };
-      services.greetd.settings.initial_session = {
-        user = "ian";
-        command = lib.getExe' config.programs.umbriel.package "start-umbriel";
-      };
-      home-manager.users.ian = hm: {
+      home-manager.users.ian = {
         imports = [
-          inputs.umbriel.homeModules.default
           homeManager.minecraft
+          homeManager.pollen
         ];
         home.stateVersion = config.system.stateVersion;
-        home.packages = [ pkgs.luciole ];
         programs.umbriel = {
-          enable = true;
-          package = null;
           settings = {
             layout.mode = "stacking";
             appearance.title_bar.mode = "on";
@@ -66,15 +62,15 @@ in
             );
             keybinds =
               let
-                noctalia = args: "spawn ${lib.getExe hm.config.programs.noctalia.package} msg ${args}";
+                pollen = args: "spawn pollen-msg ${args}";
                 key = args: {
-                  action = noctalia args;
+                  action = pollen args;
                   allow_when_locked = true;
                 };
               in
               {
-                "Mod" = noctalia "panel-toggle launcher";
-                "Alt+Tab" = noctalia "window-switcher hold";
+                "Mod" = pollen "panel-toggle launcher";
+                "Alt+Tab" = "window-switcher-hold";
                 "Alt+F4" = {
                   action = "window-close";
                   repeat = false;
@@ -82,7 +78,7 @@ in
                 "XF86AudioRaiseVolume" = key "volume-up";
                 "XF86AudioLowerVolume" = key "volume-down";
                 "XF86AudioMute" = {
-                  action = noctalia "volume-mute";
+                  action = pollen "volume-mute-toggle";
                   allow_when_locked = true;
                   repeat = false;
                 };
@@ -91,33 +87,35 @@ in
               };
           };
         };
-        programs.noctalia = {
-          enable = true;
-          systemd.enable = true;
-          settings = {
-            idle.behavior = {
-              screen-off = {
-                timeout = 600;
-                action = "screen_off";
-              };
-              suspend = {
-                timeout = 1800;
-                action = "command";
-                command = "${lib.getExe' pkgs.procps "pgrep"} -f 'nix-daemon --[s]tdio' >/dev/null || ${lib.getExe' config.systemd.package "systemctl"} suspend";
-              };
+        programs.pollen.settings = {
+          idle.behavior = {
+            screen-off = {
+              enabled = true;
+              timeout = 600;
             };
-            wallpaper.default.path = "${../../assets/wallpaper.jpg}";
-            shell.session.actions = [
-              {
-                action = "shutdown";
-                shortcut = "1";
-              }
-              {
-                action = "reboot";
-                shortcut = "2";
-              }
-            ];
-            bar.default = {
+            suspend = {
+              timeout = 1800;
+              action = "command";
+              command = "${lib.getExe' pkgs.procps "pgrep"} -f 'nix-daemon --[s]tdio' >/dev/null || ${lib.getExe' config.systemd.package "systemctl"} suspend";
+            };
+          };
+          lockscreen.lock_before_suspend = false;
+          audio.enable_sounds = false;
+          plugins.auto_update = "none";
+          wallpaper.default.path = "${../../assets/wallpaper.jpg}";
+          shell.session.actions = [
+            {
+              action = "shutdown";
+              shortcut = "1";
+            }
+            {
+              action = "reboot";
+              shortcut = "2";
+            }
+          ];
+          bar = {
+            default = {
+              margin_ends = "5%";
               start = [ "launcher" ];
               center = [ "clock" ];
               end = [
@@ -129,17 +127,24 @@ in
                 "session"
               ];
             };
-            dock = {
-              enabled = true;
-              pinned = [
-                "brave-origin"
-                "steam"
-                "minecraft"
-                "godzilla"
-                "dev.noctalia.luciole"
-              ];
+            bottom = {
+              position = "bottom";
+              thickness = 56;
+              scale = 1.75;
+              fit_content = true;
+              margin_ends = 12;
+              start = [ ];
+              center = [ "dock" ];
+              end = [ ];
             };
           };
+          widget.dock.pinned = [
+            "brave-origin"
+            "steam"
+            "minecraft"
+            "godzilla"
+            "dev.noctalia.luciole"
+          ];
         };
       };
       users.users.ian = {
